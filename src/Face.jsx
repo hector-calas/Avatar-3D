@@ -533,6 +533,14 @@ export default function Face({
   clothingColor = '#2a4a7f',
   pantsColor = '#2a3a2f',
   bodyVariant = 'v0',
+  upperArmLen   = 0.90,
+  forearmLen    = 0.80,
+  thighLen      = 1.50,
+  shinLen       = 1.30,
+  upperArmThick = 1.0,
+  forearmThick  = 1.0,
+  thighThick    = 1.0,
+  shinThick     = 1.0,
 }) {
   const poseRef = useRef(pose)
   const speakingRef = useRef(speaking)
@@ -578,8 +586,14 @@ export default function Face({
             bodyType={bodyType}
             neckLen={neckLen}
             hipW={hipW}
-            armLen={armLen}
-            legLen={legLen}
+            upperArmLen={upperArmLen}
+            forearmLen={forearmLen}
+            thighLen={thighLen}
+            shinLen={shinLen}
+            upperArmThick={upperArmThick}
+            forearmThick={forearmThick}
+            thighThick={thighThick}
+            shinThick={shinThick}
           />
         ) : (
           <Body

@@ -1,17 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Body1 — cuerpo orgánico sin ropa.
-//
-// Mejoras sobre Body.jsx:
-//  · Cada segmento de extremidad usa LatheGeometry en lugar de cilindro plano:
-//    el perfil define bultos (bíceps, gemelo) y el estrechamiento natural.
-//  · Esferas de articulación en los 6 joints por lado (12 total) que cubren
-//    los huecos entre segmentos y dan aspecto de articulación real.
-//  · Torso idéntico al de Body.jsx (ya es LatheGeometry).
-// ─────────────────────────────────────────────────────────────────────────────
-
 function lathe(pairs, segs = 32) {
   return new THREE.LatheGeometry(
     pairs.map(([r, y]) => new THREE.Vector2(r, y)),
@@ -20,16 +9,24 @@ function lathe(pairs, segs = 32) {
 }
 
 export default function Body1({
-  bottom     = -0.96,
-  neckRadius = 0.2,
-  skin       = '#e8b494',
-  shoulderW  = 0.75,
-  torsoLen   = 0.85,
-  bodyType   = 0.40,
-  neckLen    = 0.22,
-  hipW       = 0.65,
-  armLen     = 1.0,
-  legLen     = 1.0,
+  bottom        = -0.96,
+  neckRadius    = 0.2,
+  skin          = '#e8b494',
+  shoulderW     = 0.75,
+  torsoLen      = 0.85,
+  bodyType      = 0.40,
+  neckLen       = 0.22,
+  hipW          = 0.65,
+  // longitudes independientes por segmento
+  upperArmLen   = 0.90,
+  forearmLen    = 0.80,
+  thighLen      = 1.50,
+  shinLen       = 1.30,
+  // multiplicadores de grosor por segmento (1.0 = proporción base)
+  upperArmThick = 1.0,
+  forearmThick  = 1.0,
+  thighThick    = 1.0,
+  shinThick     = 1.0,
 }) {
   // ── dimensiones derivadas ──────────────────────────────────────────────────
   const torsoW = neckRadius * 1.4 + bodyType * 0.38
@@ -38,63 +35,76 @@ export default function Body1({
   const neckCY    = bottom - neckLen / 2
   const torsoY    = bottom - neckLen
   const waistY    = torsoY - torsoLen
-  const shoulderY = torsoY - 0.20        // pico del hombro (punto 2 del torso superior)
+  const shoulderY = torsoY - 0.20
 
-  const UA = 0.90 * armLen               // longitud brazo superior
-  const FA = 0.80 * armLen               // longitud antebrazo
-  const elbowY = shoulderY - UA
-  const wristY = elbowY   - FA
+  const UA = upperArmLen
+  const FA = forearmLen
+  const TH = thighLen
+  const SH = shinLen
 
+  const elbowY    = shoulderY - UA
+  const wristY    = elbowY    - FA
   const hipJointX = hipW * 0.45
   const hipJointY = waistY - 0.52
-  const TH = 1.50 * legLen              // muslo
-  const SH = 1.30 * legLen              // pierna baja
-  const kneeY  = hipJointY - TH
-  const ankleY = kneeY     - SH
+  const kneeY     = hipJointY - TH
+  const ankleY    = kneeY     - SH
 
-  // ── radios orgánicos (bodyType escala los más gruesos) ─────────────────────
-  // Brazo: hombro → bíceps → codo
-  const aR0 = 0.088 + bodyType * 0.028  // entrada brazo (hombro)
-  const aR1 = 0.098 + bodyType * 0.034  // pico bíceps (~35 % del brazo)
-  const aR2 = 0.062 + bodyType * 0.016  // codo (salida brazo / entrada antebrazo)
-  // Antebrazo: codo → vientre antebrazo → muñeca
-  const aR3 = 0.070 + bodyType * 0.018  // vientre antebrazo (~30 %)
-  const aR4 = 0.044 + bodyType * 0.010  // muñeca
+  // ── radios base proporcionales al volumen corporal ─────────────────────────
+  const _aR0 = 0.088 + bodyType * 0.028   // hombro
+  const _aR1 = 0.098 + bodyType * 0.034   // pico bíceps
+  const _aR2 = 0.062 + bodyType * 0.016   // codo (compartido)
+  const _aR3 = 0.070 + bodyType * 0.018   // vientre antebrazo
+  const _aR4 = 0.044 + bodyType * 0.010   // muñeca
 
-  // Pierna: cadera → cuádriceps → rodilla
-  const lR0 = 0.115 + bodyType * 0.042  // entrada muslo (cadera)
-  const lR1 = 0.128 + bodyType * 0.048  // pico cuádriceps (~30 %)
-  const lR2 = 0.080 + bodyType * 0.024  // rodilla (salida muslo / entrada tibia)
-  // Tibia: rodilla → gemelo → tobillo
-  const lR3 = 0.092 + bodyType * 0.028  // pico gemelo (~25 %)
-  const lR4 = 0.048 + bodyType * 0.012  // tobillo
+  const _lR0 = 0.115 + bodyType * 0.042   // cadera
+  const _lR1 = 0.128 + bodyType * 0.048   // pico cuádriceps
+  const _lR2 = 0.080 + bodyType * 0.024   // rodilla (compartida)
+  const _lR3 = 0.092 + bodyType * 0.028   // pico gemelo
+  const _lR4 = 0.048 + bodyType * 0.012   // tobillo
+
+  // ── radios aplicados: base × multiplicador del segmento ───────────────────
+  const uaR0 = _aR0 * upperArmThick
+  const uaR1 = _aR1 * upperArmThick
+  const uaR2 = _aR2 * upperArmThick   // salida brazo
+
+  const faR0 = _aR2 * forearmThick    // entrada antebrazo
+  const faR1 = _aR3 * forearmThick
+  const faR2 = _aR4 * forearmThick    // muñeca
+
+  const thR0 = _lR0 * thighThick
+  const thR1 = _lR1 * thighThick
+  const thR2 = _lR2 * thighThick      // salida muslo
+
+  const shR0 = _lR2 * shinThick       // entrada tibia
+  const shR1 = _lR3 * shinThick
+  const shR2 = _lR4 * shinThick       // tobillo
 
   // ── geometrías de extremidades ─────────────────────────────────────────────
   const upperArmGeo = useMemo(() => lathe([
-    [aR0,  0         ],
-    [aR1, -UA * 0.35 ],   // bíceps
-    [aR2, -UA        ],
-  ]), [aR0, aR1, aR2, UA])
+    [uaR0,  0         ],
+    [uaR1, -UA * 0.35 ],
+    [uaR2, -UA        ],
+  ]), [uaR0, uaR1, uaR2, UA])
 
   const forearmGeo = useMemo(() => lathe([
-    [aR2,  0         ],
-    [aR3, -FA * 0.30 ],   // vientre antebrazo
-    [aR4, -FA        ],
-  ]), [aR2, aR3, aR4, FA])
+    [faR0,  0         ],
+    [faR1, -FA * 0.30 ],
+    [faR2, -FA        ],
+  ]), [faR0, faR1, faR2, FA])
 
   const thighGeo = useMemo(() => lathe([
-    [lR0,  0         ],
-    [lR1, -TH * 0.30 ],   // cuádriceps
-    [lR2, -TH        ],
-  ]), [lR0, lR1, lR2, TH])
+    [thR0,  0         ],
+    [thR1, -TH * 0.30 ],
+    [thR2, -TH        ],
+  ]), [thR0, thR1, thR2, TH])
 
   const shinGeo = useMemo(() => lathe([
-    [lR2,  0         ],
-    [lR3, -SH * 0.25 ],   // gemelo
-    [lR4, -SH        ],
-  ]), [lR2, lR3, lR4, SH])
+    [shR0,  0         ],
+    [shR1, -SH * 0.25 ],
+    [shR2, -SH        ],
+  ]), [shR0, shR1, shR2, SH])
 
-  // ── geometrías de torso (igual que Body.jsx) ───────────────────────────────
+  // ── geometrías de torso ────────────────────────────────────────────────────
   const torsoGeo = useMemo(() => lathe([
     [neckRadius * 1.15,  0              ],
     [shoulderW,         -0.08           ],
@@ -141,24 +151,24 @@ export default function Body1({
         <group key={s}>
           {/* articulación hombro */}
           <mesh position={[s * shoulderW, shoulderY, 0]}>
-            <sphereGeometry args={[aR0 * 1.08, 20, 16]} />{m()}
+            <sphereGeometry args={[uaR0 * 1.08, 20, 16]} />{m()}
           </mesh>
           {/* brazo superior */}
           <mesh position={[s * shoulderW, shoulderY, 0]} geometry={upperArmGeo}>{m()}</mesh>
-          {/* articulación codo */}
+          {/* articulación codo: radio = max de los dos segmentos adyacentes */}
           <mesh position={[s * shoulderW, elbowY, 0]}>
-            <sphereGeometry args={[aR2 * 1.12, 18, 14]} />{m()}
+            <sphereGeometry args={[Math.max(uaR2, faR0) * 1.12, 18, 14]} />{m()}
           </mesh>
           {/* antebrazo */}
           <mesh position={[s * shoulderW, elbowY, 0]} geometry={forearmGeo}>{m()}</mesh>
           {/* articulación muñeca */}
           <mesh position={[s * shoulderW, wristY, 0]}>
-            <sphereGeometry args={[aR4 * 1.18, 16, 12]} />{m()}
+            <sphereGeometry args={[faR2 * 1.18, 16, 12]} />{m()}
           </mesh>
           {/* mano */}
-          <mesh position={[s * shoulderW, wristY - aR4 * 1.6, 0]}
+          <mesh position={[s * shoulderW, wristY - faR2 * 1.6, 0]}
             scale={[1.0, 0.68, 0.52]}>
-            <sphereGeometry args={[aR4 * 2.1, 20, 14]} />{m(0.80)}
+            <sphereGeometry args={[faR2 * 2.1, 20, 14]} />{m(0.80)}
           </mesh>
         </group>
       ))}
@@ -168,24 +178,24 @@ export default function Body1({
         <group key={s}>
           {/* articulación cadera */}
           <mesh position={[s * hipJointX, hipJointY, 0]}>
-            <sphereGeometry args={[lR0 * 1.08, 20, 16]} />{m()}
+            <sphereGeometry args={[thR0 * 1.08, 20, 16]} />{m()}
           </mesh>
           {/* muslo */}
           <mesh position={[s * hipJointX, hipJointY, 0]} geometry={thighGeo}>{m()}</mesh>
           {/* articulación rodilla */}
           <mesh position={[s * hipJointX, kneeY, 0]}>
-            <sphereGeometry args={[lR2 * 1.14, 20, 16]} />{m()}
+            <sphereGeometry args={[Math.max(thR2, shR0) * 1.14, 20, 16]} />{m()}
           </mesh>
-          {/* pierna baja */}
+          {/* tibia */}
           <mesh position={[s * hipJointX, kneeY, 0]} geometry={shinGeo}>{m()}</mesh>
           {/* articulación tobillo */}
           <mesh position={[s * hipJointX, ankleY, 0]}>
-            <sphereGeometry args={[lR4 * 1.20, 16, 12]} />{m()}
+            <sphereGeometry args={[shR2 * 1.20, 16, 12]} />{m()}
           </mesh>
           {/* pie */}
-          <mesh position={[s * hipJointX, ankleY - lR4 * 0.85, lR4 * 1.5]}
+          <mesh position={[s * hipJointX, ankleY - shR2 * 0.85, shR2 * 1.5]}
             rotation={[-0.22, 0, 0]} scale={[1.05, 0.46, 1.90]}>
-            <sphereGeometry args={[lR4 * 1.45, 20, 14]} />{m(0.90)}
+            <sphereGeometry args={[shR2 * 1.45, 20, 14]} />{m(0.90)}
           </mesh>
         </group>
       ))}

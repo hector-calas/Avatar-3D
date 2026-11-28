@@ -152,6 +152,14 @@ export default function App() {
   const [hipW, setHipW]                   = useState(0.65)
   const [armLen, setArmLen]               = useState(1.0)
   const [legLen, setLegLen]               = useState(1.0)
+  const [upperArmLen,   setUpperArmLen]   = useState(0.90)
+  const [forearmLen,    setForearmLen]    = useState(0.80)
+  const [thighLen,      setThighLen]      = useState(1.50)
+  const [shinLen,       setShinLen]       = useState(1.30)
+  const [upperArmThick, setUpperArmThick] = useState(1.0)
+  const [forearmThick,  setForearmThick]  = useState(1.0)
+  const [thighThick,    setThighThick]    = useState(1.0)
+  const [shinThick,     setShinThick]     = useState(1.0)
   const [clothingType, setClothingType]   = useState('shirt')
   const [clothingColor, setClothingColor] = useState('#2a4a7f')
   const [pantsColor, setPantsColor]       = useState('#2a3a2f')
@@ -409,15 +417,65 @@ export default function App() {
             )}
           </Section>
          </>) : leftTab === 'body1' ? (<>
-          <Section title="Proporciones">
+          <Section title="Torso">
             {[
               ['Hombros', shoulderW, setShoulderW, 0.45, 1.10, 0.01],
               ['Caderas', hipW,      setHipW,      0.40, 0.90, 0.01],
               ['Volumen', bodyType,  setBodyType,  0.00, 1.00, 0.01],
-              ['Torso',   torsoLen,  setTorsoLen,  0.50, 1.30, 0.01],
+              ['Largo',   torsoLen,  setTorsoLen,  0.50, 1.30, 0.01],
               ['Cuello',  neckLen,   setNeckLen,   0.10, 0.35, 0.01],
-              ['Brazos',  armLen,    setArmLen,    0.50, 1.60, 0.01],
-              ['Piernas', legLen,    setLegLen,    0.50, 1.60, 0.01],
+            ].map(([label, val, set, min, max, step]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={min} max={max} step={step} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val.toFixed(2)}</output>
+              </label>
+            ))}
+          </Section>
+          <Section title="Brazos">
+            <div className="fine-title">Brazo superior</div>
+            {[
+              ['Largo',  upperArmLen,   setUpperArmLen,   0.40, 1.40, 0.01],
+              ['Grosor', upperArmThick, setUpperArmThick, 0.40, 2.00, 0.01],
+            ].map(([label, val, set, min, max, step]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={min} max={max} step={step} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val.toFixed(2)}</output>
+              </label>
+            ))}
+            <div className="fine-title">Antebrazo</div>
+            {[
+              ['Largo',  forearmLen,   setForearmLen,   0.30, 1.20, 0.01],
+              ['Grosor', forearmThick, setForearmThick, 0.40, 2.00, 0.01],
+            ].map(([label, val, set, min, max, step]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={min} max={max} step={step} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val.toFixed(2)}</output>
+              </label>
+            ))}
+          </Section>
+          <Section title="Piernas">
+            <div className="fine-title">Muslo</div>
+            {[
+              ['Largo',  thighLen,   setThighLen,   0.80, 2.50, 0.01],
+              ['Grosor', thighThick, setThighThick, 0.40, 2.00, 0.01],
+            ].map(([label, val, set, min, max, step]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={min} max={max} step={step} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val.toFixed(2)}</output>
+              </label>
+            ))}
+            <div className="fine-title">Tibia</div>
+            {[
+              ['Largo',  shinLen,   setShinLen,   0.60, 2.00, 0.01],
+              ['Grosor', shinThick, setShinThick, 0.40, 2.00, 0.01],
             ].map(([label, val, set, min, max, step]) => (
               <label key={label} className="row">
                 <span>{label}</span>
@@ -610,7 +668,11 @@ export default function App() {
             shoulderW={shoulderW} torsoLen={torsoLen} bodyType={bodyType}
             neckLen={neckLen} hipW={hipW} armLen={armLen} legLen={legLen}
             clothingType={clothingType} clothingColor={clothingColor} pantsColor={pantsColor}
-            bodyVariant={leftTab === 'body1' ? 'v1' : 'v0'} />
+            bodyVariant={leftTab === 'body1' ? 'v1' : 'v0'}
+            upperArmLen={upperArmLen} forearmLen={forearmLen}
+            thighLen={thighLen} shinLen={shinLen}
+            upperArmThick={upperArmThick} forearmThick={forearmThick}
+            thighThick={thighThick} shinThick={shinThick} />
           <OrbitControls ref={orbitRef} enablePan={false}
             target={VIEWS[viewMode].target}
             minDistance={3.6} maxDistance={14}
