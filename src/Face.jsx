@@ -6,6 +6,7 @@ import { makeHead, SKIN_DEFAULT } from './headShapes.js'
 import { makeHair, HAIR_DEFAULT } from './hair.js'
 import { NOSES, EARS, BROWS, EYES, MOUTHS } from './parts.js'
 import Body from './Body.jsx'
+import Body1 from './Body1.jsx'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // La cabeza se genera por código (headShapes.js) según la forma elegida. Todo lo
@@ -531,6 +532,7 @@ export default function Face({
   clothingType = 'shirt',
   clothingColor = '#2a4a7f',
   pantsColor = '#2a3a2f',
+  bodyVariant = 'v0',
 }) {
   const poseRef = useRef(pose)
   const speakingRef = useRef(speaking)
@@ -566,21 +568,36 @@ export default function Face({
   return (
     <Style.Provider value={style}>
       <group ref={root} position={[0, 0, 0]}>
-        <Body
-          bottom={head.bottom}
-          neckRadius={features.neckRadius}
-          skin={skin}
-          shoulderW={shoulderW}
-          torsoLen={torsoLen}
-          bodyType={bodyType}
-          neckLen={neckLen}
-          hipW={hipW}
-          armLen={armLen}
-          legLen={legLen}
-          clothingType={clothingType}
-          clothingColor={clothingColor}
-          pantsColor={pantsColor}
-        />
+        {bodyVariant === 'v1' ? (
+          <Body1
+            bottom={head.bottom}
+            neckRadius={features.neckRadius}
+            skin={skin}
+            shoulderW={shoulderW}
+            torsoLen={torsoLen}
+            bodyType={bodyType}
+            neckLen={neckLen}
+            hipW={hipW}
+            armLen={armLen}
+            legLen={legLen}
+          />
+        ) : (
+          <Body
+            bottom={head.bottom}
+            neckRadius={features.neckRadius}
+            skin={skin}
+            shoulderW={shoulderW}
+            torsoLen={torsoLen}
+            bodyType={bodyType}
+            neckLen={neckLen}
+            hipW={hipW}
+            armLen={armLen}
+            legLen={legLen}
+            clothingType={clothingType}
+            clothingColor={clothingColor}
+            pantsColor={pantsColor}
+          />
+        )}
 
         <group position={[0, -0.85, -0.15]} ref={pivot}>
           <group position={[0, 0.85, 0.15]}>

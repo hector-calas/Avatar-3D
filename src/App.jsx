@@ -354,7 +354,7 @@ export default function App() {
         <div className="sidebar-head">
           {leftOpen && (
             <div className="tabs" role="tablist">
-              {[['rostro', 'Rostro'], ['cuerpo', 'Cuerpo'], ['scene', 'Escenario']].map(([id, label]) => (
+              {[['rostro', 'Rostro'], ['cuerpo', 'Cuerpo'], ['body1', 'Cuerpo 1'], ['scene', 'Escenario']].map(([id, label]) => (
                 <button key={id} role="tab" aria-selected={leftTab === id}
                   className={'tab' + (leftTab === id ? ' on' : '')} onClick={() => setLeftTab(id)}>
                   {label}
@@ -407,6 +407,25 @@ export default function App() {
             {SCENARIOS[scenario]?.type === 'env' && (
               <div className="fine-title">Requiere conexión la primera vez (HDR de drei)</div>
             )}
+          </Section>
+         </>) : leftTab === 'body1' ? (<>
+          <Section title="Proporciones">
+            {[
+              ['Hombros', shoulderW, setShoulderW, 0.45, 1.10, 0.01],
+              ['Caderas', hipW,      setHipW,      0.40, 0.90, 0.01],
+              ['Volumen', bodyType,  setBodyType,  0.00, 1.00, 0.01],
+              ['Torso',   torsoLen,  setTorsoLen,  0.50, 1.30, 0.01],
+              ['Cuello',  neckLen,   setNeckLen,   0.10, 0.35, 0.01],
+              ['Brazos',  armLen,    setArmLen,    0.50, 1.60, 0.01],
+              ['Piernas', legLen,    setLegLen,    0.50, 1.60, 0.01],
+            ].map(([label, val, set, min, max, step]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={min} max={max} step={step} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val.toFixed(2)}</output>
+              </label>
+            ))}
           </Section>
          </>) : leftTab === 'cuerpo' ? (<>
           <Section title="Ropa">
@@ -590,7 +609,8 @@ export default function App() {
             widthProfile={wAdj}
             shoulderW={shoulderW} torsoLen={torsoLen} bodyType={bodyType}
             neckLen={neckLen} hipW={hipW} armLen={armLen} legLen={legLen}
-            clothingType={clothingType} clothingColor={clothingColor} pantsColor={pantsColor} />
+            clothingType={clothingType} clothingColor={clothingColor} pantsColor={pantsColor}
+            bodyVariant={leftTab === 'body1' ? 'v1' : 'v0'} />
           <OrbitControls ref={orbitRef} enablePan={false}
             target={VIEWS[viewMode].target}
             minDistance={3.6} maxDistance={14}

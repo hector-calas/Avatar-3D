@@ -382,11 +382,11 @@ textarea {
 .tabs { display: flex; gap: 3px; flex: 1; }
 .tab {
   font: inherit;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 5px 8px;
+  padding: 4px 5px;
   color: var(--muted);
   background: transparent;
   border: 1px solid transparent;
