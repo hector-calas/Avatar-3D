@@ -1,17 +1,19 @@
 # Avatar 3D paramétrico con FLAME — plan del proyecto (Camino 1)
 
+> **Estado: plan, sin código.** No existe `pipeline/`. Las referencias a fotos, recortes y `landmarks.json` provienen de una versión anterior del proyecto (cabeza fotográfica) y **no están en este repositorio**.
+
 Documento hermano: `ARQUITECTURA.md` (backend, contratos, despliegue, control por IA). Aquí se describe la **fábrica de avatares FLAME** y cómo encaja en esa arquitectura. Las fases de este documento llevan prefijo **F**; las del backend (B0–B3) están en `ARQUITECTURA.md`.
 
 ## 1. Objetivo
-Sustituir la cabeza actual (malla de anillos apilados, ojos/cejas/boca como objetos aparte) por una cabeza **FLAME ajustada a las tres fotos** (frontal, perfil, 3/4), con topología anatómica: la piel se deforma al sonreír, abrir la boca o fruncir el ceño. Se mantiene la app React + three.js como renderizador; quien decide qué expresar (panel manual, guion o IA) es el backend, mediante eventos.
+Sustituir la cabeza actual (superelipsoide paramétrica de 120×160, con ojos/cejas/boca como objetos aparte sobre `surfaceZ`) por una cabeza **FLAME ajustada a las tres fotos** (frontal, perfil, 3/4), con topología anatómica: la piel se deforma al sonreír, abrir la boca o fruncir el ceño. Se mantiene la app React + three.js como renderizador; quien decide qué expresar (panel manual, guion o IA) es el backend, mediante eventos.
 
 | | Prototipo actual | Camino 1 |
 |---|---|---|
-| Malla | ~13.300 triángulos, anillos apilados | FLAME, 5.023 vértices, bucles de aristas en ojos y boca |
+| Malla | ~38.000 triángulos, superelipsoide 120×160 | FLAME, 5.023 vértices, bucles de aristas en ojos y boca |
 | Expresión | objetos superpuestos sobre la piel | deformación de la propia malla (expresión + mandíbula + ojos) |
-| Forma | perfil medido + triangulación de landmarks | parámetros de identidad ajustados a las 3 fotos |
-| Piel/color | color por triángulo desde la foto frontal | textura albedo proyectada en el UV de FLAME |
-| Pelo | carcasa poligonal propia | se mantiene la carcasa, adaptada a la cabeza FLAME |
+| Forma | 10 presets + perfil de anchura w(y) de 5 puntos y sliders | parámetros de identidad ajustados a las 3 fotos |
+| Piel/color | color de piel único y paleta (sin foto) | textura albedo proyectada en el UV de FLAME |
+| Pelo | 7 peinados procedimentales (`hair.js`), cascarón sobre la malla | se mantiene la carcasa, adaptada a la cabeza FLAME |
 
 ## 2. FLAME en pocas líneas
 - Modelo estadístico de cabeza: forma de identidad lineal + expresión lineal + *skinning* con articulaciones de cuello, mandíbula y ojos + correctivos dependientes de la pose. Salida: **5.023 vértices** (Li et al., 2017).
@@ -35,9 +37,9 @@ fotos ──► preproceso ──► ajuste FLAME (identidad, 3 vistas) ──�
                          (SMIRK para expresión)            landmarks de MediaPipe
 ```
 
-1. **Preproceso.** Recorte por vista (386×880 ya hecho), landmarks MediaPipe (ya en `tools/landmarks.json`), máscara de piel.
+1. **Preproceso.** Recorte por vista, landmarks MediaPipe (478 puntos) y máscara de piel. *(Los recortes y `tools/landmarks.json` de la versión fotográfica anterior no están en este repo; hay que regenerarlos.)*
 2. **Ajuste de identidad.** Pixel3DMM: ajuste FLAME a una imagen o a varias (modo multi-imagen). MICA aporta identidad con escala métrica. SMIRK, para reconstruir expresión si se parte de fotos con gesto. DECA/EMOCA quedan como alternativa y comparación.
-3. **Validación.** Reproyectar los 478 landmarks sobre cada foto: error RMS por vista, normalizado por la distancia ojos→mentón. Criterio de aceptación: **< 2 %** en frontal y 3/4, **< 3 %** en perfil, y contorno de perfil dentro de 3 px de `profile_points.json`.
+3. **Validación.** Reproyectar los 478 landmarks sobre cada foto: error RMS por vista, normalizado por la distancia ojos→mentón. Criterio de aceptación: **< 2 %** en frontal y 3/4, **< 3 %** en perfil, y contorno de perfil dentro de 3 px del perfil medido (`profile_points.json`, de la versión fotográfica anterior; hay que regenerarlo).
 4. **Textura.** Proyectar las tres fotos al UV de FLAME y mezclar por ángulo de visión. Opción poligonal: color plano por triángulo, como ahora.
 5. **Exportación del avatar bundle.** `avatar.glb` (malla con esqueleto de cuello, mandíbula y 2 ojos, y *morph targets* para los primeros 50 componentes de expresión más los *visemes* si se quiere habla) y `manifest.json` según el contrato de `ARQUITECTURA.md` §5.
 6. **App.** `FlameFace.jsx` carga el bundle que sirve el backend y mueve pose y morph targets desde el mismo estado de 15 parámetros, alimentado por los eventos del backend o por el panel manual.
@@ -45,7 +47,7 @@ fotos ──► preproceso ──► ajuste FLAME (identidad, 3 vistas) ──�
 ## 5. Piezas que FLAME no trae
 - **Dientes y cavidad bucal:** reutilizar el interior de boca actual y anclarlo a la articulación de la mandíbula.
 - **Ojos:** FLAME mueve los ojos con articulaciones; el iris, la pupila y el brillo se mantienen como en el rig actual, colocados en las posiciones de los globos de FLAME.
-- **Pelo:** carcasa poligonal actual, regenerada sobre la cabeza FLAME. Mejora posterior: mechones con volumen.
+- **Pelo:** cascarón actual (`hair.js` usa la rejilla `head.grid` de la cabeza paramétrica), regenerado sobre la cabeza FLAME. Mejora posterior: mechones con volumen.
 - **Rubor y pupila:** no son geometría; siguen siendo textura/shader.
 
 ## 6. Mapeo de los 15 parámetros actuales a FLAME
@@ -62,7 +64,7 @@ fotos ──► preproceso ──► ajuste FLAME (identidad, 3 vistas) ──�
 
 ψₖ = argmin ‖L(ψ) − L₀ − Δₖ‖² + λ‖ψ‖²
 
-La pose de expresión es entonces ψ = Σ pₖ·ψₖ, con pₖ el valor de cada parámetro (slider o evento de la IA). Los ψₖ y el rango de cada parámetro se escriben en `manifest.json` (`semantic` y `params`); el backend usa esos rangos para validar lo que emite la IA. Los desplazamientos Δₖ se calibran con la geometría del rig actual y se validan con SMIRK sobre fotos de cada emoción. Así los sliders siguen significando lo mismo que ahora y no hace falta entrenar nada.
+La pose de expresión es entonces ψ = Σ pₖ·ψₖ, con pₖ el valor de cada parámetro (slider o evento de la IA). Los ψₖ y el rango de cada parámetro se escriben en `manifest.json` (`semantic` y `params`); el backend usa esos rangos para validar lo que emite la IA. Los desplazamientos Δₖ se calibran con la geometría del rig actual (`Eye`, `Brow`, `Mouth`, `Cheek` en `Face.jsx`) y se validan con SMIRK sobre fotos de cada emoción. Así los sliders siguen significando lo mismo que ahora y no hace falta entrenar nada.
 
 Nota: no existe un mapeo oficial FLAME→ARKit de 52 blendshapes. EmoTalk, por ejemplo, creó 52 plantillas FLAME con animadores. Este proyecto no lo necesita; solo sería necesario para captura en vivo con salida ARKit.
 

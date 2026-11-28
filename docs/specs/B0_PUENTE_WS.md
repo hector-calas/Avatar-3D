@@ -1,5 +1,7 @@
 # Spec B0 — Puente WebSocket
 
+> **Estado: pendiente (no implementado).** No existen `server/`, `contracts/`, `scripts/demo_b0.py` ni `src/useAvatarSocket.js`. En el frontend actual, `App.jsx` ya tiene los puntos de enganche equivalentes (`applyEmotion`, `setPose`, `runReaction`, `setSpeaking`), que son los que deberían llamar los callbacks del hook.
+
 **Criterio de aceptación:** un script Python mueve la cara del avatar actual enviando eventos por WebSocket.
 
 ---
@@ -10,7 +12,7 @@
 server/
 ├─ main.py              # arranque uvicorn, CORS, rutas HTTP
 ├─ ws.py                # gestión de sesiones WebSocket
-└─ contracts/
+(contracts/ en la raíz del repo, ver ARQUITECTURA.md §11)
    └─ events.schema.json
 ```
 
@@ -66,7 +68,7 @@ useAvatarSocket(url, { onEmotion, onPose, onReaction, onSpeech, onState })
 - Se conecta en mount, reconecta con back-off exponencial (máx 30 s).
 - Envía `hello` al conectar.
 - Despacha eventos recibidos a los callbacks correspondientes.
-- En `App.jsx`: cuando `mode === 'ai'`, los callbacks del hook reemplazan a los handlers manuales.
+- En `App.jsx` (aún no existe el estado `mode`): cuando `mode === 'ai'`, los callbacks del hook reemplazan a los handlers manuales.
 
 ---
 
@@ -74,9 +76,9 @@ useAvatarSocket(url, { onEmotion, onPose, onReaction, onSpeech, onState })
 
 Emociones: `neutral`, `happy`, `sad`, `angry`, `surprised`, `fear`, `disgust`, `contempt`, `thinking`, `embarrassed`
 
-Reacciones: las claves de `reactions.js` (`good-news`, `confused`, …)
+Reacciones: los `id` de `REACTIONS` en `reactions.js` (`good-news`, `bad-news`, `annoyed`, `confusion`, `awkward`, `bad-joke`). Nota: `REACTIONS` es un array, no un objeto.
 
-Los 15 parámetros de pose y sus rangos viven en `emotions.js → PARAM_DEFS`. El backend los lee al arrancar para validar eventos `pose`.
+Los 15 parámetros de pose y sus rangos viven en `emotions.js → PARAM_DEFS` (array de objetos `{group, key, label, min, max}`). El backend los lee al arrancar para validar eventos `pose`.
 
 ---
 
@@ -97,7 +99,7 @@ Salida esperada: la cara en el navegador cambia de expresión cada 2 s, terminan
 ```
 WS_TOKEN=dev            # token de acceso (cambiar en producción)
 PORT=8000
-FRONTEND_ORIGIN=http://localhost:5175
+FRONTEND_ORIGIN=http://localhost:5173   # puerto por defecto de Vite (vite.config.js no fija otro)
 ```
 
 ---

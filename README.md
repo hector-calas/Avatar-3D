@@ -1,45 +1,102 @@
-# Face3D · formas de cabeza
+# Face3D · avatar 3D paramétrico
 
-Cara 3D con emociones paramétricas (React + Vite + three.js) cuya cabeza se puede elegir entre **esfera**, **rectángulo** y **pirámide invertida**, con redondeo de aristas y color de piel ajustables.
+Cara 3D con emociones paramétricas (React 18 + Vite + three.js / react-three-fiber). Todo el aspecto del avatar —cabeza, pelo, ojos, cejas, boca, nariz, orejas, colores— se define con parámetros y se puede editar en vivo o generar al azar. Es el **prototipo / renderizador**; el backend y el avatar FLAME están planificados en `docs/` pero **todavía no existen**.
+
+## Arrancar
+
+Requiere Node.js 18 o superior.
 
 ```bash
 npm install
-npm run dev        # desarrollo
-npm run build      # build normal (dist/)
-SINGLE=1 npm run build   # un único index.html
+npm run dev              # desarrollo
+npm run build            # build normal (dist/)
+```
+
+- **Windows:** doble clic en `iniciar.bat` (instala dependencias la primera vez y abre el navegador).
+- **Un único `index.html` autocontenido:** `SINGLE=1 npm run build` en bash; en PowerShell `$env:SINGLE=1; npm run build`; en cmd `set SINGLE=1 && npm run build`.
+
+## Interfaz
+
+| Zona | Contenido |
+|---|---|
+| **Barra izquierda** | Dos pestañas al mismo nivel: **Avatar** (secciones plegables: Cabeza (forma, redondeo, piel, ajuste fino), Pelo, Ojos, Cejas, Boca, Nariz, Orejas) y **Escenario** (fondo y luces). |
+| **Centro** | Lienzo 3D. Órbita con el ratón (sin desplazamiento lateral, distancia 3.6–10). Insignia con la emoción actual. |
+| **Botones del lienzo** | `↺ Base` restaura el avatar por defecto. `Típico`, `Variado` y `Libre` generan un avatar aleatorio (ver abajo). |
+| **Barra derecha · Control** | Emociones (con intensidad 0–140 % y emociones propias guardables), Reacciones, Control directo de los 15 parámetros y JSON de la pose. |
+
+### Aleatorio
+- **Típico:** distribución normal alrededor de cada forma, picks ponderados, nunca falta ningún rasgo.
+- **Variado:** igual, pero pueden faltar pelo, cejas, boca, nariz u orejas.
+- **Libre:** todo uniforme al azar, incluido el perfil de anchura.
+
+### Emociones propias
+«Guardar como…» almacena la pose actual en `localStorage` (clave `face3d.customEmotions`). Se pueden eliminar con la `×`. La pose se puede ver/pegar como JSON (solo se aceptan las 15 claves conocidas, recortadas a su rango).
+
+## Estructura
+
+```
+src/
+├─ main.jsx        punto de entrada
+├─ App.jsx         estado, paneles, aleatorio, reacciones, emociones propias
+├─ SceneBackground.jsx  escenarios de fondo y luces
+├─ Face.jsx        escena: cabeza, rasgos, cuello/camisa provisionales, simulación
+├─ headShapes.js   10 formas de cabeza (superelipsoide + perfil de anchura)
+├─ hair.js         7 peinados procedimentales
+├─ parts.js        catálogos de nariz, orejas, cejas, ojos y boca
+├─ emotions.js     15 parámetros (PARAM_DEFS), 10 emociones, mezcla de poses
+├─ reactions.js    6 reacciones (secuencias de emociones)
+└─ styles.css
+docs/              arquitectura, plan FLAME, tipos de cabeza y specs
 ```
 
 ## Cómo funciona
-- `src/headShapes.js` genera la cabeza como una **superelipsoide**: `e = 1` es una esfera y `e → 0` una caja de aristas vivas. La pirámide invertida añade un estrechamiento lineal hacia la base. El control «Redondeo» mueve `e` en las formas no esféricas.
-- La superficie frontal `surfaceZ(x, y)` tiene **fórmula cerrada**: ojos, cejas, boca y rubor se apoyan sobre ella y se recolocan solos al cambiar de forma. Los tamaños de boca, rubor y la separación de los ojos se adaptan a la anchura de cada forma a esa altura.
-- Normales con ángulo de pliegue (30°): las caras planas se ven planas y las aristas redondeadas, suaves.
-- El resto (15 parámetros de pose, emociones, reacciones, parpadeo, habla) es el mismo sistema que la versión con cabeza fotográfica: `src/emotions.js`, `src/reactions.js`.
 
-## Añadir una forma
-En `headShapes.js`: una entrada en `SHAPES`, sus dimensiones en `DIM` y, si hace falta, otra función `widthAt(y)` que module la anchura según la altura.
+### Cabeza (`headShapes.js`)
+Superelipsoide con perfil de anchura `w(y)` definido por **5 puntos de control** (barbilla, mandíbula, pómulos, sienes, coronilla) interpolados con Catmull-Rom. `e = 1` es una esfera y `e → 0` una caja; cada forma tiene su propio intervalo `eRange` que recorre el deslizador «Redondeo». Detalle y valores de las 10 formas en [docs/TIPOS_DE_CABEZA.md](docs/TIPOS_DE_CABEZA.md).
 
-## Cortes de pelo (`src/hair.js`)
+- Malla de 120 anillos × 160 segmentos (~38 000 triángulos), repartidos por longitud de arco (`arcParam`) y con normales de pliegue a π/5.
+- `surfaceZ(x, y)` tiene **fórmula cerrada**: ojos, cejas, boca, nariz y mejillas se apoyan sobre ella y se recolocan solos al cambiar de forma. Anchuras de boca, mejillas y separación de ojos se adaptan a `halfWidth(y)`.
+- **Ajuste fino:** cuatro deslizadores (Barbilla, Mandíbula, Pómulos, Frente) modifican los cuatro primeros puntos de `w`; la coronilla no es editable.
 
-Opciones: sin pelo, corto, flequillo, largo, mohicano, voluminoso (afro) y coleta, con selector de color.
+### Simulación (`Face.jsx → useFaceSimulation`)
+La pose objetivo se suaviza con un muelle exponencial (`1 − e^(−9·dt)`) y se añaden: parpadeo aleatorio (cada 1,8–5,8 s), habla simulada (`speaking`), respiración (escala ±0,3 %) y micro-movimientos de cabeza. Cuando hay una emoción activa, mover un deslizador pasa a «Pose manual».
 
-- **Casco** (corto, flequillo, largo, afro, coleta): una malla desplazada a lo largo de las normales suaves de la cabeza. El grosor depende de la altura respecto a una línea de nacimiento `hairline(f)` (f = 1 frente, 0 laterales, −1 nuca), por lo que se adapta a esfera, rectángulo y pirámide.
-- **Cortina** (largo): tira colgante que sale del casco hasta pasados los hombros.
-- **Mohicano**: cinta con púas a lo largo del meridiano. **Coleta**: cilindro cónico con goma.
-- Técnica clave: el casco se hunde `DELTA` dentro de la piel y no usa `polygonOffset`; así la línea del pelo queda limpia, sin escalones.
-- Los vértices de la cabeza se reparten por longitud de arco (`arcParam` en `headShapes.js`), para que las formas de caja no tengan caras vacías ni esquinas saturadas.
+### Pose, emociones y reacciones
+- 15 parámetros en 5 grupos (ojos, cejas, boca, piel, cabeza y mirada), con rangos en `PARAM_DEFS`.
+- Emoción = pose con nombre (solo los parámetros que difieren de `NEUTRAL`): neutral, alegría, tristeza, enfado, sorpresa, miedo, asco, desprecio, pensativo, vergüenza. `emotionPose(e, k)` interpola desde neutral; `k > 1` exagera.
+- Reacción = secuencia `{emotion, intensity?, hold, speak?}`: buena noticia, mala noticia, algo te molesta, confusión, incomodidad, mal chiste.
 
-## Nariz y orejas
+### Pelo (`hair.js`)
+Opciones: sin pelo, corto, flequillo, largo, mohicano, voluminoso y coleta, con selector de color.
+- **Cascarón** (corto, flequillo, largo, voluminoso, coleta): la malla de la cabeza desplazada a lo largo de sus normales; el grosor depende de la altura respecto a una línea de nacimiento `HAIRLINE[estilo](f)` (f = 1 frente, 0 laterales, −1 nuca). Se hunde `DELTA` (0,025) en la piel y no usa `polygonOffset`, así la línea del pelo no tiene escalones.
+- **Cortina** (largo): lámina colgante bajo el cascarón. **Mohicano**: cinta con púas por el meridiano. **Coleta**: cilindro cónico con goma.
 
-Catálogo en `src/parts.js`: narices (normal, pequeña, aguileña, ancha, larga) y orejas (normales, pequeñas, grandes, de soplillo, puntiagudas), más la opción de no ponerlas. Cada tipo es una tabla de parámetros; para añadir uno basta con una entrada nueva. `Nose` y `Ear` en `Face.jsx` los colocan. La nariz es una sola malla: unión suave (máximo polinómico, `smax`) de cuatro elipsoides —puente, punta y dos alas— y de la superficie de la cabeza, evaluada como campo de alturas z(x, y); el parámetro `k` de cada tipo controla cuánto se funden. Limitación: al ser un campo de alturas no hay voladizo bajo la punta. Las orejas pegadas al costado (`halfWidth`), inclinadas según la pendiente lateral en la pirámide. Con pelo largo o voluminoso las orejas quedan tapadas.
+### Rasgos (`parts.js` + `Face.jsx`)
+Cada catálogo es una tabla de parámetros: añadir un tipo es añadir una entrada.
+- **Nariz** (`NOSES`): ninguna, normal, pequeña, aguileña, ancha, larga. Una sola malla: unión suave (`smax`) de cuatro elipsoides (puente, punta, dos alas) con la superficie de la cabeza como campo de alturas. Limitación: sin voladizo bajo la punta.
+- **Orejas** (`EARS`): ninguna, normales, pequeñas, grandes, de soplillo, puntiagudas. Pegadas al costado y giradas según la pendiente lateral (acotada a ±0,7 rad). Con pelo largo o voluminoso quedan tapadas.
+- **Cejas** (`BROWS`): ninguna, naturales, gruesas, finas, arqueadas, rectas, angulosas, pobladas, monoceja.
+- **Ojos** (`EYES`): normales, grandes, pequeños, rasgados, caídos, de gato, de cabra, anime, puntos. Color del iris independiente (desactivado en «puntos»).
+- **Boca** (`MOUTHS`): ninguna, normal, finos, carnosos, ancha, pequeña, torcida, dentuda, puchero, línea, rectangular. Color de labios independiente. Los parámetros del tipo se suman a la pose, así que hablar y las emociones funcionan con cualquiera.
 
-## Cejas
+### Escenarios (`SceneBackground.jsx`)
+11 escenarios: Oscuro (por defecto), Estudio, Gris suave, Atardecer, Amanecer, Ciudad, Bosque, Noche, Color libre, Imagen (archivo local) y Transparente. Los de color, degradado, imagen y transparente se pintan con el CSS de `.stage` y escalan las luces; los cinco HDR (`Environment` de drei) dan fondo y luz, y necesitan conexión la primera vez. `↺ Base` vuelve a «Oscuro».
 
-Catálogo `BROWS` en `src/parts.js`: naturales, gruesas, finas, arqueadas, rectas, angulosas, pobladas, monoceja y sin cejas. Cada tipo son multiplicadores sobre la ceja base (`len`, `T`, `arch`), la posición del punto más alto (`peak`), el afilado (`taper`), la irregularidad de los bordes (`jitter`), el arco en pico (`angular`) y la prolongación hasta el centro (`join`). `makeBrowGeometry` en `Face.jsx` construye la forma; las emociones siguen moviendo las cejas igual con cualquier tipo.
+### Cuello y torso (provisional)
+`Face.jsx` dibuja un cilindro de cuello (radio `neckRadius` = 0,2) y un elipsoide de color fijo como hombros/camisa. No son configurables y no siguen a la cabeza. La spec del cuerpo paramétrico está en [docs/specs/CUERPO_PARAMETRICO.md](docs/specs/CUERPO_PARAMETRICO.md).
 
-## Ojos
+## Añadir cosas
+- **Forma de cabeza:** entrada en `SHAPES` y en `DIM` (`a, b, d`, `w[5]`, `eRange` opcional) en `headShapes.js`; si interviene en el aleatorio, añadir su peso en `W.shape` de `App.jsx`.
+- **Nariz, orejas, cejas, ojos, boca:** entrada nueva en el catálogo de `parts.js` (y su peso en `W` de `App.jsx` para el modo aleatorio).
+- **Peinado:** entrada en `HAIRS` y, si es cascarón, en `HAIRLINE` y `THICK` de `hair.js`.
+- **Emoción:** entrada en `EMOTIONS` con los parámetros que difieren de `NEUTRAL` (y peso en `W.emo`).
 
-Catálogo `EYES` en `src/parts.js`: normales, grandes, pequeños, rasgados, caídos, de gato (pupila vertical), de cabra (pupila horizontal), anime y puntos. Parámetros: tamaño del globo (`size`), radio del iris (`iris`), aplastado vertical (`sy`), inclinación del eje (`tilt`), forma de pupila (`pupil`) y globo oscuro sin iris (`bead`). El color del iris es independiente del tipo (selector en la interfaz). Los párpados y las emociones funcionan igual con cualquier tipo.
+## Estado del proyecto
 
-## Boca
-
-Catálogo `MOUTHS` en `src/parts.js`: normal, finos, carnosos, ancha, pequeña, torcida, dentuda, puchero, línea, rectangular y sin boca. Parámetros: anchura (`w`), grosor de cada labio (`tu`, `tl`), perfil de las comisuras (`sh`), sonrisa fija (`bias`), torcido fijo (`skew`), abertura mínima en reposo (`minGap`) y alto de los dientes (`teeth`). Se suman a la pose, de modo que hablar y las emociones siguen funcionando con cualquier tipo. El color de los labios es independiente.
+| Pieza | Estado |
+|---|---|
+| Prototipo de cara paramétrica (este repo) | ✅ implementado |
+| Escenarios de fondo | ✅ implementado (pendiente de revisión visual) |
+| Cuerpo paramétrico | 📝 solo spec |
+| Backend FastAPI + puente WebSocket (B0–B3) | 📝 solo spec / plan |
+| Avatar FLAME ajustado a fotos (F0–F5) | 📝 solo plan |

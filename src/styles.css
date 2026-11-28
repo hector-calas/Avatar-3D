@@ -32,7 +32,8 @@ html, body, #root {
   flex: 1;
   min-width: 0;
   position: relative;
-  background: radial-gradient(ellipse at 50% 35%, #2a3347 0%, #12151c 70%);
+  /* el fondo lo pone SceneBackground.jsx (estilo en línea) */
+  background: #12151c;
 }
 .stage canvas { display: block; }
 
@@ -376,3 +377,21 @@ textarea {
   .sidebar-body { max-height: 32vh; }
   .stage { flex: 1; min-height: 280px; }
 }
+
+/* ── Pestañas de la barra izquierda ─────────────────────────── */
+.tabs { display: flex; gap: 4px; }
+.tab {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.tab:hover { color: var(--text); }
+.tab.on { color: var(--accent); border-color: var(--accent); }

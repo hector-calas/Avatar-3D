@@ -7,6 +7,7 @@ import { HAIRS, HAIR_DEFAULT } from './hair.js'
 import { NOSES, EARS, BROWS, EYES, MOUTHS } from './parts.js'
 import { EMOTIONS, NEUTRAL, PARAM_DEFS, clampParam, emotionPose } from './emotions.js'
 import { REACTIONS } from './reactions.js'
+import SceneBackground, { SCENARIOS, stageStyle } from './SceneBackground.jsx'
 
 const STORAGE_KEY = 'face3d.customEmotions'
 const loadCustom = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') } catch { return {} } }
@@ -115,9 +116,22 @@ export default function App() {
   const [lipColor, setLipColor] = useState('#c46269')
   const [eyeColor, setEyeColor] = useState('#607d54')
   const [wAdj, setWAdj] = useState(() => getShapeW('sphere'))
+  const [leftTab, setLeftTab] = useState('avatar')
+  const [scenario, setScenario] = useState('dark')
+  const [bgColor, setBgColor] = useState('#3a5a8c')
+  const [bgImage, setBgImage] = useState(null)
   const [leftOpen, setLeftOpen] = useState(true)
   const [rightOpen, setRightOpen] = useState(true)
   const timers = useRef([])
+
+  // libera la URL temporal de la imagen de fondo al cambiarla o al salir
+  useEffect(() => () => { if (bgImage) URL.revokeObjectURL(bgImage) }, [bgImage])
+  const onBgImage = (e) => {
+    const f = e.target.files?.[0]
+    if (!f) return
+    setBgImage(URL.createObjectURL(f)); setScenario('image')
+    e.target.value = ''
+  }
 
   const library = useMemo(() => ({ ...EMOTIONS, ...custom }), [custom])
 
@@ -210,6 +224,7 @@ export default function App() {
     setLipColor(BASE.lipColor)
     setNose(BASE.nose)
     setEars(BASE.ears)
+    setScenario('dark')
     setEmotionId('neutral')
     setPose(NEUTRAL)
     setIntensity(1)
@@ -285,12 +300,48 @@ export default function App() {
       {/* ── Barra izquierda: definición del avatar ── */}
       <aside className={`sidebar sidebar-left${leftOpen ? '' : ' sidebar-closed'}`}>
         <div className="sidebar-head">
-          {leftOpen && <span className="sidebar-title">Avatar</span>}
+          {leftOpen && (
+            <div className="tabs" role="tablist">
+              {[['avatar', 'Avatar'], ['scene', 'Escenario']].map(([id, label]) => (
+                <button key={id} role="tab" aria-selected={leftTab === id}
+                  className={'tab' + (leftTab === id ? ' on' : '')} onClick={() => setLeftTab(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           <button className="toggle-btn" onClick={() => setLeftOpen(v => !v)} title={leftOpen ? 'Colapsar' : 'Expandir'}>
             {leftOpen ? '◀' : '▶'}
           </button>
         </div>
         <div className="sidebar-body">
+         {leftTab === 'scene' ? (<>
+          <Section title="Fondo">
+            <div className="chips">
+              {Object.entries(SCENARIOS).map(([id, sc]) => (
+                <button key={id} className={'chip' + (scenario === id ? ' on' : '')} onClick={() => setScenario(id)}>
+                  {sc.label}
+                </button>
+              ))}
+            </div>
+            {scenario === 'custom' && (
+              <label className="row">
+                <span>Fondo</span>
+                <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} />
+                <output>{bgColor}</output>
+              </label>
+            )}
+            {scenario === 'image' && (
+              <label className="row">
+                <span>Imagen</span>
+                <input type="file" accept="image/*" onChange={onBgImage} />
+              </label>
+            )}
+            {SCENARIOS[scenario]?.type === 'env' && (
+              <div className="fine-title">Requiere conexión la primera vez (HDR de drei)</div>
+            )}
+          </Section>
+         </>) : (<>
           <Section title="Cabeza">
             <div className="chips">
               {Object.entries(SHAPES).map(([id, sh]) => (
@@ -399,19 +450,18 @@ export default function App() {
               ))}
             </div>
           </Section>
+         </>)}
         </div>
       </aside>
 
       {/* ── Canvas central ── */}
-      <div className="stage">
+      <div className="stage" style={stageStyle(scenario, { color: bgColor, image: bgImage })}>
         <Canvas
           camera={{ position: [0, -0.1, 6.6], fov: 34 }}
           dpr={[1, 2]}
           gl={{ antialias: true, preserveDrawingBuffer: true }}
         >
-          <hemisphereLight args={['#ffffff', '#8a7f78', 0.75]} />
-          <directionalLight position={[3, 4, 5]} intensity={1.9} />
-          <directionalLight position={[-4, 1, 3]} intensity={0.55} color="#8fb0ff" />
+          <SceneBackground scenario={scenario} />
           <Face pose={pose} speaking={speaking} shape={shape} rounding={rounding} skin={skin}
             hair={hair} hairColor={hairColor} nose={nose} ears={ears} brows={brows}
             eyes={eyes} eyeColor={eyeColor} mouth={mouth} lipColor={lipColor}

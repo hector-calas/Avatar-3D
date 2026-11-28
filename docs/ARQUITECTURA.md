@@ -1,5 +1,7 @@
 # Guía de arquitectura v2 — avatar 3D paramétrico con backend desde el inicio
 
+> **Estado actual del repositorio:** solo existe el frontend (`src/`, prototipo `Face.jsx`). Backend (`server/`), `contracts/`, `pipeline/`, `public/bundles/`, `data/`, `docker-compose.yml`, `Avatar.jsx`, `FlameFace.jsx` y `useAvatarSocket.js` son **diseño, no código**. Las fases B0–B3 y F0–F5 están todas pendientes. El estado manual (`App.jsx`) ya expone los puntos que consumirían los eventos: `applyEmotion`, `setPose`, `runReaction`, `setSpeaking`.
+
 Complementa a `PROYECTO_FLAME.md` (qué se construye y en qué fases). Define **cómo se organiza**. Cambio respecto a la v1: el backend existe desde el primer día y es el plano de control del sistema; el primer caso de uso es el **control del avatar por IA**.
 
 ## 1. Decisiones
@@ -89,7 +91,7 @@ El panel manual actual emite los mismos eventos, pero localmente. Regla: el últ
 ## 4. Frontend (renderizador)
 
 - Stack: React 18, Vite, three, `@react-three/fiber`, `@react-three/drei`.
-- Estado: el vector de 15 parámetros + suavizado exponencial, parpadeo, respiración y habla, como ahora.
+- Estado: el vector de 15 parámetros + suavizado exponencial, parpadeo, respiración y habla (`useFaceSimulation` en `Face.jsx`), como ahora.
 - Nueva capa `useAvatarSocket()`: conecta, envía `hello`, recibe eventos y los traduce a cambios de estado.
 - Interfaz `<Avatar pose={...} />` común a `Face.jsx` (prototipo) y `FlameFace.jsx` (FLAME). El control por IA funciona con el prototipo desde B1.
 - En desarrollo, Vite hace de *proxy* de `/ws` y `/api` hacia FastAPI.

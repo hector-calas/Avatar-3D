@@ -1,6 +1,8 @@
 # Spec — Cuerpo Paramétrico (MVP)
 
-**Criterio de aceptación:** el avatar muestra cuello + hombros + torso (vista busto), con ropa de color sólido opcional, coherente visualmente con la cabeza paramétrica existente en las 10 formas de cabeza.
+> **Estado: pendiente (no implementado).** No existe `src/Body.jsx`. Hoy `Face.jsx` dibuja un cuello provisional (`cylinderGeometry` de radio `features.neckRadius`, 1.2 de alto, en y = −1.5, color de piel ×0.88) y unos hombros/camisa provisionales (esfera escalada `[1.35, 0.55, 0.65]` en y = −2.35, color fijo `#3a4a70`) sin parámetros. `Body.jsx` los sustituiría. La cámara es fija (`position [0, −0.1, 6.6]`, fov 34, target `[0, −0.45, 0]`) y no hay vista «Busto».
+
+**Criterio de aceptación:** el avatar muestra cuello + hombros + torso (vista busto), con ropa de color sólido opcional, coherente visualmente con la cabeza paramétrica existente en las 10 formas de cabeza (`neckRadius` es 0.2 en todas y `bottom = −b`).
 
 ---
 
