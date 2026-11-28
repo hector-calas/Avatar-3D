@@ -46,7 +46,7 @@ src/
 ├─ emotions.js     15 parámetros (PARAM_DEFS), 10 emociones, mezcla de poses
 ├─ reactions.js    6 reacciones (secuencias de emociones)
 └─ styles.css
-docs/              arquitectura, plan FLAME, tipos de cabeza y specs
+docs/              ROADMAP, arquitectura, plan FLAME, tipos de cabeza y specs
 ```
 
 ## Cómo funciona
@@ -97,6 +97,7 @@ Cada catálogo es una tabla de parámetros: añadir un tipo es añadir una entra
 |---|---|
 | Prototipo de cara paramétrica (este repo) | ✅ implementado |
 | Escenarios de fondo | ✅ implementado (pendiente de revisión visual) |
+| Fondos paramétricos y geométricos | 📝 solo spec ([FONDOS_PARAMETRICOS.md](docs/specs/FONDOS_PARAMETRICOS.md)) |
 | Cuerpo paramétrico | 📝 solo spec |
 | Backend FastAPI + puente WebSocket (B0–B3) | 📝 solo spec / plan |
 | Avatar FLAME ajustado a fotos (F0–F5) | 📝 solo plan |

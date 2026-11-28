@@ -2,7 +2,7 @@
 
 Documento vivo: **única fuente de verdad sobre qué está hecho y qué toca ahora**. Se actualiza al cerrar cada tarea (marcar `[x]`, anotar fecha y commit).
 
-Última revisión: 2026-11-28
+Última revisión: 2026-11-28 (commit `066d8e5` en `origin/main`)
 
 Leyenda: `[x]` hecho · `[ ]` pendiente · 🔶 en curso · ⏸ bloqueado
 
@@ -16,7 +16,7 @@ Avatar 3D paramétrico cuya expresión controla una IA. Principio rector: **el b
 
 | Línea | Qué es | Fases |
 |---|---|---|
-| **A · Frontend / aspecto** | Prototipo paramétrico (cabeza, rasgos, cuerpo, escenario) | A0–A2 |
+| **A · Frontend / aspecto** | Prototipo paramétrico (cabeza, rasgos, cuerpo, escenario) | A0–A3 |
 | **B · Backend / control por IA** | FastAPI, WebSocket, Claude con *tool use*, voz, fábrica | B0–B3 |
 | **F · Avatar FLAME** | Cabeza FLAME ajustada a fotos tras el mismo contrato | F0–F5 |
 
@@ -25,7 +25,8 @@ Avatar 3D paramétrico cuya expresión controla una IA. Principio rector: **el b
 ## Estado actual (resumen)
 
 - ✅ Prototipo de cara paramétrica funcionando (10 formas, 7 peinados, catálogos de rasgos, 10 emociones, 6 reacciones, aleatorio, emociones propias).
-- 📝 Todo lo demás está en spec o plan, sin código.
+- ✅ Escenarios de fondo (A1) implementados y publicados; pestañas **Avatar** y **Escenario** al mismo nivel. Falta la revisión visual en el navegador.
+- 📝 Fondos paramétricos (A3): spec escrita, sin código. Cuerpo, backend y FLAME: spec o plan, sin código.
 - Entorno: Node 26 + npm instalados, `npm install` hecho, el build pasa. **Python no comprobado** (necesario para B0).
 
 ---
@@ -51,6 +52,14 @@ Tamaño: pequeño. Sin dependencias.
 - [ ] Probar en el navegador los 11 escenarios con las 10 formas, pelos oscuros y pieles claras
 - [ ] Alojar los HDR en `/public/hdri/` (hoy dependen del CDN de drei)
 - [ ] Criterio: cambiar de `dark` a `sunset` y volver restaura exactamente el aspecto original, sin parpadeo
+
+### A3 · Fondos paramétricos y geométricos — [spec](specs/FONDOS_PARAMETRICOS.md)
+Tamaño: medio. Sustituye a largo plazo a los fondos de A1 (se migran como tipos del catálogo). Sin dependencias.
+- [ ] **A3a** `src/backgrounds.js` (catálogo + parámetros comunes), `ParametricBackground` 2d, tipos `gradient` y `pattern`, panel generado desde la tabla, presets de fábrica
+- [ ] **A3b** Tipo `flow` (ruido fluido), guardar presets (`localStorage`) y copiar/pegar JSON, aleatorio
+- [ ] **A3c** Tipos 3d `shapes` (formas flotantes) y `tunnel` (túnel de anillos), con paralaje
+- [ ] **A3d** Migrar color, imagen, transparente y HDR al catálogo; ligar fondo a emoción y voz (opcional)
+- [ ] Criterio: 5 tipos que se ven bien con las 10 formas de cabeza, parámetros en tiempo real, sin conexión, ≥ 50 fps
 
 ### A2 · Cuerpo paramétrico — [spec](specs/CUERPO_PARAMETRICO.md)
 Tamaño: pequeño-medio. Sin dependencias.
@@ -114,7 +123,7 @@ Se puede ir en paralelo a B0–B2. **F2 requiere el contrato de manifiesto defin
 ## Orden recomendado
 
 ```
-Ahora   A1 Escenarios ─► A2 Cuerpo ─► B0 Puente WS ─► B1 IA con Claude
+Ahora   A1 Escenarios ─► A3 Fondos paramétricos ─► A2 Cuerpo ─► B0 Puente WS ─► B1 IA con Claude
                                             │
 Después                                     ├─► B2 Voz
                                             └─► F0 → F1 → F2 → F3 → F4 ─► B3 Subida de fotos
@@ -134,6 +143,7 @@ Por qué este orden: A1 y A2 son pequeñas, visibles y cambian el encuadre antes
 | 4 | Proveedor de TTS | por decidir | Antes de B2 |
 | 5 | GPU disponible para la fábrica | local / alquilada | Antes de F0 |
 | 6 | Uso comercial o no (licencia FLAME) | FLAME 2023 vs 2023 Open (CC-BY-4.0) | Antes de publicar un bundle |
+| 7 | Fondos A3: estáticos/animados, 2D/3D, qué hacer con los HDR de drei | propuesta en la spec §10 (interruptor de animación, ambos, mantenerlos como un tipo) | Antes de A3a |
 
 ---
 
@@ -152,3 +162,5 @@ Por qué este orden: A1 y A2 son pequeñas, visibles y cambian el encuadre antes
 |---|---|
 | 2026-11-28 | Documentación sincronizada con el código; creación del roadmap |
 | 2026-11-28 | A1 implementado (`SceneBackground.jsx`): 8 presets + color libre, imagen y transparente |
+| 2026-11-28 | Pestañas Avatar / Escenario al mismo nivel; commit `066d8e5` publicado |
+| 2026-11-28 | Spec de fondos paramétricos y geométricos (A3) |

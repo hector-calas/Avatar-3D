@@ -1,6 +1,6 @@
 # Spec — Escenarios de fondo
 
-> **Estado: implementado (2026-11-28) con una variante.** `src/SceneBackground.jsx` ya existe. Diferencias con lo escrito abajo: (1) los fondos `color`/`gradient` los pinta el **CSS de `.stage`** con el canvas transparente, en vez de `<Backdrop>` + shader (más simple y sin z-fighting); (2) `dark` conserva el degradado radial original; (3) se añadieron tres escenarios libres: **Color libre**, **Imagen** (archivo local, `URL.createObjectURL`) y **Transparente** (damero); (4) si el HDR no carga (sin internet) un `EnvBoundary` deja el fondo vacío en vez de romper la app. Pendiente: verificación visual de los 8 presets y alojar los HDR en `/public/hdri/`.
+> **Estado: implementado (2026-11-28) con una variante.** `src/SceneBackground.jsx` ya existe. Diferencias con lo escrito abajo: (1) los fondos `color`/`gradient` los pinta el **CSS de `.stage`** con el canvas transparente, en vez de `<Backdrop>` + shader (más simple y sin z-fighting); (2) `dark` conserva el degradado radial original; (3) se añadieron tres escenarios libres: **Color libre**, **Imagen** (archivo local, `URL.createObjectURL`) y **Transparente** (damero); (4) si el HDR no carga (sin internet) un `EnvBoundary` deja el fondo vacío en vez de romper la app. La interfaz es una pestaña «Escenario» en la barra izquierda, al mismo nivel que «Avatar». **Línea evolutiva:** [FONDOS_PARAMETRICOS.md](FONDOS_PARAMETRICOS.md) (fondos generados por código con parámetros; absorberá a estos). Pendiente: verificación visual de los 8 presets y alojar los HDR en `/public/hdri/`.
 
 **Criterio de aceptación:** el usuario selecciona un escenario desde el sidebar y el fondo + iluminación del canvas cambian en tiempo real sin recargar la página.
 
@@ -98,7 +98,7 @@ src/SceneBackground.jsx    ← componente + tabla de presets
 
 ## 7. UI
 
-Sección **Escenario** en la barra izquierda, encima de "Cabeza", chips con los 8 presets. Sin sliders adicionales en MVP.
+Pestaña **Escenario** en la barra izquierda, al mismo nivel que la pestaña **Avatar** (no es una sección dentro de ella), chips con los 8 presets. Sin sliders adicionales en MVP.
 
 ---
 
