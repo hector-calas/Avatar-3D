@@ -100,7 +100,7 @@ Cada catálogo es una tabla de parámetros: añadir un tipo es añadir una entra
 |---|---|
 | Prototipo de cara paramétrica (este repo) | ✅ implementado |
 | Escenarios de fondo | ✅ implementado (pendiente de revisión visual) |
-| Fondos paramétricos y geométricos | 🔶 A3.1 hecho (infraestructura 2d y tipo de prueba); resto en spec ([FONDOS_PARAMETRICOS.md](docs/specs/FONDOS_PARAMETRICOS.md)) |
+| Fondos paramétricos y geométricos | 🔶 A3.1 y A3.2 hechos (infraestructura 2d y tipo `gradient`); resto en spec ([FONDOS_PARAMETRICOS.md](docs/specs/FONDOS_PARAMETRICOS.md)) |
 | Cuerpo paramétrico | 📝 solo spec |
 | Backend FastAPI + puente WebSocket (B0–B3) | 📝 solo spec / plan |
 | Avatar FLAME ajustado a fotos (F0–F5) | 📝 solo plan |

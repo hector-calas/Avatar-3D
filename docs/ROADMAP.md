@@ -59,7 +59,7 @@ Se avanza **de lo más simple a lo más complejo**, un paso cada vez; no se empi
 
 #### A3 · Fondos 2d simples (shader a pantalla completa)
 - [x] **A3.1** Infraestructura: `src/backgrounds.js` (catálogo + parámetros comunes), `ParametricBackground.jsx` 2d, `BackgroundPanel.jsx` (panel generado desde la tabla), estado `background` en `App.jsx`, escenario «Paramétrico» en la pestaña Escenario, tipo `test`. *Criterio:* un fondo de prueba responde a color y escala en tiempo real. *Verificado:* el shader compila y se dibuja detrás de la cara (captura en Chrome sin interfaz). Pendiente de probar a mano los deslizadores.
-- [ ] **A3.2** Tipo `gradient` (lineal, radial, cónico; 2–3 colores). *Criterio:* reproduce el aspecto del preset «Oscuro».
+- [x] **A3.2** Tipo `gradient` (lineal, radial, cónico; 2–3 colores, ángulo, escala, suavidad; en lineal y cónico `animate` rota el ángulo, en radial desplaza el centro). Sustituye al tipo de prueba. *Criterio:* reproduce el aspecto del preset «Oscuro». *Verificado:* capturas lado a lado casi idénticas; lineal 3 colores y cónico comprobados en Chrome sin interfaz.
 - [ ] **A3.3** Tipo `pattern` (rejilla, puntos, rayas, ondas, hexágonos, tablero). *Criterio:* al redimensionar no se deforma.
 - [ ] **A3.4** Tipo `flow` (ruido fluido). *Criterio:* animado a ≥ 50 fps; `animate = false` lo deja quieto.
 - [ ] **A3.5** Presets de fábrica, guardar los propios (`localStorage`), copiar/pegar JSON. *Criterio:* guardar, recargar y volver a cargar da el mismo fondo.
@@ -189,3 +189,4 @@ Por qué este orden: A1 y A2 son pequeñas, visibles y cambian el encuadre antes
 | 2026-11-28 | Spec de fondos paramétricos y geométricos (A3) |
 | 2026-11-28 | Alcance ampliado: escenas procedurales en 3 niveles de detalle; roadmap A3–A6 paso a paso |
 | 2026-11-28 | A3.1 hecho: infraestructura de fondos 2d paramétricos (tipo de prueba) |
+| 2026-11-28 | A3.2 hecho: tipo `gradient` (lineal, radial, cónico) |
