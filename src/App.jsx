@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
+import { useThree } from '@react-three/fiber'
 import Face from './Face.jsx'
 import { SHAPES, SKIN_DEFAULT, getShapeW } from './headShapes.js'
 import { HAIRS, HAIR_DEFAULT } from './hair.js'
@@ -25,6 +26,8 @@ const BASE = {
   brows: 'natural',
   mouth: 'normal', lipColor: '#c46269',
   nose: 'normal', ears: 'normal',
+  shoulderW: 0.75, torsoLen: 0.85, bodyType: 0.40, neckLen: 0.22,
+  clothingType: 'shirt', clothingColor: '#2a4a7f',
 }
 
 // ── Utilidades de aleatoriedad ───────────────────────────────────────────────
@@ -82,6 +85,26 @@ const HAIR_COLORS = ['#1a1008','#2b1d17','#5c3a1e','#7a4a1e','#c49a6c','#f0d080'
 const EYE_COLORS  = ['#607d54','#3a7abf','#8b4513','#00b4d8','#7b5ea7','#c06040','#1e8080','#20a060','#b06030']
 const LIP_COLORS  = ['#c46269','#d4607a','#a04050','#8899aa','#7a2d2d','#c0906a','#e08080','#905060']
 
+const VIEWS = {
+  face: { pos: [0, -0.1, 6.6], fov: 34, target: [0, -0.45, 0] },
+  bust: { pos: [0, -0.5, 8.5], fov: 36, target: [0, -1.1,  0] },
+}
+
+function CameraController({ viewMode, orbitRef }) {
+  const { camera } = useThree()
+  useEffect(() => {
+    const v = VIEWS[viewMode] ?? VIEWS.face
+    camera.position.set(...v.pos)
+    camera.fov = v.fov
+    camera.updateProjectionMatrix()
+    if (orbitRef.current) {
+      orbitRef.current.target.set(...v.target)
+      orbitRef.current.update()
+    }
+  }, [viewMode, camera, orbitRef])
+  return null
+}
+
 function Section({ title, children, defaultOpen = true }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
@@ -118,6 +141,14 @@ export default function App() {
   const [lipColor, setLipColor] = useState('#c46269')
   const [eyeColor, setEyeColor] = useState('#607d54')
   const [wAdj, setWAdj] = useState(() => getShapeW('sphere'))
+  const [shoulderW, setShoulderW]       = useState(0.75)
+  const [torsoLen, setTorsoLen]         = useState(0.85)
+  const [bodyType, setBodyType]         = useState(0.40)
+  const [neckLen, setNeckLen]           = useState(0.22)
+  const [clothingType, setClothingType] = useState('shirt')
+  const [clothingColor, setClothingColor] = useState('#2a4a7f')
+  const [viewMode, setViewMode]         = useState('bust')
+  const orbitRef = useRef()
   const [leftTab, setLeftTab] = useState('avatar')
   const [scenario, setScenario] = useState('dark')
   const [bgColor, setBgColor] = useState('#3a5a8c')
@@ -228,6 +259,12 @@ export default function App() {
     setNose(BASE.nose)
     setEars(BASE.ears)
     setScenario('dark')
+    setShoulderW(BASE.shoulderW)
+    setTorsoLen(BASE.torsoLen)
+    setBodyType(BASE.bodyType)
+    setNeckLen(BASE.neckLen)
+    setClothingType(BASE.clothingType)
+    setClothingColor(BASE.clothingColor)
     setEmotionId('neutral')
     setPose(NEUTRAL)
     setIntensity(1)
@@ -468,6 +505,37 @@ export default function App() {
               ))}
             </div>
           </Section>
+
+          <Section title="Cuerpo" defaultOpen={false}>
+            <div className="chips">
+              {[['none','Sin ropa'],['shirt','Camiseta']].map(([id, label]) => (
+                <button key={id} className={'chip' + (clothingType === id ? ' on' : '')}
+                  onClick={() => setClothingType(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <label className={'row' + (clothingType === 'none' ? ' off' : '')}>
+              <span>Color ropa</span>
+              <input type="color" value={clothingColor} disabled={clothingType === 'none'}
+                onChange={(e) => setClothingColor(e.target.value)} />
+              <output>{clothingColor}</output>
+            </label>
+            <div className="fine-title">Proporciones</div>
+            {[
+              ['Hombros',  shoulderW,  setShoulderW,  0.45, 1.10, 0.01],
+              ['Volumen',  bodyType,   setBodyType,   0.00, 1.00, 0.01],
+              ['Torso',    torsoLen,   setTorsoLen,   0.50, 1.30, 0.01],
+              ['Cuello',   neckLen,    setNeckLen,    0.10, 0.35, 0.01],
+            ].map(([label, val, set, min, max, step]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={min} max={max} step={step} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val.toFixed(2)}</output>
+              </label>
+            ))}
+          </Section>
          </>)}
         </div>
       </aside>
@@ -480,13 +548,17 @@ export default function App() {
           gl={{ antialias: true, preserveDrawingBuffer: true }}
         >
           <SceneBackground scenario={scenario} background={background} />
+          <CameraController viewMode={viewMode} orbitRef={orbitRef} />
           <Face pose={pose} speaking={speaking} shape={shape} rounding={rounding} skin={skin}
             hair={hair} hairColor={hairColor} nose={nose} ears={ears} brows={brows}
             eyes={eyes} eyeColor={eyeColor} mouth={mouth} lipColor={lipColor}
-            widthProfile={wAdj} />
-          <OrbitControls enablePan={false} target={[0, -0.45, 0]}
-            minDistance={3.6} maxDistance={10}
-            minPolarAngle={Math.PI * 0.3} maxPolarAngle={Math.PI * 0.7} />
+            widthProfile={wAdj}
+            shoulderW={shoulderW} torsoLen={torsoLen} bodyType={bodyType}
+            neckLen={neckLen} clothingType={clothingType} clothingColor={clothingColor} />
+          <OrbitControls ref={orbitRef} enablePan={false}
+            target={VIEWS[viewMode].target}
+            minDistance={3.6} maxDistance={14}
+            minPolarAngle={Math.PI * 0.25} maxPolarAngle={Math.PI * 0.75} />
         </Canvas>
         <div className="badge">
           {emotionId ? library[emotionId]?.label : 'Pose manual'}
@@ -494,6 +566,10 @@ export default function App() {
         </div>
         <div className="stage-btns">
           <button className="base-btn" onClick={resetToBase} title="Restaurar avatar por defecto">↺ Base</button>
+          <button className="base-btn" onClick={() => setViewMode(v => v === 'bust' ? 'face' : 'bust')}
+            title="Cambiar vista">
+            {viewMode === 'bust' ? '◉ Busto' : '◎ Cara'}
+          </button>
           <div className="random-group">
             <button className="random-btn" onClick={() => randomizeAvatar(1)} title="Distribución normal, sin elementos faltantes">Típico</button>
             <button className="random-btn" onClick={() => randomizeAvatar(2)} title="Distribución normal, pueden faltar elementos">Variado</button>

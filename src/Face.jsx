@@ -5,6 +5,7 @@ import { NEUTRAL } from './emotions.js'
 import { makeHead, SKIN_DEFAULT } from './headShapes.js'
 import { makeHair, HAIR_DEFAULT } from './hair.js'
 import { NOSES, EARS, BROWS, EYES, MOUTHS } from './parts.js'
+import Body from './Body.jsx'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // La cabeza se genera por código (headShapes.js) según la forma elegida. Todo lo
@@ -520,6 +521,12 @@ export default function Face({
   eyeColor = '#607d54',
   mouth = 'normal',
   lipColor = '#' + LIP_COLOR.getHexString(),
+  shoulderW = 0.75,
+  torsoLen = 0.85,
+  bodyType = 0.40,
+  neckLen = 0.22,
+  clothingType = 'shirt',
+  clothingColor = '#2a4a7f',
 }) {
   const poseRef = useRef(pose)
   const speakingRef = useRef(speaking)
@@ -555,15 +562,17 @@ export default function Face({
   return (
     <Style.Provider value={style}>
       <group ref={root} position={[0, 0, 0]}>
-        {/* cuello y hombros */}
-        <mesh position={[0, -1.5, -0.18]}>
-          <cylinderGeometry args={[features.neckRadius, features.neckRadius * 1.15, 1.2, 24]} />
-          <meshStandardMaterial color={skinColor.clone().multiplyScalar(0.88)} roughness={0.8} />
-        </mesh>
-        <mesh position={[0, -2.35, -0.2]} scale={[1.35, 0.55, 0.65]}>
-          <sphereGeometry args={[1, 32, 24]} />
-          <meshStandardMaterial color={COLORS.shirt} roughness={0.9} />
-        </mesh>
+        <Body
+          bottom={head.bottom}
+          neckRadius={features.neckRadius}
+          skin={skin}
+          shoulderW={shoulderW}
+          torsoLen={torsoLen}
+          bodyType={bodyType}
+          neckLen={neckLen}
+          clothingType={clothingType}
+          clothingColor={clothingColor}
+        />
 
         <group position={[0, -0.85, -0.15]} ref={pivot}>
           <group position={[0, 0.85, 0.15]}>
