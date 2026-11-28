@@ -27,8 +27,7 @@ const BASE = {
   mouth: 'normal', lipColor: '#c46269',
   nose: 'normal', ears: 'normal',
   shoulderW: 0.75, torsoLen: 0.85, bodyType: 0.40, neckLen: 0.22,
-  hipW: 0.65, armLen: 1.0, legLen: 1.0,
-  clothingType: 'shirt', clothingColor: '#2a4a7f', pantsColor: '#2a3a2f',
+  hipW: 0.65,
 }
 
 // ── Utilidades de aleatoriedad ───────────────────────────────────────────────
@@ -150,8 +149,6 @@ export default function App() {
   const [bodyType, setBodyType]           = useState(0.40)
   const [neckLen, setNeckLen]             = useState(0.22)
   const [hipW, setHipW]                   = useState(0.65)
-  const [armLen, setArmLen]               = useState(1.0)
-  const [legLen, setLegLen]               = useState(1.0)
   const [upperArmLen,   setUpperArmLen]   = useState(0.90)
   const [forearmLen,    setForearmLen]    = useState(0.80)
   const [thighLen,      setThighLen]      = useState(1.50)
@@ -169,9 +166,6 @@ export default function App() {
   const [bustSize,   setBustSize]   = useState(0.0)
   const [glutSize,   setGlutSize]   = useState(0.0)
   const [bellySize,  setBellySize]  = useState(0.0)
-  const [clothingType, setClothingType]   = useState('shirt')
-  const [clothingColor, setClothingColor] = useState('#2a4a7f')
-  const [pantsColor, setPantsColor]       = useState('#2a3a2f')
   const [viewMode, setViewMode]           = useState('full')
   const orbitRef = useRef()
   const [leftTab, setLeftTab] = useState('rostro')
@@ -289,11 +283,6 @@ export default function App() {
     setBodyType(BASE.bodyType)
     setNeckLen(BASE.neckLen)
     setHipW(BASE.hipW)
-    setArmLen(BASE.armLen)
-    setLegLen(BASE.legLen)
-    setClothingType(BASE.clothingType)
-    setClothingColor(BASE.clothingColor)
-    setPantsColor(BASE.pantsColor)
     setEmotionId('neutral')
     setPose(NEUTRAL)
     setIntensity(1)
@@ -371,7 +360,7 @@ export default function App() {
         <div className="sidebar-head">
           {leftOpen && (
             <div className="tabs" role="tablist">
-              {[['rostro', 'Rostro'], ['cuerpo', 'Cuerpo'], ['body1', 'Cpo.1'], ['body2', 'Cpo.2'], ['scene', 'Escena']].map(([id, label]) => (
+              {[['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['scene', 'Escena']].map(([id, label]) => (
                 <button key={id} role="tab" aria-selected={leftTab === id}
                   className={'tab' + (leftTab === id ? ' on' : '')} onClick={() => setLeftTab(id)}>
                   {label}
@@ -513,129 +502,6 @@ export default function App() {
               </label>
             ))}
           </Section>
-         </>) : leftTab === 'body1' ? (<>
-          <Section title="Torso">
-            {[
-              ['Hombros', shoulderW, setShoulderW, 0.45, 1.10, 0.01],
-              ['Caderas', hipW,      setHipW,      0.40, 0.90, 0.01],
-              ['Volumen', bodyType,  setBodyType,  0.00, 1.00, 0.01],
-              ['Largo',   torsoLen,  setTorsoLen,  0.50, 1.30, 0.01],
-              ['Cuello',  neckLen,   setNeckLen,   0.10, 0.35, 0.01],
-            ].map(([label, val, set, min, max, step]) => (
-              <label key={label} className="row">
-                <span>{label}</span>
-                <input type="range" min={min} max={max} step={step} value={val}
-                  onChange={(e) => set(+e.target.value)} />
-                <output>{val.toFixed(2)}</output>
-              </label>
-            ))}
-          </Section>
-          <Section title="Brazos">
-            <div className="fine-title">Brazo superior</div>
-            {[
-              ['Largo',  upperArmLen,   setUpperArmLen,   0.40, 1.40, 0.01],
-              ['Grosor', upperArmThick, setUpperArmThick, 0.40, 2.00, 0.01],
-            ].map(([label, val, set, min, max, step]) => (
-              <label key={label} className="row">
-                <span>{label}</span>
-                <input type="range" min={min} max={max} step={step} value={val}
-                  onChange={(e) => set(+e.target.value)} />
-                <output>{val.toFixed(2)}</output>
-              </label>
-            ))}
-            <div className="fine-title">Antebrazo</div>
-            {[
-              ['Largo',  forearmLen,   setForearmLen,   0.30, 1.20, 0.01],
-              ['Grosor', forearmThick, setForearmThick, 0.40, 2.00, 0.01],
-            ].map(([label, val, set, min, max, step]) => (
-              <label key={label} className="row">
-                <span>{label}</span>
-                <input type="range" min={min} max={max} step={step} value={val}
-                  onChange={(e) => set(+e.target.value)} />
-                <output>{val.toFixed(2)}</output>
-              </label>
-            ))}
-          </Section>
-          <Section title="Piernas">
-            <div className="fine-title">Muslo</div>
-            {[
-              ['Largo',  thighLen,   setThighLen,   0.80, 2.50, 0.01],
-              ['Grosor', thighThick, setThighThick, 0.40, 2.00, 0.01],
-            ].map(([label, val, set, min, max, step]) => (
-              <label key={label} className="row">
-                <span>{label}</span>
-                <input type="range" min={min} max={max} step={step} value={val}
-                  onChange={(e) => set(+e.target.value)} />
-                <output>{val.toFixed(2)}</output>
-              </label>
-            ))}
-            <div className="fine-title">Tibia</div>
-            {[
-              ['Largo',  shinLen,   setShinLen,   0.60, 2.00, 0.01],
-              ['Grosor', shinThick, setShinThick, 0.40, 2.00, 0.01],
-            ].map(([label, val, set, min, max, step]) => (
-              <label key={label} className="row">
-                <span>{label}</span>
-                <input type="range" min={min} max={max} step={step} value={val}
-                  onChange={(e) => set(+e.target.value)} />
-                <output>{val.toFixed(2)}</output>
-              </label>
-            ))}
-          </Section>
-         </>) : leftTab === 'cuerpo' ? (<>
-          <Section title="Ropa">
-            <div className="chips">
-              {[['none','Sin ropa'],['shirt','Camiseta'],['pants','Pantalón'],['full','Conjunto']].map(([id, label]) => (
-                <button key={id} className={'chip' + (clothingType === id ? ' on' : '')}
-                  onClick={() => setClothingType(id)}>
-                  {label}
-                </button>
-              ))}
-            </div>
-            <label className={'row' + (clothingType === 'none' || clothingType === 'pants' ? ' off' : '')}>
-              <span>Camiseta</span>
-              <input type="color" value={clothingColor}
-                disabled={clothingType === 'none' || clothingType === 'pants'}
-                onChange={(e) => setClothingColor(e.target.value)} />
-              <output>{clothingColor}</output>
-            </label>
-            <label className={'row' + (clothingType === 'none' || clothingType === 'shirt' ? ' off' : '')}>
-              <span>Pantalón</span>
-              <input type="color" value={pantsColor}
-                disabled={clothingType === 'none' || clothingType === 'shirt'}
-                onChange={(e) => setPantsColor(e.target.value)} />
-              <output>{pantsColor}</output>
-            </label>
-          </Section>
-          <Section title="Torso">
-            {[
-              ['Hombros', shoulderW, setShoulderW, 0.45, 1.10, 0.01],
-              ['Caderas', hipW,      setHipW,      0.40, 0.90, 0.01],
-              ['Volumen', bodyType,  setBodyType,  0.00, 1.00, 0.01],
-              ['Torso',   torsoLen,  setTorsoLen,  0.50, 1.30, 0.01],
-              ['Cuello',  neckLen,   setNeckLen,   0.10, 0.35, 0.01],
-            ].map(([label, val, set, min, max, step]) => (
-              <label key={label} className="row">
-                <span>{label}</span>
-                <input type="range" min={min} max={max} step={step} value={val}
-                  onChange={(e) => set(+e.target.value)} />
-                <output>{val.toFixed(2)}</output>
-              </label>
-            ))}
-          </Section>
-          <Section title="Extremidades">
-            {[
-              ['Brazos', armLen, setArmLen, 0.5, 1.6, 0.01],
-              ['Piernas', legLen, setLegLen, 0.5, 1.6, 0.01],
-            ].map(([label, val, set, min, max, step]) => (
-              <label key={label} className="row">
-                <span>{label}</span>
-                <input type="range" min={min} max={max} step={step} value={val}
-                  onChange={(e) => set(+e.target.value)} />
-                <output>{val.toFixed(2)}</output>
-              </label>
-            ))}
-          </Section>
          </>) : (<>
           <Section title="Cabeza">
             <div className="chips">
@@ -764,8 +630,6 @@ export default function App() {
             widthProfile={wAdj}
             shoulderW={shoulderW} torsoLen={torsoLen} bodyType={bodyType}
             neckLen={neckLen} hipW={hipW} armLen={armLen} legLen={legLen}
-            clothingType={clothingType} clothingColor={clothingColor} pantsColor={pantsColor}
-            bodyVariant={leftTab === 'body2' ? 'v2' : leftTab === 'body1' ? 'v1' : 'v0'}
             upperArmLen={upperArmLen} forearmLen={forearmLen}
             thighLen={thighLen} shinLen={shinLen}
             upperArmThick={upperArmThick} forearmThick={forearmThick}

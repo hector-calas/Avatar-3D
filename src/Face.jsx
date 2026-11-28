@@ -5,8 +5,6 @@ import { NEUTRAL } from './emotions.js'
 import { makeHead, SKIN_DEFAULT } from './headShapes.js'
 import { makeHair, HAIR_DEFAULT } from './hair.js'
 import { NOSES, EARS, BROWS, EYES, MOUTHS } from './parts.js'
-import Body from './Body.jsx'
-import Body1 from './Body1.jsx'
 import Body2 from './Body2.jsx'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -528,13 +526,6 @@ export default function Face({
   bodyType = 0.40,
   neckLen = 0.22,
   hipW = 0.65,
-  armLen = 1.0,
-  legLen = 1.0,
-  clothingType = 'shirt',
-  clothingColor = '#2a4a7f',
-  pantsColor = '#2a3a2f',
-  bodyVariant = 'v0',
-  // Body2: profundidades de torso + rasgos de volumen
   shoulderD  = 0.38,
   chestD     = 0.42,
   waistW     = 0.44,
@@ -586,69 +577,32 @@ export default function Face({
   return (
     <Style.Provider value={style}>
       <group ref={root} position={[0, 0, 0]}>
-        {bodyVariant === 'v2' ? (
-          <Body2
-            bottom={head.bottom}
-            neckRadius={features.neckRadius}
-            skin={skin}
-            shoulderW={shoulderW}
-            shoulderD={shoulderD}
-            chestD={chestD}
-            waistW={waistW}
-            waistD={waistD}
-            hipW={hipW}
-            hipD={hipD}
-            torsoLen={torsoLen}
-            neckLen={neckLen}
-            bodyType={bodyType}
-            bustSize={bustSize}
-            glutSize={glutSize}
-            bellySize={bellySize}
-            upperArmLen={upperArmLen}
-            forearmLen={forearmLen}
-            thighLen={thighLen}
-            shinLen={shinLen}
-            upperArmThick={upperArmThick}
-            forearmThick={forearmThick}
-            thighThick={thighThick}
-            shinThick={shinThick}
-          />
-        ) : bodyVariant === 'v1' ? (
-          <Body1
-            bottom={head.bottom}
-            neckRadius={features.neckRadius}
-            skin={skin}
-            shoulderW={shoulderW}
-            torsoLen={torsoLen}
-            bodyType={bodyType}
-            neckLen={neckLen}
-            hipW={hipW}
-            upperArmLen={upperArmLen}
-            forearmLen={forearmLen}
-            thighLen={thighLen}
-            shinLen={shinLen}
-            upperArmThick={upperArmThick}
-            forearmThick={forearmThick}
-            thighThick={thighThick}
-            shinThick={shinThick}
-          />
-        ) : (
-          <Body
-            bottom={head.bottom}
-            neckRadius={features.neckRadius}
-            skin={skin}
-            shoulderW={shoulderW}
-            torsoLen={torsoLen}
-            bodyType={bodyType}
-            neckLen={neckLen}
-            hipW={hipW}
-            armLen={armLen}
-            legLen={legLen}
-            clothingType={clothingType}
-            clothingColor={clothingColor}
-            pantsColor={pantsColor}
-          />
-        )}
+        <Body2
+          bottom={head.bottom}
+          neckRadius={features.neckRadius}
+          skin={skin}
+          shoulderW={shoulderW}
+          shoulderD={shoulderD}
+          chestD={chestD}
+          waistW={waistW}
+          waistD={waistD}
+          hipW={hipW}
+          hipD={hipD}
+          torsoLen={torsoLen}
+          neckLen={neckLen}
+          bodyType={bodyType}
+          bustSize={bustSize}
+          glutSize={glutSize}
+          bellySize={bellySize}
+          upperArmLen={upperArmLen}
+          forearmLen={forearmLen}
+          thighLen={thighLen}
+          shinLen={shinLen}
+          upperArmThick={upperArmThick}
+          forearmThick={forearmThick}
+          thighThick={thighThick}
+          shinThick={shinThick}
+        />
 
         <group position={[0, -0.85, -0.15]} ref={pivot}>
           <group position={[0, 0.85, 0.15]}>
