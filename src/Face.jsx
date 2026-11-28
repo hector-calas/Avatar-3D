@@ -1,0 +1,596 @@
+import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import * as THREE from 'three'
+import { NEUTRAL } from './emotions.js'
+import { makeHead, SKIN_DEFAULT } from './headShapes.js'
+import { makeHair, HAIR_DEFAULT } from './hair.js'
+import { NOSES, EARS, BROWS, EYES, MOUTHS } from './parts.js'
+
+// ─────────────────────────────────────────────────────────────────────────────
+// La cabeza se genera por código (headShapes.js) según la forma elegida. Todo lo
+// que se mueve (ojos, cejas, boca, rubor) se coloca sobre su superficie frontal,
+// que tiene fórmula cerrada: cambiar de forma recoloca los rasgos sin más.
+// ─────────────────────────────────────────────────────────────────────────────
+const { lerp, clamp } = THREE.MathUtils
+const rgb = (c) => new THREE.Color().setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace)
+
+const COLORS = { lips: rgb([196, 98, 105]), brow: rgb([60, 42, 34]), shirt: rgb([58, 74, 112]) }
+const Style = createContext({ skinHex: SKIN_DEFAULT })
+
+// ── Superficie de la cara (la fija Face cada vez que cambia la forma) ───────
+let surf = () => 0
+export const surfaceZ = (x, y) => surf(x, y)
+
+const _n = new THREE.Vector3()
+const _z = new THREE.Vector3(0, 0, 1)
+const H_EPS = 0.03
+
+/** Coloca un objeto sobre la superficie, orientado según su normal. */
+function placeOnSurface(obj, x, y, offset = 0) {
+  const z = surfaceZ(x, y)
+  const dzdx = (surfaceZ(x + H_EPS, y) - surfaceZ(x - H_EPS, y)) / (2 * H_EPS)
+  const dzdy = (surfaceZ(x, y + H_EPS) - surfaceZ(x, y - H_EPS)) / (2 * H_EPS)
+  _n.set(-dzdx, -dzdy, 1).normalize()
+  obj.position.set(x + _n.x * offset, y + _n.y * offset, z + _n.z * offset)
+  obj.quaternion.setFromUnitVectors(_z, _n)
+}
+
+// ── Simulación: suaviza la pose objetivo y añade parpadeo, habla e idle ─────
+function useFaceSimulation(poseRef, speakingRef) {
+  const cur = useRef({ ...NEUTRAL, talk: 0, eyeOpenFinal: NEUTRAL.eyeOpen })
+  const blink = useRef({ next: 1.5, t: -1 })
+
+  useFrame((state, dtRaw) => {
+    const dt = Math.min(dtRaw, 0.05)
+    const time = state.clock.elapsedTime
+    const target = poseRef.current
+    const c = cur.current
+    const k = 1 - Math.exp(-dt * 9)
+
+    for (const key of Object.keys(NEUTRAL)) c[key] += (target[key] - c[key]) * k
+
+    const talkTarget = speakingRef.current
+      ? 0.1 + 0.5 * Math.abs(Math.sin(time * 10.3)) * Math.abs(Math.sin(time * 3.7 + 1))
+      : 0
+    c.talk += (talkTarget - c.talk) * (1 - Math.exp(-dt * 18))
+
+    const b = blink.current
+    if (b.t < 0 && time > b.next) b.t = 0
+    let blinkK = 0
+    if (b.t >= 0) {
+      b.t += dt / 0.17
+      blinkK = Math.sin(Math.PI * Math.min(b.t, 1))
+      if (b.t >= 1) {
+        b.t = -1
+        b.next = time + 1.8 + Math.random() * 4
+      }
+    }
+    c.eyeOpenFinal = c.eyeOpen * (1 - 0.2 * c.squint) * (1 - blinkK)
+  }, -10)
+
+  return cur
+}
+
+// ── Piezas ──────────────────────────────────────────────────────────────────
+const IRIS_BOOST = (c) => {
+  const col = rgb(c)
+  const hsl = {}
+  col.getHSL(hsl)
+  return col.setHSL(hsl.h, Math.min(1, hsl.s * 1.25 + 0.05), clamp(hsl.l * 1.05, 0.25, 0.6))
+}
+
+function Eye({ data, cur, kind, color }) {
+  const ball = useRef()
+  const upper = useRef()
+  const lower = useRef()
+  const pupil = useRef()
+  const anchor = useRef()
+  const { skinHex } = useContext(Style)
+
+  const st = EYES[kind] || EYES.normal
+  const side = Math.sign(data.x) || 1
+  const R = 0.43 * data.width * st.size
+  const irisR = data.irisRadius * st.iris
+  const irisTheta = Math.asin(Math.min(0.95, irisR / R))
+  const irisColor = useMemo(() => {
+    const c = new THREE.Color(color)
+    return IRIS_BOOST([c.r * 255, c.g * 255, c.b * 255])
+  }, [color])
+  const lidGeo = useMemo(
+    () => new THREE.SphereGeometry(R * 1.09, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+    [R],
+  )
+
+  useEffect(() => {
+    anchor.current.position.set(data.x, data.y, surfaceZ(data.x, data.y) - 0.5 * R)
+  }, [data, R])
+
+  useFrame(() => {
+    const p = cur.current
+    ball.current.rotation.set(-p.gazeY * 0.4, p.gazeX * 0.5, 0)
+    upper.current.rotation.x = lerp(1.5, -1.0, clamp(p.eyeOpenFinal, 0, 1))
+    lower.current.rotation.x = Math.PI - lerp(-1.3, -0.15, p.squint)
+    pupil.current.scale.set(p.pupil * st.pupil[0], p.pupil * st.pupil[1], 1)
+  })
+
+  return (
+    <group ref={anchor}>
+     <group rotation={[0, 0, side * st.tilt]} scale={[1, st.sy, 1]}>
+      <group ref={ball}>
+        <mesh>
+          <sphereGeometry args={[R, 40, 28]} />
+          <meshStandardMaterial color={st.sclera || '#f4efe9'} roughness={0.35} />
+        </mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]} visible={!st.bead}>
+          <sphereGeometry args={[R * 1.002, 40, 16, 0, Math.PI * 2, 0, irisTheta]} />
+          <meshStandardMaterial color={irisColor} roughness={0.3} />
+        </mesh>
+        <group ref={pupil} visible={!st.bead}>
+          <mesh position={[0, 0, R * 1.012]}>
+            <circleGeometry args={[irisR * 0.5, 32]} />
+            <meshBasicMaterial color="#0b0b10" />
+          </mesh>
+        </group>
+        <mesh position={[R * 0.31, R * 0.34, R * 0.87]}>
+          <sphereGeometry args={[R * 0.08, 12, 12]} />
+          <meshBasicMaterial color="#ffffff" />
+        </mesh>
+      </group>
+      <group ref={upper}>
+        <mesh geometry={lidGeo}>
+          <meshStandardMaterial color={skinHex} roughness={0.7} side={THREE.DoubleSide} />
+        </mesh>
+        {/* línea de pestañas: borde oscuro del párpado superior */}
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[R * 1.09, R * 0.055, 8, 40, Math.PI]} />
+          <meshStandardMaterial color="#1b1416" roughness={0.8} />
+        </mesh>
+      </group>
+      <mesh ref={lower} geometry={lidGeo} scale={1.002}>
+        <meshStandardMaterial color={skinHex} roughness={0.7} side={THREE.DoubleSide} />
+      </mesh>
+     </group>
+    </group>
+  )
+}
+
+const BROW_COLOR = COLORS.brow.clone().multiplyScalar(0.55)
+
+function makeBrowGeometry(data, st) {
+  const e = st.join ? Math.max(0, Math.abs(data.x) - (data.length * st.len) / 2 + 0.01) : 0 // prolongación hasta el centro
+  const L = data.length * st.len + e
+  const T = clamp(data.thickness * st.T, 0.02, 0.11)
+  const arch = clamp(data.archY * 0.9 * st.arch, 0, 0.11)
+  const n = 16
+  const rnd = (k) => {
+    const v = Math.sin(k * 12.9898) * 43758.5453
+    return v - Math.floor(v) - 0.5
+  }
+  const up = []
+  const lo = []
+  for (let i = 0; i <= n; i++) {
+    const t = i / n // 0 = extremo interno, 1 = externo
+    const x = (t - 0.5) * L - e / 2
+    const yc = st.angular
+      ? arch * (t < st.peak ? t / st.peak : (1 - t) / (1 - st.peak))
+      : arch * Math.sin(Math.PI * Math.min(1, (t * 0.5) / st.peak))
+    const taper = t > 0.75 ? 1 - ((t - 0.75) / 0.25) * st.taper : 1
+    const th = (T * (0.6 + 0.4 * (1 - t)) * taper) / 2
+    const j = st.jitter ?? 0
+    up.push([x, yc + th + rnd(i * 2) * j])
+    lo.push([x, yc - th + rnd(i * 2 + 1) * j])
+  }
+  const shape = new THREE.Shape()
+  shape.moveTo(up[0][0], up[0][1])
+  up.forEach(([x, y]) => shape.lineTo(x, y))
+  lo.reverse().forEach(([x, y]) => shape.lineTo(x, y))
+  shape.closePath()
+  const g = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.012,
+    bevelEnabled: true,
+    bevelThickness: 0.01,
+    bevelSize: 0.008,
+    bevelSegments: 2,
+    curveSegments: 4,
+  })
+  g.translate(0, 0, -0.006)
+  return g
+}
+
+function Brow({ data, cur, kind }) {
+  const anchor = useRef()
+  const tilt = useRef()
+  const side = Math.sign(data.x) || 1
+  const st = BROWS[kind]
+  const geo = useMemo(() => (st && st.T ? makeBrowGeometry(data, st) : null), [data, st])
+  useEffect(() => () => geo && geo.dispose(), [geo])
+
+  useFrame(() => {
+    if (!anchor.current) return
+    const p = cur.current
+    placeOnSurface(anchor.current, data.x, data.y + p.browHeight * 0.1, 0.02)
+    tilt.current.rotation.z = -side * (data.tilt + p.browTilt * 0.5)
+  })
+
+  if (!geo) return null
+  return (
+    <group ref={anchor}>
+      <group ref={tilt}>
+        <mesh geometry={geo} scale={[side, 1, 1]}>
+          <meshStandardMaterial color={BROW_COLOR} roughness={0.9} side={THREE.DoubleSide} />
+        </mesh>
+      </group>
+    </group>
+  )
+}
+
+const blushTexture = (() => {
+  if (typeof document === 'undefined') return null
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  grad.addColorStop(0, 'rgba(230,70,90,0.9)')
+  grad.addColorStop(1, 'rgba(230,70,90,0)')
+  g.fillStyle = grad
+  g.fillRect(0, 0, 128, 128)
+  return new THREE.CanvasTexture(c)
+})()
+
+function Cheek({ data, cur }) {
+  const ref = useRef()
+  const mat = useRef()
+  useEffect(() => placeOnSurface(ref.current, data.x, data.y, 0.012), [data])
+  useFrame(() => {
+    mat.current.opacity = clamp(cur.current.blush, 0, 1) * 0.7
+  })
+  return (
+    <mesh ref={ref}>
+      <planeGeometry args={[0.4, 0.3]} />
+      <meshBasicMaterial ref={mat} map={blushTexture} transparent opacity={0} depthWrite={false} polygonOffset polygonOffsetFactor={-2} />
+    </mesh>
+  )
+}
+
+// Boca: cuatro cintas (interior, dientes, labio superior, labio inferior)
+// reconstruidas cada frame a partir de los parámetros de la pose.
+const N = 36
+const LIP_COLOR = COLORS.lips
+
+function makeStrip(rows) {
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N + 1) * (rows + 1) * 3), 3))
+  const idx = []
+  for (let i = 0; i < N; i++) {
+    for (let r = 0; r < rows; r++) {
+      const A = i * (rows + 1) + r
+      const B = A + 1
+      const C = (i + 1) * (rows + 1) + r
+      const D = C + 1
+      idx.push(A, B, C, B, D, C)
+    }
+  }
+  geo.setIndex(idx)
+  geo.userData.rows = rows
+  return geo
+}
+
+// Cada columna se divide en `rows` tramos que siguen la superficie (si no, el
+// interior de la boca queda por detrás de la barbilla y asoma la piel).
+function fillStrip(geo, xs, top, bot, off) {
+  const rows = geo.userData.rows
+  const a = geo.attributes.position.array
+  for (let i = 0; i <= N; i++) {
+    for (let r = 0; r <= rows; r++) {
+      const y = top[i] + ((bot[i] - top[i]) * r) / rows
+      const o = (i * (rows + 1) + r) * 3
+      a[o] = xs[i]
+      a[o + 1] = y
+      a[o + 2] = surfaceZ(xs[i], y) + off
+    }
+  }
+  geo.attributes.position.needsUpdate = true
+  geo.computeVertexNormals()
+}
+
+function Mouth({ cur, data: MOUTH, kind, lipHex }) {
+  const st = MOUTHS[kind] || MOUTHS.normal
+  const lipColor = useMemo(() => new THREE.Color(lipHex), [lipHex])
+  const geo = useMemo(
+    () => ({ interior: makeStrip(8), teeth: makeStrip(3), upper: makeStrip(2), lower: makeStrip(2) }),
+    [],
+  )
+  const buf = useMemo(
+    () => ({
+      xs: new Float32Array(N + 1),
+      yu: new Float32Array(N + 1),
+      yl: new Float32Array(N + 1),
+      lipU: new Float32Array(N + 1),
+      lipL: new Float32Array(N + 1),
+      teeth: new Float32Array(N + 1),
+    }),
+    [],
+  )
+
+  useFrame(() => {
+    if (!st.w) return
+    const p = cur.current
+    const thU = MOUTH.upperThickness * 0.65 * st.tu
+    const thL = MOUTH.lowerThickness * 0.65 * st.tl
+    const smile = clamp(p.smile + st.bias, -1.2, 1.4)
+    const asym = p.asym + st.skew
+    const open = clamp(p.mouthOpen + p.talk, 0, 1)
+    const w = MOUTH.halfWidth * st.w * (1 + 0.32 * p.mouthWidth + 0.12 * Math.max(smile, 0))
+    const yBase = MOUTH.y - open * 0.02
+    const { xs, yu, yl, lipU, lipL, teeth } = buf
+
+    for (let i = 0; i <= N; i++) {
+      const t = -1 + (2 * i) / N
+      const shape = Math.pow(Math.max(0, 1 - t * t), st.sh)
+      const arch = smile * 0.085 * (t * t - 0.4)
+      const side = asym > 0 ? Math.max(t, 0) : Math.max(-t, 0)
+      const smirk = Math.abs(asym) * 0.075 * side * side
+      const gap = Math.max(open * 0.22 * shape, st.minGap * shape)
+
+      xs[i] = t * w
+      yu[i] = yBase + arch + smirk
+      yl[i] = yu[i] - gap
+      const taper = 0.35 + 0.65 * shape
+      lipU[i] = yu[i] + thU * taper
+      lipL[i] = yl[i] - thL * taper
+      teeth[i] = yu[i] - Math.min(gap * 0.8, st.teeth * shape)
+    }
+
+    fillStrip(geo.interior, xs, yu, yl, 0.004)
+    fillStrip(geo.teeth, xs, yu, teeth, 0.007)
+    fillStrip(geo.upper, xs, lipU, yu, 0.011)
+    fillStrip(geo.lower, xs, yl, lipL, 0.011)
+  })
+
+  const layer = (n) => ({ polygonOffset: true, polygonOffsetFactor: -n, polygonOffsetUnits: -n })
+  if (!st.w) return null
+  return (
+    <group>
+      <mesh geometry={geo.interior} frustumCulled={false}>
+        <meshBasicMaterial color="#3b0d12" side={THREE.DoubleSide} {...layer(1)} />
+      </mesh>
+      <mesh geometry={geo.teeth} frustumCulled={false}>
+        <meshBasicMaterial color="#f4f0e6" side={THREE.DoubleSide} {...layer(2)} />
+      </mesh>
+      <mesh geometry={geo.upper} frustumCulled={false}>
+        <meshStandardMaterial color={lipColor.clone().multiplyScalar(0.92)} roughness={0.5} side={THREE.DoubleSide} {...layer(3)} />
+      </mesh>
+      <mesh geometry={geo.lower} frustumCulled={false}>
+        <meshStandardMaterial color={lipColor} roughness={0.45} side={THREE.DoubleSide} {...layer(3)} />
+      </mesh>
+    </group>
+  )
+}
+
+// ── Cara completa ───────────────────────────────────────────────────────────
+/**
+ * Nariz como UNA sola superficie: unión suave (máximo polinómico) de cuatro elipsoides
+ * —puente, punta y dos alas— y de la propia cabeza. Se evalúa como campo de alturas
+ * z(x, y) sobre un parche de malla, así que no hay costuras ni piezas que se crucen.
+ */
+function smax(a, b, k) {
+  const h = Math.max(k - Math.abs(a - b), 0) / k
+  return Math.max(a, b) + h * h * k * 0.25
+}
+
+function makeNoseGeometry(p, y0, surface) {
+  // elipsoides: centro (cx, cy), semiejes s, inclinación rx. Su ecuador queda en la piel,
+  // y el semieje z incluye la parte que antes sobresalía para conservar la altura de la cima.
+  const ell = [
+    { cx: 0, cy: y0 + p.bridge.y, s: p.bridge.s, rx: p.bridge.rx, up: 0.03 },
+    { cx: 0, cy: y0 + p.tip.y, s: p.tip.s, rx: 0, up: p.tip.z },
+    ...[-1, 1].map((sg) => ({ cx: sg * p.alae.x, cy: y0 + p.alae.y, s: p.alae.s, rx: 0, up: p.alae.z })),
+  ].map((e) => ({ ...e, sz: (e.s[2] + e.up) * 1.3, cz: surface(e.cx, e.cy) - 0.005 }))
+
+  const zAt = (x, y) => {
+    let z = surface(x, y)
+    for (const e of ell) {
+      const px = x - e.cx
+      const py = y - e.cy
+      const c = Math.cos(e.rx)
+      const s = Math.sin(e.rx)
+      const [sx, sy] = e.s
+      const A = (s / sy) ** 2 + (c / e.sz) ** 2
+      const B = 2 * s * c * py * (1 / (sy * sy) - 1 / (e.sz * e.sz))
+      const C = (px / sx) ** 2 + ((c * py) / sy) ** 2 + ((s * py) / e.sz) ** 2 - 1
+      const disc = B * B - 4 * A * C
+      if (disc < 0) continue
+      const zi = e.cz + (-B + Math.sqrt(disc)) / (2 * A)
+      z = smax(z, zi, p.k ?? 0.035)
+    }
+    return z
+  }
+
+  const NX = 72
+  const NY = 96
+  const X0 = -0.3
+  const X1 = 0.3
+  const Y0 = y0 - 0.32
+  const Y1 = y0 + 0.34
+  const pos = new Float32Array(NX * NY * 3)
+  const bump = new Float32Array(NX * NY)
+  for (let j = 0; j < NY; j++) {
+    for (let i = 0; i < NX; i++) {
+      const x = X0 + ((X1 - X0) * i) / (NX - 1)
+      const y = Y0 + ((Y1 - Y0) * j) / (NY - 1)
+      const z = zAt(x, y)
+      const k = j * NX + i
+      bump[k] = z - surface(x, y)
+      pos.set([x, y, z - 0.004], k * 3) // hundido: el borde queda oculto bajo la piel
+    }
+  }
+  const idx = []
+  for (let j = 0; j < NY - 1; j++) {
+    for (let i = 0; i < NX - 1; i++) {
+      const a = j * NX + i
+      const b = a + 1
+      const c = a + NX
+      const d = c + 1
+      if (Math.max(bump[a], bump[b], bump[c], bump[d]) < 0.003) continue
+      idx.push(a, b, c, b, d, c)
+    }
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return { geometry: g, zAt }
+}
+
+function Nose({ data, kind, surface }) {
+  const { skinHex } = useContext(Style)
+  const p = NOSES[kind]
+  const dark = useMemo(() => new THREE.Color(skinHex).multiplyScalar(0.35), [skinHex])
+  const built = useMemo(
+    () => (p && p.bridge ? makeNoseGeometry(p, data.y, surface) : null),
+    [p, data.y, surface],
+  )
+  useEffect(() => () => built && built.geometry.dispose(), [built])
+  if (!built) return null
+  const shade = new THREE.Color(skinHex).multiplyScalar(0.96)
+  return (
+    <group>
+      <mesh geometry={built.geometry}>
+        <meshStandardMaterial color={shade} roughness={0.75} />
+      </mesh>
+      {[-1, 1].map((s) => {
+        const x = s * p.nostril.x
+        const y = data.y + p.nostril.y
+        return (
+          <mesh key={s} position={[x, y, built.zAt(x, y) + 0.004]} rotation={[0, 0, s * 0.3]} scale={[0.022, 0.012, 0.01]}>
+            <sphereGeometry args={[1, 10, 8]} />
+            <meshBasicMaterial color={dark} />
+          </mesh>
+        )
+      })}
+    </group>
+  )
+}
+
+/** Oreja: lóbulo aplanado con la concha más oscura; la variante élfica añade una punta. */
+function Ear({ data, kind }) {
+  const { skinHex } = useContext(Style)
+  const p = EARS[kind]
+  const inner = useMemo(() => new THREE.Color(skinHex).multiplyScalar(0.72), [skinHex])
+  if (!p || !p.s) return null
+  const o = data.side
+  const [sx, sy, sz] = p.s
+  return (
+    <group position={[data.x, data.y, data.z]} rotation={[0, 0, data.rotZ]}>
+      <mesh position={[o * p.out, 0, 0]} rotation={[0, o * p.flare, 0]} scale={p.s}>
+        <sphereGeometry args={[1, 20, 16]} />
+        <meshStandardMaterial color={skinHex} roughness={0.75} />
+      </mesh>
+      <mesh
+        position={[o * (p.out + sx * 0.8 + 0.01), -0.01, 0.01]}
+        rotation={[0, o * p.flare, 0]}
+        scale={[sx * 0.25, sy * 0.62, sz * 0.58]}
+      >
+        <sphereGeometry args={[1, 16, 12]} />
+        <meshStandardMaterial color={inner} roughness={0.85} />
+      </mesh>
+      {p.tip && (
+        <mesh position={[o * (p.out + 0.03), sy + 0.06, 0]} rotation={[0, 0, -o * 0.22]} scale={[0.4, 1, 0.9]}>
+          <coneGeometry args={[sz * 0.55, 0.26, 12]} />
+          <meshStandardMaterial color={skinHex} roughness={0.75} />
+        </mesh>
+      )}
+    </group>
+  )
+}
+
+export default function Face({
+  pose,
+  speaking,
+  shape = 'sphere',
+  rounding = 0.35,
+  widthProfile = null,
+  skin = SKIN_DEFAULT,
+  hair = 'short',
+  hairColor = HAIR_DEFAULT,
+  nose = 'normal',
+  ears = 'normal',
+  brows = 'natural',
+  eyes = 'normal',
+  eyeColor = '#607d54',
+  mouth = 'normal',
+  lipColor = '#' + LIP_COLOR.getHexString(),
+}) {
+  const poseRef = useRef(pose)
+  const speakingRef = useRef(speaking)
+  poseRef.current = pose
+  speakingRef.current = speaking
+
+  const cur = useFaceSimulation(poseRef, speakingRef)
+  const pivot = useRef()
+  const root = useRef()
+
+  // cabeza nueva → superficie nueva (se fija antes de que los hijos coloquen sus rasgos)
+  const head = useMemo(() => makeHead(shape, rounding, widthProfile), [shape, rounding, widthProfile])
+  surf = head.surfaceZ
+  useEffect(() => () => head.geometry.dispose(), [head])
+  const { features } = head
+  const hairGeos = useMemo(() => makeHair(hair, head, hairColor), [hair, head, hairColor])
+  useEffect(() => () => hairGeos.forEach((g) => g.dispose()), [hairGeos])
+
+  const skinColor = useMemo(() => new THREE.Color(skin), [skin])
+  const style = useMemo(() => ({ skinHex: skin }), [skin])
+
+  useFrame((state) => {
+    const p = cur.current
+    const t = state.clock.elapsedTime
+    pivot.current.rotation.set(
+      p.headPitch + Math.sin(t * 0.7) * 0.012,
+      p.headYaw + Math.sin(t * 0.45) * 0.03,
+      p.headRoll + Math.sin(t * 0.33) * 0.01,
+    )
+    root.current.scale.setScalar(1 + Math.sin(t * 1.6) * 0.003)
+  })
+
+  return (
+    <Style.Provider value={style}>
+      <group ref={root} position={[0, 0, 0]}>
+        {/* cuello y hombros */}
+        <mesh position={[0, -1.5, -0.18]}>
+          <cylinderGeometry args={[features.neckRadius, features.neckRadius * 1.15, 1.2, 24]} />
+          <meshStandardMaterial color={skinColor.clone().multiplyScalar(0.88)} roughness={0.8} />
+        </mesh>
+        <mesh position={[0, -2.35, -0.2]} scale={[1.35, 0.55, 0.65]}>
+          <sphereGeometry args={[1, 32, 24]} />
+          <meshStandardMaterial color={COLORS.shirt} roughness={0.9} />
+        </mesh>
+
+        <group position={[0, -0.85, -0.15]} ref={pivot}>
+          <group position={[0, 0.85, 0.15]}>
+            <mesh geometry={head.geometry}>
+              <meshStandardMaterial color={skin} roughness={0.75} />
+            </mesh>
+
+            {hairGeos.map((g, i) => (
+              <mesh key={i} geometry={g}>
+                <meshStandardMaterial vertexColors roughness={0.65} side={THREE.DoubleSide} />
+              </mesh>
+            ))}
+
+            <Eye data={features.eyes[0]} cur={cur} kind={eyes} color={eyeColor} />
+            <Eye data={features.eyes[1]} cur={cur} kind={eyes} color={eyeColor} />
+            <Brow data={features.brows[0]} cur={cur} kind={brows} />
+            <Brow data={features.brows[1]} cur={cur} kind={brows} />
+            <Cheek data={features.cheeks[0]} cur={cur} />
+            <Cheek data={features.cheeks[1]} cur={cur} />
+            <Mouth cur={cur} data={features.mouth} kind={mouth} lipHex={lipColor} />
+            <Nose data={features.nose} kind={nose} surface={head.surfaceZ} />
+            {features.ears.map((e) => (
+              <Ear key={e.side} data={e} kind={ears} />
+            ))}
+          </group>
+        </group>
+      </group>
+    </Style.Provider>
+  )
+}

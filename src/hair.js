@@ -1,0 +1,234 @@
+import * as THREE from 'three'
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Cortes de pelo procedimentales. Todos se construyen sobre la rejilla de la
+// cabeza (headShapes.js), así que se adaptan a la esfera, la caja o la pirámide.
+//
+//   cascarón : cada vértice de la cabeza se desplaza a lo largo de su normal una
+//              distancia T·r, con r = suavizado(y − línea de nacimiento). Donde
+//              r = 0 el pelo se "hunde" en la piel y no hay costura.
+//   cortina  : lámina vertical que cuelga del cascarón (pelo largo).
+//   cresta   : cinta elevada a lo largo del meridiano (mohicano).
+//   coleta   : cilindro cónico con goma.
+// ─────────────────────────────────────────────────────────────────────────────
+export const HAIRS = {
+  none: { label: 'Sin pelo' },
+  short: { label: 'Corto' },
+  bangs: { label: 'Flequillo' },
+  long: { label: 'Largo' },
+  mohawk: { label: 'Mohicano' },
+  afro: { label: 'Voluminoso' },
+  pony: { label: 'Coleta' },
+}
+export const HAIR_DEFAULT = '#2b1d17'
+
+const { lerp, smoothstep } = THREE.MathUtils
+
+/** 1 = frente, 0 = lados, −1 = nuca (sin depender de las dimensiones de la cabeza) */
+const frontness = (x, z) => z / (Math.hypot(x, z) + 1e-6)
+const mix3 = (f, front, side, back) => (f >= 0 ? lerp(side, front, f) : lerp(side, back, -f))
+
+// altura de la línea de nacimiento según la orientación (f)
+const HAIRLINE = {
+  short: (f) => mix3(f, 0.64, 0.3, 0.02),
+  bangs: (f) => (f >= 0 ? lerp(0.3, 0.5, smoothstep(f, 0, 0.45)) : lerp(0.3, 0.02, -f)),
+  long: (f) => (f < 0.45 ? -0.45 : lerp(-0.45, 0.62, smoothstep(f, 0.45, 0.85))),
+  afro: (f) => mix3(f, 0.52, 0.0, -0.35),
+  pony: (f) => mix3(f, 0.64, 0.3, 0.02),
+}
+// grosor máximo (incluye DELTA: el pelo arranca hundido en la piel y emerge por interpolación)
+const DELTA = 0.025
+const THICK = { short: 0.08, bangs: 0.085, long: 0.085, afro: 0.33, pony: 0.08 }
+const EDGE = 0.08
+
+const finish = (pos, col, idx) => {
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
+}
+
+/** brillo por mechones: pequeñas variaciones de luminosidad a lo largo del cabello */
+const strand = (a, y, curly) =>
+  curly
+    ? 1 + 0.12 * Math.sin(a * 20 + y * 9) * Math.sin(y * 16 + a * 5)
+    : 1 + 0.09 * Math.sin(a * 16 + y * 2.5) + 0.05 * Math.sin(a * 41 + 1.3)
+
+function shell(head, style, base) {
+  const { pos, nrm, idx } = head.grid
+  const nv = pos.length / 3
+  const H = HAIRLINE[style]
+  const T = THICK[style]
+  const curly = style === 'afro'
+  const out = new Float32Array(pos.length)
+  const col = new Float32Array(pos.length)
+  const t = new Float32Array(nv)
+  const c = new THREE.Color()
+
+  for (let v = 0; v < nv; v++) {
+    const x = pos[3 * v]
+    const y = pos[3 * v + 1]
+    const z = pos[3 * v + 2]
+    const r = smoothstep(y - H(frontness(x, z)), 0, EDGE)
+    let th = T * r
+    if (curly) th += 0.05 * r * Math.sin(9 * x + 1.3) * Math.sin(9 * y) * Math.sin(9 * z + 0.7)
+    th -= DELTA
+    t[v] = th
+    out[3 * v] = x + nrm[3 * v] * th
+    out[3 * v + 1] = y + nrm[3 * v + 1] * th
+    out[3 * v + 2] = z + nrm[3 * v + 2] * th
+    c.copy(base).multiplyScalar(strand(Math.atan2(z, x), y, curly))
+    col[3 * v] = c.r
+    col[3 * v + 1] = c.g
+    col[3 * v + 2] = c.b
+  }
+  const keep = []
+  for (let i = 0; i < idx.length; i += 3) {
+    if (Math.max(t[idx[i]], t[idx[i + 1]], t[idx[i + 2]]) > 0) keep.push(idx[i], idx[i + 1], idx[i + 2])
+  }
+  return finish(out, col, keep)
+}
+
+/** pelo largo: lámina que cuelga de la línea de nacimiento trasera, sin tapar la cara */
+function curtain(head, base) {
+  const Y0 = -0.3
+  const M = 64
+  const K = 14
+  const th0 = Math.PI - Math.asin(0.45) // fuera del arco frontal
+  const th1 = 2 * Math.PI + Math.asin(0.45)
+  const pos = new Float32Array((M + 1) * (K + 1) * 3)
+  const col = new Float32Array(pos.length)
+  const c = new THREE.Color()
+  const idx = []
+  for (let m = 0; m <= M; m++) {
+    const th = lerp(th0, th1, m / M)
+    const [x0, z0] = head.sectionXZ(Y0, th)
+    const r0 = Math.hypot(x0, z0)
+    const yEnd = -1.85 + 0.1 * Math.sin(m * 1.7) + 0.06 * Math.sin(m * 0.5)
+    for (let k = 0; k <= K; k++) {
+      const u = k / K
+      const s = 1 + (THICK.long - DELTA + 0.02) / r0 + 0.12 * Math.pow(u, 1.4)
+      const o = (m * (K + 1) + k) * 3
+      pos[o] = x0 * s
+      pos[o + 1] = lerp(Y0, yEnd, u)
+      pos[o + 2] = z0 * s
+      c.copy(base).multiplyScalar(1 + 0.1 * Math.sin(m * 2.3) + 0.05 * Math.sin(m * 0.9 + u * 3))
+      col[o] = c.r
+      col[o + 1] = c.g
+      col[o + 2] = c.b
+    }
+  }
+  for (let m = 0; m < M; m++) {
+    for (let k = 0; k < K; k++) {
+      const A = m * (K + 1) + k
+      const B = A + 1
+      const C = (m + 1) * (K + 1) + k
+      const D = C + 1
+      idx.push(A, B, C, B, D, C)
+    }
+  }
+  return finish(pos, col, idx)
+}
+
+/** mohicano: cinta elevada a lo largo del meridiano, de la frente a la nuca */
+function mohawk(head, base) {
+  const { NL, NT, top, ring, pos: P, nrm: N } = head.grid
+  const jF = NT / 4 // columna frontal (x = 0)
+  const jB = (3 * NT) / 4 // columna trasera (x = 0)
+  const path = []
+  for (let i = 1; i < NL; i++) {
+    const v = ring(i) + jF
+    if (P[3 * v + 1] > 0.55) path.push(v)
+  }
+  path.push(top)
+  for (let i = NL - 1; i >= 1; i--) {
+    const v = ring(i) + jB
+    if (P[3 * v + 1] > 0.0) path.push(v)
+  }
+  const K = path.length
+  const W = 0.09
+  const pos = new Float32Array(K * 4 * 3)
+  const col = new Float32Array(pos.length)
+  const idx = []
+  const c = new THREE.Color()
+  path.forEach((v, k) => {
+    const px = P[3 * v]
+    const py = P[3 * v + 1]
+    const pz = P[3 * v + 2]
+    const n = [N[3 * v], N[3 * v + 1], N[3 * v + 2]]
+    const spike = k % 2 ? 0.78 : 1
+    const h = 0.36 * Math.pow(Math.sin((Math.PI * (k + 0.5)) / K), 0.7) * spike
+    const pts = [
+      [px - W, py, pz],
+      [px - W * 0.5 + n[0] * h, py + n[1] * h, pz + n[2] * h],
+      [px + W * 0.5 + n[0] * h, py + n[1] * h, pz + n[2] * h],
+      [px + W, py, pz],
+    ]
+    pts.forEach((p, q) => {
+      const o = (k * 4 + q) * 3
+      pos[o] = p[0]
+      pos[o + 1] = p[1]
+      pos[o + 2] = p[2]
+      c.copy(base).multiplyScalar(q === 1 || q === 2 ? 1.12 : 0.9)
+      col[o] = c.r
+      col[o + 1] = c.g
+      col[o + 2] = c.b
+    })
+  })
+  for (let k = 0; k < K - 1; k++) {
+    for (let q = 0; q < 3; q++) {
+      const A = k * 4 + q
+      const B = A + 1
+      const C = (k + 1) * 4 + q
+      const D = C + 1
+      idx.push(A, B, C, B, D, C)
+    }
+  }
+  idx.push(0, 1, 2, 0, 2, 3)
+  const e = (K - 1) * 4
+  idx.push(e, e + 1, e + 2, e, e + 2, e + 3)
+  return finish(pos, col, idx)
+}
+
+/** coleta: cono truncado colgando de la nuca, con goma */
+function ponytail(head, base) {
+  const zb = -head.surfaceZ(0, 0.3)
+  const m = new THREE.Matrix4().makeTranslation(0, 0.3, zb - 0.04).multiply(new THREE.Matrix4().makeRotationX(0.3))
+  const make = (geo, color) => {
+    geo.deleteAttribute('uv')
+    geo.applyMatrix4(m)
+    const n = geo.attributes.position.count
+    const col = new Float32Array(n * 3)
+    for (let i = 0; i < n; i++) {
+      col[3 * i] = color.r
+      col[3 * i + 1] = color.g
+      col[3 * i + 2] = color.b
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3))
+    return geo
+  }
+  const tail = new THREE.CylinderGeometry(0.24, 0.06, 1.25, 12, 6, true)
+  tail.translate(0, -0.62, 0)
+  const tie = new THREE.TorusGeometry(0.25, 0.055, 8, 18)
+  tie.rotateX(Math.PI / 2)
+  tie.translate(0, -0.06, 0)
+  return [make(tail, base.clone().multiplyScalar(1.05)), make(tie, new THREE.Color('#c0392b'))]
+}
+
+/** devuelve la lista de geometrías (con atributo `color`) de un corte de pelo */
+export function makeHair(style, head, color) {
+  if (style === 'none') return []
+  const base = new THREE.Color(color)
+  switch (style) {
+    case 'mohawk':
+      return [mohawk(head, base)]
+    case 'long':
+      return [shell(head, 'long', base), curtain(head, base)]
+    case 'pony':
+      return [shell(head, 'pony', base), ...ponytail(head, base)]
+    default:
+      return [shell(head, style, base)]
+  }
+}
