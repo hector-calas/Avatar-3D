@@ -62,9 +62,17 @@ export default function Body2({
   bodyType      = 0.40,   // escala global del grosor de extremidades
 
   // ── rasgos de volumen (0 = ausente, 1 = máximo) ───────────────────────────
-  bustSize      = 0.0,
-  glutSize      = 0.0,
-  bellySize     = 0.0,
+  bustSize      = 0.0,   // busto femenino
+  bustSag       = 0.0,   // caída (0 = firme, 1 = caído)
+  bustSep       = 0.5,   // separación horizontal
+  bustHeight    = 0.5,   // posición vertical (0 = alto, 1 = bajo)
+  pectSize      = 0.0,   // pectoral masculino
+  glutSize      = 0.0,   // glúteos
+  glutRound     = 0.5,   // forma (0 = plano/masc, 1 = redondo/fem)
+  glutSep       = 0.5,   // separación entre las dos nalgas
+  glutHeight    = 0.5,   // posición vertical (0 = alto, 1 = bajo)
+  bellySize     = 0.0,   // abdomen
+  bellyLow      = 0.0,   // posición (0 = alto/cervecero, 1 = bajo/caído)
 
   // ── extremidades (igual que Body1) ────────────────────────────────────────
   upperArmLen   = 0.90,
@@ -166,14 +174,34 @@ export default function Body2({
   const skinCol = useMemo(() => new THREE.Color(skin), [skin])
   const m = (rough = 0.72) => <meshStandardMaterial color={skinCol} roughness={rough} />
 
-  // ── posiciones y radios de rasgos de volumen ─────────────────────────────
-  const bustR  = bustSize  * 0.17
-  const glutR  = glutSize  * 0.16
-  const bellyR = bellySize * 0.14
+  // ── rasgos de volumen: posiciones, radios y escalas ──────────────────────
+  // Busto femenino: esferas redondas con caída opcional
+  const bustR     = bustSize * 0.17
+  const bustSepXv = shoulderW * (0.18 + bustSep * 0.20)
+  const bustYwv   = torsoY - torsoLen * (0.20 + bustHeight * 0.25) - bustSag * bustR * 0.3
+  const bustZwv   = chestD * 0.85 + bustR * 0.3
 
-  const bustYw  = torsoY - torsoLen * 0.30
-  const glutYw  = waistY - 0.18
-  const bellyYw = waistY - 0.08
+  // Pectoral masculino: elipsoide plano y ancho
+  const pectR  = pectSize * 0.14
+  const pectX  = shoulderW * 0.32
+  const pectYw = torsoY - torsoLen * 0.22
+  const pectZw = chestD * 0.60 + pectR * 0.3
+
+  // Glúteos: dos nalgas con forma interpolada masc↔fem
+  const glutR     = glutSize * 0.16
+  const glutSepXv = hipW * (0.10 + glutSep * 0.28)
+  const glutYwv   = waistY - (0.08 + glutHeight * 0.22)
+  const glutZwv   = -(hipD * 0.90 + glutR * 0.4)
+  const gSx       = 1.35 - glutRound * 0.45   // 1.35 (plano) → 0.90 (redondo)
+  const gSy       = 0.65 + glutRound * 0.45   // 0.65 (aplastado) → 1.10 (alto)
+  const gSz       = 0.90 + glutRound * 0.10   // 0.90 → 1.00
+
+  // Abdomen
+  const bellyR   = bellySize * 0.14
+  const bellyYwv = waistY - (0.05 + bellyLow * 0.18)
+  const bellyZwv = waistD * 0.85 + bellyR * 0.4
+  const bellySx  = 1.25 + bellyLow * 0.15
+  const bellySy  = 1.10 - bellyLow * 0.15
 
   return (
     <group>
@@ -190,28 +218,42 @@ export default function Body2({
       {/* ── torso inferior / cadera (loft elíptico) ── */}
       <mesh position={[0, waistY, 0]} geometry={lowerGeo}>{m()}</mesh>
 
-      {/* ── busto ── */}
+      {/* ── busto femenino (×2) ── */}
       {bustSize > 0.01 && [-1, 1].map((s) => (
-        <mesh key={s} position={[s * shoulderW * 0.28, bustYw, chestD * 0.85]}
-          scale={[1.0, 0.88, 0.80]}>
+        <mesh key={s}
+          position={[s * bustSepXv, bustYwv, bustZwv]}
+          rotation={[bustSag * 0.35, 0, 0]}
+          scale={[0.90, 1.0 + bustSag * 0.35, 0.78]}>
           <sphereGeometry args={[bustR, 20, 16]} />
+          {m(0.75)}
+        </mesh>
+      ))}
+
+      {/* ── pectoral masculino (×2) ── */}
+      {pectSize > 0.01 && [-1, 1].map((s) => (
+        <mesh key={s}
+          position={[s * pectX, pectYw, pectZw]}
+          rotation={[0.20, 0, s * 0.18]}
+          scale={[1.50, 0.75, 0.45]}>
+          <sphereGeometry args={[pectR, 20, 16]} />
+          {m(0.70)}
+        </mesh>
+      ))}
+
+      {/* ── glúteos (×2 nalgas) ── */}
+      {glutSize > 0.01 && [-1, 1].map((s) => (
+        <mesh key={s}
+          position={[s * glutSepXv, glutYwv, glutZwv]}
+          scale={[gSx, gSy, gSz]}>
+          <sphereGeometry args={[glutR, 20, 16]} />
           {m(0.80)}
         </mesh>
       ))}
 
-      {/* ── glúteos ── */}
-      {glutSize > 0.01 && (
-        <mesh position={[0, glutYw, -(hipD * 0.90 + glutR * 0.4)]}
-          scale={[1.3, 0.90, 1.0]}>
-          <sphereGeometry args={[glutR, 20, 16]} />
-          {m(0.80)}
-        </mesh>
-      )}
-
       {/* ── abdomen ── */}
       {bellySize > 0.01 && (
-        <mesh position={[0, bellyYw, waistD * 0.85 + bellyR * 0.4]}
-          scale={[1.25, 1.10, 1.0]}>
+        <mesh position={[0, bellyYwv, bellyZwv]}
+          scale={[bellySx, bellySy, 1.0]}>
           <sphereGeometry args={[bellyR, 20, 16]} />
           {m(0.80)}
         </mesh>

@@ -164,8 +164,16 @@ export default function App() {
   const [waistD,     setWaistD]     = useState(0.26)
   const [hipD,       setHipD]       = useState(0.38)
   const [bustSize,   setBustSize]   = useState(0.0)
+  const [bustSag,    setBustSag]    = useState(0.0)
+  const [bustSep,    setBustSep]    = useState(0.5)
+  const [bustHeight, setBustHeight] = useState(0.5)
+  const [pectSize,   setPectSize]   = useState(0.0)
   const [glutSize,   setGlutSize]   = useState(0.0)
+  const [glutRound,  setGlutRound]  = useState(0.5)
+  const [glutSep,    setGlutSep]    = useState(0.5)
+  const [glutHeight, setGlutHeight] = useState(0.5)
   const [bellySize,  setBellySize]  = useState(0.0)
+  const [bellyLow,   setBellyLow]   = useState(0.0)
   const [viewMode, setViewMode]           = useState('full')
   const orbitRef = useRef()
   const [leftTab, setLeftTab] = useState('rostro')
@@ -437,10 +445,49 @@ export default function App() {
             ))}
           </Section>
           <Section title="Volumen" defaultOpen={false}>
+            <div className="fine-title">Busto (fem.)</div>
             {[
-              ['Busto',    bustSize,  setBustSize,  0, 1, 0.01],
-              ['Glúteos',  glutSize,  setGlutSize,  0, 1, 0.01],
-              ['Abdomen',  bellySize, setBellySize, 0, 1, 0.01],
+              ['Tamaño',     bustSize,   setBustSize,   0, 1, 0.01],
+              ['Caída',      bustSag,    setBustSag,    0, 1, 0.01],
+              ['Separación', bustSep,    setBustSep,    0, 1, 0.01],
+              ['Posición',   bustHeight, setBustHeight, 0, 1, 0.01],
+            ].map(([label, val, set, min, max, step]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={min} max={max} step={step} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val.toFixed(2)}</output>
+              </label>
+            ))}
+            <div className="fine-title">Pectoral (masc.)</div>
+            {[
+              ['Tamaño', pectSize, setPectSize, 0, 1, 0.01],
+            ].map(([label, val, set, min, max, step]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={min} max={max} step={step} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val.toFixed(2)}</output>
+              </label>
+            ))}
+            <div className="fine-title">Glúteos</div>
+            {[
+              ['Tamaño',     glutSize,   setGlutSize,   0, 1, 0.01],
+              ['Forma',      glutRound,  setGlutRound,  0, 1, 0.01],
+              ['Separación', glutSep,    setGlutSep,    0, 1, 0.01],
+              ['Posición',   glutHeight, setGlutHeight, 0, 1, 0.01],
+            ].map(([label, val, set, min, max, step]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={min} max={max} step={step} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val.toFixed(2)}</output>
+              </label>
+            ))}
+            <div className="fine-title">Abdomen</div>
+            {[
+              ['Tamaño',   bellySize, setBellySize, 0, 1, 0.01],
+              ['Posición', bellyLow,  setBellyLow,  0, 1, 0.01],
             ].map(([label, val, set, min, max, step]) => (
               <label key={label} className="row">
                 <span>{label}</span>
@@ -636,7 +683,10 @@ export default function App() {
             thighThick={thighThick} shinThick={shinThick}
             shoulderD={shoulderD} chestD={chestD}
             waistW={waistW} waistD={waistD} hipD={hipD}
-            bustSize={bustSize} glutSize={glutSize} bellySize={bellySize} />
+            bustSize={bustSize} bustSag={bustSag} bustSep={bustSep} bustHeight={bustHeight}
+            pectSize={pectSize}
+            glutSize={glutSize} glutRound={glutRound} glutSep={glutSep} glutHeight={glutHeight}
+            bellySize={bellySize} bellyLow={bellyLow} />
           <OrbitControls ref={orbitRef} enablePan={false}
             target={VIEWS[viewMode].target}
             minDistance={3.6} maxDistance={14}
