@@ -629,7 +629,7 @@ export default function App() {
             eyes={eyes} eyeColor={eyeColor} mouth={mouth} lipColor={lipColor}
             widthProfile={wAdj}
             shoulderW={shoulderW} torsoLen={torsoLen} bodyType={bodyType}
-            neckLen={neckLen} hipW={hipW} armLen={armLen} legLen={legLen}
+            neckLen={neckLen} hipW={hipW}
             upperArmLen={upperArmLen} forearmLen={forearmLen}
             thighLen={thighLen} shinLen={shinLen}
             upperArmThick={upperArmThick} forearmThick={forearmThick}
