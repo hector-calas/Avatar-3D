@@ -7,6 +7,7 @@ import { makeHair, HAIR_DEFAULT } from './hair.js'
 import { NOSES, EARS, BROWS, EYES, MOUTHS } from './parts.js'
 import Body from './Body.jsx'
 import Body1 from './Body1.jsx'
+import Body2 from './Body2.jsx'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // La cabeza se genera por código (headShapes.js) según la forma elegida. Todo lo
@@ -533,6 +534,15 @@ export default function Face({
   clothingColor = '#2a4a7f',
   pantsColor = '#2a3a2f',
   bodyVariant = 'v0',
+  // Body2: profundidades de torso + rasgos de volumen
+  shoulderD  = 0.38,
+  chestD     = 0.42,
+  waistW     = 0.44,
+  waistD     = 0.26,
+  hipD       = 0.38,
+  bustSize   = 0.0,
+  glutSize   = 0.0,
+  bellySize  = 0.0,
   upperArmLen   = 0.90,
   forearmLen    = 0.80,
   thighLen      = 1.50,
@@ -576,7 +586,34 @@ export default function Face({
   return (
     <Style.Provider value={style}>
       <group ref={root} position={[0, 0, 0]}>
-        {bodyVariant === 'v1' ? (
+        {bodyVariant === 'v2' ? (
+          <Body2
+            bottom={head.bottom}
+            neckRadius={features.neckRadius}
+            skin={skin}
+            shoulderW={shoulderW}
+            shoulderD={shoulderD}
+            chestD={chestD}
+            waistW={waistW}
+            waistD={waistD}
+            hipW={hipW}
+            hipD={hipD}
+            torsoLen={torsoLen}
+            neckLen={neckLen}
+            bodyType={bodyType}
+            bustSize={bustSize}
+            glutSize={glutSize}
+            bellySize={bellySize}
+            upperArmLen={upperArmLen}
+            forearmLen={forearmLen}
+            thighLen={thighLen}
+            shinLen={shinLen}
+            upperArmThick={upperArmThick}
+            forearmThick={forearmThick}
+            thighThick={thighThick}
+            shinThick={shinThick}
+          />
+        ) : bodyVariant === 'v1' ? (
           <Body1
             bottom={head.bottom}
             neckRadius={features.neckRadius}
