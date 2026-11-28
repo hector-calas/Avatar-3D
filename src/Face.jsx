@@ -542,6 +542,8 @@ export default function Face({
   glutHeight    = 0.5,
   bellySize     = 0.0,
   bellyLow      = 0.0,
+  walking       = false,
+  walkSpeed     = 1.0,
   upperArmLen   = 0.90,
   forearmLen    = 0.80,
   thighLen      = 1.50,
@@ -618,6 +620,8 @@ export default function Face({
           forearmThick={forearmThick}
           thighThick={thighThick}
           shinThick={shinThick}
+          walking={walking}
+          walkSpeed={walkSpeed}
         />
 
         <group position={[0, -0.85, -0.15]} ref={pivot}>

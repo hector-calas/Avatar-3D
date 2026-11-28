@@ -174,6 +174,8 @@ export default function App() {
   const [glutHeight, setGlutHeight] = useState(0.5)
   const [bellySize,  setBellySize]  = useState(0.0)
   const [bellyLow,   setBellyLow]   = useState(0.0)
+  const [walking,    setWalking]    = useState(false)
+  const [walkSpeed,  setWalkSpeed]  = useState(1.0)
   const [viewMode, setViewMode]           = useState('full')
   const orbitRef = useRef()
   const [leftTab, setLeftTab] = useState('rostro')
@@ -686,7 +688,8 @@ export default function App() {
             bustSize={bustSize} bustSag={bustSag} bustSep={bustSep} bustHeight={bustHeight}
             pectSize={pectSize}
             glutSize={glutSize} glutRound={glutRound} glutSep={glutSep} glutHeight={glutHeight}
-            bellySize={bellySize} bellyLow={bellyLow} />
+            bellySize={bellySize} bellyLow={bellyLow}
+            walking={walking} walkSpeed={walkSpeed} />
           <OrbitControls ref={orbitRef} enablePan={false}
             target={VIEWS[viewMode].target}
             minDistance={3.6} maxDistance={14}
@@ -747,6 +750,19 @@ export default function App() {
                 Guardar
               </button>
             </div>
+          </Section>
+
+          <Section title="Movimiento" defaultOpen={false}>
+            <label className="check" style={{ marginBottom: 10 }}>
+              <input type="checkbox" checked={walking} onChange={(e) => setWalking(e.target.checked)} />
+              Caminar
+            </label>
+            <label className={'row' + (!walking ? ' off' : '')}>
+              <span>Velocidad</span>
+              <input type="range" min={0.3} max={2.5} step={0.05} value={walkSpeed}
+                disabled={!walking} onChange={(e) => setWalkSpeed(+e.target.value)} />
+              <output>{walkSpeed.toFixed(2)}</output>
+            </label>
           </Section>
 
           <Section title="Reacciones" defaultOpen={false}>

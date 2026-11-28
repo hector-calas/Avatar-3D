@@ -1,9 +1,8 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { useFrame } from '@react-three/fiber'
 
 // ── loft: secciones elípticas independientes por nivel ────────────────────────
-// Cada nivel define { y, rx, rz } — ancho (X) y profundidad (Z) distintos.
-// Reemplaza LatheGeometry en el torso; las extremidades siguen siendo circulares.
 function loft(levels, segs = 36) {
   const nL  = levels.length
   const pos = new Float32Array(nL * (segs + 1) * 3)
@@ -49,32 +48,32 @@ export default function Body2({
   neckRadius    = 0.2,
   skin          = '#e8b494',
 
-  // ── torso: ancho (rx) Y profundidad (rz) por zona ─────────────────────────
-  shoulderW     = 0.75,   // ancho hombros
-  shoulderD     = 0.38,   // profundidad hombros
-  chestD        = 0.42,   // profundidad pecho (puede ser mayor que shoulderD)
-  waistW        = 0.44,   // ancho cintura
-  waistD        = 0.26,   // profundidad cintura
-  hipW          = 0.65,   // ancho caderas
-  hipD          = 0.38,   // profundidad caderas
+  // ── torso ─────────────────────────────────────────────────────────────────
+  shoulderW     = 0.75,
+  shoulderD     = 0.38,
+  chestD        = 0.42,
+  waistW        = 0.44,
+  waistD        = 0.26,
+  hipW          = 0.65,
+  hipD          = 0.38,
   torsoLen      = 0.85,
   neckLen       = 0.22,
-  bodyType      = 0.40,   // escala global del grosor de extremidades
+  bodyType      = 0.40,
 
-  // ── rasgos de volumen (0 = ausente, 1 = máximo) ───────────────────────────
-  bustSize      = 0.0,   // busto femenino
-  bustSag       = 0.0,   // caída (0 = firme, 1 = caído)
-  bustSep       = 0.5,   // separación horizontal
-  bustHeight    = 0.5,   // posición vertical (0 = alto, 1 = bajo)
-  pectSize      = 0.0,   // pectoral masculino
-  glutSize      = 0.0,   // glúteos
-  glutRound     = 0.5,   // forma (0 = plano/masc, 1 = redondo/fem)
-  glutSep       = 0.5,   // separación entre las dos nalgas
-  glutHeight    = 0.5,   // posición vertical (0 = alto, 1 = bajo)
-  bellySize     = 0.0,   // abdomen
-  bellyLow      = 0.0,   // posición (0 = alto/cervecero, 1 = bajo/caído)
+  // ── rasgos de volumen ─────────────────────────────────────────────────────
+  bustSize      = 0.0,
+  bustSag       = 0.0,
+  bustSep       = 0.5,
+  bustHeight    = 0.5,
+  pectSize      = 0.0,
+  glutSize      = 0.0,
+  glutRound     = 0.5,
+  glutSep       = 0.5,
+  glutHeight    = 0.5,
+  bellySize     = 0.0,
+  bellyLow      = 0.0,
 
-  // ── extremidades (igual que Body1) ────────────────────────────────────────
+  // ── extremidades ──────────────────────────────────────────────────────────
   upperArmLen   = 0.90,
   forearmLen    = 0.80,
   thighLen      = 1.50,
@@ -83,6 +82,10 @@ export default function Body2({
   forearmThick  = 1.0,
   thighThick    = 1.0,
   shinThick     = 1.0,
+
+  // ── movimiento ────────────────────────────────────────────────────────────
+  walking       = false,
+  walkSpeed     = 1.0,
 }) {
   // ── posiciones Y ────────────────────────────────────────────────────────────
   const neckCY    = bottom - neckLen / 2
@@ -95,14 +98,9 @@ export default function Body2({
   const TH = thighLen
   const SH = shinLen
 
-  const elbowY    = shoulderY - UA
-  const wristY    = elbowY    - FA
   const hipJointX = hipW * 0.45
   const hipJointY = waistY - 0.52
-  const kneeY     = hipJointY - TH
-  const ankleY    = kneeY     - SH
 
-  // ancho al nivel del pecho (derivado; hombros se estrechan levemente)
   const chestW = shoulderW * 0.90
 
   // ── radios base de extremidades ─────────────────────────────────────────────
@@ -130,7 +128,7 @@ export default function Body2({
   const shR1 = _lR3 * shinThick
   const shR2 = _lR4 * shinThick
 
-  // ── geometrías de torso (loft elíptico) ─────────────────────────────────────
+  // ── geometrías ──────────────────────────────────────────────────────────────
   const torsoGeo = useMemo(() => loft([
     { y: 0,               rx: neckRadius * 1.15, rz: neckRadius * 1.10 },
     { y: -0.08,           rx: shoulderW,          rz: shoulderD },
@@ -141,13 +139,12 @@ export default function Body2({
   ]), [neckRadius, shoulderW, shoulderD, chestW, chestD, waistW, waistD, torsoLen])
 
   const lowerGeo = useMemo(() => loft([
-    { y: 0,     rx: waistW,         rz: waistD },
-    { y: -0.22, rx: hipW,           rz: hipD },
-    { y: -0.44, rx: hipW  * 0.88,   rz: hipD  * 0.85 },
-    { y: -0.64, rx: hipW  * 0.38,   rz: hipD  * 0.35 },
+    { y: 0,     rx: waistW,       rz: waistD },
+    { y: -0.22, rx: hipW,         rz: hipD },
+    { y: -0.44, rx: hipW * 0.88,  rz: hipD * 0.85 },
+    { y: -0.64, rx: hipW * 0.38,  rz: hipD * 0.35 },
   ]), [waistW, waistD, hipW, hipD])
 
-  // ── geometrías de extremidades (sección circular) ───────────────────────────
   const upperArmGeo = useMemo(() => lathe([
     [uaR0, 0], [uaR1, -UA * 0.35], [uaR2, -UA],
   ]), [uaR0, uaR1, uaR2, UA])
@@ -164,47 +161,96 @@ export default function Body2({
     [shR0, 0], [shR1, -SH * 0.25], [shR2, -SH],
   ]), [shR0, shR1, shR2, SH])
 
-  useEffect(() => () => torsoGeo.dispose(),   [torsoGeo])
-  useEffect(() => () => lowerGeo.dispose(),   [lowerGeo])
-  useEffect(() => () => upperArmGeo.dispose(),[upperArmGeo])
-  useEffect(() => () => forearmGeo.dispose(), [forearmGeo])
-  useEffect(() => () => thighGeo.dispose(),   [thighGeo])
-  useEffect(() => () => shinGeo.dispose(),    [shinGeo])
+  useEffect(() => () => torsoGeo.dispose(),    [torsoGeo])
+  useEffect(() => () => lowerGeo.dispose(),    [lowerGeo])
+  useEffect(() => () => upperArmGeo.dispose(), [upperArmGeo])
+  useEffect(() => () => forearmGeo.dispose(),  [forearmGeo])
+  useEffect(() => () => thighGeo.dispose(),    [thighGeo])
+  useEffect(() => () => shinGeo.dispose(),     [shinGeo])
 
   const skinCol = useMemo(() => new THREE.Color(skin), [skin])
   const m = (rough = 0.72) => <meshStandardMaterial color={skinCol} roughness={rough} />
 
-  // ── rasgos de volumen: posiciones, radios y escalas ──────────────────────
-  // Busto femenino: esferas redondas con caída opcional
+  // ── rasgos de volumen ────────────────────────────────────────────────────────
   const bustR     = bustSize * 0.24
   const bustSepXv = shoulderW * (0.18 + bustSep * 0.20)
   const bustYwv   = torsoY - torsoLen * (0.20 + bustHeight * 0.25) - bustSag * bustR * 0.3
   const bustZwv   = chestD * 0.85 + bustR * 0.3
 
-  // Pectoral masculino: elipsoide plano y ancho
   const pectR  = pectSize * 0.20
   const pectX  = shoulderW * 0.32
   const pectYw = torsoY - torsoLen * 0.22
   const pectZw = chestD * 0.60 + pectR * 0.3
 
-  // Glúteos: dos nalgas con forma interpolada masc↔fem
   const glutR     = glutSize * 0.24
   const glutSepXv = hipW * (0.10 + glutSep * 0.28)
   const glutYwv   = waistY - (0.08 + glutHeight * 0.22)
   const glutZwv   = -(hipD * 0.90 + glutR * 0.4)
-  const gSx       = 1.35 - glutRound * 0.45   // 1.35 (plano) → 0.90 (redondo)
-  const gSy       = 0.65 + glutRound * 0.45   // 0.65 (aplastado) → 1.10 (alto)
-  const gSz       = 0.90 + glutRound * 0.10   // 0.90 → 1.00
+  const gSx       = 1.35 - glutRound * 0.45
+  const gSy       = 0.65 + glutRound * 0.45
+  const gSz       = 0.90 + glutRound * 0.10
 
-  // Abdomen
   const bellyR   = bellySize * 0.20
   const bellyYwv = waistY - (0.05 + bellyLow * 0.18)
   const bellyZwv = waistD * 0.85 + bellyR * 0.4
   const bellySx  = 1.25 + bellyLow * 0.15
   const bellySy  = 1.10 - bellyLow * 0.15
 
+  // ── animación de marcha ──────────────────────────────────────────────────────
+  const walkPhase    = useRef(0)
+  const bodyRef      = useRef()
+  const shoulderRefs = useRef([null, null])  // [i=0 → s=-1 izq, i=1 → s=1 der]
+  const hipRefs      = useRef([null, null])
+  const kneeRefs     = useRef([null, null])
+  const footRefs     = useRef([null, null])
+
+  useFrame((_, dt) => {
+    if (walking) {
+      walkPhase.current = (walkPhase.current + dt * walkSpeed * 5.5) % (Math.PI * 2)
+    }
+    const p     = walkPhase.current
+    const decay = Math.exp(-dt * 7)
+
+    for (let i = 0; i < 2; i++) {
+      // i=0 → lado izquierdo (s=-1), i=1 → lado derecho (s=1)
+      const legPhase = p + i * Math.PI          // piernas en fases opuestas
+      const armPhase = p + (1 - i) * Math.PI    // brazo opuesto a la pierna del mismo lado
+
+      const hipTarget      = walking ? 0.42 * Math.sin(legPhase)                       : 0
+      const kneeTarget     = walking ? 0.40 * Math.max(0, Math.sin(legPhase + 0.55))   : 0
+      const shoulderTarget = walking ? 0.28 * Math.sin(armPhase)                       : 0
+      // el pie compensa parcialmente la rotación de cadera + rodilla
+      const footTarget     = walking ? -(hipTarget + kneeTarget) * 0.52                : 0
+
+      const hip      = hipRefs.current[i]
+      const knee     = kneeRefs.current[i]
+      const foot     = footRefs.current[i]
+      const shoulder = shoulderRefs.current[i]
+
+      if (walking) {
+        if (hip)      hip.rotation.x      = hipTarget
+        if (knee)     knee.rotation.x     = kneeTarget
+        if (foot)     foot.rotation.x     = footTarget
+        if (shoulder) shoulder.rotation.x = shoulderTarget
+      } else {
+        // retorno suave a postura neutral
+        if (hip)      hip.rotation.x      *= decay
+        if (knee)     knee.rotation.x     *= decay
+        if (foot)     foot.rotation.x     *= decay
+        if (shoulder) shoulder.rotation.x *= decay
+      }
+    }
+
+    // bob vertical leve: sube dos veces por ciclo de paso
+    if (bodyRef.current) {
+      const bobTarget = walking ? 0.013 * Math.abs(Math.sin(p)) : 0
+      bodyRef.current.position.y +=
+        (bobTarget - bodyRef.current.position.y) * (walking ? 0.35 : 1 - decay)
+    }
+  })
+
   return (
-    <group>
+    <group ref={bodyRef}>
 
       {/* ── cuello ── */}
       <mesh position={[0, neckCY, 0]}>
@@ -212,10 +258,10 @@ export default function Body2({
         {m()}
       </mesh>
 
-      {/* ── torso superior (loft elíptico) ── */}
+      {/* ── torso superior ── */}
       <mesh position={[0, torsoY, 0]} geometry={torsoGeo}>{m()}</mesh>
 
-      {/* ── torso inferior / cadera (loft elíptico) ── */}
+      {/* ── torso inferior / cadera ── */}
       <mesh position={[0, waistY, 0]} geometry={lowerGeo}>{m()}</mesh>
 
       {/* ── busto femenino (×2) ── */}
@@ -259,45 +305,62 @@ export default function Body2({
         </mesh>
       )}
 
-      {/* ── brazos (×2) ── */}
-      {[-1, 1].map((s) => (
-        <group key={s}>
-          <mesh position={[s * shoulderW, shoulderY, 0]}>
+      {/* ── brazos (×2) — articulados ── */}
+      {[-1, 1].map((s, i) => (
+        <group key={s}
+          ref={(el) => { shoulderRefs.current[i] = el }}
+          position={[s * shoulderW, shoulderY, 0]}>
+          <mesh>
             <sphereGeometry args={[uaR0 * 1.08, 20, 16]} />{m()}
           </mesh>
-          <mesh position={[s * shoulderW, shoulderY, 0]} geometry={upperArmGeo}>{m()}</mesh>
-          <mesh position={[s * shoulderW, elbowY, 0]}>
-            <sphereGeometry args={[Math.max(uaR2, faR0) * 1.12, 18, 14]} />{m()}
-          </mesh>
-          <mesh position={[s * shoulderW, elbowY, 0]} geometry={forearmGeo}>{m()}</mesh>
-          <mesh position={[s * shoulderW, wristY, 0]}>
-            <sphereGeometry args={[faR2 * 1.18, 16, 12]} />{m()}
-          </mesh>
-          <mesh position={[s * shoulderW, wristY - faR2 * 1.6, 0]}
-            scale={[1.0, 0.68, 0.52]}>
-            <sphereGeometry args={[faR2 * 2.1, 20, 14]} />{m(0.80)}
-          </mesh>
+          <mesh geometry={upperArmGeo}>{m()}</mesh>
+          {/* codo */}
+          <group position={[0, -UA, 0]}>
+            <mesh>
+              <sphereGeometry args={[Math.max(uaR2, faR0) * 1.12, 18, 14]} />{m()}
+            </mesh>
+            <mesh geometry={forearmGeo}>{m()}</mesh>
+            {/* muñeca + mano */}
+            <group position={[0, -FA, 0]}>
+              <mesh>
+                <sphereGeometry args={[faR2 * 1.18, 16, 12]} />{m()}
+              </mesh>
+              <mesh position={[0, -faR2 * 1.6, 0]} scale={[1.0, 0.68, 0.52]}>
+                <sphereGeometry args={[faR2 * 2.1, 20, 14]} />{m(0.80)}
+              </mesh>
+            </group>
+          </group>
         </group>
       ))}
 
-      {/* ── piernas (×2) ── */}
-      {[-1, 1].map((s) => (
-        <group key={s}>
-          <mesh position={[s * hipJointX, hipJointY, 0]}>
+      {/* ── piernas (×2) — articuladas ── */}
+      {[-1, 1].map((s, i) => (
+        <group key={s}
+          ref={(el) => { hipRefs.current[i] = el }}
+          position={[s * hipJointX, hipJointY, 0]}>
+          <mesh>
             <sphereGeometry args={[thR0 * 1.08, 20, 16]} />{m()}
           </mesh>
-          <mesh position={[s * hipJointX, hipJointY, 0]} geometry={thighGeo}>{m()}</mesh>
-          <mesh position={[s * hipJointX, kneeY, 0]}>
-            <sphereGeometry args={[Math.max(thR2, shR0) * 1.14, 20, 16]} />{m()}
-          </mesh>
-          <mesh position={[s * hipJointX, kneeY, 0]} geometry={shinGeo}>{m()}</mesh>
-          <mesh position={[s * hipJointX, ankleY, 0]}>
-            <sphereGeometry args={[shR2 * 1.20, 16, 12]} />{m()}
-          </mesh>
-          <mesh position={[s * hipJointX, ankleY - shR2 * 0.85, shR2 * 1.5]}
-            rotation={[-0.22, 0, 0]} scale={[1.05, 0.46, 1.90]}>
-            <sphereGeometry args={[shR2 * 1.45, 20, 14]} />{m(0.90)}
-          </mesh>
+          <mesh geometry={thighGeo}>{m()}</mesh>
+          {/* rodilla */}
+          <group ref={(el) => { kneeRefs.current[i] = el }}
+            position={[0, -TH, 0]}>
+            <mesh>
+              <sphereGeometry args={[Math.max(thR2, shR0) * 1.14, 20, 16]} />{m()}
+            </mesh>
+            <mesh geometry={shinGeo}>{m()}</mesh>
+            {/* tobillo + pie */}
+            <group ref={(el) => { footRefs.current[i] = el }}
+              position={[0, -SH, 0]}>
+              <mesh>
+                <sphereGeometry args={[shR2 * 1.20, 16, 12]} />{m()}
+              </mesh>
+              <mesh position={[0, -shR2 * 0.85, shR2 * 1.5]}
+                rotation={[-0.22, 0, 0]} scale={[1.05, 0.46, 1.90]}>
+                <sphereGeometry args={[shR2 * 1.45, 20, 14]} />{m(0.90)}
+              </mesh>
+            </group>
+          </group>
         </group>
       ))}
 
