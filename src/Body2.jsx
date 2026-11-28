@@ -28,7 +28,7 @@ function loft(levels, segs = 36) {
       const b = a + 1
       const c = (i + 1) * (segs + 1) + j
       const d = c + 1
-      idx.push(a, c, b, b, c, d)
+      idx.push(a, d, c, a, b, d)
     }
   }
 
@@ -176,19 +176,19 @@ export default function Body2({
 
   // ── rasgos de volumen: posiciones, radios y escalas ──────────────────────
   // Busto femenino: esferas redondas con caída opcional
-  const bustR     = bustSize * 0.17
+  const bustR     = bustSize * 0.24
   const bustSepXv = shoulderW * (0.18 + bustSep * 0.20)
   const bustYwv   = torsoY - torsoLen * (0.20 + bustHeight * 0.25) - bustSag * bustR * 0.3
   const bustZwv   = chestD * 0.85 + bustR * 0.3
 
   // Pectoral masculino: elipsoide plano y ancho
-  const pectR  = pectSize * 0.14
+  const pectR  = pectSize * 0.20
   const pectX  = shoulderW * 0.32
   const pectYw = torsoY - torsoLen * 0.22
   const pectZw = chestD * 0.60 + pectR * 0.3
 
   // Glúteos: dos nalgas con forma interpolada masc↔fem
-  const glutR     = glutSize * 0.16
+  const glutR     = glutSize * 0.24
   const glutSepXv = hipW * (0.10 + glutSep * 0.28)
   const glutYwv   = waistY - (0.08 + glutHeight * 0.22)
   const glutZwv   = -(hipD * 0.90 + glutR * 0.4)
@@ -197,7 +197,7 @@ export default function Body2({
   const gSz       = 0.90 + glutRound * 0.10   // 0.90 → 1.00
 
   // Abdomen
-  const bellyR   = bellySize * 0.14
+  const bellyR   = bellySize * 0.20
   const bellyYwv = waistY - (0.05 + bellyLow * 0.18)
   const bellyZwv = waistD * 0.85 + bellyR * 0.4
   const bellySx  = 1.25 + bellyLow * 0.15
