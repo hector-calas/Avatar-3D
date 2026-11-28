@@ -176,6 +176,7 @@ export default function App() {
   const [bellyLow,   setBellyLow]   = useState(0.0)
   const [walking,    setWalking]    = useState(false)
   const [walkSpeed,  setWalkSpeed]  = useState(1.0)
+  const [waving,     setWaving]     = useState(false)
   const [viewMode, setViewMode]           = useState('full')
   const orbitRef = useRef()
   const [leftTab, setLeftTab] = useState('rostro')
@@ -690,7 +691,8 @@ export default function App() {
             pectSize={pectSize}
             glutSize={glutSize} glutRound={glutRound} glutSep={glutSep} glutHeight={glutHeight}
             bellySize={bellySize} bellyLow={bellyLow}
-            walking={walking} walkSpeed={walkSpeed} />
+            walking={walking} walkSpeed={walkSpeed}
+            waving={waving} />
           <OrbitControls ref={orbitRef} enablePan={false}
             target={VIEWS[viewMode].target}
             minDistance={3.6} maxDistance={14}
@@ -735,15 +737,22 @@ export default function App() {
         <div className="sidebar-body">
          {rightTab === 'movimientos' ? (<>
           <Section title="Marcha">
-            <label className="check" style={{ marginBottom: 10 }}>
+            <label className="check">
               <input type="checkbox" checked={walking} onChange={(e) => setWalking(e.target.checked)} />
               Caminar
             </label>
-            <label className={'row' + (!walking ? ' off' : '')}>
+            <label className={'row' + (!walking ? ' off' : '')} style={{ marginTop: 8 }}>
               <span>Velocidad</span>
               <input type="range" min={0.3} max={2.5} step={0.05} value={walkSpeed}
                 disabled={!walking} onChange={(e) => setWalkSpeed(+e.target.value)} />
               <output>{walkSpeed.toFixed(2)}</output>
+            </label>
+          </Section>
+
+          <Section title="Gestos" defaultOpen={true}>
+            <label className="check">
+              <input type="checkbox" checked={waving} onChange={(e) => setWaving(e.target.checked)} />
+              Saludo (mano derecha)
             </label>
           </Section>
          </>) : (<>

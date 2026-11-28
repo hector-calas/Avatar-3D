@@ -86,6 +86,7 @@ export default function Body2({
   // ── movimiento ────────────────────────────────────────────────────────────
   walking       = false,
   walkSpeed     = 1.0,
+  waving        = false,
 }) {
   // ── posiciones Y ────────────────────────────────────────────────────────────
   const neckCY    = bottom - neckLen / 2
@@ -196,52 +197,75 @@ export default function Body2({
   const bellySx  = 1.25 + bellyLow * 0.15
   const bellySy  = 1.10 - bellyLow * 0.15
 
-  // ── animación de marcha ──────────────────────────────────────────────────────
+  // ── refs de animación ───────────────────────────────────────────────────────
+  // i=0 → lado izquierdo (s=-1), i=1 → lado derecho (s=1)
   const walkPhase    = useRef(0)
+  const wavePhase    = useRef(0)
   const bodyRef      = useRef()
-  const shoulderRefs = useRef([null, null])  // [i=0 → s=-1 izq, i=1 → s=1 der]
+  const shoulderRefs = useRef([null, null])
+  const elbowRefs    = useRef([null, null])
   const hipRefs      = useRef([null, null])
   const kneeRefs     = useRef([null, null])
   const footRefs     = useRef([null, null])
 
   useFrame((_, dt) => {
-    if (walking) {
-      walkPhase.current = (walkPhase.current + dt * walkSpeed * 5.5) % (Math.PI * 2)
-    }
+    if (walking) walkPhase.current = (walkPhase.current + dt * walkSpeed * 5.5) % (Math.PI * 2)
+    if (waving)  wavePhase.current = (wavePhase.current + dt * 6.0)             % (Math.PI * 2)
+
     const p     = walkPhase.current
+    const wp    = wavePhase.current
     const decay = Math.exp(-dt * 7)
+    const k     = 1 - Math.exp(-dt * 8)   // factor de aproximación suave
 
     for (let i = 0; i < 2; i++) {
-      // i=0 → lado izquierdo (s=-1), i=1 → lado derecho (s=1)
-      const legPhase = p + i * Math.PI          // piernas en fases opuestas
-      const armPhase = p + (1 - i) * Math.PI    // brazo opuesto a la pierna del mismo lado
-
-      const hipTarget      = walking ? 0.42 * Math.sin(legPhase)                       : 0
-      const kneeTarget     = walking ? 0.40 * Math.max(0, Math.sin(legPhase + 0.55))   : 0
-      const shoulderTarget = walking ? 0.28 * Math.sin(armPhase)                       : 0
-      // el pie compensa parcialmente la rotación de cadera + rodilla
-      const footTarget     = walking ? -(hipTarget + kneeTarget) * 0.52                : 0
+      const isRight  = i === 1
+      const legPhase = p + i * Math.PI
+      const armPhase = p + (1 - i) * Math.PI
 
       const hip      = hipRefs.current[i]
       const knee     = kneeRefs.current[i]
       const foot     = footRefs.current[i]
       const shoulder = shoulderRefs.current[i]
+      const elbow    = elbowRefs.current[i]
 
+      // ── piernas (siempre según walking) ───────────────────────────────────
+      const hipTarget  = walking ? 0.42 * Math.sin(legPhase) : 0
+      const kneeTarget = walking ? 0.40 * Math.max(0, Math.sin(legPhase + 0.55)) : 0
+      const footTarget = walking ? -(hipTarget + kneeTarget) * 0.52 : 0
       if (walking) {
-        if (hip)      hip.rotation.x      = hipTarget
-        if (knee)     knee.rotation.x     = kneeTarget
-        if (foot)     foot.rotation.x     = footTarget
-        if (shoulder) shoulder.rotation.x = shoulderTarget
+        if (hip)  hip.rotation.x  = hipTarget
+        if (knee) knee.rotation.x = kneeTarget
+        if (foot) foot.rotation.x = footTarget
       } else {
-        // retorno suave a postura neutral
-        if (hip)      hip.rotation.x      *= decay
-        if (knee)     knee.rotation.x     *= decay
-        if (foot)     foot.rotation.x     *= decay
-        if (shoulder) shoulder.rotation.x *= decay
+        if (hip)  hip.rotation.x  *= decay
+        if (knee) knee.rotation.x *= decay
+        if (foot) foot.rotation.x *= decay
+      }
+
+      // ── hombros: saludo derecho tiene prioridad sobre marcha ──────────────
+      if (shoulder) {
+        if (isRight && waving) {
+          // levantar brazo lateral (eje Z) + traer al frente (eje X) + ondear codo
+          shoulder.rotation.x += (-0.40 - shoulder.rotation.x) * k
+          shoulder.rotation.z += ( 1.48 - shoulder.rotation.z) * k
+          if (elbow) {
+            // antebrazo apunta arriba y oscila izquierda-derecha
+            elbow.rotation.z += (-1.35 + Math.sin(wp) * 0.42 - elbow.rotation.z) * k
+          }
+        } else {
+          // marcha normal o retorno a neutral
+          const sxTarget = walking ? 0.28 * Math.sin(armPhase) : 0
+          shoulder.rotation.x = walking ? sxTarget : shoulder.rotation.x * decay
+          // resetear eje Z y codo del lado derecho al salir del saludo
+          if (isRight) {
+            shoulder.rotation.z *= decay
+            if (elbow) elbow.rotation.z *= decay
+          }
+        }
       }
     }
 
-    // bob vertical leve: sube dos veces por ciclo de paso
+    // bob vertical leve: dos pulsos por ciclo de paso
     if (bodyRef.current) {
       const bobTarget = walking ? 0.013 * Math.abs(Math.sin(p)) : 0
       bodyRef.current.position.y +=
@@ -315,7 +339,7 @@ export default function Body2({
           </mesh>
           <mesh geometry={upperArmGeo}>{m()}</mesh>
           {/* codo */}
-          <group position={[0, -UA, 0]}>
+          <group ref={(el) => { elbowRefs.current[i] = el }} position={[0, -UA, 0]}>
             <mesh>
               <sphereGeometry args={[Math.max(uaR2, faR0) * 1.12, 18, 14]} />{m()}
             </mesh>
