@@ -149,7 +149,7 @@ export default function App() {
   const [clothingColor, setClothingColor] = useState('#2a4a7f')
   const [viewMode, setViewMode]         = useState('bust')
   const orbitRef = useRef()
-  const [leftTab, setLeftTab] = useState('avatar')
+  const [leftTab, setLeftTab] = useState('rostro')
   const [scenario, setScenario] = useState('dark')
   const [bgColor, setBgColor] = useState('#3a5a8c')
   const [bgImage, setBgImage] = useState(null)
@@ -342,7 +342,7 @@ export default function App() {
         <div className="sidebar-head">
           {leftOpen && (
             <div className="tabs" role="tablist">
-              {[['avatar', 'Avatar'], ['scene', 'Escenario']].map(([id, label]) => (
+              {[['rostro', 'Rostro'], ['cuerpo', 'Cuerpo'], ['scene', 'Escenario']].map(([id, label]) => (
                 <button key={id} role="tab" aria-selected={leftTab === id}
                   className={'tab' + (leftTab === id ? ' on' : '')} onClick={() => setLeftTab(id)}>
                   {label}
@@ -395,6 +395,38 @@ export default function App() {
             {SCENARIOS[scenario]?.type === 'env' && (
               <div className="fine-title">Requiere conexión la primera vez (HDR de drei)</div>
             )}
+          </Section>
+         </>) : leftTab === 'cuerpo' ? (<>
+          <Section title="Ropa">
+            <div className="chips">
+              {[['none','Sin ropa'],['shirt','Camiseta']].map(([id, label]) => (
+                <button key={id} className={'chip' + (clothingType === id ? ' on' : '')}
+                  onClick={() => setClothingType(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <label className={'row' + (clothingType === 'none' ? ' off' : '')}>
+              <span>Color</span>
+              <input type="color" value={clothingColor} disabled={clothingType === 'none'}
+                onChange={(e) => setClothingColor(e.target.value)} />
+              <output>{clothingColor}</output>
+            </label>
+          </Section>
+          <Section title="Proporciones">
+            {[
+              ['Hombros', shoulderW, setShoulderW, 0.45, 1.10, 0.01],
+              ['Volumen',  bodyType,  setBodyType,  0.00, 1.00, 0.01],
+              ['Torso',   torsoLen,  setTorsoLen,  0.50, 1.30, 0.01],
+              ['Cuello',  neckLen,   setNeckLen,   0.10, 0.35, 0.01],
+            ].map(([label, val, set, min, max, step]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={min} max={max} step={step} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val.toFixed(2)}</output>
+              </label>
+            ))}
           </Section>
          </>) : (<>
           <Section title="Cabeza">
@@ -504,37 +536,6 @@ export default function App() {
                 </button>
               ))}
             </div>
-          </Section>
-
-          <Section title="Cuerpo" defaultOpen={false}>
-            <div className="chips">
-              {[['none','Sin ropa'],['shirt','Camiseta']].map(([id, label]) => (
-                <button key={id} className={'chip' + (clothingType === id ? ' on' : '')}
-                  onClick={() => setClothingType(id)}>
-                  {label}
-                </button>
-              ))}
-            </div>
-            <label className={'row' + (clothingType === 'none' ? ' off' : '')}>
-              <span>Color ropa</span>
-              <input type="color" value={clothingColor} disabled={clothingType === 'none'}
-                onChange={(e) => setClothingColor(e.target.value)} />
-              <output>{clothingColor}</output>
-            </label>
-            <div className="fine-title">Proporciones</div>
-            {[
-              ['Hombros',  shoulderW,  setShoulderW,  0.45, 1.10, 0.01],
-              ['Volumen',  bodyType,   setBodyType,   0.00, 1.00, 0.01],
-              ['Torso',    torsoLen,   setTorsoLen,   0.50, 1.30, 0.01],
-              ['Cuello',   neckLen,    setNeckLen,    0.10, 0.35, 0.01],
-            ].map(([label, val, set, min, max, step]) => (
-              <label key={label} className="row">
-                <span>{label}</span>
-                <input type="range" min={min} max={max} step={step} value={val}
-                  onChange={(e) => set(+e.target.value)} />
-                <output>{val.toFixed(2)}</output>
-              </label>
-            ))}
           </Section>
          </>)}
         </div>
