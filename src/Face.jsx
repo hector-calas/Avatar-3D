@@ -525,8 +525,12 @@ export default function Face({
   torsoLen = 0.85,
   bodyType = 0.40,
   neckLen = 0.22,
+  hipW = 0.65,
+  armLen = 1.0,
+  legLen = 1.0,
   clothingType = 'shirt',
   clothingColor = '#2a4a7f',
+  pantsColor = '#2a3a2f',
 }) {
   const poseRef = useRef(pose)
   const speakingRef = useRef(speaking)
@@ -570,8 +574,12 @@ export default function Face({
           torsoLen={torsoLen}
           bodyType={bodyType}
           neckLen={neckLen}
+          hipW={hipW}
+          armLen={armLen}
+          legLen={legLen}
           clothingType={clothingType}
           clothingColor={clothingColor}
+          pantsColor={pantsColor}
         />
 
         <group position={[0, -0.85, -0.15]} ref={pivot}>
