@@ -39,6 +39,9 @@ src/
 ├─ main.jsx        punto de entrada
 ├─ App.jsx         estado, paneles, aleatorio, reacciones, emociones propias
 ├─ SceneBackground.jsx  escenarios de fondo y luces
+├─ backgrounds.js       catálogo de fondos paramétricos (tipos y parámetros)
+├─ ParametricBackground.jsx  fondo 2d: plano a pantalla completa con shader
+├─ BackgroundPanel.jsx  panel de parámetros generado desde la tabla del tipo
 ├─ Face.jsx        escena: cabeza, rasgos, cuello/camisa provisionales, simulación
 ├─ headShapes.js   10 formas de cabeza (superelipsoide + perfil de anchura)
 ├─ hair.js         7 peinados procedimentales
@@ -97,7 +100,7 @@ Cada catálogo es una tabla de parámetros: añadir un tipo es añadir una entra
 |---|---|
 | Prototipo de cara paramétrica (este repo) | ✅ implementado |
 | Escenarios de fondo | ✅ implementado (pendiente de revisión visual) |
-| Fondos paramétricos y geométricos | 📝 solo spec ([FONDOS_PARAMETRICOS.md](docs/specs/FONDOS_PARAMETRICOS.md)) |
+| Fondos paramétricos y geométricos | 🔶 A3.1 hecho (infraestructura 2d y tipo de prueba); resto en spec ([FONDOS_PARAMETRICOS.md](docs/specs/FONDOS_PARAMETRICOS.md)) |
 | Cuerpo paramétrico | 📝 solo spec |
 | Backend FastAPI + puente WebSocket (B0–B3) | 📝 solo spec / plan |
 | Avatar FLAME ajustado a fotos (F0–F5) | 📝 solo plan |

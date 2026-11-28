@@ -16,7 +16,7 @@ Avatar 3D paramétrico cuya expresión controla una IA. Principio rector: **el b
 
 | Línea | Qué es | Fases |
 |---|---|---|
-| **A · Frontend / aspecto** | Prototipo paramétrico (cabeza, rasgos, cuerpo, escenario) | A0–A3 |
+| **A · Frontend / aspecto** | Prototipo paramétrico (cabeza, rasgos, cuerpo, escenario y fondos paramétricos) | A0–A6 |
 | **B · Backend / control por IA** | FastAPI, WebSocket, Claude con *tool use*, voz, fábrica | B0–B3 |
 | **F · Avatar FLAME** | Cabeza FLAME ajustada a fotos tras el mismo contrato | F0–F5 |
 
@@ -26,7 +26,7 @@ Avatar 3D paramétrico cuya expresión controla una IA. Principio rector: **el b
 
 - ✅ Prototipo de cara paramétrica funcionando (10 formas, 7 peinados, catálogos de rasgos, 10 emociones, 6 reacciones, aleatorio, emociones propias).
 - ✅ Escenarios de fondo (A1) implementados y publicados; pestañas **Avatar** y **Escenario** al mismo nivel. Falta la revisión visual en el navegador.
-- 📝 Fondos paramétricos (A3): spec escrita, sin código. Cuerpo, backend y FLAME: spec o plan, sin código.
+- 📝 Fondos paramétricos (A3–A6): spec ampliada con escenas procedurales (ciudad, bosque, paisaje) en 3 niveles de detalle; sin código. Cuerpo, backend y FLAME: spec o plan, sin código.
 - Entorno: Node 26 + npm instalados, `npm install` hecho, el build pasa. **Python no comprobado** (necesario para B0).
 
 ---
@@ -53,13 +53,35 @@ Tamaño: pequeño. Sin dependencias.
 - [ ] Alojar los HDR en `/public/hdri/` (hoy dependen del CDN de drei)
 - [ ] Criterio: cambiar de `dark` a `sunset` y volver restaura exactamente el aspecto original, sin parpadeo
 
-### A3 · Fondos paramétricos y geométricos — [spec](specs/FONDOS_PARAMETRICOS.md)
-Tamaño: medio. Sustituye a largo plazo a los fondos de A1 (se migran como tipos del catálogo). Sin dependencias.
-- [ ] **A3a** `src/backgrounds.js` (catálogo + parámetros comunes), `ParametricBackground` 2d, tipos `gradient` y `pattern`, panel generado desde la tabla, presets de fábrica
-- [ ] **A3b** Tipo `flow` (ruido fluido), guardar presets (`localStorage`) y copiar/pegar JSON, aleatorio
-- [ ] **A3c** Tipos 3d `shapes` (formas flotantes) y `tunnel` (túnel de anillos), con paralaje
-- [ ] **A3d** Migrar color, imagen, transparente y HDR al catálogo; ligar fondo a emoción y voz (opcional)
-- [ ] Criterio: 5 tipos que se ven bien con las 10 formas de cabeza, parámetros en tiempo real, sin conexión, ≥ 50 fps
+### Fondos paramétricos — A3 → A6 · [spec](specs/FONDOS_PARAMETRICOS.md)
+
+Se avanza **de lo más simple a lo más complejo**, un paso cada vez; no se empieza el siguiente hasta cumplir el criterio del actual. Las escenas «de videojuego» (A5) tienen tres niveles de detalle seleccionables (`detail`: 1 minimalista · 2 low-poly · 3 rico).
+
+#### A3 · Fondos 2d simples (shader a pantalla completa)
+- [x] **A3.1** Infraestructura: `src/backgrounds.js` (catálogo + parámetros comunes), `ParametricBackground.jsx` 2d, `BackgroundPanel.jsx` (panel generado desde la tabla), estado `background` en `App.jsx`, escenario «Paramétrico» en la pestaña Escenario, tipo `test`. *Criterio:* un fondo de prueba responde a color y escala en tiempo real. *Verificado:* el shader compila y se dibuja detrás de la cara (captura en Chrome sin interfaz). Pendiente de probar a mano los deslizadores.
+- [ ] **A3.2** Tipo `gradient` (lineal, radial, cónico; 2–3 colores). *Criterio:* reproduce el aspecto del preset «Oscuro».
+- [ ] **A3.3** Tipo `pattern` (rejilla, puntos, rayas, ondas, hexágonos, tablero). *Criterio:* al redimensionar no se deforma.
+- [ ] **A3.4** Tipo `flow` (ruido fluido). *Criterio:* animado a ≥ 50 fps; `animate = false` lo deja quieto.
+- [ ] **A3.5** Presets de fábrica, guardar los propios (`localStorage`), copiar/pegar JSON. *Criterio:* guardar, recargar y volver a cargar da el mismo fondo.
+
+#### A4 · Fondos 3d abstractos
+- [ ] **A4.1** Infraestructura 3d: grupo detrás de la cabeza, niebla, zona libre alrededor de la cabeza, generador pseudoaleatorio con `seed`, ayuda para `InstancedMesh`. *Criterio:* una malla de prueba da paralaje al orbitar y no toca la cabeza.
+- [ ] **A4.2** Tipo `shapes` (cubos, esferas, pirámides, toros flotantes). *Criterio:* la misma `seed` da la misma disposición.
+- [ ] **A4.3** Tipo `tunnel` (anillos, marcos, hexágonos en profundidad). *Criterio:* ≥ 50 fps con 40 anillos.
+
+#### A5 · Escenas procedurales tipo videojuego (cada una en 3 niveles)
+- [ ] **A5.1** Módulo `sky`: hora del día, color del cielo, sol, niebla y luces de la cara acopladas (spec §12.4). *Criterio:* la cara sigue legible a cualquier hora.
+- [ ] **A5.2** Escena `city`, **nivel 1** (siluetas por capas).
+- [ ] **A5.3** `city`, **nivel 2** (low-poly: calles, ventanas por shader, paletas día/noche/neón).
+- [ ] **A5.4** `city`, **nivel 3** (sombras, tráfico, ventanas que parpadean).
+- [ ] **A5.5** Escena `forest`, niveles 1 → 2 → 3.
+- [ ] **A5.6** Escena `landscape` (colinas, agua, nieve, nubes), niveles 1 → 2 → 3.
+- [ ] **A5.7** Degradado automático del nivel 3 al 2 si los fps bajan de 30. *Criterio global de A5:* spec §12.7.
+
+#### A6 · Integración
+- [ ] **A6.1** Migrar los fondos de A1 (color, imagen, transparente, HDR) al catálogo único.
+- [ ] **A6.2** Aleatorio: Típico, Variado y Libre también eligen fondo (paleta armónica).
+- [ ] **A6.3** Ligar el fondo a la emoción activa y a `speaking` (opcional, desactivado por defecto).
 
 ### A2 · Cuerpo paramétrico — [spec](specs/CUERPO_PARAMETRICO.md)
 Tamaño: pequeño-medio. Sin dependencias.
@@ -123,7 +145,8 @@ Se puede ir en paralelo a B0–B2. **F2 requiere el contrato de manifiesto defin
 ## Orden recomendado
 
 ```
-Ahora   A1 Escenarios ─► A3 Fondos paramétricos ─► A2 Cuerpo ─► B0 Puente WS ─► B1 IA con Claude
+Ahora   A1 Escenarios ─► A3 Fondos 2d ─► A4 Fondos 3d ─► A5 Escenas ─► A6 Integración
+Después A2 Cuerpo ─► B0 Puente WS ─► B1 IA con Claude   (pueden ir en paralelo si se prefiere)
                                             │
 Después                                     ├─► B2 Voz
                                             └─► F0 → F1 → F2 → F3 → F4 ─► B3 Subida de fotos
@@ -143,7 +166,7 @@ Por qué este orden: A1 y A2 son pequeñas, visibles y cambian el encuadre antes
 | 4 | Proveedor de TTS | por decidir | Antes de B2 |
 | 5 | GPU disponible para la fábrica | local / alquilada | Antes de F0 |
 | 6 | Uso comercial o no (licencia FLAME) | FLAME 2023 vs 2023 Open (CC-BY-4.0) | Antes de publicar un bundle |
-| 7 | Fondos A3: estáticos/animados, 2D/3D, qué hacer con los HDR de drei | propuesta en la spec §10 (interruptor de animación, ambos, mantenerlos como un tipo) | Antes de A3a |
+| 7 | ~~Fondos: estáticos/animados, 2D/3D, estilo~~ | **Resuelta:** interruptor `animate`, 2D y 3D de simple a complejo, 3 niveles de detalle seleccionables | — |
 
 ---
 
@@ -164,3 +187,5 @@ Por qué este orden: A1 y A2 son pequeñas, visibles y cambian el encuadre antes
 | 2026-11-28 | A1 implementado (`SceneBackground.jsx`): 8 presets + color libre, imagen y transparente |
 | 2026-11-28 | Pestañas Avatar / Escenario al mismo nivel; commit `066d8e5` publicado |
 | 2026-11-28 | Spec de fondos paramétricos y geométricos (A3) |
+| 2026-11-28 | Alcance ampliado: escenas procedurales en 3 niveles de detalle; roadmap A3–A6 paso a paso |
+| 2026-11-28 | A3.1 hecho: infraestructura de fondos 2d paramétricos (tipo de prueba) |

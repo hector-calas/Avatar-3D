@@ -1,5 +1,6 @@
 import { Component, Suspense } from 'react'
 import { Environment } from '@react-three/drei'
+import ParametricBackground from './ParametricBackground.jsx'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Escenarios de fondo.
@@ -26,6 +27,8 @@ export const SCENARIOS = {
   custom:      { label: 'Color libre',  type: 'css', light: { hemi: 0.8, dir1: 0.9, dir2: 0.7 } },
   image:       { label: 'Imagen',       type: 'css', light: { hemi: 0.8, dir1: 0.9, dir2: 0.7 } },
   transparent: { label: 'Transparente', type: 'css', light: DARK_LIGHT },
+  // paramétrico (A3): lo dibuja ParametricBackground con el catálogo de backgrounds.js
+  param:       { label: 'Paramétrico',  type: 'param', css: '#12151c', light: DARK_LIGHT },
 }
 
 /** Estilo de fondo del contenedor .stage para el escenario elegido. */
@@ -62,7 +65,7 @@ class EnvBoundary extends Component {
 }
 
 /** Luces explícitas + (si procede) entorno HDR. Va dentro del <Canvas>. */
-export default function SceneBackground({ scenario }) {
+export default function SceneBackground({ scenario, background }) {
   const sc = SCENARIOS[scenario] ?? SCENARIOS.dark
   const { hemi, dir1, dir2 } = sc.light
   return (
@@ -70,6 +73,7 @@ export default function SceneBackground({ scenario }) {
       <hemisphereLight args={['#ffffff', '#8a7f78', 0.75 * hemi]} />
       <directionalLight position={[3, 4, 5]} intensity={1.9 * dir1} />
       <directionalLight position={[-4, 1, 3]} intensity={0.55 * dir2} color="#8fb0ff" />
+      {sc.type === 'param' && background && <ParametricBackground background={background} />}
       {sc.type === 'env' && (
         <EnvBoundary envKey={sc.env}>
           <Suspense fallback={null}>

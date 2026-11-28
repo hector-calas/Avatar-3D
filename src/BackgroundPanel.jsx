@@ -1,0 +1,57 @@
+import { paramDefs } from './backgrounds.js'
+
+/** Panel de parámetros generado desde la tabla del tipo de fondo (sin UI por tipo). */
+export default function BackgroundPanel({ type, params, onChange }) {
+  const defs = paramDefs(type)
+  const set = (key, value) => onChange({ ...params, [key]: value })
+
+  return (
+    <>
+      {Object.entries(defs).map(([key, d]) => {
+        const v = params[key] ?? d.default
+        if (d.type === 'range') {
+          return (
+            <label key={key} className="row">
+              <span>{d.label}</span>
+              <input type="range" min={d.min} max={d.max} step={d.step ?? 0.01} value={v}
+                onChange={(e) => set(key, +e.target.value)} />
+              <output>{(+v).toFixed(2)}</output>
+            </label>
+          )
+        }
+        if (d.type === 'color') {
+          return (
+            <label key={key} className="row">
+              <span>{d.label}</span>
+              <input type="color" value={v} onChange={(e) => set(key, e.target.value)} />
+              <output>{v}</output>
+            </label>
+          )
+        }
+        if (d.type === 'bool') {
+          return (
+            <label key={key} className="check">
+              <input type="checkbox" checked={!!v} onChange={(e) => set(key, e.target.checked)} />
+              {d.label}
+            </label>
+          )
+        }
+        if (d.type === 'select') {
+          return (
+            <div key={key}>
+              <div className="fine-title">{d.label}</div>
+              <div className="chips">
+                {d.options.map((o) => (
+                  <button key={o} className={'chip' + (v === o ? ' on' : '')} onClick={() => set(key, o)}>
+                    {d.optionLabels?.[o] ?? o}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )
+        }
+        return null
+      })}
+    </>
+  )
+}

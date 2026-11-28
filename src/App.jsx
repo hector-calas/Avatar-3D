@@ -8,6 +8,8 @@ import { NOSES, EARS, BROWS, EYES, MOUTHS } from './parts.js'
 import { EMOTIONS, NEUTRAL, PARAM_DEFS, clampParam, emotionPose } from './emotions.js'
 import { REACTIONS } from './reactions.js'
 import SceneBackground, { SCENARIOS, stageStyle } from './SceneBackground.jsx'
+import BackgroundPanel from './BackgroundPanel.jsx'
+import { BG_TYPES, defaultBackground, defaultParams } from './backgrounds.js'
 
 const STORAGE_KEY = 'face3d.customEmotions'
 const loadCustom = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') } catch { return {} } }
@@ -120,6 +122,7 @@ export default function App() {
   const [scenario, setScenario] = useState('dark')
   const [bgColor, setBgColor] = useState('#3a5a8c')
   const [bgImage, setBgImage] = useState(null)
+  const [background, setBackground] = useState(() => defaultBackground())
   const [leftOpen, setLeftOpen] = useState(true)
   const [rightOpen, setRightOpen] = useState(true)
   const timers = useRef([])
@@ -337,6 +340,21 @@ export default function App() {
                 <input type="file" accept="image/*" onChange={onBgImage} />
               </label>
             )}
+            {scenario === 'param' && (
+              <>
+                <div className="fine-title">Tipo de fondo</div>
+                <div className="chips">
+                  {Object.entries(BG_TYPES).map(([id, t]) => (
+                    <button key={id} className={'chip' + (background.type === id ? ' on' : '')}
+                      onClick={() => setBackground({ v: 1, type: id, params: defaultParams(id) })}>
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                <BackgroundPanel type={background.type} params={background.params}
+                  onChange={(params) => setBackground((b) => ({ ...b, params }))} />
+              </>
+            )}
             {SCENARIOS[scenario]?.type === 'env' && (
               <div className="fine-title">Requiere conexión la primera vez (HDR de drei)</div>
             )}
@@ -461,7 +479,7 @@ export default function App() {
           dpr={[1, 2]}
           gl={{ antialias: true, preserveDrawingBuffer: true }}
         >
-          <SceneBackground scenario={scenario} />
+          <SceneBackground scenario={scenario} background={background} />
           <Face pose={pose} speaking={speaking} shape={shape} rounding={rounding} skin={skin}
             hair={hair} hairColor={hairColor} nose={nose} ears={ears} brows={brows}
             eyes={eyes} eyeColor={eyeColor} mouth={mouth} lipColor={lipColor}
