@@ -185,6 +185,7 @@ export default function App() {
   const [background, setBackground] = useState(() => defaultBackground())
   const [leftOpen, setLeftOpen] = useState(true)
   const [rightOpen, setRightOpen] = useState(true)
+  const [rightTab, setRightTab] = useState('emociones')
   const timers = useRef([])
 
   // libera la URL temporal de la imagen de fondo al cambiarla o al salir
@@ -714,15 +715,38 @@ export default function App() {
         </div>
       </div>
 
-      {/* ── Barra derecha: control de emociones ── */}
+      {/* ── Barra derecha: emociones / movimientos ── */}
       <aside className={`sidebar sidebar-right${rightOpen ? '' : ' sidebar-closed'}`}>
         <div className="sidebar-head">
           <button className="toggle-btn" onClick={() => setRightOpen(v => !v)} title={rightOpen ? 'Colapsar' : 'Expandir'}>
             {rightOpen ? '▶' : '◀'}
           </button>
-          {rightOpen && <span className="sidebar-title">Control</span>}
+          {rightOpen && (
+            <div className="tabs" role="tablist">
+              {[['emociones', 'Emociones'], ['movimientos', 'Movimientos']].map(([id, label]) => (
+                <button key={id} role="tab" aria-selected={rightTab === id}
+                  className={'tab' + (rightTab === id ? ' on' : '')} onClick={() => setRightTab(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="sidebar-body">
+         {rightTab === 'movimientos' ? (<>
+          <Section title="Marcha">
+            <label className="check" style={{ marginBottom: 10 }}>
+              <input type="checkbox" checked={walking} onChange={(e) => setWalking(e.target.checked)} />
+              Caminar
+            </label>
+            <label className={'row' + (!walking ? ' off' : '')}>
+              <span>Velocidad</span>
+              <input type="range" min={0.3} max={2.5} step={0.05} value={walkSpeed}
+                disabled={!walking} onChange={(e) => setWalkSpeed(+e.target.value)} />
+              <output>{walkSpeed.toFixed(2)}</output>
+            </label>
+          </Section>
+         </>) : (<>
           <Section title="Emociones">
             <div className="chips">
               {Object.entries(library).map(([id, e]) => (
@@ -750,19 +774,6 @@ export default function App() {
                 Guardar
               </button>
             </div>
-          </Section>
-
-          <Section title="Movimiento" defaultOpen={false}>
-            <label className="check" style={{ marginBottom: 10 }}>
-              <input type="checkbox" checked={walking} onChange={(e) => setWalking(e.target.checked)} />
-              Caminar
-            </label>
-            <label className={'row' + (!walking ? ' off' : '')}>
-              <span>Velocidad</span>
-              <input type="range" min={0.3} max={2.5} step={0.05} value={walkSpeed}
-                disabled={!walking} onChange={(e) => setWalkSpeed(+e.target.value)} />
-              <output>{walkSpeed.toFixed(2)}</output>
-            </label>
           </Section>
 
           <Section title="Reacciones" defaultOpen={false}>
@@ -804,6 +815,7 @@ export default function App() {
               {jsonError && <span className="err">{jsonError}</span>}
             </div>
           </Section>
+         </>)}
         </div>
       </aside>
 
