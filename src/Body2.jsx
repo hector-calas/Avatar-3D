@@ -250,7 +250,7 @@ export default function Body2({
           shoulder.rotation.z += ( 1.48 - shoulder.rotation.z) * k
           if (elbow) {
             // antebrazo apunta arriba y oscila izquierda-derecha
-            elbow.rotation.z += (-1.35 + Math.sin(wp) * 0.42 - elbow.rotation.z) * k
+            elbow.rotation.z += (1.57 + Math.sin(wp) * 0.42 - elbow.rotation.z) * k
           }
         } else {
           // marcha normal o retorno a neutral
