@@ -4,8 +4,9 @@ import * as THREE from 'three'
 import { NEUTRAL } from './emotions.js'
 import { makeHead, SKIN_DEFAULT } from './headShapes.js'
 import { makeHair, HAIR_DEFAULT } from './hair.js'
-import { NOSES, EARS, BROWS, EYES, MOUTHS } from './parts.js'
+import { NOSES, EARS, BROWS, EYES, MOUTHS, MUSTACHES, BEARDS } from './parts.js'
 import Body2 from './Body2.jsx'
+import { GROUND_Y } from './ground.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // La cabeza se genera por código (headShapes.js) según la forma elegida. Todo lo
@@ -16,18 +17,15 @@ const { lerp, clamp } = THREE.MathUtils
 const rgb = (c) => new THREE.Color().setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace)
 
 const COLORS = { lips: rgb([196, 98, 105]), brow: rgb([60, 42, 34]), shirt: rgb([58, 74, 112]) }
-const Style = createContext({ skinHex: SKIN_DEFAULT })
-
-// ── Superficie de la cara (la fija Face cada vez que cambia la forma) ───────
-let surf = () => 0
-export const surfaceZ = (x, y) => surf(x, y)
+// surfaceZ es la superficie de la cabeza DE ESTE avatar (varios avatares → varias superficies)
+const Style = createContext({ skinHex: SKIN_DEFAULT, surfaceZ: () => 0 })
 
 const _n = new THREE.Vector3()
 const _z = new THREE.Vector3(0, 0, 1)
 const H_EPS = 0.03
 
 /** Coloca un objeto sobre la superficie, orientado según su normal. */
-function placeOnSurface(obj, x, y, offset = 0) {
+function placeOnSurface(obj, x, y, offset, surfaceZ) {
   const z = surfaceZ(x, y)
   const dzdx = (surfaceZ(x + H_EPS, y) - surfaceZ(x - H_EPS, y)) / (2 * H_EPS)
   const dzdy = (surfaceZ(x, y + H_EPS) - surfaceZ(x, y - H_EPS)) / (2 * H_EPS)
@@ -86,7 +84,7 @@ function Eye({ data, cur, kind, color }) {
   const lower = useRef()
   const pupil = useRef()
   const anchor = useRef()
-  const { skinHex } = useContext(Style)
+  const { skinHex, surfaceZ } = useContext(Style)
 
   const st = EYES[kind] || EYES.normal
   const side = Math.sign(data.x) || 1
@@ -104,7 +102,7 @@ function Eye({ data, cur, kind, color }) {
 
   useEffect(() => {
     anchor.current.position.set(data.x, data.y, surfaceZ(data.x, data.y) - 0.5 * R)
-  }, [data, R])
+  }, [data, R, surfaceZ])
 
   useFrame(() => {
     const p = cur.current
@@ -203,13 +201,14 @@ function Brow({ data, cur, kind }) {
   const tilt = useRef()
   const side = Math.sign(data.x) || 1
   const st = BROWS[kind]
+  const { surfaceZ } = useContext(Style)
   const geo = useMemo(() => (st && st.T ? makeBrowGeometry(data, st) : null), [data, st])
   useEffect(() => () => geo && geo.dispose(), [geo])
 
   useFrame(() => {
     if (!anchor.current) return
     const p = cur.current
-    placeOnSurface(anchor.current, data.x, data.y + p.browHeight * 0.1, 0.02)
+    placeOnSurface(anchor.current, data.x, data.y + p.browHeight * 0.1, 0.02, surfaceZ)
     tilt.current.rotation.z = -side * (data.tilt + p.browTilt * 0.5)
   })
 
@@ -241,7 +240,8 @@ const blushTexture = (() => {
 function Cheek({ data, cur }) {
   const ref = useRef()
   const mat = useRef()
-  useEffect(() => placeOnSurface(ref.current, data.x, data.y, 0.012), [data])
+  const { surfaceZ } = useContext(Style)
+  useEffect(() => placeOnSurface(ref.current, data.x, data.y, 0.012, surfaceZ), [data, surfaceZ])
   useFrame(() => {
     mat.current.opacity = clamp(cur.current.blush, 0, 1) * 0.7
   })
@@ -278,7 +278,7 @@ function makeStrip(rows) {
 
 // Cada columna se divide en `rows` tramos que siguen la superficie (si no, el
 // interior de la boca queda por detrás de la barbilla y asoma la piel).
-function fillStrip(geo, xs, top, bot, off) {
+function fillStrip(geo, xs, top, bot, off, surfaceZ) {
   const rows = geo.userData.rows
   const a = geo.attributes.position.array
   for (let i = 0; i <= N; i++) {
@@ -296,6 +296,7 @@ function fillStrip(geo, xs, top, bot, off) {
 
 function Mouth({ cur, data: MOUTH, kind, lipHex }) {
   const st = MOUTHS[kind] || MOUTHS.normal
+  const { surfaceZ } = useContext(Style)
   const lipColor = useMemo(() => new THREE.Color(lipHex), [lipHex])
   const geo = useMemo(
     () => ({ interior: makeStrip(8), teeth: makeStrip(3), upper: makeStrip(2), lower: makeStrip(2) }),
@@ -342,10 +343,10 @@ function Mouth({ cur, data: MOUTH, kind, lipHex }) {
       teeth[i] = yu[i] - Math.min(gap * 0.8, st.teeth * shape)
     }
 
-    fillStrip(geo.interior, xs, yu, yl, 0.004)
-    fillStrip(geo.teeth, xs, yu, teeth, 0.007)
-    fillStrip(geo.upper, xs, lipU, yu, 0.011)
-    fillStrip(geo.lower, xs, yl, lipL, 0.011)
+    fillStrip(geo.interior, xs, yu, yl, 0.004, surfaceZ)
+    fillStrip(geo.teeth, xs, yu, teeth, 0.007, surfaceZ)
+    fillStrip(geo.upper, xs, lipU, yu, 0.011, surfaceZ)
+    fillStrip(geo.lower, xs, yl, lipL, 0.011, surfaceZ)
   })
 
   const layer = (n) => ({ polygonOffset: true, polygonOffsetFactor: -n, polygonOffsetUnits: -n })
@@ -505,6 +506,124 @@ function Ear({ data, kind }) {
   )
 }
 
+// ── Bigote ──────────────────────────────────────────────────────────────────
+function makeMustacheGeo(mouthY, halfWidth, st, surfFn) {
+  const NM = 44, rows = 3
+  const baseY = mouthY + 0.058
+  const W = halfWidth * st.w
+  const H = 0.038 * st.T
+  const off = 0.013
+  const curlAbs = st.curlAbs ?? 0
+  const droopAbs = st.droopAbs ?? 0
+  const droopStart = st.droopStart ?? 0.6
+  const taper = st.taper ?? 0.6
+  const arch = st.arch ?? 0
+  const pos = new Float32Array((NM + 1) * (rows + 1) * 3)
+  const idx = []
+  for (let i = 0; i <= NM; i++) {
+    const t = i / NM
+    const absT = Math.abs(t - 0.5) * 2
+    const x = (t - 0.5) * 2 * W
+    const archY = arch * H * Math.max(0, 1 - absT * absT * 2.5)
+    const tT = Math.max(0, (absT - 0.55) / 0.45)
+    const curlY = curlAbs * tT * tT
+    const droopT = droopStart < 1 ? Math.max(0, (absT - droopStart) / (1 - droopStart)) : 0
+    const droopY = droopAbs * Math.pow(droopT, 1.4)
+    const th = H * Math.pow(Math.max(0.05, 1 - absT * taper), 0.7)
+    const topY = baseY + archY + curlY - droopY
+    const botY = topY - th
+    for (let r = 0; r <= rows; r++) {
+      const y = topY + (botY - topY) * r / rows
+      const vi = (i * (rows + 1) + r) * 3
+      pos[vi] = x; pos[vi + 1] = y; pos[vi + 2] = surfFn(x, y) + off
+    }
+  }
+  for (let i = 0; i < NM; i++) {
+    for (let r = 0; r < rows; r++) {
+      const A = i * (rows + 1) + r, B = A + 1
+      const C = (i + 1) * (rows + 1) + r, D = C + 1
+      idx.push(A, B, C, B, D, C)
+    }
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
+}
+
+function Mustache({ data, kind, color, surface }) {
+  const st = MUSTACHES[kind]
+  const facialColor = useMemo(() => new THREE.Color(color), [color])
+  const geo = useMemo(
+    () => (st && st.w ? makeMustacheGeo(data.y, data.halfWidth, st, surface) : null),
+    [data, st, surface],
+  )
+  useEffect(() => () => geo && geo.dispose(), [geo])
+  if (!geo) return null
+  return (
+    <mesh geometry={geo} frustumCulled={false}>
+      <meshStandardMaterial color={facialColor} roughness={0.85} side={THREE.DoubleSide} />
+    </mesh>
+  )
+}
+
+// ── Barba ────────────────────────────────────────────────────────────────────
+function makeBeardGeo(mouthY, st, surfFn) {
+  const NX = 42, NY = 50
+  const X0 = -0.42, X1 = 0.42
+  const Y0 = mouthY - 0.50, Y1 = mouthY - 0.012
+  const { height, sharpness, regions } = st
+  const rgs = regions.map((e) => ({ ...e, cy: mouthY + e.dcy }))
+  const pos = new Float32Array(NX * NY * 3)
+  const bump = new Float32Array(NX * NY)
+  for (let j = 0; j < NY; j++) {
+    for (let i = 0; i < NX; i++) {
+      const x = X0 + (X1 - X0) * i / (NX - 1)
+      const y = Y0 + (Y1 - Y0) * j / (NY - 1)
+      let cov = 0
+      for (const r of rgs) {
+        const d = Math.sqrt(((x - r.cx) / r.rx) ** 2 + ((y - r.cy) / r.ry) ** 2)
+        const c = Math.max(0, 1 - d)
+        if (c > cov) cov = c
+      }
+      cov = Math.pow(cov, sharpness)
+      const k = j * NX + i
+      bump[k] = cov
+      pos.set([x, y, surfFn(x, y) + cov * height - 0.003], k * 3)
+    }
+  }
+  const idx = []
+  for (let j = 0; j < NY - 1; j++) {
+    for (let i = 0; i < NX - 1; i++) {
+      const a = j * NX + i, b = a + 1, c = a + NX, d = c + 1
+      if (Math.max(bump[a], bump[b], bump[c], bump[d]) < 0.04) continue
+      idx.push(a, b, c, b, d, c)
+    }
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
+}
+
+function Beard({ data, kind, color, surface }) {
+  const st = BEARDS[kind]
+  const facialColor = useMemo(() => new THREE.Color(color), [color])
+  const geo = useMemo(
+    () => (st && st.regions ? makeBeardGeo(data.y, st, surface) : null),
+    [data, st, surface],
+  )
+  useEffect(() => () => geo && geo.dispose(), [geo])
+  if (!geo) return null
+  return (
+    <mesh geometry={geo} frustumCulled={false}>
+      <meshStandardMaterial color={facialColor} roughness={0.9} />
+    </mesh>
+  )
+}
+
 export default function Face({
   pose,
   speaking,
@@ -521,6 +640,15 @@ export default function Face({
   eyeColor = '#607d54',
   mouth = 'normal',
   lipColor = '#' + LIP_COLOR.getHexString(),
+  mustache = 'none',
+  beard = 'none',
+  facialHairColor = '#2b1d17',
+  poseBodyYaw = 0,
+  grounded = false,
+  avatarX = 0,        // posición en el escenario (ver docs/COORDENADAS.md)
+  avatarY = 0,
+  avatarYaw = 0,
+  onHeadZ,
   shoulderW = 0.75,
   torsoLen = 0.85,
   bodyType = 0.40,
@@ -545,6 +673,25 @@ export default function Face({
   walking       = false,
   walkSpeed     = 1.0,
   waving        = false,
+  waveMode      = 'continuo',
+  waveCycles    = 3,
+  onWaveDone,
+  wavingLeft    = false,
+  waveLeftMode  = 'continuo',
+  waveLeftCycles = 3,
+  onWaveLeftDone,
+  poseArmRaiseR = 0,
+  poseArmRaiseL = 0,
+  poseArmFwdR   = 0,
+  poseArmFwdL   = 0,
+  poseElbowR    = 0,
+  poseElbowL    = 0,
+  poseLegFwdR   = 0,
+  poseLegFwdL   = 0,
+  poseLegAbdR   = 0,
+  poseLegAbdL   = 0,
+  poseKneeR     = 0,
+  poseKneeL     = 0,
   upperArmLen   = 0.90,
   forearmLen    = 0.80,
   thighLen      = 1.50,
@@ -562,19 +709,25 @@ export default function Face({
   const cur = useFaceSimulation(poseRef, speakingRef)
   const pivot = useRef()
   const root = useRef()
+  const lastZ = useRef({ t: 0, z: null })
+  const lift = useRef() // grupo exterior: Body2 lo sube/baja para apoyar los pies en el suelo
 
   // cabeza nueva → superficie nueva (se fija antes de que los hijos coloquen sus rasgos)
   const head = useMemo(() => makeHead(shape, rounding, widthProfile), [shape, rounding, widthProfile])
-  surf = head.surfaceZ
   useEffect(() => () => head.geometry.dispose(), [head])
   const { features } = head
   const hairGeos = useMemo(() => makeHair(hair, head, hairColor), [hair, head, hairColor])
   useEffect(() => () => hairGeos.forEach((g) => g.dispose()), [hairGeos])
 
   const skinColor = useMemo(() => new THREE.Color(skin), [skin])
-  const style = useMemo(() => ({ skinHex: skin }), [skin])
+  const style = useMemo(() => ({ skinHex: skin, surfaceZ: head.surfaceZ }), [skin, head])
 
-  useFrame((state) => {
+  // las mallas del avatar proyectan sombra solo cuando hay suelo (se re-aplica al cambiar rasgos)
+  useEffect(() => {
+    lift.current.traverse((o) => { if (o.isMesh) o.castShadow = grounded })
+  })
+
+  useFrame((state, dt) => {
     const p = cur.current
     const t = state.clock.elapsedTime
     pivot.current.rotation.set(
@@ -583,12 +736,25 @@ export default function Face({
       p.headRoll + Math.sin(t * 0.33) * 0.01,
     )
     root.current.scale.setScalar(1 + Math.sin(t * 1.6) * 0.003)
+    const kBody = 1 - Math.exp(-Math.min(dt, 0.05) * 6)
+    root.current.rotation.y += (poseBodyYaw * Math.PI / 180 - root.current.rotation.y) * kBody
+    if (!grounded) lift.current.position.y = 0
+    // altura Z de la cabeza sobre el suelo (salida del anclaje); se informa ~5 veces por segundo
+    if (onHeadZ && state.clock.elapsedTime - lastZ.current.t > 0.2) {
+      const z = Math.round(lift.current.position.y * 100) / 100
+      if (z !== lastZ.current.z) onHeadZ(z)
+      lastZ.current = { t: state.clock.elapsedTime, z }
+    }
   })
 
   return (
     <Style.Provider value={style}>
+     <group position={[avatarX, 0, -avatarY]} rotation={[0, (avatarYaw * Math.PI) / 180, 0]}>
+     <group ref={lift}>
       <group ref={root} position={[0, 0, 0]}>
         <Body2
+          anchorRef={lift}
+          groundY={grounded ? GROUND_Y : null}
           bottom={head.bottom}
           neckRadius={features.neckRadius}
           skin={skin}
@@ -624,6 +790,25 @@ export default function Face({
           walking={walking}
           walkSpeed={walkSpeed}
           waving={waving}
+          waveMode={waveMode}
+          waveCycles={waveCycles}
+          onWaveDone={onWaveDone}
+          wavingLeft={wavingLeft}
+          waveLeftMode={waveLeftMode}
+          waveLeftCycles={waveLeftCycles}
+          onWaveLeftDone={onWaveLeftDone}
+          poseArmRaiseR={poseArmRaiseR}
+          poseArmRaiseL={poseArmRaiseL}
+          poseArmFwdR={poseArmFwdR}
+          poseArmFwdL={poseArmFwdL}
+          poseElbowR={poseElbowR}
+          poseElbowL={poseElbowL}
+          poseLegFwdR={poseLegFwdR}
+          poseLegFwdL={poseLegFwdL}
+          poseLegAbdR={poseLegAbdR}
+          poseLegAbdL={poseLegAbdL}
+          poseKneeR={poseKneeR}
+          poseKneeL={poseKneeL}
         />
 
         <group position={[0, -0.85, -0.15]} ref={pivot}>
@@ -646,12 +831,16 @@ export default function Face({
             <Cheek data={features.cheeks[1]} cur={cur} />
             <Mouth cur={cur} data={features.mouth} kind={mouth} lipHex={lipColor} />
             <Nose data={features.nose} kind={nose} surface={head.surfaceZ} />
+            <Mustache data={features.mouth} kind={mustache} color={facialHairColor} surface={head.surfaceZ} />
+            <Beard data={features.mouth} kind={beard} color={facialHairColor} surface={head.surfaceZ} />
             {features.ears.map((e) => (
               <Ear key={e.side} data={e} kind={ears} />
             ))}
           </group>
         </group>
       </group>
+     </group>
+     </group>
     </Style.Provider>
   )
 }

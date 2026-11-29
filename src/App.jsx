@@ -1,19 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { OrbitControls, GizmoHelper } from '@react-three/drei'
+import AxesGizmo from './AxesGizmo.jsx'
+import { REST_HEAD_HEIGHT } from './ground.js'
 import { useThree } from '@react-three/fiber'
 import Face from './Face.jsx'
 import { SHAPES, SKIN_DEFAULT, getShapeW } from './headShapes.js'
 import { HAIRS, HAIR_DEFAULT } from './hair.js'
-import { NOSES, EARS, BROWS, EYES, MOUTHS } from './parts.js'
+import { NOSES, EARS, BROWS, EYES, MOUTHS, MUSTACHES, BEARDS } from './parts.js'
 import { EMOTIONS, NEUTRAL, PARAM_DEFS, clampParam, emotionPose } from './emotions.js'
 import { REACTIONS } from './reactions.js'
 import SceneBackground, { SCENARIOS, stageStyle } from './SceneBackground.jsx'
 import BackgroundPanel from './BackgroundPanel.jsx'
 import { BG_TYPES, defaultBackground, defaultParams } from './backgrounds.js'
+import { ANANKU } from './ananku.js'
+import { SALSA_MOVES } from './salsa.js'
 
 const STORAGE_KEY = 'face3d.customEmotions'
 const loadCustom = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') } catch { return {} } }
+const POSTURES_KEY = 'face3d.postures'
+const loadPostures = () => { try { return JSON.parse(localStorage.getItem(POSTURES_KEY) || '{}') } catch { return {} } }
+const savePostures = (obj) => { try { localStorage.setItem(POSTURES_KEY, JSON.stringify(obj)) } catch { /* noop */ } }
 const saveCustom = (obj) => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)) } catch { /* noop */ } }
 const round = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v * 100) / 100]))
 
@@ -26,6 +33,7 @@ const BASE = {
   brows: 'natural',
   mouth: 'normal', lipColor: '#c46269',
   nose: 'normal', ears: 'normal',
+  mustache: 'none', beard: 'none', facialHairColor: '#2b1d17',
   shoulderW: 0.75, torsoLen: 0.85, bodyType: 0.40, neckLen: 0.22,
   hipW: 0.65,
 }
@@ -93,18 +101,18 @@ const VIEWS = {
 const VIEW_ORDER = ['face', 'bust', 'full']
 const VIEW_LABEL = { face: '◎ Cara', bust: '◉ Busto', full: '⬜ Completo' }
 
-function CameraController({ viewMode, orbitRef }) {
+function CameraController({ viewMode, orbitRef, yOff = 0 }) {
   const { camera } = useThree()
   useEffect(() => {
     const v = VIEWS[viewMode] ?? VIEWS.face
-    camera.position.set(...v.pos)
+    camera.position.set(v.pos[0], v.pos[1] + yOff, v.pos[2])
     camera.fov = v.fov
     camera.updateProjectionMatrix()
     if (orbitRef.current) {
-      orbitRef.current.target.set(...v.target)
+      orbitRef.current.target.set(v.target[0], v.target[1] + yOff, v.target[2])
       orbitRef.current.update()
     }
-  }, [viewMode, camera, orbitRef])
+  }, [viewMode, camera, orbitRef, yOff])
   return null
 }
 
@@ -143,6 +151,9 @@ export default function App() {
   const [mouth, setMouth] = useState('normal')
   const [lipColor, setLipColor] = useState('#c46269')
   const [eyeColor, setEyeColor] = useState('#607d54')
+  const [mustache, setMustache] = useState('none')
+  const [beard, setBeard] = useState('none')
+  const [facialHairColor, setFacialHairColor] = useState('#2b1d17')
   const [wAdj, setWAdj] = useState(() => getShapeW('sphere'))
   const [shoulderW, setShoulderW]         = useState(0.75)
   const [torsoLen, setTorsoLen]           = useState(0.85)
@@ -177,26 +188,61 @@ export default function App() {
   const [walking,    setWalking]    = useState(false)
   const [walkSpeed,  setWalkSpeed]  = useState(1.0)
   const [waving,     setWaving]     = useState(false)
+  const [waveMode,       setWaveMode]       = useState('continuo')
+  const [waveCycles,     setWaveCycles]     = useState(3)
+  const [wavingLeft,     setWavingLeft]     = useState(false)
+  const [waveLeftMode,   setWaveLeftMode]   = useState('continuo')
+  const [waveLeftCycles, setWaveLeftCycles] = useState(3)
+  const [poseArmRaiseR, setPoseArmRaiseR] = useState(0)
+  const [poseArmRaiseL, setPoseArmRaiseL] = useState(0)
+  const [poseArmFwdR,   setPoseArmFwdR]   = useState(0)
+  const [poseArmFwdL,   setPoseArmFwdL]   = useState(0)
+  const [poseElbowR,    setPoseElbowR]    = useState(0)
+  const [poseElbowL,    setPoseElbowL]    = useState(0)
+  const [poseLegFwdR,   setPoseLegFwdR]   = useState(0)
+  const [poseLegFwdL,   setPoseLegFwdL]   = useState(0)
+  const [poseLegAbdR,   setPoseLegAbdR]   = useState(0)
+  const [poseLegAbdL,   setPoseLegAbdL]   = useState(0)
+  const [poseKneeR,     setPoseKneeR]     = useState(0)
+  const [poseKneeL,     setPoseKneeL]     = useState(0)
+  const [poseBodyYaw,   setPoseBodyYaw]   = useState(0)
+  const [kataStep,      setKataStep]      = useState(0)
+  const [kataRunning,   setKataRunning]   = useState(false)
+  const [kataHold,      setKataHold]      = useState(2.0)
+  const [salsaActive,   setSalsaActive]   = useState(null)   // null | moveId
+  const [salsaBPM,      setSalsaBPM]      = useState(170)
+  const [salsaBeat,     setSalsaBeat]     = useState(1)
+  // posición del avatar en el escenario (docs/COORDENADAS.md): X, Y sobre el suelo y giro; Z la calcula el anclaje
+  const [avatarX,   setAvatarX]   = useState(0)
+  const [avatarY,   setAvatarY]   = useState(0)
+  const [avatarYaw, setAvatarYaw] = useState(0)
+  const [headZ,     setHeadZ]     = useState(0)
+  // biblioteca de posturas guardadas: id → { label, pose:{arR..kL, yaw}, pos?:{x,y,yaw} }
+  const [postures,    setPostures]    = useState(loadPostures)
+  const [postureName, setPostureName] = useState('')
+  const [withPos,     setWithPos]     = useState(false)
+  const [postureMsg,  setPostureMsg]  = useState('')
   const [viewMode, setViewMode]           = useState('full')
   const orbitRef = useRef()
   const [leftTab, setLeftTab] = useState('rostro')
   const [scenario, setScenario] = useState('dark')
   const [bgColor, setBgColor] = useState('#3a5a8c')
-  const [bgImage, setBgImage] = useState(null)
   const [background, setBackground] = useState(() => defaultBackground())
   const [leftOpen, setLeftOpen] = useState(true)
   const [rightOpen, setRightOpen] = useState(true)
   const [rightTab, setRightTab] = useState('emociones')
-  const timers = useRef([])
+  const [avatarName, setAvatarName] = useState('')
+  const [loadError,  setLoadError]  = useState('')
+  const timers       = useRef([])
+  const kataTimerRef  = useRef(null)
+  const kataStepRef   = useRef(0)
+  const salsaTimerRef = useRef(null)
+  const salsaSubRef   = useRef(0)
 
-  // libera la URL temporal de la imagen de fondo al cambiarla o al salir
-  useEffect(() => () => { if (bgImage) URL.revokeObjectURL(bgImage) }, [bgImage])
-  const onBgImage = (e) => {
-    const f = e.target.files?.[0]
-    if (!f) return
-    setBgImage(URL.createObjectURL(f)); setScenario('image')
-    e.target.value = ''
-  }
+  useEffect(() => () => {
+    clearInterval(kataTimerRef.current)
+    clearInterval(salsaTimerRef.current)
+  }, [])
 
   const library = useMemo(() => ({ ...EMOTIONS, ...custom }), [custom])
 
@@ -289,7 +335,11 @@ export default function App() {
     setLipColor(BASE.lipColor)
     setNose(BASE.nose)
     setEars(BASE.ears)
+    setMustache(BASE.mustache)
+    setBeard(BASE.beard)
+    setFacialHairColor(BASE.facialHairColor)
     setScenario('dark')
+    setAvatarX(0); setAvatarY(0); setAvatarYaw(0)
     setShoulderW(BASE.shoulderW)
     setTorsoLen(BASE.torsoLen)
     setBodyType(BASE.bodyType)
@@ -358,6 +408,246 @@ export default function App() {
     }
   }, [stopReaction, library])
 
+  // ── Guardar / Cargar avatar ─────────────────────────────────────────────────
+  const downloadAvatar = () => {
+    const data = {
+      v: 1, name: avatarName || 'avatar',
+      shape, rounding, wAdj,
+      skin, hair, hairColor,
+      eyes, eyeColor, brows,
+      mouth, lipColor, nose, ears,
+      mustache, beard, facialHairColor,
+      shoulderW, torsoLen, bodyType, neckLen, hipW,
+      shoulderD, chestD, waistW, waistD, hipD,
+      bustSize, bustSag, bustSep, bustHeight,
+      pectSize,
+      glutSize, glutRound, glutSep, glutHeight,
+      bellySize, bellyLow,
+      upperArmLen, forearmLen, thighLen, shinLen,
+      upperArmThick, forearmThick, thighThick, shinThick,
+      pose: round(pose), emotionId, intensity,
+      poseArmRaiseR, poseArmRaiseL, poseArmFwdR, poseArmFwdL,
+      poseElbowR, poseElbowL, poseLegFwdR, poseLegFwdL,
+      poseLegAbdR, poseLegAbdL, poseKneeR, poseKneeL,
+      poseBodyYaw,
+      avatarX, avatarY, avatarYaw,
+    }
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+    const url  = URL.createObjectURL(blob)
+    const a    = document.createElement('a')
+    a.href = url
+    a.download = (avatarName || 'avatar').replace(/[^a-z0-9áéíóúñ._-]/gi, '_') + '.json'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const loadFromJson = useCallback((obj) => {
+    if (!obj || obj.v !== 1) { setLoadError('Formato no reconocido'); return }
+    setLoadError('')
+    if (typeof obj.name === 'string') setAvatarName(obj.name)
+    if (typeof obj.shape === 'string' && obj.shape in SHAPES) {
+      setShape(obj.shape)
+      setRounding(typeof obj.rounding === 'number' ? obj.rounding : SHAPES[obj.shape].defaultRounding ?? 0.35)
+      setWAdj(Array.isArray(obj.wAdj) && obj.wAdj.length === 5 ? obj.wAdj : getShapeW(obj.shape))
+    }
+    const str = (k, set) => { if (typeof obj[k] === 'string') set(obj[k]) }
+    const num = (k, set) => { if (typeof obj[k] === 'number') set(obj[k]) }
+    str('skin', setSkin); str('hair', setHair); str('hairColor', setHairColor)
+    str('eyes', setEyes); str('eyeColor', setEyeColor); str('brows', setBrows)
+    str('mouth', setMouth); str('lipColor', setLipColor)
+    str('nose', setNose); str('ears', setEars)
+    str('mustache', setMustache); str('beard', setBeard)
+    str('facialHairColor', setFacialHairColor)
+    num('shoulderW', setShoulderW); num('torsoLen', setTorsoLen)
+    num('bodyType', setBodyType); num('neckLen', setNeckLen); num('hipW', setHipW)
+    num('shoulderD', setShoulderD); num('chestD', setChestD)
+    num('waistW', setWaistW); num('waistD', setWaistD); num('hipD', setHipD)
+    num('bustSize', setBustSize); num('bustSag', setBustSag)
+    num('bustSep', setBustSep); num('bustHeight', setBustHeight)
+    num('pectSize', setPectSize)
+    num('glutSize', setGlutSize); num('glutRound', setGlutRound)
+    num('glutSep', setGlutSep); num('glutHeight', setGlutHeight)
+    num('bellySize', setBellySize); num('bellyLow', setBellyLow)
+    num('upperArmLen', setUpperArmLen); num('forearmLen', setForearmLen)
+    num('thighLen', setThighLen); num('shinLen', setShinLen)
+    num('upperArmThick', setUpperArmThick); num('forearmThick', setForearmThick)
+    num('thighThick', setThighThick); num('shinThick', setShinThick)
+    num('intensity', setIntensity)
+    num('poseArmRaiseR', setPoseArmRaiseR); num('poseArmRaiseL', setPoseArmRaiseL)
+    num('poseArmFwdR',   setPoseArmFwdR);   num('poseArmFwdL',   setPoseArmFwdL)
+    num('poseElbowR',    setPoseElbowR);    num('poseElbowL',    setPoseElbowL)
+    num('poseLegFwdR',   setPoseLegFwdR);   num('poseLegFwdL',   setPoseLegFwdL)
+    num('poseLegAbdR',   setPoseLegAbdR);   num('poseLegAbdL',   setPoseLegAbdL)
+    num('poseKneeR',     setPoseKneeR);     num('poseKneeL',     setPoseKneeL)
+    num('poseBodyYaw',   setPoseBodyYaw)
+    num('avatarX', setAvatarX); num('avatarY', setAvatarY); num('avatarYaw', setAvatarYaw)
+    if (obj.pose && typeof obj.pose === 'object') {
+      const next = { ...NEUTRAL }
+      for (const [k, v] of Object.entries(obj.pose)) {
+        if (k in NEUTRAL && typeof v === 'number') next[k] = clampParam(k, v)
+      }
+      stopReaction(); setPose(next)
+    }
+    if (typeof obj.emotionId === 'string') setEmotionId(obj.emotionId)
+  }, [stopReaction])
+
+  const onLoadFile = (e) => {
+    const f = e.target.files?.[0]
+    if (!f) return
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      try { loadFromJson(JSON.parse(ev.target.result)) }
+      catch { setLoadError('No se pudo leer el archivo') }
+    }
+    reader.readAsText(f)
+    e.target.value = ''
+  }
+
+  const applyPose = ({ arR=0,arL=0,afR=0,afL=0,eR=0,eL=0,lfR=0,lfL=0,abdR=0,abdL=0,kR=0,kL=0 }={}) => {
+    setPoseArmRaiseR(arR); setPoseArmRaiseL(arL)
+    setPoseArmFwdR(afR);   setPoseArmFwdL(afL)
+    setPoseElbowR(eR);     setPoseElbowL(eL)
+    setPoseLegFwdR(lfR);   setPoseLegFwdL(lfL)
+    setPoseLegAbdR(abdR);  setPoseLegAbdL(abdL)
+    setPoseKneeR(kR);      setPoseKneeL(kL)
+  }
+
+  const kataStop = () => {
+    clearInterval(kataTimerRef.current)
+    kataTimerRef.current = null
+    setKataRunning(false)
+  }
+
+  const kataGoTo = (n) => {
+    const s = ANANKU[n]; if (!s) return
+    kataStepRef.current = n
+    setKataStep(n)
+    setPoseBodyYaw(s.yaw)
+    applyPose(s.p)
+  }
+
+  const kataPlay = () => {
+    if (kataTimerRef.current) return
+    // detener salsa si está activo
+    clearInterval(salsaTimerRef.current)
+    salsaTimerRef.current = null
+    setSalsaActive(null)
+    setKataRunning(true)
+    kataTimerRef.current = setInterval(() => {
+      const next = (kataStepRef.current + 1) % ANANKU.length
+      kataStepRef.current = next
+      setKataStep(next)
+      const s = ANANKU[next]
+      setPoseBodyYaw(s.yaw)
+      applyPose(s.p)
+    }, kataHold * 1000)
+  }
+
+  const salsaStop = () => {
+    clearInterval(salsaTimerRef.current)
+    salsaTimerRef.current = null
+    setSalsaActive(null)
+  }
+
+  const salsaToggle = (moveId) => {
+    if (salsaActive === moveId) { salsaStop(); return }
+    // detener kata si está activo
+    clearInterval(kataTimerRef.current)
+    kataTimerRef.current = null
+    setKataRunning(false)
+    // limpiar timer previo de salsa
+    clearInterval(salsaTimerRef.current)
+    salsaTimerRef.current = null
+
+    const move = SALSA_MOVES.find((m) => m.id === moveId)
+    if (!move) return
+    setSalsaActive(moveId)
+    salsaSubRef.current = 0
+    // aplicar primer paso inmediatamente
+    const s0 = move.steps[0]
+    setSalsaBeat(s0.b)
+    setPoseBodyYaw(s0.yaw)
+    applyPose(s0.p)
+    // programar siguientes pasos
+    salsaTimerRef.current = setInterval(() => {
+      const sub = (salsaSubRef.current + 1) % move.steps.length
+      salsaSubRef.current = sub
+      const s = move.steps[sub]
+      setSalsaBeat(s.b)
+      setPoseBodyYaw(s.yaw)
+      applyPose(s.p)
+    }, Math.round(60000 / salsaBPM))
+  }
+
+  // ── Posturas guardadas ──────────────────────────────────────────────────────
+  // Una postura son los ángulos del cuerpo + el giro del cuerpo; la posición en el escenario
+  // (X, Y, giro) es opcional porque pertenece al escenario, no al cuerpo. La altura Z no se guarda:
+  // la calcula el contacto con el suelo.
+  const currentPose = () => ({
+    arR: poseArmRaiseR, arL: poseArmRaiseL, afR: poseArmFwdR, afL: poseArmFwdL,
+    eR: poseElbowR, eL: poseElbowL, lfR: poseLegFwdR, lfL: poseLegFwdL,
+    abdR: poseLegAbdR, abdL: poseLegAbdL, kR: poseKneeR, kL: poseKneeL,
+    yaw: poseBodyYaw,
+  })
+
+  const saveCurrentPosture = () => {
+    const name = postureName.trim()
+    if (!name) return
+    const id = 'p-' + name.toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi, '-')
+    const entry = { label: name, pose: currentPose() }
+    if (withPos) entry.pos = { x: avatarX, y: avatarY, yaw: avatarYaw }
+    const next = { ...postures, [id]: entry }
+    setPostures(next); savePostures(next); setPostureName(''); setPostureMsg('')
+  }
+
+  const applyPosture = (entry) => {
+    kataStop(); salsaStop()
+    const { yaw = 0, ...p } = entry.pose
+    applyPose(p)
+    setPoseBodyYaw(yaw)
+    if (entry.pos) { setAvatarX(entry.pos.x); setAvatarY(entry.pos.y); setAvatarYaw(entry.pos.yaw) }
+  }
+
+  const deletePosture = (id) => {
+    const next = { ...postures }
+    delete next[id]
+    setPostures(next); savePostures(next)
+  }
+
+  const exportPostures = () => {
+    const blob = new Blob([JSON.stringify({ v: 1, postures }, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url; a.download = 'posturas.json'; a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const importPostures = (e) => {
+    const f = e.target.files?.[0]
+    if (!f) return
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      try {
+        const obj = JSON.parse(ev.target.result)
+        if (!obj || obj.v !== 1 || typeof obj.postures !== 'object') throw new Error('formato')
+        const next = { ...postures }
+        let n = 0
+        for (const [id, e2] of Object.entries(obj.postures)) {
+          if (e2 && typeof e2.label === 'string' && e2.pose && typeof e2.pose === 'object') { next[id] = e2; n++ }
+        }
+        setPostures(next); savePostures(next); setPostureMsg(`${n} postura(s) importada(s)`)
+      } catch { setPostureMsg('Archivo de posturas no válido') }
+    }
+    reader.readAsText(f)
+    e.target.value = ''
+  }
+
+  const grounded = SCENARIOS[scenario]?.type === 'floor'
+  const orbitTarget = useMemo(() => {
+    const t = VIEWS[viewMode].target
+    return [t[0], t[1] + (grounded ? REST_HEAD_HEIGHT : 0), t[2]]
+  }, [viewMode, grounded])
+
   const groups = useMemo(() => {
     const g = {}
     PARAM_DEFS.forEach((d) => (g[d.group] ||= []).push(d))
@@ -385,6 +675,18 @@ export default function App() {
           </button>
         </div>
         <div className="sidebar-body">
+          <Section title="Archivo" defaultOpen={false}>
+            <input type="text" value={avatarName} placeholder="nombre del avatar"
+              onChange={(e) => setAvatarName(e.target.value)} />
+            <div className="save">
+              <button className="chip on" onClick={downloadAvatar}>↓ Guardar</button>
+              <label className="chip" style={{ cursor: 'pointer' }}>
+                ↑ Cargar
+                <input type="file" accept=".json" style={{ display: 'none' }} onChange={onLoadFile} />
+              </label>
+            </div>
+            {loadError && <span className="err">{loadError}</span>}
+          </Section>
          {leftTab === 'scene' ? (<>
           <Section title="Fondo">
             <div className="chips">
@@ -401,12 +703,6 @@ export default function App() {
                 <output>{bgColor}</output>
               </label>
             )}
-            {scenario === 'image' && (
-              <label className="row">
-                <span>Imagen</span>
-                <input type="file" accept="image/*" onChange={onBgImage} />
-              </label>
-            )}
             {scenario === 'param' && (
               <>
                 <div className="fine-title">Tipo de fondo</div>
@@ -421,9 +717,6 @@ export default function App() {
                 <BackgroundPanel type={background.type} params={background.params}
                   onChange={(params) => setBackground((b) => ({ ...b, params }))} />
               </>
-            )}
-            {SCENARIOS[scenario]?.type === 'env' && (
-              <div className="fine-title">Requiere conexión la primera vez (HDR de drei)</div>
             )}
           </Section>
          </>) : leftTab === 'body2' ? (<>
@@ -662,19 +955,46 @@ export default function App() {
               ))}
             </div>
           </Section>
+
+          <Section title="Barba / Bigote" defaultOpen={false}>
+            <div className="fine-title">Bigote</div>
+            <div className="chips">
+              {Object.entries(MUSTACHES).map(([id, n]) => (
+                <button key={id} className={'chip' + (mustache === id ? ' on' : '')} onClick={() => setMustache(id)}>
+                  {n.label}
+                </button>
+              ))}
+            </div>
+            <div className="fine-title">Barba</div>
+            <div className="chips">
+              {Object.entries(BEARDS).map(([id, n]) => (
+                <button key={id} className={'chip' + (beard === id ? ' on' : '')} onClick={() => setBeard(id)}>
+                  {n.label}
+                </button>
+              ))}
+            </div>
+            <label className={'row' + (mustache === 'none' && beard === 'none' ? ' off' : '')}>
+              <span>Color</span>
+              <input type="color" value={facialHairColor}
+                disabled={mustache === 'none' && beard === 'none'}
+                onChange={(e) => setFacialHairColor(e.target.value)} />
+              <output>{facialHairColor}</output>
+            </label>
+          </Section>
          </>)}
         </div>
       </aside>
 
       {/* ── Canvas central ── */}
-      <div className="stage" style={stageStyle(scenario, { color: bgColor, image: bgImage })}>
+      <div className="stage" style={stageStyle(scenario, { color: bgColor })}>
         <Canvas
           camera={{ position: [0, -0.1, 6.6], fov: 34 }}
           dpr={[1, 2]}
+          shadows
           gl={{ antialias: true, preserveDrawingBuffer: true }}
         >
           <SceneBackground scenario={scenario} background={background} />
-          <CameraController viewMode={viewMode} orbitRef={orbitRef} />
+          <CameraController viewMode={viewMode} orbitRef={orbitRef} yOff={grounded ? REST_HEAD_HEIGHT : 0} />
           <Face pose={pose} speaking={speaking} shape={shape} rounding={rounding} skin={skin}
             hair={hair} hairColor={hairColor} nose={nose} ears={ears} brows={brows}
             eyes={eyes} eyeColor={eyeColor} mouth={mouth} lipColor={lipColor}
@@ -692,9 +1012,25 @@ export default function App() {
             glutSize={glutSize} glutRound={glutRound} glutSep={glutSep} glutHeight={glutHeight}
             bellySize={bellySize} bellyLow={bellyLow}
             walking={walking} walkSpeed={walkSpeed}
-            waving={waving} />
-          <OrbitControls ref={orbitRef} enablePan={false}
-            target={VIEWS[viewMode].target}
+            waving={waving} waveMode={waveMode} waveCycles={waveCycles}
+            onWaveDone={() => setWaving(false)}
+            wavingLeft={wavingLeft} waveLeftMode={waveLeftMode} waveLeftCycles={waveLeftCycles}
+            onWaveLeftDone={() => setWavingLeft(false)}
+            poseArmRaiseR={poseArmRaiseR} poseArmRaiseL={poseArmRaiseL}
+            poseArmFwdR={poseArmFwdR}     poseArmFwdL={poseArmFwdL}
+            poseElbowR={poseElbowR}       poseElbowL={poseElbowL}
+            poseLegFwdR={poseLegFwdR}     poseLegFwdL={poseLegFwdL}
+            poseLegAbdR={poseLegAbdR}     poseLegAbdL={poseLegAbdL}
+            poseKneeR={poseKneeR}         poseKneeL={poseKneeL}
+            poseBodyYaw={poseBodyYaw}
+            grounded={grounded}
+            avatarX={avatarX} avatarY={avatarY} avatarYaw={avatarYaw} onHeadZ={setHeadZ}
+            mustache={mustache} beard={beard} facialHairColor={facialHairColor} />
+          <GizmoHelper alignment="top-right" margin={[70, 70]}>
+            <AxesGizmo />
+          </GizmoHelper>
+          <OrbitControls ref={orbitRef} makeDefault enablePan={false}
+            target={orbitTarget}
             minDistance={3.6} maxDistance={14}
             minPolarAngle={Math.PI * 0.25} maxPolarAngle={Math.PI * 0.75} />
         </Canvas>
@@ -725,7 +1061,7 @@ export default function App() {
           </button>
           {rightOpen && (
             <div className="tabs" role="tablist">
-              {[['emociones', 'Emociones'], ['movimientos', 'Movimientos']].map(([id, label]) => (
+              {[['emociones', 'Emociones'], ['movimientos', 'Movimientos'], ['posturas', 'Posturas'], ['posicion', 'Posición']].map(([id, label]) => (
                 <button key={id} role="tab" aria-selected={rightTab === id}
                   className={'tab' + (rightTab === id ? ' on' : '')} onClick={() => setRightTab(id)}>
                   {label}
@@ -735,7 +1071,226 @@ export default function App() {
           )}
         </div>
         <div className="sidebar-body">
-         {rightTab === 'movimientos' ? (<>
+         {rightTab === 'posicion' ? (<>
+          <Section key="pos-escenario" title="Posición en el escenario" defaultOpen={true}>
+            <div className="fine-title">Ejes: X derecha · Y hacia dentro · Z arriba</div>
+            {[
+              ['X', avatarX, setAvatarX, -8, 8, 0.05, ''],
+              ['Y', avatarY, setAvatarY, -8, 8, 0.05, ''],
+              ['Giro', avatarYaw, setAvatarYaw, -180, 180, 1, '°'],
+            ].map(([label, val, set, min, max, step, unit]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={min} max={max} step={step} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{step < 1 ? val.toFixed(2) : val}{unit}</output>
+              </label>
+            ))}
+            <div className="chips" style={{ marginTop: 4 }}>
+              <button className="chip" onClick={() => { setAvatarX(0); setAvatarY(0); setAvatarYaw(0) }}>Centrar</button>
+            </div>
+          </Section>
+          <Section key="pos-coord" title="Coordenadas" defaultOpen={true}>
+            <div className="fine-title">Escenario (suelo en Z = 0)</div>
+            <label className="row"><span>X</span><output>{avatarX.toFixed(2)}</output></label>
+            <label className="row"><span>Y</span><output>{avatarY.toFixed(2)}</output></label>
+            <label className="row">
+              <span>Z cabeza</span>
+              <output>{grounded ? headZ.toFixed(2) : '—'}</output>
+            </label>
+            {!grounded && <div className="fine-title">La altura Z solo se calcula con el escenario «Suelo».</div>}
+            <div className="fine-title">Avatar (origen = centro de la cabeza)</div>
+            <label className="row">
+              <span>Suelo</span>
+              <output>{grounded ? (-headZ).toFixed(2) : '—'}</output>
+            </label>
+          </Section>
+         </>) : rightTab === 'posturas' ? (<>
+          <Section key="mis-posturas" title="Mis posturas" defaultOpen={true}>
+            <div className="save">
+              <input type="text" value={postureName} placeholder="Guardar postura como…"
+                onChange={(e) => setPostureName(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') saveCurrentPosture() }} />
+              <button className="chip on" onClick={saveCurrentPosture} disabled={!postureName.trim()}>Guardar</button>
+            </div>
+            <label className="row" style={{ cursor: 'pointer' }}>
+              <input type="checkbox" checked={withPos} onChange={(e) => setWithPos(e.target.checked)} />
+              <span>Incluir posición en el escenario</span>
+            </label>
+            {Object.keys(postures).length === 0 && <div className="fine-title">Aún no hay posturas guardadas.</div>}
+            <div className="chips">
+              {Object.entries(postures).map(([id, e]) => (
+                <span key={id} style={{ display: 'inline-flex', gap: 2 }}>
+                  <button className="chip" onClick={() => applyPosture(e)}
+                    title={e.pos ? `Postura + posición (X ${e.pos.x}, Y ${e.pos.y}, giro ${e.pos.yaw}°)` : 'Solo postura'}>
+                    {e.label}{e.pos ? ' ⌖' : ''}
+                  </button>
+                  <button className="chip" onClick={() => deletePosture(id)} title="Borrar">✕</button>
+                </span>
+              ))}
+            </div>
+            <div className="save">
+              <button className="chip" onClick={exportPostures} disabled={Object.keys(postures).length === 0}>↓ Exportar</button>
+              <label className="chip" style={{ cursor: 'pointer' }}>
+                ↑ Importar
+                <input type="file" accept=".json" style={{ display: 'none' }} onChange={importPostures} />
+              </label>
+            </div>
+            {postureMsg && <span className="err">{postureMsg}</span>}
+          </Section>
+          <Section title="Orientación" defaultOpen={true}>
+            <label className="row">
+              <span>Giro (yaw)</span>
+              <input type="range" min={-180} max={180} step={1} value={poseBodyYaw}
+                onChange={(e) => setPoseBodyYaw(+e.target.value)} />
+              <output>{poseBodyYaw}°</output>
+            </label>
+            <div className="chips" style={{ marginTop: 4 }}>
+              {[['12:00',0],['2:00',-60],['11:00',30],['9:00',90],['3:00',-90],['6:00',180]].map(([lbl,yaw]) => (
+                <button key={lbl} className={'chip' + (poseBodyYaw === yaw ? ' on' : '')}
+                  onClick={() => setPoseBodyYaw(yaw)}>{lbl}</button>
+              ))}
+            </div>
+          </Section>
+          <Section title="Brazos">
+            <div className="fine-title">Levantar (lateral)</div>
+            {[
+              ['Derecho', poseArmRaiseR, setPoseArmRaiseR],
+              ['Izquierdo', poseArmRaiseL, setPoseArmRaiseL],
+            ].map(([label, val, set]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={0} max={160} step={1} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val}°</output>
+              </label>
+            ))}
+            <div className="fine-title">Adelantar / Atrasar</div>
+            {[
+              ['Derecho', poseArmFwdR, setPoseArmFwdR],
+              ['Izquierdo', poseArmFwdL, setPoseArmFwdL],
+            ].map(([label, val, set]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={-20} max={130} step={1} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val}°</output>
+              </label>
+            ))}
+            <div className="fine-title">Doblar codo</div>
+            {[
+              ['Derecho', poseElbowR, setPoseElbowR],
+              ['Izquierdo', poseElbowL, setPoseElbowL],
+            ].map(([label, val, set]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={0} max={1} step={0.01} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val.toFixed(2)}</output>
+              </label>
+            ))}
+          </Section>
+          <Section title="Piernas">
+            <div className="fine-title">Adelantar / Atrasar</div>
+            {[
+              ['Derecha', poseLegFwdR, setPoseLegFwdR],
+              ['Izquierda', poseLegFwdL, setPoseLegFwdL],
+            ].map(([label, val, set]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={-50} max={160} step={1} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val}°</output>
+              </label>
+            ))}
+            <div className="fine-title">Apertura lateral</div>
+            {[
+              ['Derecha', poseLegAbdR, setPoseLegAbdR],
+              ['Izquierda', poseLegAbdL, setPoseLegAbdL],
+            ].map(([label, val, set]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={0} max={90} step={1} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val}°</output>
+              </label>
+            ))}
+            <div className="fine-title">Doblar rodilla</div>
+            {[
+              ['Derecha', poseKneeR, setPoseKneeR],
+              ['Izquierda', poseKneeL, setPoseKneeL],
+            ].map(([label, val, set]) => (
+              <label key={label} className="row">
+                <span>{label}</span>
+                <input type="range" min={-150} max={0} step={1} value={val}
+                  onChange={(e) => set(+e.target.value)} />
+                <output>{val}°</output>
+              </label>
+            ))}
+          </Section>
+          <Section title="Acciones" defaultOpen={false}>
+            <div className="fine-title">Genéricas</div>
+            <div className="chips">
+              <button className="chip" onClick={() => applyPose()}>Reposo</button>
+              <button className="chip" onClick={() => applyPose({arR:90,arL:90})}>Cruz (T)</button>
+              <button className="chip" onClick={() => applyPose({arR:45,arL:45})}>A-pose</button>
+              <button className="chip" onClick={() => applyPose({afR:-15,afL:-15,eR:0.15,eL:0.15})}>Atención</button>
+            </div>
+            <div className="fine-title" style={{marginTop:10}}>Jyoshinmon Shorin-Ryu</div>
+            <div className="chips">
+              {/* 1 Zenkutsu-dachi — pierna derecha adelante */}
+              <button className="chip" title="Postura adelantada — pierna der. al frente"
+                onClick={() => applyPose({arR:15,arL:10,afR:50,afL:35,eR:0.5,eL:0.65,lfR:45,lfL:-15,kR:-50,kL:0})}>
+                Zenkutsu
+              </button>
+              {/* 2 Kokutsu-dachi — pierna derecha al frente, peso en izquierda */}
+              <button className="chip" title="Postura atrasada — peso en pierna izq."
+                onClick={() => applyPose({arR:10,arL:15,afR:40,afL:50,eR:0.6,eL:0.4,lfR:25,lfL:0,kR:-15,kL:-75})}>
+                Kokutsu
+              </button>
+              {/* 3 Kiba-dachi — jinete: piernas abiertas ~40°, rodillas dobladas */}
+              <button className="chip" title="Postura del jinete"
+                onClick={() => applyPose({arR:20,arL:20,afR:20,afL:20,eR:0.7,eL:0.7,abdR:40,abdL:40,kR:-60,kL:-60})}>
+                Kiba
+              </button>
+              {/* 4 Naihanchi-dachi — más estrecha que kiba, pies algo girados adentro */}
+              <button className="chip" title="Postura Naihanchi — más estrecha que kiba"
+                onClick={() => applyPose({arR:20,arL:20,afR:20,afL:20,eR:0.7,eL:0.7,abdR:22,abdL:22,kR:-40,kL:-40})}>
+                Naihanchi
+              </button>
+              {/* 5 Shiko-dachi — sumo: más ancha que kiba, rodillas más bajas */}
+              <button className="chip" title="Postura de sumo"
+                onClick={() => applyPose({arR:15,arL:15,afR:25,afL:25,eR:0.65,eL:0.65,abdR:50,abdL:50,kR:-75,kL:-75})}>
+                Shiko
+              </button>
+              {/* 6 Neko-ashi-dachi — pie der. al frente */}
+              <button className="chip" title="Postura del gato — pie der. al frente, peso en izq."
+                onClick={() => applyPose({arR:10,arL:15,afR:45,afL:55,eR:0.5,eL:0.5,lfR:30,lfL:0,kR:-20,kL:-85})}>
+                Nekoashi
+              </button>
+              {/* 7 Kosa-dachi — pie der. cruza detrás */}
+              <button className="chip" title="Postura cruzada — pie der. cruza detrás del izq."
+                onClick={() => applyPose({arR:10,arL:10,afR:30,afL:30,eR:0.5,eL:0.5,lfR:-12,lfL:10,kR:-38,kL:-38})}>
+                Kosa
+              </button>
+              {/* 8 Tsuru/Sagi-ashi-dachi — pie der. levantado */}
+              <button className="chip" title="Postura de la grulla — pie der. levantado"
+                onClick={() => applyPose({arR:90,arL:20,afR:20,afL:40,eR:0.5,eL:0.6,lfR:70,lfL:0,kR:-115,kL:-10})}>
+                Tsuru
+              </button>
+              {/* 9 Hachiji-dachi — postura natural */}
+              <button className="chip" title="Postura natural abierta — yoi"
+                onClick={() => applyPose({afR:10,afL:10,eR:0.1,eL:0.1,kR:-5,kL:-5})}>
+                Hachiji
+              </button>
+              {/* 10 Heisoku / Musubi — saludo formal */}
+              <button className="chip" title="Postura formal — heisoku/musubi dachi"
+                onClick={() => applyPose()}>
+                Heisoku
+              </button>
+            </div>
+          </Section>
+         </>) : rightTab === 'movimientos' ? (<>
           <Section title="Marcha">
             <label className="check">
               <input type="checkbox" checked={walking} onChange={(e) => setWalking(e.target.checked)} />
@@ -750,10 +1305,114 @@ export default function App() {
           </Section>
 
           <Section title="Gestos" defaultOpen={true}>
+            <div className="fine-title">Mano derecha</div>
             <label className="check">
               <input type="checkbox" checked={waving} onChange={(e) => setWaving(e.target.checked)} />
-              Saludo (mano derecha)
+              Saludo
             </label>
+            <div className="chips" style={{ marginTop: 6, opacity: waving ? 1 : 0.4 }}>
+              {[['continuo', 'Continuo'], ['ciclos', 'N ciclos']].map(([id, label]) => (
+                <button key={id} disabled={!waving}
+                  className={'chip' + (waveMode === id ? ' on' : '')}
+                  onClick={() => setWaveMode(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <label className={'row' + (waveMode !== 'ciclos' ? ' off' : '')} style={{ marginTop: 2 }}>
+              <span>Ciclos</span>
+              <input type="range" min={1} max={10} step={1} value={waveCycles}
+                disabled={waveMode !== 'ciclos'}
+                onChange={(e) => setWaveCycles(+e.target.value)} />
+              <output>{waveCycles}</output>
+            </label>
+
+            <div className="fine-title" style={{ marginTop: 10 }}>Mano izquierda</div>
+            <label className="check">
+              <input type="checkbox" checked={wavingLeft} onChange={(e) => setWavingLeft(e.target.checked)} />
+              Saludo
+            </label>
+            <div className="chips" style={{ marginTop: 6, opacity: wavingLeft ? 1 : 0.4 }}>
+              {[['continuo', 'Continuo'], ['ciclos', 'N ciclos']].map(([id, label]) => (
+                <button key={id} disabled={!wavingLeft}
+                  className={'chip' + (waveLeftMode === id ? ' on' : '')}
+                  onClick={() => setWaveLeftMode(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <label className={'row' + (waveLeftMode !== 'ciclos' ? ' off' : '')} style={{ marginTop: 2 }}>
+              <span>Ciclos</span>
+              <input type="range" min={1} max={10} step={1} value={waveLeftCycles}
+                disabled={waveLeftMode !== 'ciclos'}
+                onChange={(e) => setWaveLeftCycles(+e.target.value)} />
+              <output>{waveLeftCycles}</output>
+            </label>
+          </Section>
+
+
+          <Section title="Kata Ananku" defaultOpen={true}>
+            <div style={{ padding: '2px 0 6px' }}>
+              <div style={{ fontWeight: 600, marginBottom: 2 }}>
+                Paso {ANANKU[kataStep].n} / {ANANKU.length - 1} — {ANANKU[kataStep].label}
+              </div>
+              <div style={{ fontSize: 11, opacity: 0.75 }}>{ANANKU[kataStep].stance}</div>
+              <div style={{ fontSize: 11, opacity: 0.75 }}>{ANANKU[kataStep].tech} · {ANANKU[kataStep].direction}</div>
+            </div>
+            <div className="chips">
+              <button className="chip"
+                onClick={() => { kataStop(); kataGoTo(Math.max(0, kataStep - 1)) }}>◀ Ant.</button>
+              <button className={'chip' + (kataRunning ? ' on' : '')}
+                onClick={() => kataRunning ? kataStop() : kataPlay()}>
+                {kataRunning ? '⏸ Pausa' : '▶ Play'}
+              </button>
+              <button className="chip"
+                onClick={() => { kataStop(); kataGoTo(Math.min(ANANKU.length - 1, kataStep + 1)) }}>Sig. ▶</button>
+            </div>
+            <label className="row" style={{ marginTop: 6 }}>
+              <span>Intervalo</span>
+              <input type="range" min={0.5} max={6} step={0.5} value={kataHold}
+                onChange={(e) => setKataHold(+e.target.value)} />
+              <output>{kataHold}s</output>
+            </label>
+            <div style={{ marginTop: 8, maxHeight: 190, overflowY: 'auto', fontSize: 11 }}>
+              {ANANKU.map((s, i) => (
+                <div key={i}
+                  style={{ padding: '2px 6px', cursor: 'pointer', borderRadius: 4,
+                    background: kataStep === i ? 'rgba(255,255,255,0.18)' : 'transparent' }}
+                  onClick={() => { kataStop(); kataGoTo(i) }}>
+                  {s.n}. {s.label}
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          <Section title="Baile · Salsa" defaultOpen={true}>
+            <label className="row">
+              <span>BPM</span>
+              <input type="range" min={120} max={220} step={5} value={salsaBPM}
+                onChange={(e) => setSalsaBPM(+e.target.value)} />
+              <output>{salsaBPM}</output>
+            </label>
+            {salsaActive && (
+              <div style={{ padding: '2px 0 6px', fontSize: 11, opacity: 0.80 }}>
+                {SALSA_MOVES.find((m) => m.id === salsaActive)?.desc}
+                <span style={{ marginLeft: 8, fontWeight: 600 }}>beat {salsaBeat}</span>
+              </div>
+            )}
+            <div className="chips" style={{ marginTop: 4 }}>
+              {SALSA_MOVES.map((m) => (
+                <button key={m.id}
+                  className={'chip' + (salsaActive === m.id ? ' on' : '')}
+                  title={m.desc}
+                  onClick={() => salsaToggle(m.id)}>
+                  {m.label}
+                </button>
+              ))}
+              {salsaActive && (
+                <button className="chip" onClick={salsaStop}>⏹</button>
+              )}
+            </div>
           </Section>
          </>) : (<>
           <Section title="Emociones">

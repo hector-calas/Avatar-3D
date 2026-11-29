@@ -2,6 +2,11 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 
+// Puntos de la suela en el sistema local del pie, [y, z] en unidades del radio del tobillo
+// (talón, bola, dedos, punta). Sirven para hallar el punto más bajo del pie.
+const SOLE_PTS = [[-1.3, -0.5], [-1.52, 1.5], [-1.4, 3.0], [-1.15, 4.0]]
+const _sole = new THREE.Vector3()
+
 // ── loft: secciones elípticas independientes por nivel ────────────────────────
 function loft(levels, segs = 36) {
   const nL  = levels.length
@@ -83,10 +88,35 @@ export default function Body2({
   thighThick    = 1.0,
   shinThick     = 1.0,
 
+  // ── postura estática (se aplica cuando no hay animación activa en ese joint)
+  poseArmRaiseR = 0,    // 0=abajo  1=horizontal
+  poseArmRaiseL = 0,
+  poseArmFwdR   = 0,    // -1=atrás 0=neutral 1=adelante
+  poseArmFwdL   = 0,
+  poseElbowR    = 0,    // 0=recto  1=90°
+  poseElbowL    = 0,
+  poseLegFwdR   = 0,    // -20–160 °
+  poseLegFwdL   = 0,
+  poseLegAbdR   = 0,    // 0–90 ° apertura lateral
+  poseLegAbdL   = 0,
+  poseKneeR     = 0,    // 0–(-150) °
+  poseKneeL     = 0,
+
   // ── movimiento ────────────────────────────────────────────────────────────
   walking       = false,
   walkSpeed     = 1.0,
   waving        = false,
+  waveMode      = 'continuo',
+  waveCycles    = 3,
+  onWaveDone,
+  wavingLeft    = false,
+  waveLeftMode  = 'continuo',
+  waveLeftCycles = 3,
+  onWaveLeftDone,
+
+  // ── anclaje al suelo (null = desactivado) ─────────────────────────────────
+  anchorRef     = null,   // grupo que se desplaza en Y (lo posee Face)
+  groundY       = null,
 }) {
   // ── posiciones Y ────────────────────────────────────────────────────────────
   const neckCY    = bottom - neckLen / 2
@@ -170,7 +200,9 @@ export default function Body2({
   useEffect(() => () => shinGeo.dispose(),     [shinGeo])
 
   const skinCol = useMemo(() => new THREE.Color(skin), [skin])
-  const m = (rough = 0.72) => <meshStandardMaterial color={skinCol} roughness={rough} />
+  const m  = (rough = 0.72) => <meshStandardMaterial color={skinCol} roughness={rough} />
+  // LatheGeometry es un tubo abierto sin tapas → DoubleSide para que no parezca hueco
+  const mD = (rough = 0.72) => <meshStandardMaterial color={skinCol} roughness={rough} side={THREE.DoubleSide} />
 
   // ── rasgos de volumen ────────────────────────────────────────────────────────
   const bustR     = bustSize * 0.24
@@ -199,21 +231,69 @@ export default function Body2({
 
   // ── refs de animación ───────────────────────────────────────────────────────
   // i=0 → lado izquierdo (s=-1), i=1 → lado derecho (s=1)
-  const walkPhase    = useRef(0)
-  const wavePhase    = useRef(0)
-  const bodyRef      = useRef()
-  const shoulderRefs = useRef([null, null])
-  const elbowRefs    = useRef([null, null])
-  const hipRefs      = useRef([null, null])
-  const kneeRefs     = useRef([null, null])
-  const footRefs     = useRef([null, null])
+  const walkPhase      = useRef(0)
+  const wavePhase      = useRef(0)
+  const waveCountRef   = useRef(0)
+  const waveDoneRef    = useRef(false)
+  const waveLeftPhase      = useRef(0)
+  const waveLeftCountRef   = useRef(0)
+  const waveLeftDoneRef    = useRef(false)
+  const bodyRef        = useRef()
+  const shoulderRefs   = useRef([null, null])
+  const elbowRefs      = useRef([null, null])
+  const hipRefs        = useRef([null, null])
+  const kneeRefs       = useRef([null, null])
+  const footRefs       = useRef([null, null])
+  const armPush        = useRef([0, 0])   // abducción extra (rad) para que los brazos no atraviesen el suelo
+
+  useEffect(() => {
+    if (waving) {
+      wavePhase.current    = 0
+      waveCountRef.current = 0
+      waveDoneRef.current  = false
+    }
+  }, [waving])
+
+  useEffect(() => {
+    if (wavingLeft) {
+      waveLeftPhase.current    = 0
+      waveLeftCountRef.current = 0
+      waveLeftDoneRef.current  = false
+    }
+  }, [wavingLeft])
 
   useFrame((_, dt) => {
     if (walking) walkPhase.current = (walkPhase.current + dt * walkSpeed * 5.5) % (Math.PI * 2)
-    if (waving)  wavePhase.current = (wavePhase.current + dt * 6.0)             % (Math.PI * 2)
 
-    const p     = walkPhase.current
-    const wp    = wavePhase.current
+    const isWavingActive = waving && !waveDoneRef.current
+    if (isWavingActive) {
+      const prev = wavePhase.current
+      wavePhase.current = (prev + dt * 6.0) % (Math.PI * 2)
+      if (wavePhase.current < prev) {
+        waveCountRef.current += 1
+        if (waveMode === 'ciclos' && waveCountRef.current >= waveCycles) {
+          waveDoneRef.current = true
+          onWaveDone?.()
+        }
+      }
+    }
+
+    const isWavingLeftActive = wavingLeft && !waveLeftDoneRef.current
+    if (isWavingLeftActive) {
+      const prev = waveLeftPhase.current
+      waveLeftPhase.current = (prev + dt * 6.0) % (Math.PI * 2)
+      if (waveLeftPhase.current < prev) {
+        waveLeftCountRef.current += 1
+        if (waveLeftMode === 'ciclos' && waveLeftCountRef.current >= waveLeftCycles) {
+          waveLeftDoneRef.current = true
+          onWaveLeftDone?.()
+        }
+      }
+    }
+
+    const p   = walkPhase.current
+    const wp  = wavePhase.current
+    const wlp = waveLeftPhase.current
     const decay = Math.exp(-dt * 7)
     const k     = 1 - Math.exp(-dt * 8)   // factor de aproximación suave
 
@@ -228,38 +308,50 @@ export default function Body2({
       const shoulder = shoulderRefs.current[i]
       const elbow    = elbowRefs.current[i]
 
-      // ── piernas (siempre según walking) ───────────────────────────────────
-      const hipTarget  = walking ? 0.42 * Math.sin(legPhase) : 0
-      const kneeTarget = walking ? 0.40 * Math.max(0, Math.sin(legPhase + 0.55)) : 0
-      const footTarget = walking ? -(hipTarget + kneeTarget) * 0.52 : 0
+      // ── piernas ───────────────────────────────────────────────────────────
       if (walking) {
-        if (hip)  hip.rotation.x  = hipTarget
-        if (knee) knee.rotation.x = kneeTarget
-        if (foot) foot.rotation.x = footTarget
+        const hipT  = 0.42 * Math.sin(legPhase)
+        const kneeT = 0.40 * Math.max(0, Math.sin(legPhase + 0.55))
+        if (hip)  hip.rotation.x  = hipT
+        if (knee) knee.rotation.x = kneeT
+        if (foot) foot.rotation.x = -(hipT + kneeT) * 0.52
       } else {
-        if (hip)  hip.rotation.x  *= decay
-        if (knee) knee.rotation.x *= decay
+        const pLeg  = -(isRight ? poseLegFwdR : poseLegFwdL) * Math.PI / 180
+        const pKnee = -(isRight ? poseKneeR : poseKneeL) * Math.PI / 180
+        if (hip)  hip.rotation.x  += (pLeg  - hip.rotation.x)  * k
+        if (knee) knee.rotation.x += (pKnee - knee.rotation.x) * k
         if (foot) foot.rotation.x *= decay
       }
 
-      // ── hombros: saludo derecho tiene prioridad sobre marcha ──────────────
+      // apertura lateral: siempre hacia la pose, independiente de walking
+      const pAbd = isRight ? poseLegAbdR * Math.PI / 180 : -poseLegAbdL * Math.PI / 180
+      if (hip) hip.rotation.z += (pAbd - hip.rotation.z) * k
+
+      // ── hombros: saludo tiene prioridad sobre marcha y postura ───────────
       if (shoulder) {
-        if (isRight && waving) {
-          // levantar brazo lateral (eje Z) + traer al frente (eje X) + ondear codo
+        if (isRight && isWavingActive) {
           shoulder.rotation.x += (-0.40 - shoulder.rotation.x) * k
           shoulder.rotation.z += ( 1.48 - shoulder.rotation.z) * k
-          if (elbow) {
-            // antebrazo apunta arriba y oscila izquierda-derecha
-            elbow.rotation.z += (1.57 + Math.sin(wp) * 0.42 - elbow.rotation.z) * k
-          }
+          if (elbow) elbow.rotation.z += ( 1.57 + Math.sin(wp)  * 0.42 - elbow.rotation.z) * k
+        } else if (!isRight && isWavingLeftActive) {
+          shoulder.rotation.x += (-0.40 - shoulder.rotation.x) * k
+          shoulder.rotation.z += (-1.48 - shoulder.rotation.z) * k
+          if (elbow) elbow.rotation.z += (-1.57 - Math.sin(wlp) * 0.42 - elbow.rotation.z) * k
         } else {
-          // marcha normal o retorno a neutral
-          const sxTarget = walking ? 0.28 * Math.sin(armPhase) : 0
-          shoulder.rotation.x = walking ? sxTarget : shoulder.rotation.x * decay
-          // resetear eje Z y codo del lado derecho al salir del saludo
-          if (isRight) {
-            shoulder.rotation.z *= decay
-            if (elbow) elbow.rotation.z *= decay
+          const pushZ   = (groundY != null ? armPush.current[i] : 0)
+          const pRaiseZ = isRight ?  poseArmRaiseR * Math.PI / 180 + pushZ : -poseArmRaiseL * Math.PI / 180 - pushZ
+          const pFwdX   = isRight ? -poseArmFwdR * Math.PI / 180 : -poseArmFwdL  * Math.PI / 180
+          const pElbX   = isRight ? -poseElbowR  * Math.PI / 2   : -poseElbowL  * Math.PI / 2
+          if (walking) {
+            shoulder.rotation.x  = 0.28 * Math.sin(armPhase)      // swing normal
+            shoulder.rotation.z += (pRaiseZ - shoulder.rotation.z) * k  // mantener postura lateral
+          } else {
+            shoulder.rotation.x += (pFwdX   - shoulder.rotation.x) * k
+            shoulder.rotation.z += (pRaiseZ - shoulder.rotation.z) * k
+          }
+          if (elbow) {
+            elbow.rotation.x += (pElbX - elbow.rotation.x) * k
+            elbow.rotation.z *= decay  // resetear z (podría venir de un saludo previo)
           }
         }
       }
@@ -270,6 +362,55 @@ export default function Body2({
       const bobTarget = walking ? 0.013 * Math.abs(Math.sin(p)) : 0
       bodyRef.current.position.y +=
         (bobTarget - bodyRef.current.position.y) * (walking ? 0.35 : 1 - decay)
+    }
+
+    // ── anclaje al suelo: sube/baja el avatar para que la suela más baja toque groundY ──
+    const lift = anchorRef?.current
+    if (groundY == null) armPush.current[0] = armPush.current[1] = 0
+    if (lift && groundY != null) {
+      lift.updateMatrixWorld(true)            // poses ya actualizadas arriba
+      let minY = Infinity
+      for (let i = 0; i < 2; i++) {
+        const foot = footRefs.current[i]
+        if (!foot) continue
+        for (const [py, pz] of SOLE_PTS) {
+          _sole.set(0, py * shR2, pz * shR2)
+          foot.localToWorld(_sole)
+          if (_sole.y < minY) minY = _sole.y
+        }
+      }
+      // resto del cuerpo: esferas de contacto (pelvis, muslos, rodillas, codos, manos).
+      // Si alguna queda por debajo del suelo, todo el avatar sube hasta apoyarla.
+      const touch = (obj, x, y, z, r) => {
+        if (!obj) return
+        _sole.set(x, y, z)
+        obj.localToWorld(_sole)
+        if (_sole.y - r < minY) minY = _sole.y - r
+      }
+      touch(bodyRef.current, 0, waistY - 0.58, -hipD * 0.45, 0.12)               // pelvis / glúteos
+      for (let i = 0; i < 2; i++) {
+        touch(hipRefs.current[i],      0, -TH * 0.30, -thR1 * 0.35, thR1)         // muslo (parte trasera)
+        touch(kneeRefs.current[i],     0, 0, 0, Math.max(thR2, shR0) * 1.14)      // rodilla
+        touch(kneeRefs.current[i],     0, -SH * 0.5, 0, shR1)                     // pantorrilla
+        touch(shoulderRefs.current[i], 0, 0, 0, uaR0)                              // hombro
+      }
+      let delta = 0
+      if (Number.isFinite(minY)) { delta = groundY - minY; lift.position.y += delta }
+      // brazos: no sostienen el cuerpo; si codo o mano atraviesan el suelo, el hombro los
+      // separa lateralmente (como apoyar la mano junto a la cadera al sentarse)
+      for (let i = 0; i < 2; i++) {
+        let low = Infinity
+        const lowest = (obj, x, y, z, r) => {
+          if (!obj) return
+          _sole.set(x, y, z); obj.localToWorld(_sole)
+          low = Math.min(low, _sole.y + delta - r)
+        }
+        lowest(elbowRefs.current[i], 0, 0, 0, uaR2)
+        lowest(elbowRefs.current[i], 0, -FA, 0, faR2 * 1.8)
+        const pen = groundY - low
+        if (pen > 0) armPush.current[i] = Math.min(1.5, armPush.current[i] + Math.min(0.15, pen * 0.6))
+        else if (pen < -0.08) armPush.current[i] = Math.max(0, armPush.current[i] - 0.03)
+      }
     }
   })
 
@@ -337,13 +478,13 @@ export default function Body2({
           <mesh>
             <sphereGeometry args={[uaR0 * 1.08, 20, 16]} />{m()}
           </mesh>
-          <mesh geometry={upperArmGeo}>{m()}</mesh>
+          <mesh geometry={upperArmGeo}>{mD()}</mesh>
           {/* codo */}
           <group ref={(el) => { elbowRefs.current[i] = el }} position={[0, -UA, 0]}>
             <mesh>
               <sphereGeometry args={[Math.max(uaR2, faR0) * 1.12, 18, 14]} />{m()}
             </mesh>
-            <mesh geometry={forearmGeo}>{m()}</mesh>
+            <mesh geometry={forearmGeo}>{mD()}</mesh>
             {/* muñeca + mano */}
             <group position={[0, -FA, 0]}>
               <mesh>
@@ -365,14 +506,14 @@ export default function Body2({
           <mesh>
             <sphereGeometry args={[thR0 * 1.08, 20, 16]} />{m()}
           </mesh>
-          <mesh geometry={thighGeo}>{m()}</mesh>
+          <mesh geometry={thighGeo}>{mD()}</mesh>
           {/* rodilla */}
           <group ref={(el) => { kneeRefs.current[i] = el }}
             position={[0, -TH, 0]}>
             <mesh>
               <sphereGeometry args={[Math.max(thR2, shR0) * 1.14, 20, 16]} />{m()}
             </mesh>
-            <mesh geometry={shinGeo}>{m()}</mesh>
+            <mesh geometry={shinGeo}>{mD()}</mesh>
             {/* tobillo + pie */}
             <group ref={(el) => { footRefs.current[i] = el }}
               position={[0, -SH, 0]}>

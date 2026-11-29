@@ -103,3 +103,73 @@ export const MOUTHS = {
   line: { label: 'Línea', w: 1, tu: 0.22, tl: 0.22, sh: 0.3, bias: 0, skew: 0, minGap: 0.004, teeth: 0.03 },
   robot: { label: 'Rectangular', w: 0.9, tu: 0.5, tl: 0.5, sh: 0.18, bias: 0, skew: 0, minGap: 0.05, teeth: 0.05 },
 }
+
+/**
+ * Bigotes. Parámetros para makeMustacheGeo():
+ *   w = mult. ancho (relativo a halfWidth de boca)   T = mult. grosor
+ *   arch = altura del arco central (× H)            taper = cuánto se afila hacia los extremos
+ *   curlAbs = rizo hacia arriba en extremos (unidades absolutas, handlebar)
+ *   droopAbs = caída hacia abajo en extremos (unidades absolutas, morsa / fu manchú)
+ *   droopStart = absT a partir del cual empieza la caída (0=centro, 1=extremo)
+ */
+export const MUSTACHES = {
+  none:      { label: 'Sin bigote' },
+  thin:      { label: 'Lápiz',     w: 0.80, T: 0.55, arch: 0.4, taper: 0.60 },
+  chevron:   { label: 'Chevron',   w: 1.00, T: 1.60, arch: 0.5, taper: 0.40 },
+  handlebar: { label: 'Guía',      w: 1.30, T: 1.00, arch: 0.9, curlAbs: 0.044, taper: 0.70 },
+  walrus:    { label: 'Morsa',     w: 1.10, T: 2.20, arch: 0.2, droopAbs: 0.13, droopStart: 0.32, taper: 0.30 },
+  fu_manchu: { label: 'Fu Manchú', w: 0.80, T: 0.65, arch: 0.3, droopAbs: 0.26, droopStart: 0.48, taper: 0.90 },
+}
+
+/**
+ * Barbas. Parámetros para makeBeardGeo():
+ *   height = alto máximo del bump (unidades de cabeza)
+ *   sharpness = exponente del falloff (mayor = bordes más duros)
+ *   regions: elipses de cobertura — cx/cy en coordenadas de cara; dcy es desplazamiento
+ *            relativo a mouthY (negativo = debajo de la boca); rx/ry = semiejes.
+ */
+export const BEARDS = {
+  none: { label: 'Sin barba' },
+  stubble: { label: 'Rastrojo', height: 0.010, sharpness: 2.5, regions: [
+    { cx: 0,     dcy: -0.07, rx: 0.25, ry: 0.10 },
+    { cx:  0.21, dcy: -0.03, rx: 0.14, ry: 0.08 },
+    { cx: -0.21, dcy: -0.03, rx: 0.14, ry: 0.08 },
+    { cx:  0.24, dcy:  0.07, rx: 0.12, ry: 0.08 },
+    { cx: -0.24, dcy:  0.07, rx: 0.12, ry: 0.08 },
+  ]},
+  goatee: { label: 'Perilla', height: 0.030, sharpness: 2.0, regions: [
+    { cx: 0, dcy: -0.04, rx: 0.13, ry: 0.07 },
+    { cx: 0, dcy: -0.11, rx: 0.11, ry: 0.08 },
+    { cx: 0, dcy: -0.18, rx: 0.08, ry: 0.07 },
+  ]},
+  short: { label: 'Corta', height: 0.042, sharpness: 1.6, regions: [
+    { cx: 0,     dcy: -0.06, rx: 0.22, ry: 0.10 },
+    { cx: 0,     dcy: -0.16, rx: 0.16, ry: 0.08 },
+    { cx:  0.20, dcy: -0.03, rx: 0.16, ry: 0.08 },
+    { cx: -0.20, dcy: -0.03, rx: 0.16, ry: 0.08 },
+  ]},
+  full: { label: 'Completa', height: 0.058, sharpness: 1.2, regions: [
+    { cx: 0,     dcy: -0.06, rx: 0.26, ry: 0.10 },
+    { cx: 0,     dcy: -0.16, rx: 0.22, ry: 0.09 },
+    { cx:  0.22, dcy: -0.03, rx: 0.18, ry: 0.08 },
+    { cx: -0.22, dcy: -0.03, rx: 0.18, ry: 0.08 },
+    { cx:  0.26, dcy:  0.06, rx: 0.14, ry: 0.08 },
+    { cx: -0.26, dcy:  0.06, rx: 0.14, ry: 0.08 },
+    { cx:  0.28, dcy: -0.10, rx: 0.13, ry: 0.08 },
+    { cx: -0.28, dcy: -0.10, rx: 0.13, ry: 0.08 },
+  ]},
+  long: { label: 'Vikinga', height: 0.085, sharpness: 1.0, regions: [
+    { cx: 0,     dcy: -0.06, rx: 0.27, ry: 0.10 },
+    { cx: 0,     dcy: -0.16, rx: 0.24, ry: 0.10 },
+    { cx: 0,     dcy: -0.26, rx: 0.19, ry: 0.09 },
+    { cx: 0,     dcy: -0.36, rx: 0.13, ry: 0.08 },
+    { cx:  0.22, dcy: -0.03, rx: 0.18, ry: 0.09 },
+    { cx: -0.22, dcy: -0.03, rx: 0.18, ry: 0.09 },
+    { cx:  0.26, dcy:  0.06, rx: 0.14, ry: 0.08 },
+    { cx: -0.26, dcy:  0.06, rx: 0.14, ry: 0.08 },
+    { cx:  0.28, dcy: -0.10, rx: 0.14, ry: 0.09 },
+    { cx: -0.28, dcy: -0.10, rx: 0.14, ry: 0.09 },
+    { cx:  0.14, dcy: -0.26, rx: 0.10, ry: 0.08 },
+    { cx: -0.14, dcy: -0.26, rx: 0.10, ry: 0.08 },
+  ]},
+}

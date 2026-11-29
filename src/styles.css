@@ -66,6 +66,7 @@ html, body, #root {
 }
 .sidebar-right .sidebar-head {
   flex-direction: row-reverse;
+  align-items: flex-start;
   padding: 10px 14px 10px 10px;
 }
 .sidebar.sidebar-closed .sidebar-head {
@@ -379,7 +380,7 @@ textarea {
 }
 
 /* ── Pestañas de la barra izquierda ─────────────────────────── */
-.tabs { display: flex; gap: 3px; flex: 1; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; flex: 1; }
 .tab {
   font: inherit;
   font-size: 10px;
