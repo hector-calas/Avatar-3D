@@ -1,0 +1,127 @@
+import { useCallback, useMemo, useReducer } from 'react'
+import { SHAPES, SKIN_DEFAULT, getShapeW } from '../headShapes.js'
+import { HAIR_DEFAULT } from '../hair.js'
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Estado de UN avatar como un único objeto. Es la unidad que habrá que replicar cuando
+// haya varios avatares en el escenario (ver docs/COORDENADAS.md).
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Valores por defecto. Es una función para que cada avatar tenga su propio wAdj. */
+export const makeDefaults = () => ({
+  // cara
+  shape: 'sphere', rounding: 0.35, wAdj: getShapeW('sphere'),
+  skin: SKIN_DEFAULT,
+  hair: 'short', hairColor: HAIR_DEFAULT,
+  eyes: 'normal', eyeColor: '#607d54',
+  brows: 'natural',
+  mouth: 'normal', lipColor: '#c46269',
+  nose: 'normal', ears: 'normal',
+  mustache: 'none', beard: 'none', facialHairColor: '#2b1d17',
+
+  // cuerpo
+  shoulderW: 0.75, shoulderD: 0.38, chestD: 0.42,
+  waistW: 0.44, waistD: 0.26,
+  hipW: 0.65, hipD: 0.38,
+  torsoLen: 0.85, neckLen: 0.22, bodyType: 0.40,
+  bustSize: 0, bustSag: 0, bustSep: 0.5, bustHeight: 0.5,
+  pectSize: 0,
+  glutSize: 0, glutRound: 0.5, glutSep: 0.5, glutHeight: 0.5,
+  bellySize: 0, bellyLow: 0,
+  upperArmLen: 0.90, forearmLen: 0.80, thighLen: 1.50, shinLen: 1.30,
+  upperArmThick: 1, forearmThick: 1, thighThick: 1, shinThick: 1,
+
+  // postura (ángulos en grados; el codo va de 0 a 1)
+  poseArmRaiseR: 0, poseArmRaiseL: 0, poseArmFwdR: 0, poseArmFwdL: 0,
+  poseElbowR: 0, poseElbowL: 0,
+  poseLegFwdR: 0, poseLegFwdL: 0, poseLegAbdR: 0, poseLegAbdL: 0,
+  poseKneeR: 0, poseKneeL: 0,
+  poseBodyYaw: 0,
+
+  // posición en el escenario (X, Y sobre el suelo y giro; la altura Z la calcula el anclaje)
+  avatarX: 0, avatarY: 0, avatarYaw: 0,
+
+  // acciones en curso (no se guardan en el archivo del avatar)
+  walking: false, walkSpeed: 1,
+  waving: false, waveMode: 'continuo', waveCycles: 3,
+  wavingLeft: false, waveLeftMode: 'continuo', waveLeftCycles: 3,
+})
+
+const DEFAULTS = makeDefaults()
+const ACTION_KEYS = new Set([
+  'walking', 'walkSpeed', 'waving', 'waveMode', 'waveCycles',
+  'wavingLeft', 'waveLeftMode', 'waveLeftCycles',
+])
+/** Claves que se guardan en el archivo del avatar. */
+export const SAVED_KEYS = Object.keys(DEFAULTS).filter((k) => !ACTION_KEYS.has(k))
+
+const POSE_KEYS = {
+  arR: 'poseArmRaiseR', arL: 'poseArmRaiseL', afR: 'poseArmFwdR', afL: 'poseArmFwdL',
+  eR: 'poseElbowR', eL: 'poseElbowL', lfR: 'poseLegFwdR', lfL: 'poseLegFwdL',
+  abdR: 'poseLegAbdR', abdL: 'poseLegAbdL', kR: 'poseKneeR', kL: 'poseKneeL',
+}
+
+/** { arR, afR, … } (formato corto de ananku, salsa y posturas) → campos del estado. Lo no indicado va a 0. */
+export const poseToPatch = (p = {}) =>
+  Object.fromEntries(Object.entries(POSE_KEYS).map(([short, key]) => [key, p[short] ?? 0]))
+
+/** Campos del estado → { arR, afR, … }. */
+export const patchToPose = (a) =>
+  Object.fromEntries(Object.entries(POSE_KEYS).map(([short, key]) => [short, a[key]]))
+
+function reducer(state, act) {
+  switch (act.type) {
+    case 'set': {
+      const v = typeof act.v === 'function' ? act.v(state[act.k]) : act.v
+      return v === state[act.k] ? state : { ...state, [act.k]: v }
+    }
+    case 'patch': return { ...state, ...act.p }
+    case 'reset': return makeDefaults()
+    default: return state
+  }
+}
+
+/**
+ * Devuelve { a, S, set, patch, reset, applyPose }:
+ *  a            estado del avatar
+ *  S.clave(v)   setter de una clave (acepta una función de actualización)
+ *  patch(obj)   cambia varias claves a la vez
+ *  reset()      vuelve a los valores por defecto
+ *  applyPose(p) aplica una postura en formato corto (lo no indicado va a 0)
+ */
+export function useAvatar() {
+  const [a, dispatch] = useReducer(reducer, undefined, makeDefaults)
+  const set = useCallback((k, v) => dispatch({ type: 'set', k, v }), [])
+  const patch = useCallback((p) => dispatch({ type: 'patch', p }), [])
+  const reset = useCallback(() => dispatch({ type: 'reset' }), [])
+  const S = useMemo(() => Object.fromEntries(Object.keys(DEFAULTS).map((k) => [k, (v) => set(k, v)])), [set])
+  const applyPose = useCallback((p) => patch(poseToPatch(p)), [patch])
+  return { a, S, set, patch, reset, applyPose }
+}
+
+// ── Archivo del avatar ───────────────────────────────────────────────────────
+
+/** Objeto a guardar en el archivo .json del avatar (quien llama añade la emoción). */
+export function serializeAvatar(a, name) {
+  const data = { v: 1, name: name || 'avatar' }
+  for (const k of SAVED_KEYS) data[k] = a[k]
+  return data
+}
+
+/**
+ * Convierte un archivo cargado en un parche del estado. Solo acepta claves conocidas con el
+ * mismo tipo que su valor por defecto; la forma de cabeza debe existir.
+ */
+export function parseAvatar(obj) {
+  const p = {}
+  for (const k of SAVED_KEYS) {
+    if (k === 'wAdj' || k === 'shape' || k === 'rounding') continue
+    if (typeof obj[k] === typeof DEFAULTS[k]) p[k] = obj[k]
+  }
+  if (typeof obj.shape === 'string' && obj.shape in SHAPES) {
+    p.shape = obj.shape
+    p.rounding = typeof obj.rounding === 'number' ? obj.rounding : SHAPES[obj.shape].defaultRounding ?? 0.35
+    p.wAdj = Array.isArray(obj.wAdj) && obj.wAdj.length === 5 ? obj.wAdj : getShapeW(obj.shape)
+  }
+  return p
+}

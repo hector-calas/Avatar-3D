@@ -46,8 +46,9 @@ Es donde conviven todos los avatares y objetos. *(Implementado para un avatar: s
 - El disco del suelo, la luz de sombra y las cámaras se definen en este sistema.
 
 ### Notas de la implementación
+- **Suavizado:** el avatar se acerca a `x`, `y` y `yaw` con `1 − e^(−5·dt)` (el giro por el camino corto); así una secuencia se desplaza en lugar de saltar. Está en `Face.jsx` (`placeCur`).
 - Con el escenario «Suelo» la cabeza del avatar por defecto queda en Z ≈ 5.44 (medido), que coincide con la suma de la cadera, el muslo, la tibia y el pie (`REST_HEAD_HEIGHT = 5.43`).
-- Con los demás escenarios no hay anclaje: el avatar queda con la cabeza en Z = 0 y el panel muestra «—» para la altura.
+- Escenario y fondo son cosas distintas (pestaña «Escena»). El **escenario** es el espacio 3D y hoy solo existe «Suelo», siempre activo, que es el que aplica el anclaje. El **fondo** (Oscuro, Estudio, Gris suave, Color libre, Transparente, Paramétrico) solo cambia lo que se ve detrás y no afecta a las coordenadas.
 - Las cámaras se desplazan `REST_HEAD_HEIGHT` en vertical cuando el escenario es «Suelo» para encuadrar al avatar.
 
 ## 4. Del avatar al escenario
@@ -56,12 +57,13 @@ Cada avatar tiene una transformación que lleva sus coordenadas locales (cabeza 
 
 | Parámetro | Quién lo decide | Significado |
 |-----------|-----------------|-------------|
-| `x`, `y`  | el usuario (pestaña «Posición») o la animación | posición de la vertical de su cabeza sobre el suelo |
+| `x`, `y`  | el usuario (pestaña «Posición»), un paso de postura o de secuencia | posición de la vertical de su cabeza sobre el suelo |
 | `z`       | **el contacto con el suelo** | altura de su cabeza sobre el suelo; no se elige |
 | `yaw`     | el usuario o la animación | hacia dónde mira, en grados |
 | `pivot`   | opcional | punto del avatar alrededor del que gira (por defecto, la cabeza; en una vuelta de salsa, el pie de apoyo) |
 
 - **`z` es una salida.** El anclaje al suelo ([Body2.jsx](../src/Body2.jsx), bloque «anclaje al suelo») sube o baja al avatar cada fotograma hasta que su punto más bajo toque Z = 0. *(Ya existe, con el suelo en y = −5.43 en lugar de Z = 0.)*
+- Altura de referencia con el avatar por defecto: `REST_HEAD_HEIGHT = 5.43` (ground.js); medido en el navegador: 5,44.
 - Puntos que cuentan para el contacto: suela del pie (4 puntos), pelvis, muslos, rodillas, pantorrillas y hombros. Los codos y las manos no sostienen el cuerpo: si cruzan el suelo, el hombro los separa. La cabeza y el torso aún no se tienen en cuenta.
 - Fórmula, con `R(yaw)` la rotación alrededor de la vertical: `p_escenario = (x, y, z) + R(yaw) · (p_avatar − pivot) + R(yaw) · pivot'`, donde `pivot'` es la posición del pivote ya colocada en el escenario. En el caso por defecto (pivote = cabeza), se reduce a `p_escenario = (x, y, z) + R(yaw) · p_avatar`.
 
@@ -86,7 +88,7 @@ Estado de cada cambio de código necesario:
 1. **Superficie por avatar — hecho.** `surfaceZ` ya no es una variable de módulo en `Face.jsx`: viaja por el contexto `Style`, una por avatar.
 2. **Grupo de transformación por avatar — hecho (sin `pivot`).** `x`, `y` y `yaw` (`avatarX`, `avatarY`, `avatarYaw`) colocan un grupo por encima del de anclaje (`lift`). El giro es siempre sobre la vertical de la cabeza; el `pivot` queda pendiente.
 3. **Suelo en Z = 0 — hecho.** Disco, luz de sombra y cámaras reajustados.
-4. **Estado por avatar — pendiente.** en [App.jsx](../src/App.jsx): hoy hay un único conjunto de `useState` y un único reproductor de kata y de salsa. Haría falta una lista de avatares con uno seleccionado.
+4. **Estado por avatar — a medias.** El estado de un avatar ya es un único objeto (`useAvatar()` en [avatarState.js](../src/state/avatarState.js)), que es la unidad a replicar. Falta que [App.jsx](../src/App.jsx) mantenga una lista de avatares con uno seleccionado, y un reproductor de kata, salsa o secuencia por avatar (hoy hay uno de cada).
 
 ## 7. Decisiones
 

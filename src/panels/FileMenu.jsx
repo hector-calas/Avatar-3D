@@ -1,0 +1,67 @@
+import { useEffect, useRef, useState } from 'react'
+import PostureFile from './PostureFile.jsx'
+import EmotionFile from './EmotionFile.jsx'
+import SequenceFile from './SequenceFile.jsx'
+
+/** Fila «↓ Guardar / ↑ Cargar» de un tipo de archivo. */
+function FileRow({ title, saveLabel = '↓ Guardar', loadLabel = '↑ Cargar', onSave, onLoad, canSave = true, children }) {
+  return (
+    <div className="file-group">
+      <div className="fine-title">{title}</div>
+      {children}
+      <div className="save">
+        <button className="chip on" onClick={onSave} disabled={!canSave}>{saveLabel}</button>
+        <label className="chip" style={{ cursor: 'pointer' }}>
+          {loadLabel}
+          <input type="file" accept=".json" style={{ display: 'none' }} onChange={onLoad} />
+        </label>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Menú «Archivo»: todo lo que se guarda en disco o se carga de él, en un solo sitio.
+ * (La postura también se puede guardar y cargar desde su pestaña «Posturas».)
+ */
+export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLoadAvatar, loadError, emo, a, patch, stopSequences, sequence, stopSeq }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef(null)
+
+  // se cierra con Esc o al hacer clic fuera
+  useEffect(() => {
+    if (!open) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false) }
+    const onDown = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false) }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('pointerdown', onDown)
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointerdown', onDown) }
+  }, [open])
+
+  return (
+    <div className="file-menu" ref={box}>
+      <button className="base-btn" onClick={() => setOpen((v) => !v)} aria-expanded={open}>☰ Archivo</button>
+      {open && (
+        <div className="file-pop">
+          <FileRow title="Avatar" onSave={onSaveAvatar} onLoad={onLoadAvatar}>
+            <input type="text" value={avatarName} placeholder="nombre del avatar"
+              onChange={(e) => setAvatarName(e.target.value)} />
+            {loadError && <span className="err">{loadError}</span>}
+          </FileRow>
+          <div className="file-group">
+            <div className="fine-title">Postura y posición</div>
+            <PostureFile a={a} patch={patch} stopSequences={stopSequences} />
+          </div>
+          <div className="file-group">
+            <div className="fine-title">Secuencia de posturas</div>
+            <SequenceFile sequence={sequence} stopPlayer={stopSeq} />
+          </div>
+          <div className="file-group">
+            <div className="fine-title">Emoción (expresión actual)</div>
+            <EmotionFile emo={emo} />
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

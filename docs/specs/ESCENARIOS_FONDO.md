@@ -1,5 +1,7 @@
 # Spec — Escenarios de fondo
 
+> **Superada (2026-11-29).** Se separó en dos conceptos: **escenario** (`STAGES`, el espacio 3D; hoy solo «Suelo») y **fondo** (`BACKDROPS`: Oscuro, Estudio, Gris suave, Color libre, Transparente, Paramétrico). Se eliminaron los HDR (Atardecer, Amanecer, Ciudad, Bosque, Noche) y la imagen de fondo, junto con `EnvBoundary` y la dependencia de red. Lo que sigue es histórico; el estado actual está en el README y en [COORDENADAS.md](../COORDENADAS.md).
+
 > **Estado: implementado (2026-11-28) con una variante.** `src/SceneBackground.jsx` ya existe. Diferencias con lo escrito abajo: (1) los fondos `color`/`gradient` los pinta el **CSS de `.stage`** con el canvas transparente, en vez de `<Backdrop>` + shader (más simple y sin z-fighting); (2) `dark` conserva el degradado radial original; (3) se añadieron tres escenarios libres: **Color libre**, **Imagen** (archivo local, `URL.createObjectURL`) y **Transparente** (damero); (4) si el HDR no carga (sin internet) un `EnvBoundary` deja el fondo vacío en vez de romper la app. La interfaz es una pestaña «Escenario» en la barra izquierda, al mismo nivel que «Avatar». **Línea evolutiva:** [FONDOS_PARAMETRICOS.md](FONDOS_PARAMETRICOS.md) (fondos generados por código con parámetros; absorberá a estos). Pendiente: verificación visual de los 8 presets y alojar los HDR en `/public/hdri/`.
 
 **Criterio de aceptación:** el usuario selecciona un escenario desde el sidebar y el fondo + iluminación del canvas cambian en tiempo real sin recargar la página.

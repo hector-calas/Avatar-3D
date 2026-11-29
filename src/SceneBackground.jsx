@@ -4,17 +4,20 @@ import ParametricBackground from './ParametricBackground.jsx'
 import { GROUND_Y } from './ground.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Escenarios de fondo.
-//   css : el fondo lo pinta el CSS de .stage (el canvas es transparente) y las
-//         luces explícitas se escalan con `light`.
-// Los escenarios «libres» (color, transparente) usan la iluminación del
-// preset `dark` salvo que se indique otra cosa.
+// Dos cosas independientes:
+//   ESCENARIO (STAGES): lo que hay en el espacio 3D donde está el avatar. Hoy solo «Suelo»:
+//      disco, sombra proyectada y anclaje de los pies (ver ground.js y docs/COORDENADAS.md).
+//   FONDO (BACKDROPS): lo que se ve detrás. css = lo pinta el CSS de .stage (el canvas es
+//      transparente); param = shader a pantalla completa. `light` escala las luces explícitas.
 // ─────────────────────────────────────────────────────────────────────────────
 const DARK_LIGHT = { hemi: 1, dir1: 1, dir2: 1 }
 
-export const SCENARIOS = {
-  // suelo: disco + sombra proyectada; Face ancla los pies a GROUND_Y (ver ground.js)
-  floor:     { label: 'Suelo',      type: 'floor', css: 'linear-gradient(180deg, #1b2130 0%, #2f3a52 100%)', light: DARK_LIGHT },
+export const STAGES = {
+  floor: { label: 'Suelo', type: 'floor' },
+}
+export const DEFAULT_STAGE = 'floor'
+
+export const BACKDROPS = {
   dark:      { label: 'Oscuro',     type: 'css', css: 'radial-gradient(ellipse at 50% 35%, #2a3347 0%, #12151c 70%)', light: DARK_LIGHT },
   studio:    { label: 'Estudio',    type: 'css', css: '#e8e8e8', light: { hemi: 0.6, dir1: 0.8, dir2: 0.6 } },
   softgray:  { label: 'Gris suave', type: 'css', css: 'linear-gradient(180deg, #c0c4cc 0%, #e8e8ed 100%)', light: { hemi: 0.7, dir1: 0.9, dir2: 0.7 } },
@@ -25,10 +28,10 @@ export const SCENARIOS = {
   param:       { label: 'Paramétrico',  type: 'param', css: '#12151c', light: DARK_LIGHT },
 }
 
-/** Estilo de fondo del contenedor .stage para el escenario elegido. */
+/** Estilo de fondo del contenedor .stage para el fondo elegido. */
 export function stageStyle(id, { color }) {
-  const sc = SCENARIOS[id]
-  if (!sc) return {}
+  const bd = BACKDROPS[id]
+  if (!bd) return {}
   if (id === 'custom') return { background: color }
   if (id === 'transparent') {
     return {
@@ -40,7 +43,7 @@ export function stageStyle(id, { color }) {
       backgroundPosition: '0 0, 12px 12px',
     }
   }
-  return { background: sc.css }
+  return { background: bd.css }
 }
 
 /** Suelo: disco que se desvanece hacia el borde + sombra proyectada de los pies. */
@@ -77,17 +80,17 @@ function Floor() {
   )
 }
 
-/** Luces explícitas + fondo paramétrico (si procede). Va dentro del <Canvas>. */
-export default function SceneBackground({ scenario, background }) {
-  const sc = SCENARIOS[scenario] ?? SCENARIOS.dark
-  const { hemi, dir1, dir2 } = sc.light
+/** Luces explícitas + escenario + fondo paramétrico (si procede). Va dentro del <Canvas>. */
+export default function SceneBackground({ backdrop, stage, background }) {
+  const bd = BACKDROPS[backdrop] ?? BACKDROPS.dark
+  const { hemi, dir1, dir2 } = bd.light
   return (
     <>
       <hemisphereLight args={['#ffffff', '#8a7f78', 0.75 * hemi]} />
       <directionalLight position={[3, 4, 5]} intensity={1.9 * dir1} />
       <directionalLight position={[-4, 1, 3]} intensity={0.55 * dir2} color="#8fb0ff" />
-      {sc.type === 'floor' && <Floor />}
-      {sc.type === 'param' && background && <ParametricBackground background={background} />}
+      {STAGES[stage]?.type === 'floor' && <Floor />}
+      {bd.type === 'param' && background && <ParametricBackground background={background} />}
     </>
   )
 }

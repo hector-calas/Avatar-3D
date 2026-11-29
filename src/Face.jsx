@@ -710,6 +710,8 @@ export default function Face({
   const pivot = useRef()
   const root = useRef()
   const lastZ = useRef({ t: 0, z: null })
+  const place = useRef()   // grupo exterior: posición y giro en el escenario
+  const placeCur = useRef({ x: avatarX, y: avatarY, yaw: avatarYaw })
   const lift = useRef() // grupo exterior: Body2 lo sube/baja para apoyar los pies en el suelo
 
   // cabeza nueva → superficie nueva (se fija antes de que los hijos coloquen sus rasgos)
@@ -738,6 +740,14 @@ export default function Face({
     root.current.scale.setScalar(1 + Math.sin(t * 1.6) * 0.003)
     const kBody = 1 - Math.exp(-Math.min(dt, 0.05) * 6)
     root.current.rotation.y += (poseBodyYaw * Math.PI / 180 - root.current.rotation.y) * kBody
+    // posición en el escenario: se acerca suavemente a la pedida (el giro por el camino corto)
+    const kp = 1 - Math.exp(-Math.min(dt, 0.05) * 5)
+    const c = placeCur.current
+    c.x += (avatarX - c.x) * kp
+    c.y += (avatarY - c.y) * kp
+    c.yaw += (((avatarYaw - c.yaw + 540) % 360) - 180) * kp
+    place.current.position.set(c.x, 0, -c.y)
+    place.current.rotation.y = (c.yaw * Math.PI) / 180
     if (!grounded) lift.current.position.y = 0
     // altura Z de la cabeza sobre el suelo (salida del anclaje); se informa ~5 veces por segundo
     if (onHeadZ && state.clock.elapsedTime - lastZ.current.t > 0.2) {
@@ -749,7 +759,7 @@ export default function Face({
 
   return (
     <Style.Provider value={style}>
-     <group position={[avatarX, 0, -avatarY]} rotation={[0, (avatarYaw * Math.PI) / 180, 0]}>
+     <group ref={place}>
      <group ref={lift}>
       <group ref={root} position={[0, 0, 0]}>
         <Body2

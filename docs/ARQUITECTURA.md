@@ -91,7 +91,9 @@ El panel manual actual emite los mismos eventos, pero localmente. Regla: el últ
 ## 4. Frontend (renderizador)
 
 - Stack: React 18, Vite, three, `@react-three/fiber`, `@react-three/drei`.
-- Estado: el vector de 15 parámetros + suavizado exponencial, parpadeo, respiración y habla (`useFaceSimulation` en `Face.jsx`), como ahora.
+- Estado de la cara: el vector de 15 parámetros + suavizado exponencial, parpadeo, respiración y habla (`useFaceSimulation` en `Face.jsx`), como ahora.
+- Estado del avatar: un único objeto (`useAvatar()`, `src/state/avatarState.js`) con aspecto, cuerpo, postura y posición; sus claves coinciden con las props de `Face`. Las emociones (`useEmotions`), los reproductores de pasos (`useStepPlayer`) y la secuencia en edición (`useSequence`) son hooks aparte. La interfaz son paneles por componente en `src/panels/`.
+- Archivos `.json` con `v: 1` para avatar, postura, secuencia y emoción (formatos en el README). Pueden servir de base del manifiesto y de los eventos de la fase B.
 - Nueva capa `useAvatarSocket()`: conecta, envía `hello`, recibe eventos y los traduce a cambios de estado.
 - Interfaz `<Avatar pose={...} />` común a `Face.jsx` (prototipo) y `FlameFace.jsx` (FLAME). El control por IA funciona con el prototipo desde B1.
 - En desarrollo, Vite hace de *proxy* de `/ws` y `/api` hacia FastAPI.
@@ -205,3 +207,8 @@ face3d/
 6. `Face.jsx` y `FlameFace.jsx` conviven tras la misma interfaz `<Avatar>`.
 7. FastAPI con un único proceso y un único worker; sin broker de mensajes mientras haya una sola GPU.
 8. Clave de API solo en el servidor; WebSocket con token y límite de uso.
+9. El origen de coordenadas de cada avatar es el centro de su cabeza; el escenario tiene el suelo en Z = 0 y la altura de cada avatar se calcula por contacto con el suelo (ver `COORDENADAS.md`). Ejes diestros con Z arriba solo para presentación; el código usa Y arriba.
+10. Postura, secuencia, emoción y avatar se guardan como archivos `.json`, no en `localStorage`: el almacenamiento del navegador es distinto en cada puerto de Vite y se perdían datos. Excepción conocida: las emociones propias de la lista siguen en `localStorage`.
+11. Escenario (el espacio 3D, hoy solo el suelo) y fondo (lo que se ve detrás) son conceptos separados.
+12. El anclaje al suelo es cinemático (contacto de esferas y suelas), no física. Un motor de física (p. ej. rapier) solo se justificaría para caídas, inercia o colisiones entre avatares.
+13. El estado de un avatar es un objeto único para poder tener varios avatares; la superficie de la cabeza viaja por contexto y no por una variable global.

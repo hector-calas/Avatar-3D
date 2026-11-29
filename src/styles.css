@@ -398,3 +398,17 @@ textarea {
 }
 .tab:hover { color: var(--text); }
 .tab.on { color: var(--accent); border-color: var(--accent); }
+
+/* ── Menú Archivo (esquina superior izquierda del lienzo) ───── */
+.file-menu { position: absolute; top: 12px; left: 12px; z-index: 5; }
+.file-menu .base-btn { padding: 6px 14px; font-size: 12px; }
+.file-pop {
+  margin-top: 6px;
+  width: 250px;
+  padding: 8px 12px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.file-group + .file-group { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--line); }
