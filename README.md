@@ -21,9 +21,9 @@ npm run build            # build normal (dist/)
 | Zona | Contenido |
 |---|---|
 | **Barra izquierda** | Pestañas **Rostro** (Cabeza, Pelo, Ojos, Cejas, Boca, Nariz, Orejas, Barba / Bigote), **Cuerpo** (Torso, Volumen, Brazos, Piernas) y **Escena** (Escenario y Fondo). |
-| **Centro** | Lienzo 3D con órbita (sin desplazamiento lateral, distancia 3.6–14). Insignia con la emoción actual. Ejes de referencia arriba a la derecha. Botón **☰ Archivo** arriba a la izquierda. |
-| **Botones del lienzo** | `↺ Base` restaura el avatar, la expresión y el fondo por defecto (y detiene kata, salsa y secuencias). Vista `Cara / Busto / Completo`. `Típico`, `Variado` y `Libre` generan un avatar aleatorio. |
-| **Barra derecha** | Pestañas (3 por fila) **Emociones**, **Movimientos**, **Posturas**, **Posición** y **Secuencias**. |
+| **Centro** | Lienzo 3D con órbita (sin desplazamiento lateral, distancia 3.6–45). Insignia con la emoción actual. Ejes de referencia arriba a la derecha. Botón **☰ Archivo** arriba a la izquierda. |
+| **Botones del lienzo** | `↺ Base` restaura el avatar, la expresión y el fondo por defecto (y detiene la secuencia). Vista `Cara / Busto / Completo / Escenario` (esta última abarca todo el suelo, para varios avatares). `Típico`, `Variado` y `Libre` generan un avatar aleatorio. |
+| **Barra derecha** | Pestañas (3 por fila) **Emociones**, **Posturas**, **Posición** y **Secuencias**. |
 
 ### Aleatorio
 - **Típico:** distribución normal alrededor de cada forma, picks ponderados, nunca falta ningún rasgo.
@@ -33,13 +33,13 @@ No toca la barba, el bigote ni el cuerpo.
 
 ## Archivos
 
-Todo lo que se guarda en disco está en **☰ Archivo** (y, para posturas y secuencias, también en su pestaña). Todos los archivos son `.json` con `v: 1`; al descargar, los espacios del nombre pasan a `_`.
+Todo lo que se guarda en disco está en **☰ Archivo** (y, para posturas y secuencias, también en su pestaña). Todos los archivos son `.json` con `v: 2` (v2: el codo va en **grados**, 0–170; los archivos `v: 1` guardaban el codo como 0–1, donde 1 = 90°, y se convierten solos al cargarlos); al descargar, los espacios del nombre pasan a `_`.
 
 | Qué | Formato | Notas |
 |---|---|---|
 | **Avatar** | `{ v, name, <aspecto>, <cuerpo>, <postura>, <posición>, pose, emotionId, intensity }` | Claves en `state/avatarState.js` (`SAVED_KEYS`). Al cargar solo se aceptan claves conocidas con el tipo esperado. No guarda las acciones en curso (caminar, saludar). |
-| **Postura** | `{ v, type:'posture', name, pose:{arR…kL, yaw}, pos?:{x,y,yaw} }` | `pos` solo si se marca «Incluir posición». La altura Z no se guarda. Acepta también el formato antiguo `{ postures:{…} }` (usa la primera). |
-| **Secuencia** | `{ v, type:'sequence', name, loop, steps:[{ name, hold, pose, pos? }] }` | `hold` en segundos (0,2–60; por defecto 2). Los pasos usan el formato de postura. |
+| **Postura** | `{ v, type:'posture', name, pose:{arR…kL, twR, twL, hrR, hrL, tb, tl, tt, hy, hh, hp, hl, sp, yaw}, pos?:{x,y,yaw} }` | `pos` solo si se marca «Incluir posición». La altura Z no se guarda. Acepta también el formato antiguo `{ postures:{…} }` (usa la primera). |
+| **Secuencia** | `{ v, type:'sequence', name, loop, steps:[{ name, holdMs, pose, pos? }] }` | `holdMs` en milisegundos (50–60 000; por defecto 1000). Los archivos antiguos con `hold` en segundos se siguen leyendo. Los pasos usan el formato de postura. |
 | **Emoción** | `{ v, type:'emotion', name, pose:{15 parámetros} }` | Es la expresión facial actual. Solo se aceptan los 15 parámetros conocidos. |
 
 **Emociones propias de la lista:** «Guardar como…» en la pestaña Emociones sigue almacenando en `localStorage` (clave `face3d.customEmotions`), no en archivo.
@@ -57,17 +57,18 @@ src/
 ├─ AxesGizmo.jsx            ejes de referencia (diestros, Z arriba)
 ├─ ground.js                altura del suelo y encuadre de cámara
 ├─ headShapes.js, hair.js, parts.js, emotions.js, reactions.js     catálogos y geometría
-├─ ananku.js, salsa.js, stances.js   datos del kata, la salsa y las posturas de karate
+├─ stances.js               posturas de partida del karate
+├─ ananku.js, salsa.js      datos del kata Ananku y de la salsa (sin interfaz por ahora)
 ├─ state/
 │  ├─ avatarState.js        useAvatar(): estado de UN avatar como un único objeto
 │  ├─ useEmotions.js        pose facial, emociones propias, reacciones
-│  ├─ useStepPlayer.js      reproductor de pasos (kata, salsa, secuencias)
+│  ├─ useStepPlayer.js      reproductor de pasos (secuencias)
 │  ├─ sequenceState.js      useSequence() y formato de secuencia
 │  ├─ postureFile.js, emotionFile.js   formato de los archivos
 │  ├─ randomize.js          aleatorización
 │  └─ storage.js            localStorage y descarga/lectura de archivos
 ├─ panels/                  un componente por panel (FaceTab, BodyTab, SceneTab,
-│                           EmotionsPanel, MotionPanel, KataPanel, SalsaPanel,
+│                           EmotionsPanel,
 │                           PosturesPanel, PositionPanel, SequencePanel,
 │                           FileMenu, PostureFile, SequenceFile, EmotionFile)
 ├─ ui/                      Section, Slider / AvatarSliders, CatalogChips / ColorRow
@@ -113,13 +114,13 @@ Cada catálogo es una tabla de parámetros: añadir un tipo es añadir una entra
 
 ### Cuerpo (`Body2.jsx`)
 Cuerpo articulado por secciones elípticas (`loft`) y tubos de revolución (`lathe`), colgado de `head.bottom`. Parámetros (pestaña Cuerpo): anchura y profundidad de hombros, pecho, cintura y caderas; largo de torso y cuello; volumen de extremidades; busto, pectoral, glúteos y abdomen; largo y grosor de brazo, antebrazo, muslo y tibia.
-- **Articulaciones:** hombro (levantar, adelantar), codo, cadera (adelantar, apertura lateral) y rodilla; el pie sigue a la pierna. La postura se da en grados (pestaña Posturas); el giro del cuerpo es `poseBodyYaw` (rota la cabeza y el cuerpo juntos, suavizado `1 − e^(−6·dt)`).
-- **Acciones:** caminar (velocidad 0,3–2,5) y saludar con cada mano (continuo o N ciclos).
+- **Articulaciones:** hombro (levantar, adelantar, y **giro del brazo sobre su eje hombro–codo**, −90…90°, positivo hacia fuera; en los archivos `twR` y `twL`), codo, cadera (adelantar, apertura lateral y **giro de cadera**, la pierna sobre su eje cadera–rodilla, −90…90°, positivo hacia fuera; `hrR` y `hrL` en los archivos) y rodilla; el pie sigue a la pierna. **Tronco** (cuello, torso, pecho, brazos y cabeza giran juntos alrededor de la cintura): inclinación adelante/atrás `poseTorsoBend` (−30…60°, `tb`), inclinación lateral `poseTorsoLean` (−45…45°, `tl`) y giro `poseTorsoTwist` (−90…90°, `tt`); **giro de cadera** `poseHipYaw` (−90…90°, `hy`): gira la pelvis con las dos piernas y el tronco. En todos, + = hacia el lado R (+x). La cabeza sigue los valores suavizados que `Body2` publica en `bendRef`. Los brazos cuelgan rectos en una reverencia si «adelantar» = inclinación. La postura se da en grados (pestaña Posturas); el giro del cuerpo es `poseBodyYaw` (rota la cabeza y el cuerpo juntos, suavizado `1 − e^(−6·dt)`).
+- **Acciones:** `Body2` sabe caminar (velocidad 0,3–2,5) y saludar con cada mano (continuo o N ciclos), pero ya no hay controles en la interfaz: la marcha se hace con una secuencia de posturas.
 - Límite: no hay huesos ni piel continua; las uniones se tapan con esferas.
 
 ### Escenario y fondo (`SceneBackground.jsx`)
 Son dos cosas separadas (pestaña **Escena**):
-- **Escenario (`STAGES`):** el espacio 3D donde está el avatar. Hoy solo **Suelo**, siempre activo: disco de radio 10 que se desvanece hacia el borde, sombra proyectada y anclaje de los pies.
+- **Escenario (`STAGES`):** el espacio 3D donde está el avatar. Hoy solo **Suelo**, siempre activo: disco de radio `STAGE_RADIUS` = 25 (`ground.js`) que se desvanece hacia el borde, sombra proyectada y anclaje de los pies.
 - **Fondo (`BACKDROPS`):** Oscuro (por defecto), Estudio, Gris suave, Color libre, Transparente y Paramétrico. Los CSS se pintan en `.stage` y escalan las luces; el paramétrico es un shader a pantalla completa (ver [FONDOS_PARAMETRICOS.md](docs/specs/FONDOS_PARAMETRICOS.md); hoy solo el tipo `gradient`). Cambiar de fondo no afecta a las coordenadas.
 - Límite: el disco del suelo tiene un color fijo (`#5b6784`) y con fondos claros se ve como una mancha oscura.
 
@@ -128,23 +129,28 @@ Detalle completo en [docs/COORDENADAS.md](docs/COORDENADAS.md). Resumen:
 - Ejes diestros con **Z arriba** (X derecha, Y hacia dentro); en código se usa Y arriba de three.js y el gizmo solo rotula distinto.
 - **Origen del avatar:** el centro de la cabeza. **Escenario:** suelo en Z = 0 (`GROUND_Y` en `ground.js`).
 - **Anclaje** (`Body2.jsx`, bloque «anclaje al suelo»): cada fotograma se calcula el punto más bajo del cuerpo y se desplaza el grupo exterior (`lift`) para que toque Z = 0. Cuenta la suela del pie (4 puntos) y esferas de contacto en pelvis, muslos, rodillas, pantorrillas y hombros. Codos y manos no sostienen el cuerpo: si cruzan el suelo, el hombro los abre lateralmente (hasta 1,5 rad). Con el avatar por defecto de pie, la cabeza queda a Z ≈ 5,43 (`REST_HEAD_HEIGHT`).
-- **Sombra:** una luz direccional casi nula (intensidad 0,01, mapa de 2048) proyecta sobre un `ShadowMaterial` (opacidad 0,6); `Face` marca las mallas como emisoras de sombra.
-- **Posición** (pestaña Posición): X e Y en [−8, 8] y giro en [−180°, 180°]. El avatar se acerca suavemente a la posición pedida (`1 − e^(−5·dt)`, el giro por el camino corto). Muestra la altura Z calculada.
+- **Sombra:** una luz direccional casi nula (intensidad 0,01, mapa de 4096 sobre ±`STAGE_RADIUS`) proyecta sobre un `ShadowMaterial` (opacidad 0,6); `Face` marca las mallas como emisoras de sombra.
+- **Posición** (pestaña Posición): X e Y en [−20, 20] (`STAGE_RADIUS − 5`) y giro en [−180°, 180°]. El avatar se acerca suavemente a la posición pedida (`1 − e^(−5·dt)`, el giro por el camino corto). Muestra la altura Z calculada.
 - Límites: no hay física (ni gravedad, ni colisiones entre avatares, ni caídas); la cabeza y el torso no entran en el contacto, así que una pose tumbada los atravesaría.
 
-### Posturas, kata y salsa
-- **Posturas** (pestaña Posturas): deslizadores de brazos (levantar −, adelantar, codo) y piernas (adelantar, apertura, rodilla), orientación con atajos de reloj, y diez posturas de partida del karate Jyoshinmon Shorin-Ryu (`stances.js`). Guardar/cargar una postura es un archivo.
-- **Kata Ananku** (`ananku.js`): 22 pasos (Yoi, 20 técnicas, Yame) con giro del cuerpo; intervalo 0,5–6 s; avanza en bucle.
-- **Salsa** (`salsa.js`): 7 movimientos básicos (Básico, Lateral, Cumbia, Ondulación, Vuelta ▶, Vuelta ◀, Dile que no), cada uno un bucle de 8 pasos a 120–220 BPM (por defecto 170).
-- Kata y salsa solo mueven la postura y el giro; no desplazan al avatar por el escenario.
-- Kata, salsa y secuencias comparten el reproductor `useStepPlayer`; al empezar una se detienen las otras.
+### Posturas
+- **Posturas** (pestaña Posturas): deslizadores de tronco (inclinar adelante/atrás, inclinar de lado, girar), cadera (girar), brazos (levantar, adelantar, codo de 0 a 170°, giro del brazo ±90°) y piernas (adelantar, apertura, rodilla, giro de cadera ±90°), orientación con atajos de reloj, y diez posturas de partida del karate Jyoshinmon Shorin-Ryu (`stances.js`). Guardar/cargar una postura es un archivo.
+- **Ejemplo de marcha:** `Postura y posicion/Camina_1.json` a `Camina_8.json` (dos pasos espejados) y la secuencia `Camina.json` (8 pasos de 250 ms, en bucle).
+- **Golpes de puño cerrado:** siete secuencias de práctica (oi-zuki, gyaku-zuki, kizami-zuki, age-zuki, mawashi-zuki, uraken-uchi y tetsui-uchi) en `Postura y posicion/Golpes de puno/`; detalle en [docs/GOLPES_DE_PUNO.md](docs/GOLPES_DE_PUNO.md). No hay golpes de mano abierta.
+- **Giro de cadera** (`hy`, `Body2.jsx` → `applyHipYaw`): la pelvis y las piernas giran sobre la vertical del pie de apoyo, o del punto medio entre los pies si apoyan los dos (el apoyo de cada pie sale de la altura de su suela). Los pies apoyados conservan posición, rumbo e inclinación por IK numérica (cadera, giro de la pierna, rodilla y pie); el pie libre acompaña a la pelvis. Hombros y cabeza no giran, solo siguen el desplazamiento de la cintura; `tt` (girar torso) se mide respecto al cuerpo. Límites: sin traslado real del peso, el mecanismo no se aplica al caminar y si el pie queda fuera de alcance la pierna se estira.
+- **Cabeza** (pestaña Posturas → Cabeza; claves `hh`, `hp`, `hl`): girar ±90° (+ hacia R), asentir ±45° (+ hacia delante) e inclinar de lado ±45° (+ hacia R). Giran sobre el pivote del cuello de `Face.jsx` y se suman al movimiento de las emociones. Se guardan en posturas y secuencias; los archivos anteriores siguen cargando (lo que falta vale 0).
+- **Velocidad de transición** (pestaña Posturas → Transición; clave `sp`, por defecto 1): multiplica la rapidez con que las articulaciones alcanzan la postura (el suavizado base es de 8 por segundo; con `sp` = 5 llega en unos 150 ms). Se guarda en cada postura, así que en una secuencia cada paso lleva la suya: lenta para preparar y rápida para golpear y recoger. No afecta al giro del cuerpo (`yaw`) ni a la posición. Ejemplo: `Postura y posicion/Secuencias_combate/patada frontal 2.json` (guardia, rodilla, patada, retorno, apoyo).
+- **Postura de combate** (`Postura y posicion/Postura_de_combate.json`): pie izquierdo adelante, pies escalonados a la anchura de los hombros, rodillas algo flexionadas, cuerpo girado 45°, tronco ligeramente inclinado y guardia alta (mano trasera junto a la barbilla, delantera adelantada). Valores en grados: piernas 12 / −8, rodillas −20 / −18, brazos 65+95 y 45+120. El avatar no tiene manos ni cuello articulado, así que no se ven los puños cerrados ni la barbilla recogida.
+- **Patadas:** siete secuencias de práctica (mae-geri, mawashi-geri, yoko-geri, kakato-otoshi, mikazuki, ura-mawashi y fumikomi) en `Postura y posicion/Patadas/`, que usan el giro de cadera, el giro de torso y la inclinación sobre la pierna de apoyo; detalle en [docs/PATADAS.md](docs/PATADAS.md). No están el ushiro-geri, el ushiro-mawashi ni los saltos.
+- **Kata Ananku (propuesta):** 28 pasos con saludo inicial y final y su recorrido, en `Postura y posicion/Ananku/` (archivos de postura y la secuencia `Ananku.json`); detalle y límites en [docs/KATA_ANANKU.md](docs/KATA_ANANKU.md). No es la versión oficial de Jyoshinmon.
+- Los datos del kata Ananku (`ananku.js`, 22 pasos) y de la salsa (`salsa.js`, 7 movimientos de 8 pasos) siguen en el código, pero su pestaña se eliminó por solaparse con las secuencias; podrían convertirse en archivos de secuencia.
 
 ### Secuencias (pestaña Secuencias)
-Lista de pasos; cada paso es una postura (con posición opcional) y un tiempo `hold`.
+Lista de pasos; cada paso es una postura (con posición opcional) y un tiempo `holdMs` en milisegundos (mínimo 50). La sección **Tiempo** pone el mismo valor en todos los pasos («Aplicar a todos») y es el valor de los pasos nuevos.
 - Se añaden desde la postura actual (**+ Añadir paso**) o desde archivos de postura (**↑ Añadir posturas de archivo…**, varios a la vez, en el orden elegido; se copian dentro de la secuencia).
 - Edición: duración, subir, bajar, quitar, **⟳ Actualizar paso**, **Vaciar**. Editar detiene la reproducción.
 - Reproducción: Play desde el paso seleccionado, Pausa, ⏮, y opción de bucle. Sin bucle se detiene tras el último paso.
-- Las poses se suavizan solas al pasar de un paso a otro (el muelle de `Body2`), así que `hold` incluye el tiempo de la transición.
+- Las poses se suavizan solas al pasar de un paso a otro (el muelle de `Body2`), así que `holdMs` incluye el tiempo de la transición.
 - Límites: los pasos no incluyen la expresión facial ni acciones (caminar, saludar); no hay interpolación lineal ni curvas de tiempo; la secuencia no se guarda sola (hay que guardarla en archivo).
 
 ## Añadir cosas
@@ -154,7 +160,7 @@ Lista de pasos; cada paso es una postura (con posición opcional) y un tiempo `h
 - **Emoción:** entrada en `EMOTIONS` con los parámetros que difieren de `NEUTRAL` (y peso en `W.emo`).
 - **Parámetro del avatar:** clave en `makeDefaults()` de `state/avatarState.js` (se guarda sola si no es una acción) y, si afecta al dibujo, prop de `Face`/`Body2`.
 - **Panel nuevo:** componente en `panels/` usando `Section`, `Slider` / `AvatarSliders` y `CatalogChips`.
-- **Movimiento reproducible:** pasos `{ p:{…}, yaw }` y un `useStepPlayer` (ver `KataPanel`).
+- **Movimiento reproducible:** pasos `{ p:{…}, yaw }` y un `useStepPlayer` (ver `SequencePanel`).
 
 ## Estado del proyecto
 
@@ -164,7 +170,8 @@ Lista de pasos; cada paso es una postura (con posición opcional) y un tiempo `h
 | Cuerpo articulado (torso, volúmenes, extremidades) | ✅ implementado |
 | Suelo, sombra y anclaje al suelo | ✅ implementado |
 | Coordenadas y posición del avatar | ✅ un avatar; ver [COORDENADAS.md](docs/COORDENADAS.md) |
-| Posturas, secuencias, kata y salsa | ✅ implementado |
+| Posturas y secuencias | ✅ implementado |
+| Kata y salsa | 🔶 solo datos (`ananku.js`, `salsa.js`); sin interfaz |
 | Guardar y cargar (avatar, postura, secuencia, emoción) | ✅ implementado |
 | Varios avatares en el escenario | 🔶 preparado (superficie por contexto, estado como objeto); falta una lista de avatares con selección |
 | Pivote del giro (p. ej. sobre un pie) | 📝 pendiente |

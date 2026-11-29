@@ -7,7 +7,6 @@ import FaceTab from './panels/FaceTab.jsx'
 import BodyTab from './panels/BodyTab.jsx'
 import SceneTab from './panels/SceneTab.jsx'
 import EmotionsPanel from './panels/EmotionsPanel.jsx'
-import MotionPanel from './panels/MotionPanel.jsx'
 import PosturesPanel from './panels/PosturesPanel.jsx'
 import PositionPanel from './panels/PositionPanel.jsx'
 import { useAvatar, serializeAvatar, parseAvatar } from './state/avatarState.js'
@@ -20,7 +19,7 @@ import SequencePanel from './panels/SequencePanel.jsx'
 import { downloadJson, readJsonFile } from './state/storage.js'
 
 const LEFT_TABS = [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['scene', 'Escena']]
-const RIGHT_TABS = [['emociones', 'Emociones'], ['movimientos', 'Movimientos'], ['posturas', 'Posturas'], ['posicion', 'Posición'], ['secuencias', 'Secuencias']]
+const RIGHT_TABS = [['emociones', 'Emociones'], ['posturas', 'Posturas'], ['posicion', 'Posición'], ['secuencias', 'Secuencias']]
 
 function Tabs({ tabs, value, onPick }) {
   return (
@@ -39,13 +38,11 @@ export default function App() {
   const { a, S, patch, reset, applyPose } = useAvatar()
   const emo = useEmotions()
 
-  // secuencias: kata y salsa comparten el mismo reproductor; solo una suena a la vez
-  const applyStep = (step) => { applyPose(step.p); S.poseBodyYaw(step.yaw) }
-  const kata = useStepPlayer(applyStep)
-  const salsa = useStepPlayer(applyStep)
+  // reproducción de la secuencia de posturas
+  const applyStep = (step) => patch(postureToPatch(step))
   const sequence = useSequence()                                  // secuencia de posturas que se edita
-  const seqPlayer = useStepPlayer((step) => patch(postureToPatch(step)))
-  const stopSequences = () => { kata.stop(); salsa.stop(); seqPlayer.stop() }
+  const seqPlayer = useStepPlayer(applyStep)
+  const stopSequences = () => seqPlayer.stop()
 
   const [viewMode, setViewMode] = useState('full')
   const [stage, setStage] = useState(DEFAULT_STAGE)       // escenario: lo que hay en el espacio 3D
@@ -87,7 +84,7 @@ export default function App() {
   }
 
   const loadAvatar = (obj) => {
-    if (!obj || obj.v !== 1) { setLoadError('Formato no reconocido'); return }
+    if (!obj || ![1, 2].includes(obj.v)) { setLoadError('Formato no reconocido'); return }
     setLoadError('')
     if (typeof obj.name === 'string') setAvatarName(obj.name)
     patch(parseAvatar(obj))
@@ -160,9 +157,7 @@ export default function App() {
           ) : rightTab === 'posturas' ? (
             <PosturesPanel a={a} S={S} patch={patch} applyPose={applyPose} stopSequences={stopSequences} />
           ) : rightTab === 'secuencias' ? (
-            <SequencePanel a={a} sequence={sequence} player={seqPlayer} stopOthers={() => { kata.stop(); salsa.stop() }} />
-          ) : rightTab === 'movimientos' ? (
-            <MotionPanel a={a} S={S} kata={kata} salsa={salsa} stopAll={stopSequences} />
+            <SequencePanel a={a} sequence={sequence} player={seqPlayer} />
           ) : (
             <EmotionsPanel emo={emo} />
           )}

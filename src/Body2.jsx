@@ -6,6 +6,41 @@ import { useFrame } from '@react-three/fiber'
 // (talón, bola, dedos, punta). Sirven para hallar el punto más bajo del pie.
 const SOLE_PTS = [[-1.3, -0.5], [-1.52, 1.5], [-1.4, 3.0], [-1.15, 4.0]]
 const _sole = new THREE.Vector3()
+const _fwd = new THREE.Vector3()
+
+/** Resuelve (JᵀJ + λI)·x = b por eliminación gaussiana (n pequeño). */
+function solveSmall(M, b, n) {
+  const A = M.map((r, i) => [...r, b[i]])
+  for (let c = 0; c < n; c++) {
+    let m = c
+    for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[m][c])) m = r
+    ;[A[c], A[m]] = [A[m], A[c]]
+    const d = A[c][c] || 1e-9
+    for (let r = c + 1; r < n; r++) {
+      const f = A[r][c] / d
+      for (let k = c; k <= n; k++) A[r][k] -= f * A[c][k]
+    }
+  }
+  const x = new Array(n).fill(0)
+  for (let r = n - 1; r >= 0; r--) {
+    let s = A[r][n]
+    for (let k = r + 1; k < n; k++) s -= A[r][k] * x[k]
+    x[r] = s / (A[r][r] || 1e-9)
+  }
+  return x
+}
+
+/** Inclinación del frente del pie respecto al suelo (rad, + = punta arriba). */
+const footPitch = (foot) => {
+  _fwd.set(0, 0, 1).transformDirection(foot.matrixWorld)
+  return Math.asin(Math.max(-1, Math.min(1, _fwd.y)))
+}
+const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a))
+/** Rumbo (giro sobre la vertical) del frente del pie, en el espacio del mundo. */
+const footYaw = (foot) => {
+  _fwd.set(0, 0, 1).transformDirection(foot.matrixWorld)
+  return Math.atan2(_fwd.x, _fwd.z)
+}
 
 // ── loft: secciones elípticas independientes por nivel ────────────────────────
 function loft(levels, segs = 36) {
@@ -93,14 +128,24 @@ export default function Body2({
   poseArmRaiseL = 0,
   poseArmFwdR   = 0,    // -1=atrás 0=neutral 1=adelante
   poseArmFwdL   = 0,
-  poseElbowR    = 0,    // 0=recto  1=90°
+  poseElbowR    = 0,    // grados: 0=recto … 170
   poseElbowL    = 0,
+  poseArmTwistR = 0,    // grados: giro del brazo sobre el eje hombro–codo (+ = hacia fuera)
+  poseArmTwistL = 0,
   poseLegFwdR   = 0,    // -20–160 °
   poseLegFwdL   = 0,
   poseLegAbdR   = 0,    // 0–90 ° apertura lateral
   poseLegAbdL   = 0,
   poseKneeR     = 0,    // 0–(-150) °
   poseKneeL     = 0,
+  poseLegTwistR = 0,    // grados: giro de la cadera, la pierna gira sobre su eje (+ = hacia fuera)
+  poseLegTwistL = 0,
+  poseTorsoBend = 0,    // grados: inclinación del tronco, + = hacia delante, − = hacia atrás
+  poseTorsoLean = 0,    // grados: inclinación lateral del tronco, + = hacia el lado R (+x)
+  poseTorsoTwist = 0,   // grados: giro del tronco sobre la cintura, + = hacia el lado R (+x)
+  poseSpeed     = 1,    // multiplica la rapidez con que las articulaciones alcanzan la postura
+  poseHipYaw    = 0,    // grados: giro de la pelvis (con las piernas y el tronco), + = hacia el lado R (+x)
+  bendRef       = null, // ref donde se publican los giros suavizados (rad) para que la cabeza los siga
 
   // ── movimiento ────────────────────────────────────────────────────────────
   walking       = false,
@@ -241,9 +286,17 @@ export default function Body2({
   const bodyRef        = useRef()
   const shoulderRefs   = useRef([null, null])
   const elbowRefs      = useRef([null, null])
+  const twistRefs      = useRef([null, null])   // giro del brazo sobre su propio eje (hombro–codo)
+  const legTwistRefs   = useRef([null, null])   // giro de la pierna sobre su propio eje (cadera–rodilla)
   const hipRefs        = useRef([null, null])
   const kneeRefs       = useRef([null, null])
   const footRefs       = useRef([null, null])
+  const upperRef       = useRef()         // tronco superior (cuello, torso, pecho, brazos)
+  const pelvisRef      = useRef()         // pelvis (caderas, glúteos, vientre): gira sobre el pie de apoyo (poseHipYaw)
+  const legsRef        = useRef()         // piernas: giran con la pelvis, pero los pies apoyados se corrigen con IK
+  const upperPosRef    = useRef()         // tronco superior: sigue la posición de la cintura, pero no su giro
+  const ikSaved        = useRef([null, null])   // ángulos de la pierna antes de la IK (para suavizar sin contaminarlos)
+  const torsoCur       = useRef({ bend: 0, twist: 0, lean: 0, hipYaw: 0, px: 0, pz: 0 })   // valores suavizados (rad)
   const armPush        = useRef([0, 0])   // abducción extra (rad) para que los brazos no atraviesen el suelo
 
   useEffect(() => {
@@ -261,6 +314,86 @@ export default function Body2({
       waveLeftDoneRef.current  = false
     }
   }, [wavingLeft])
+
+  // Giro de cadera: la pelvis y las piernas giran sobre la vertical que pasa por el pie de apoyo
+  // (o por el punto medio entre los pies si apoyan los dos). El tronco y la cabeza no giran: solo
+  // acompañan el desplazamiento de la cintura. Los pies apoyados se mantienen donde estaban (posición
+  // y rumbo) corrigiendo cadera, giro de la pierna y rodilla por IK numérica; el pie libre acompaña
+  // a la pelvis. El peso de apoyo de cada pie sale de su altura respecto al más bajo.
+  const applyHipYaw = (T) => {
+    const pv = pelvisRef.current, lg = legsRef.current, body = bodyRef.current, up = upperPosRef.current
+    if (!pv || !lg || !body) return
+    const th = walking ? 0 : T.hipYaw
+    const place = (x, z, r) => { for (const g of [pv, lg]) { g.rotation.y = r; g.position.set(x, 0, z) } }
+    if (up) up.position.set(0, 0, 0)
+    T.px = 0; T.pz = 0
+    place(0, 0, 0)
+    if (Math.abs(th) < 1e-3) return
+
+    const feet = footRefs.current, hips = hipRefs.current, knees = kneeRefs.current, tws = legTwistRefs.current
+    if (feet.some((f) => !f)) return
+    lg.updateMatrixWorld(true)
+    const A0 = feet.map((f) => f.getWorldPosition(new THREE.Vector3()))
+    const Y0 = feet.map(footYaw)
+    const Pitch0 = feet.map(footPitch)
+    // altura de la suela más baja de cada pie (el pie trasero toca con la punta: su tobillo está alto)
+    const sole = feet.map((f) => {
+      let m = Infinity
+      for (const [py, pz] of SOLE_PTS) { _sole.set(0, py * shR2, pz * shR2); f.localToWorld(_sole); m = Math.min(m, _sole.y) }
+      return m
+    })
+    const yMin = Math.min(sole[0], sole[1])
+    const W = sole.map((y) => Math.max(0, Math.min(1, 1 - (y - yMin) / 0.3)))
+    const sw = W[0] + W[1]
+    const Pw = new THREE.Vector3()
+    for (let i = 0; i < 2; i++) Pw.addScaledVector(A0[i], W[i] / sw)
+    const Pl = body.worldToLocal(Pw)
+    const c = Math.cos(th), s = Math.sin(th)
+    const tx = Pl.x - (c * Pl.x + s * Pl.z)
+    const tz = Pl.z - (-s * Pl.x + c * Pl.z)
+    place(tx, tz, th)
+    if (up) up.position.set(tx, 0, tz)
+    T.px = tx; T.pz = tz
+    lg.updateMatrixWorld(true)
+
+    const p = new THREE.Vector3()
+    for (let i = 0; i < 2; i++) {
+      if (W[i] < 0.02) continue
+      const hip = hips[i], knee = knees[i], tw = tws[i], foot = feet[i]
+      if (!hip || !knee || !tw) continue
+      const q = [hip.rotation.x, hip.rotation.z, tw.rotation.y, knee.rotation.x, foot.rotation.x]
+      ikSaved.current[i] = q.slice()
+      const ev = () => {
+        hip.rotation.x = q[0]; hip.rotation.z = q[1]; tw.rotation.y = q[2]; knee.rotation.x = q[3]; foot.rotation.x = q[4]
+        hip.updateMatrixWorld(true)
+        foot.getWorldPosition(p)
+        return footYaw(foot)
+      }
+      let yaw = ev()
+      const pitchF = footPitch(foot)
+      const tgt = p.clone().lerp(A0[i], W[i])
+      const yawT = yaw + W[i] * wrapPi(Y0[i] - yaw)
+      const pitchT = pitchF + W[i] * (Pitch0[i] - pitchF)
+      const res = () => { yaw = ev(); return [p.x - tgt.x, p.y - tgt.y, p.z - tgt.z, 1.5 * wrapPi(yaw - yawT), footPitch(foot) - pitchT] }
+      for (let it = 0; it < 6; it++) {
+        const r0 = res()
+        const J = [[], [], [], [], []]   // J[fila][col]
+        for (let j = 0; j < 5; j++) {
+          const q0 = q[j]; q[j] = q0 + 1e-3
+          const r1 = res()
+          q[j] = q0
+          for (let f = 0; f < 5; f++) J[f][j] = (r1[f] - r0[f]) / 1e-3
+        }
+        const JtJ = [0, 1, 2, 3, 4].map((a) => [0, 1, 2, 3, 4].map((b) => J.reduce((t, row) => t + row[a] * row[b], 0) + (a === b ? 1e-3 : 0)))
+        const Jtr = [0, 1, 2, 3, 4].map((a) => -J.reduce((t, row, f) => t + row[a] * r0[f], 0))
+        const dq = solveSmall(JtJ, Jtr, 5)
+        for (let j = 0; j < 5; j++) q[j] += Math.max(-0.5, Math.min(0.5, dq[j]))
+        q[3] = Math.max(0, Math.min(2.6, q[3]))
+        q[4] = Math.max(-1.2, Math.min(1.2, q[4]))   // la rodilla solo se dobla hacia atrás
+      }
+      ev()
+    }
+  }
 
   useFrame((_, dt) => {
     if (walking) walkPhase.current = (walkPhase.current + dt * walkSpeed * 5.5) % (Math.PI * 2)
@@ -295,7 +428,7 @@ export default function Body2({
     const wp  = wavePhase.current
     const wlp = waveLeftPhase.current
     const decay = Math.exp(-dt * 7)
-    const k     = 1 - Math.exp(-dt * 8)   // factor de aproximación suave
+    const k     = 1 - Math.exp(-dt * 8 * Math.max(0.2, poseSpeed))   // factor de aproximación suave
 
     for (let i = 0; i < 2; i++) {
       const isRight  = i === 1
@@ -307,6 +440,15 @@ export default function Body2({
       const foot     = footRefs.current[i]
       const shoulder = shoulderRefs.current[i]
       const elbow    = elbowRefs.current[i]
+
+      // la IK del frame anterior deja ángulos corregidos: se vuelve a los de la pose antes de suavizar
+      const sv = ikSaved.current[i]
+      if (sv && hip && knee && legTwistRefs.current[i]) {
+        hip.rotation.x = sv[0]; hip.rotation.z = sv[1]
+        legTwistRefs.current[i].rotation.y = sv[2]; knee.rotation.x = sv[3]
+        if (footRefs.current[i]) footRefs.current[i].rotation.x = sv[4]
+        ikSaved.current[i] = null
+      }
 
       // ── piernas ───────────────────────────────────────────────────────────
       if (walking) {
@@ -321,6 +463,14 @@ export default function Body2({
         if (hip)  hip.rotation.x  += (pLeg  - hip.rotation.x)  * k
         if (knee) knee.rotation.x += (pKnee - knee.rotation.x) * k
         if (foot) foot.rotation.x *= decay
+      }
+
+      // giro de cadera (la pierna sobre su eje). + = hacia fuera: con la rodilla doblada el
+      // gemelo se va hacia fuera. El pie +x gira a −y y el −x a +y (el gemelo sale hacia atrás).
+      const legTw = legTwistRefs.current[i]
+      if (legTw) {
+        const tgt = walking ? 0 : (isRight ? -poseLegTwistR : poseLegTwistL) * Math.PI / 180
+        legTw.rotation.y += (tgt - legTw.rotation.y) * k
       }
 
       // apertura lateral: siempre hacia la pose, independiente de walking
@@ -341,13 +491,18 @@ export default function Body2({
           const pushZ   = (groundY != null ? armPush.current[i] : 0)
           const pRaiseZ = isRight ?  poseArmRaiseR * Math.PI / 180 + pushZ : -poseArmRaiseL * Math.PI / 180 - pushZ
           const pFwdX   = isRight ? -poseArmFwdR * Math.PI / 180 : -poseArmFwdL  * Math.PI / 180
-          const pElbX   = isRight ? -poseElbowR  * Math.PI / 2   : -poseElbowL  * Math.PI / 2
+          const pElbX   = isRight ? -poseElbowR  * Math.PI / 180 : -poseElbowL  * Math.PI / 180
           if (walking) {
             shoulder.rotation.x  = 0.28 * Math.sin(armPhase)      // swing normal
             shoulder.rotation.z += (pRaiseZ - shoulder.rotation.z) * k  // mantener postura lateral
           } else {
             shoulder.rotation.x += (pFwdX   - shoulder.rotation.x) * k
             shoulder.rotation.z += (pRaiseZ - shoulder.rotation.z) * k
+          }
+          const tw = twistRefs.current[i]
+          if (tw) {   // + = hacia fuera: el brazo +x gira a +y, el brazo −x a −y
+            const target = (isRight ? poseArmTwistR : -poseArmTwistL) * Math.PI / 180
+            tw.rotation.y += (target - tw.rotation.y) * k
           }
           if (elbow) {
             elbow.rotation.x += (pElbX - elbow.rotation.x) * k
@@ -356,6 +511,18 @@ export default function Body2({
         }
       }
     }
+
+    // inclinación del tronco: se acerca a la pedida; la cabeza (en Face) lee el mismo valor
+    const T = torsoCur.current
+    const d2r = Math.PI / 180
+    T.bend   += (poseTorsoBend  * d2r - T.bend)   * k
+    T.twist  += (poseTorsoTwist * d2r - T.twist)  * k
+    T.lean   += (-poseTorsoLean * d2r - T.lean)   * k   // rotation.z positivo lleva la cabeza a −x: se niega para que + sea el lado R
+    T.hipYaw += (poseHipYaw     * d2r - T.hipYaw) * k
+    // orden Y→X→Z: primero el giro, luego la inclinación hacia delante en el cuerpo ya girado, y la lateral
+    if (upperRef.current) upperRef.current.rotation.set(T.bend, T.twist, T.lean, 'YXZ')
+    applyHipYaw(T)
+    if (bendRef) bendRef.current = T
 
     // bob vertical leve: dos pulsos por ciclo de paso
     if (bodyRef.current) {
@@ -416,7 +583,36 @@ export default function Body2({
 
   return (
     <group ref={bodyRef}>
+      <group ref={pelvisRef}>
 
+      {/* ── torso inferior / cadera ── */}
+      <mesh position={[0, waistY, 0]} geometry={lowerGeo}>{m()}</mesh>
+
+      {/* ── glúteos (×2 nalgas) ── */}
+      {glutSize > 0.01 && [-1, 1].map((s) => (
+        <mesh key={s}
+          position={[s * glutSepXv, glutYwv, glutZwv]}
+          scale={[gSx, gSy, gSz]}>
+          <sphereGeometry args={[glutR, 20, 16]} />
+          {m(0.80)}
+        </mesh>
+      ))}
+
+      {/* ── abdomen ── */}
+      {bellySize > 0.01 && (
+        <mesh position={[0, bellyYwv, bellyZwv]}
+          scale={[bellySx, bellySy, 1.0]}>
+          <sphereGeometry args={[bellyR, 20, 16]} />
+          {m(0.80)}
+        </mesh>
+      )}
+
+      </group>
+
+      {/* ── tronco superior: gira alrededor de la cintura al inclinarse (poseTorsoBend) ── */}
+      <group ref={upperPosRef}>
+      <group ref={upperRef} position={[0, waistY, 0]}>
+        <group position={[0, -waistY, 0]}>
       {/* ── cuello ── */}
       <mesh position={[0, neckCY, 0]}>
         <cylinderGeometry args={[neckRadius, neckRadius * 1.15, neckLen, 32]} />
@@ -425,9 +621,6 @@ export default function Body2({
 
       {/* ── torso superior ── */}
       <mesh position={[0, torsoY, 0]} geometry={torsoGeo}>{m()}</mesh>
-
-      {/* ── torso inferior / cadera ── */}
-      <mesh position={[0, waistY, 0]} geometry={lowerGeo}>{m()}</mesh>
 
       {/* ── busto femenino (×2) ── */}
       {bustSize > 0.01 && [-1, 1].map((s) => (
@@ -451,25 +644,6 @@ export default function Body2({
         </mesh>
       ))}
 
-      {/* ── glúteos (×2 nalgas) ── */}
-      {glutSize > 0.01 && [-1, 1].map((s) => (
-        <mesh key={s}
-          position={[s * glutSepXv, glutYwv, glutZwv]}
-          scale={[gSx, gSy, gSz]}>
-          <sphereGeometry args={[glutR, 20, 16]} />
-          {m(0.80)}
-        </mesh>
-      ))}
-
-      {/* ── abdomen ── */}
-      {bellySize > 0.01 && (
-        <mesh position={[0, bellyYwv, bellyZwv]}
-          scale={[bellySx, bellySy, 1.0]}>
-          <sphereGeometry args={[bellyR, 20, 16]} />
-          {m(0.80)}
-        </mesh>
-      )}
-
       {/* ── brazos (×2) — articulados ── */}
       {[-1, 1].map((s, i) => (
         <group key={s}
@@ -478,6 +652,7 @@ export default function Body2({
           <mesh>
             <sphereGeometry args={[uaR0 * 1.08, 20, 16]} />{m()}
           </mesh>
+          <group ref={(el) => { twistRefs.current[i] = el }}>
           <mesh geometry={upperArmGeo}>{mD()}</mesh>
           {/* codo */}
           <group ref={(el) => { elbowRefs.current[i] = el }} position={[0, -UA, 0]}>
@@ -495,10 +670,16 @@ export default function Body2({
               </mesh>
             </group>
           </group>
+          </group>
         </group>
       ))}
 
+        </group>
+      </group>
+      </group>
+
       {/* ── piernas (×2) — articuladas ── */}
+      <group ref={legsRef}>
       {[-1, 1].map((s, i) => (
         <group key={s}
           ref={(el) => { hipRefs.current[i] = el }}
@@ -506,6 +687,7 @@ export default function Body2({
           <mesh>
             <sphereGeometry args={[thR0 * 1.08, 20, 16]} />{m()}
           </mesh>
+          <group ref={(el) => { legTwistRefs.current[i] = el }}>
           <mesh geometry={thighGeo}>{mD()}</mesh>
           {/* rodilla */}
           <group ref={(el) => { kneeRefs.current[i] = el }}
@@ -526,9 +708,11 @@ export default function Body2({
               </mesh>
             </group>
           </group>
+          </group>
         </group>
       ))}
 
+      </group>
     </group>
   )
 }

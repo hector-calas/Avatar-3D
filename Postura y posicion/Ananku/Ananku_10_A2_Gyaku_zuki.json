@@ -1,0 +1,26 @@
+{
+  "v": 2,
+  "type": "posture",
+  "name": "Ananku 10 A2 Gyaku-zuki",
+  "pose": {
+    "arR": 10,
+    "arL": 6,
+    "afR": -45,
+    "afL": 87,
+    "eR": 128,
+    "eL": 0,
+    "lfR": 68,
+    "lfL": -50,
+    "abdR": 27,
+    "abdL": 14,
+    "kR": -74,
+    "kL": 0,
+    "tb": 0,
+    "yaw": -90
+  },
+  "pos": {
+    "x": 0.63,
+    "y": -0.0,
+    "yaw": 0
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "v": 2,
+  "type": "sequence",
+  "name": "Fumikomi-geri",
+  "loop": true,
+  "steps": [
+    {
+      "name": "Guardia",
+      "holdMs": 700,
+      "pose": {
+        "arR": 15,
+        "arL": 15,
+        "afR": 35,
+        "afL": 35,
+        "eR": 105,
+        "eL": 105,
+        "twR": 0,
+        "twL": 0,
+        "lfR": 10,
+        "lfL": 10,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -18,
+        "kL": -20,
+        "hrR": 0,
+        "hrL": 0,
+        "tb": 0,
+        "tl": 0,
+        "tt": 0,
+        "hy": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Levanta la rodilla",
+      "holdMs": 450,
+      "pose": {
+        "arR": 15,
+        "arL": 15,
+        "afR": 35,
+        "afL": 35,
+        "eR": 105,
+        "eL": 105,
+        "twR": 0,
+        "twL": 0,
+        "lfR": 60,
+        "lfL": 5,
+        "abdR": 10,
+        "abdL": 0,
+        "kR": -100,
+        "kL": -15,
+        "hrR": 30,
+        "hrL": 0,
+        "tb": 0,
+        "tl": -10,
+        "tt": 10,
+        "hy": 10,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Fumikomi-geri",
+      "holdMs": 300,
+      "pose": {
+        "arR": 55,
+        "arL": 55,
+        "afR": 20,
+        "afL": 20,
+        "eR": 40,
+        "eL": 40,
+        "twR": 0,
+        "twL": 0,
+        "lfR": 25,
+        "lfL": 5,
+        "abdR": 50,
+        "abdL": 0,
+        "kR": -10,
+        "kL": -15,
+        "hrR": 0,
+        "hrL": 0,
+        "tb": 0,
+        "tl": -30,
+        "tt": 10,
+        "hy": 30,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Recoge",
+      "holdMs": 400,
+      "pose": {
+        "arR": 15,
+        "arL": 15,
+        "afR": 35,
+        "afL": 35,
+        "eR": 105,
+        "eL": 105,
+        "twR": 0,
+        "twL": 0,
+        "lfR": 60,
+        "lfL": 5,
+        "abdR": 10,
+        "abdL": 0,
+        "kR": -100,
+        "kL": -15,
+        "hrR": 30,
+        "hrL": 0,
+        "tb": 0,
+        "tl": -10,
+        "tt": 10,
+        "hy": 10,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Apoya",
+      "holdMs": 600,
+      "pose": {
+        "arR": 15,
+        "arL": 15,
+        "afR": 35,
+        "afL": 35,
+        "eR": 105,
+        "eL": 105,
+        "twR": 0,
+        "twL": 0,
+        "lfR": 10,
+        "lfL": 10,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -18,
+        "kL": -20,
+        "hrR": 0,
+        "hrL": 0,
+        "tb": 0,
+        "tl": 0,
+        "tt": 0,
+        "hy": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "yaw": 0
+      }
+    }
+  ]
+}

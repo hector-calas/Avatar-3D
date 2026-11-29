@@ -1,0 +1,20 @@
+{
+  "v": 2,
+  "type": "posture",
+  "name": "Heiko 2",
+  "pose": {
+    "arR": 10,
+    "arL": 10,
+    "afR": -50,
+    "afL": 91,
+    "eR": 127,
+    "eL": 0,
+    "lfR": 10,
+    "lfL": 10,
+    "abdR": 0,
+    "abdL": 0,
+    "kR": -18,
+    "kL": -20,
+    "yaw": 0
+  }
+}

@@ -1,9 +1,11 @@
 import Section from '../ui/Section.jsx'
 import { AvatarSliders } from '../ui/Slider.jsx'
+import { STAGE_RADIUS } from '../ground.js'
 
+const LIMIT = STAGE_RADIUS - 5
 const POSITION = [
-  ['X', 'avatarX', -8, 8, 0.05],
-  ['Y', 'avatarY', -8, 8, 0.05],
+  ['X', 'avatarX', -LIMIT, LIMIT, 0.05],
+  ['Y', 'avatarY', -LIMIT, LIMIT, 0.05],
   ['Giro', 'avatarYaw', -180, 180, 1, '°'],
 ]
 

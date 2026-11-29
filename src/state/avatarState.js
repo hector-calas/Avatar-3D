@@ -34,9 +34,14 @@ export const makeDefaults = () => ({
   // postura (ángulos en grados; el codo va de 0 a 1)
   poseArmRaiseR: 0, poseArmRaiseL: 0, poseArmFwdR: 0, poseArmFwdL: 0,
   poseElbowR: 0, poseElbowL: 0,
+  poseArmTwistR: 0, poseArmTwistL: 0,
   poseLegFwdR: 0, poseLegFwdL: 0, poseLegAbdR: 0, poseLegAbdL: 0,
   poseKneeR: 0, poseKneeL: 0,
+  poseLegTwistR: 0, poseLegTwistL: 0,
   poseBodyYaw: 0,
+  poseTorsoBend: 0, poseTorsoLean: 0, poseTorsoTwist: 0, poseHipYaw: 0,
+  poseHeadTurn: 0, poseHeadNod: 0, poseHeadTilt: 0,
+  poseSpeed: 1,   // velocidad con que el cuerpo llega a la postura (1 = normal; 3 = golpe seco)
 
   // posición en el escenario (X, Y sobre el suelo y giro; la altura Z la calcula el anclaje)
   avatarX: 0, avatarY: 0, avatarYaw: 0,
@@ -46,6 +51,9 @@ export const makeDefaults = () => ({
   waving: false, waveMode: 'continuo', waveCycles: 3,
   wavingLeft: false, waveLeftMode: 'continuo', waveLeftCycles: 3,
 })
+
+/** Versión de los archivos .json. v2: el codo va en grados (v1: 0–1, donde 1 = 90°). */
+export const FILE_VERSION = 2
 
 const DEFAULTS = makeDefaults()
 const ACTION_KEYS = new Set([
@@ -59,11 +67,17 @@ const POSE_KEYS = {
   arR: 'poseArmRaiseR', arL: 'poseArmRaiseL', afR: 'poseArmFwdR', afL: 'poseArmFwdL',
   eR: 'poseElbowR', eL: 'poseElbowL', lfR: 'poseLegFwdR', lfL: 'poseLegFwdL',
   abdR: 'poseLegAbdR', abdL: 'poseLegAbdL', kR: 'poseKneeR', kL: 'poseKneeL',
+  twR: 'poseArmTwistR', twL: 'poseArmTwistL',   // giro del brazo sobre el eje hombro–codo (°, + = hacia fuera)
+  hrR: 'poseLegTwistR', hrL: 'poseLegTwistL',   // giro de cadera: la pierna sobre su eje (°, + = hacia fuera)
+  tb: 'poseTorsoBend', tl: 'poseTorsoLean', tt: 'poseTorsoTwist', hy: 'poseHipYaw',
+  hh: 'poseHeadTurn', hp: 'poseHeadNod', hl: 'poseHeadTilt',
+  sp: 'poseSpeed',   // cabeza (°): girar + hacia R, asentir + hacia delante, inclinar + hacia R
+   // inclinación del tronco (° hacia delante)
 }
 
 /** { arR, afR, … } (formato corto de ananku, salsa y posturas) → campos del estado. Lo no indicado va a 0. */
 export const poseToPatch = (p = {}) =>
-  Object.fromEntries(Object.entries(POSE_KEYS).map(([short, key]) => [key, p[short] ?? 0]))
+  Object.fromEntries(Object.entries(POSE_KEYS).map(([short, key]) => [key, p[short] ?? (short === 'sp' ? 1 : 0)]))
 
 /** Campos del estado → { arR, afR, … }. */
 export const patchToPose = (a) =>
@@ -103,7 +117,7 @@ export function useAvatar() {
 
 /** Objeto a guardar en el archivo .json del avatar (quien llama añade la emoción). */
 export function serializeAvatar(a, name) {
-  const data = { v: 1, name: name || 'avatar' }
+  const data = { v: FILE_VERSION, name: name || 'avatar' }
   for (const k of SAVED_KEYS) data[k] = a[k]
   return data
 }
@@ -117,6 +131,9 @@ export function parseAvatar(obj) {
   for (const k of SAVED_KEYS) {
     if (k === 'wAdj' || k === 'shape' || k === 'rounding') continue
     if (typeof obj[k] === typeof DEFAULTS[k]) p[k] = obj[k]
+  }
+  if (obj.v < 2) {   // archivo antiguo: el codo estaba en 0–1
+    for (const k of ['poseElbowR', 'poseElbowL']) if (typeof p[k] === 'number') p[k] = Math.round(p[k] * 90)
   }
   if (typeof obj.shape === 'string' && obj.shape in SHAPES) {
     p.shape = obj.shape

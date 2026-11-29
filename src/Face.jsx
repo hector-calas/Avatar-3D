@@ -686,12 +686,24 @@ export default function Face({
   poseArmFwdL   = 0,
   poseElbowR    = 0,
   poseElbowL    = 0,
+  poseArmTwistR = 0,
+  poseArmTwistL = 0,
   poseLegFwdR   = 0,
   poseLegFwdL   = 0,
   poseLegAbdR   = 0,
   poseLegAbdL   = 0,
   poseKneeR     = 0,
   poseKneeL     = 0,
+  poseLegTwistR = 0,
+  poseLegTwistL = 0,
+  poseTorsoBend = 0,
+  poseTorsoLean = 0,
+  poseTorsoTwist = 0,
+  poseHipYaw = 0,
+  poseSpeed = 1,
+  poseHeadTurn = 0,
+  poseHeadNod = 0,
+  poseHeadTilt = 0,
   upperArmLen   = 0.90,
   forearmLen    = 0.80,
   thighLen      = 1.50,
@@ -708,8 +720,12 @@ export default function Face({
 
   const cur = useFaceSimulation(poseRef, speakingRef)
   const pivot = useRef()
+  const headPose = useRef({ turn: 0, nod: 0, tilt: 0 })   // giro, asentir e inclinar de la cabeza (rad, suavizados)
   const root = useRef()
   const lastZ = useRef({ t: 0, z: null })
+  const bendRef = useRef({ bend: 0, twist: 0, lean: 0, hipYaw: 0 })   // giros del tronco y la pelvis (rad); los escribe Body2 y los lee la cabeza
+  const headHip = useRef()
+  const headBend = useRef()
   const place = useRef()   // grupo exterior: posición y giro en el escenario
   const placeCur = useRef({ x: avatarX, y: avatarY, yaw: avatarYaw })
   const lift = useRef() // grupo exterior: Body2 lo sube/baja para apoyar los pies en el suelo
@@ -718,6 +734,7 @@ export default function Face({
   const head = useMemo(() => makeHead(shape, rounding, widthProfile), [shape, rounding, widthProfile])
   useEffect(() => () => head.geometry.dispose(), [head])
   const { features } = head
+  const waistY = head.bottom - neckLen - torsoLen   // mismo valor que calcula Body2
   const hairGeos = useMemo(() => makeHair(hair, head, hairColor), [hair, head, hairColor])
   useEffect(() => () => hairGeos.forEach((g) => g.dispose()), [hairGeos])
 
@@ -732,10 +749,15 @@ export default function Face({
   useFrame((state, dt) => {
     const p = cur.current
     const t = state.clock.elapsedTime
+    const H = headPose.current, kh = 1 - Math.exp(-Math.min(dt, 0.05) * 8), d2r = Math.PI / 180
+    H.turn += (poseHeadTurn * d2r - H.turn) * kh
+    H.nod  += (poseHeadNod  * d2r - H.nod)  * kh
+    H.tilt += (-poseHeadTilt * d2r - H.tilt) * kh   // rotation.z positivo lleva la cabeza a −x: se niega para que + sea el lado R
     pivot.current.rotation.set(
-      p.headPitch + Math.sin(t * 0.7) * 0.012,
-      p.headYaw + Math.sin(t * 0.45) * 0.03,
-      p.headRoll + Math.sin(t * 0.33) * 0.01,
+      H.nod + p.headPitch + Math.sin(t * 0.7) * 0.012,
+      H.turn + p.headYaw + Math.sin(t * 0.45) * 0.03,
+      H.tilt + p.headRoll + Math.sin(t * 0.33) * 0.01,
+      'YXZ',
     )
     root.current.scale.setScalar(1 + Math.sin(t * 1.6) * 0.003)
     const kBody = 1 - Math.exp(-Math.min(dt, 0.05) * 6)
@@ -749,6 +771,9 @@ export default function Face({
     place.current.position.set(c.x, 0, -c.y)
     place.current.rotation.y = (c.yaw * Math.PI) / 180
     if (!grounded) lift.current.position.y = 0
+    const T = bendRef.current
+    headHip.current.position.set(T.px || 0, 0, T.pz || 0)   // la cabeza acompaña la cintura, sin heredar el giro de la cadera
+    headBend.current.rotation.set(T.bend, T.twist, T.lean, 'YXZ')
     // altura Z de la cabeza sobre el suelo (salida del anclaje); se informa ~5 veces por segundo
     if (onHeadZ && state.clock.elapsedTime - lastZ.current.t > 0.2) {
       const z = Math.round(lift.current.position.y * 100) / 100
@@ -813,14 +838,28 @@ export default function Face({
           poseArmFwdL={poseArmFwdL}
           poseElbowR={poseElbowR}
           poseElbowL={poseElbowL}
+          poseArmTwistR={poseArmTwistR}
+          poseArmTwistL={poseArmTwistL}
           poseLegFwdR={poseLegFwdR}
           poseLegFwdL={poseLegFwdL}
           poseLegAbdR={poseLegAbdR}
           poseLegAbdL={poseLegAbdL}
           poseKneeR={poseKneeR}
           poseKneeL={poseKneeL}
+          poseLegTwistR={poseLegTwistR}
+          poseLegTwistL={poseLegTwistL}
+          poseTorsoBend={poseTorsoBend}
+          poseTorsoLean={poseTorsoLean}
+          poseTorsoTwist={poseTorsoTwist}
+          poseHipYaw={poseHipYaw}
+          poseSpeed={poseSpeed}
+          bendRef={bendRef}
         />
 
+        {/* la cabeza sigue a la pelvis (giro) y al tronco (inclinación y giro, alrededor de la cintura) */}
+        <group ref={headHip}>
+        <group ref={headBend} position={[0, waistY, 0]}>
+          <group position={[0, -waistY, 0]}>
         <group position={[0, -0.85, -0.15]} ref={pivot}>
           <group position={[0, 0.85, 0.15]}>
             <mesh geometry={head.geometry}>
@@ -847,6 +886,9 @@ export default function Face({
               <Ear key={e.side} data={e} kind={ears} />
             ))}
           </group>
+        </group>
+          </group>
+        </group>
         </group>
       </group>
      </group>

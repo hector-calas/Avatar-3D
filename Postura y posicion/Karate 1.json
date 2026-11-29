@@ -1,0 +1,160 @@
+{
+  "v": 2,
+  "type": "sequence",
+  "name": "secuencia",
+  "loop": true,
+  "steps": [
+    {
+      "name": "Heiko 1",
+      "holdMs": 500,
+      "pose": {
+        "arR": 10,
+        "arL": 10,
+        "afR": -50,
+        "afL": -41,
+        "eR": 127,
+        "eL": 129,
+        "lfR": 10,
+        "lfL": 10,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -18,
+        "kL": -20,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Heiko 2",
+      "holdMs": 500,
+      "pose": {
+        "arR": 10,
+        "arL": 10,
+        "afR": -50,
+        "afL": 91,
+        "eR": 127,
+        "eL": 0,
+        "lfR": 10,
+        "lfL": 10,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -18,
+        "kL": -20,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Heiko 3",
+      "holdMs": 500,
+      "pose": {
+        "arR": 10,
+        "arL": 10,
+        "afR": 89,
+        "afL": -50,
+        "eR": 0,
+        "eL": 127,
+        "lfR": 10,
+        "lfL": 10,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -18,
+        "kL": -20,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Heiko 1",
+      "holdMs": 500,
+      "pose": {
+        "arR": 10,
+        "arL": 10,
+        "afR": -50,
+        "afL": -41,
+        "eR": 127,
+        "eL": 129,
+        "lfR": 10,
+        "lfL": 10,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -18,
+        "kL": -20,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Zenkutsu 1",
+      "holdMs": 500,
+      "pose": {
+        "arR": 6,
+        "arL": 10,
+        "afR": 85,
+        "afL": -20,
+        "eR": 0,
+        "eL": 129,
+        "lfR": 68,
+        "lfL": -50,
+        "abdR": 27,
+        "abdL": 14,
+        "kR": -74,
+        "kL": 0,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Zenkutsu 2",
+      "holdMs": 500,
+      "pose": {
+        "arR": 10,
+        "arL": 6,
+        "afR": -20,
+        "afL": 85,
+        "eR": 129,
+        "eL": 0,
+        "lfR": 68,
+        "lfL": -50,
+        "abdR": 27,
+        "abdL": 14,
+        "kR": -74,
+        "kL": 0,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Zenkutsu 1",
+      "holdMs": 500,
+      "pose": {
+        "arR": 6,
+        "arL": 10,
+        "afR": 85,
+        "afL": -20,
+        "eR": 0,
+        "eL": 129,
+        "lfR": 68,
+        "lfL": -50,
+        "abdR": 27,
+        "abdL": 14,
+        "kR": -74,
+        "kL": 0,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Zenkutsu 2",
+      "holdMs": 500,
+      "pose": {
+        "arR": 10,
+        "arL": 6,
+        "afR": -20,
+        "afL": 85,
+        "eR": 129,
+        "eL": 0,
+        "lfR": 68,
+        "lfL": -50,
+        "abdR": 27,
+        "abdL": 14,
+        "kR": -74,
+        "kL": 0,
+        "yaw": 0
+      }
+    }
+  ]
+}

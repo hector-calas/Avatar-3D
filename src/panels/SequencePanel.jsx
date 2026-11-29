@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Section from '../ui/Section.jsx'
 import SequenceFile from './SequenceFile.jsx'
 import { HOLD_MIN, HOLD_MAX } from '../state/sequenceState.js'
@@ -7,27 +7,50 @@ import { readJsonFiles } from '../state/storage.js'
 
 const ICON_BTN = { padding: '1px 6px', minWidth: 0 }
 
+/** Campo numérico en ms: se escribe con libertad y se valida al salir del campo o con Enter. */
+function MsInput({ value, onCommit, title, width = 64 }) {
+  const [draft, setDraft] = useState(null)
+  const commit = () => {
+    if (draft === null) return
+    const n = Math.round(+draft)
+    if (Number.isFinite(n) && draft !== '') onCommit(n)
+    setDraft(null)
+  }
+  return (
+    <input type="number" min={HOLD_MIN} max={HOLD_MAX} step={50} value={draft ?? value} title={title}
+      style={{ width }} onChange={(e) => setDraft(e.target.value)} onBlur={commit}
+      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
+  )
+}
+
 /**
  * Pestaña «Secuencias»: lista de posturas (con posición opcional) que se reproducen una tras otra.
- * `sequence` es useSequence(); `player` es un useStepPlayer; `stopOthers` para kata y salsa.
+ * `sequence` es useSequence(); `player` es un useStepPlayer.
  */
-export default function SequencePanel({ a, sequence, player, stopOthers }) {
+export default function SequencePanel({ a, sequence, player }) {
   const [message, setMessage] = useState('')
   const { steps, selected, withPos, setWithPos } = sequence
   const running = player.activeId === 'sequence'
   const current = running ? player.index : selected
 
+  // al pausar o terminar, el paso en el que se paró queda seleccionado: Play reanuda desde ahí
+  const wasRunning = useRef(false)
+  const setSelected = sequence.setSelected
+  useEffect(() => {
+    if (wasRunning.current && !running) setSelected(player.index)
+    wasRunning.current = running
+  }, [running, player.index, setSelected])
+
   const edit = (fn) => (...args) => { player.stop(); fn(...args) }   // editar detiene la reproducción
   const select = (i) => {
-    stopOthers()
     sequence.setSelected(i)
     player.show(steps, i)
   }
   const play = () => {
-    stopOthers()
     player.play({
-      id: 'sequence', steps, loop: sequence.loop, from: Math.max(0, selected),
-      intervalMs: (step) => step.hold * 1000,
+      id: 'sequence', steps, loop: sequence.loop,
+      from: player.ended ? 0 : Math.max(0, selected),   // si terminó, vuelve a empezar; si estaba en pausa, reanuda
+      intervalMs: (step) => step.hold,
     })
   }
   // añade posturas guardadas (archivos .json) como pasos, en el orden en que se eligieron
@@ -53,7 +76,7 @@ export default function SequencePanel({ a, sequence, player, stopOthers }) {
         <div style={{ fontSize: 12, marginBottom: 6 }}>
           {steps.length === 0
             ? 'Sin pasos. Coloca el avatar y añade el primero.'
-            : <>Paso {Math.max(current, 0) + 1} / {steps.length} · {total.toFixed(1)} s en total</>}
+            : <>Paso {Math.max(current, 0) + 1} / {steps.length} · {total} ms ({(total / 1000).toFixed(2)} s) en total</>}
         </div>
         <div className="chips">
           <button className="chip" disabled={!steps.length} onClick={() => select(0)} title="Ir al primer paso">⏮</button>
@@ -68,6 +91,18 @@ export default function SequencePanel({ a, sequence, player, stopOthers }) {
         </label>
       </Section>
 
+      <Section title="Tiempo">
+        <div className="fine-title">Mismo tiempo para todos los pasos</div>
+        <div className="save">
+          <MsInput value={sequence.defaultHold} width={80} title={`Milisegundos (${HOLD_MIN}–${HOLD_MAX})`}
+            onCommit={(v) => sequence.setDefaultHold(Math.min(HOLD_MAX, Math.max(HOLD_MIN, v)))} />
+          <span style={{ fontSize: 12, alignSelf: 'center' }}>ms</span>
+          <button className="chip on" disabled={!steps.length} title="Pone este tiempo en todos los pasos de la lista"
+            onClick={edit(() => sequence.setAllHold(sequence.defaultHold))}>Aplicar a todos</button>
+        </div>
+        <div className="fine-title">También es el tiempo de los pasos que añadas a partir de ahora. Cada paso se puede cambiar por separado.</div>
+      </Section>
+
       <Section title="Pasos">
         {steps.map((s, i) => (
           <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 3,
@@ -77,8 +112,9 @@ export default function SequencePanel({ a, sequence, player, stopOthers }) {
               title={s.pos ? 'Postura + posición' : 'Solo postura'} onClick={() => select(i)}>
               {i + 1}. {s.name}{s.pos ? ' ⌖' : ''}
             </button>
-            <input type="number" min={HOLD_MIN} max={HOLD_MAX} step={0.5} value={s.hold} title="Segundos que dura el paso"
-              style={{ width: 52 }} onChange={(e) => edit(sequence.setHold)(i, +e.target.value || HOLD_MIN)} />
+            <MsInput value={s.hold} title={`Milisegundos que dura el paso (${HOLD_MIN}–${HOLD_MAX})`}
+              onCommit={(v) => edit(sequence.setHold)(i, v)} />
+            <span style={{ fontSize: 10, opacity: 0.6 }}>ms</span>
             <button className="chip" style={ICON_BTN} title="Subir" disabled={i === 0} onClick={() => edit(sequence.moveStep)(i, -1)}>↑</button>
             <button className="chip" style={ICON_BTN} title="Bajar" disabled={i === steps.length - 1} onClick={() => edit(sequence.moveStep)(i, 1)}>↓</button>
             <button className="chip" style={ICON_BTN} title="Quitar" onClick={() => edit(sequence.removeStep)(i)}>✕</button>

@@ -1,0 +1,26 @@
+{
+  "v": 2,
+  "type": "posture",
+  "name": "Ananku 05 Ryote yoko-uke",
+  "pose": {
+    "arR": 55,
+    "arL": 55,
+    "afR": 25,
+    "afL": 25,
+    "eR": 45,
+    "eL": 45,
+    "lfR": 10,
+    "lfL": 10,
+    "abdR": 0,
+    "abdL": 0,
+    "kR": -18,
+    "kL": -20,
+    "tb": 0,
+    "yaw": -90
+  },
+  "pos": {
+    "x": 6.17,
+    "y": 0.0,
+    "yaw": 0
+  }
+}

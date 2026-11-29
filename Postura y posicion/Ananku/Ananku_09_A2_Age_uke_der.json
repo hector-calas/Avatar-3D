@@ -1,0 +1,26 @@
+{
+  "v": 2,
+  "type": "posture",
+  "name": "Ananku 09 A2 Age-uke der.",
+  "pose": {
+    "arR": 15,
+    "arL": 10,
+    "afR": 50,
+    "afL": -45,
+    "eR": 125,
+    "eL": 128,
+    "lfR": 68,
+    "lfL": -50,
+    "abdR": 27,
+    "abdL": 14,
+    "kR": -74,
+    "kL": 0,
+    "tb": 0,
+    "yaw": -90
+  },
+  "pos": {
+    "x": 0.63,
+    "y": -0.0,
+    "yaw": 0
+  }
+}

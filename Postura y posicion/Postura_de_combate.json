@@ -1,0 +1,28 @@
+{
+  "v": 2,
+  "type": "posture",
+  "name": "Postura de combate",
+  "pose": {
+    "arR": 8,
+    "arL": 8,
+    "afR": 45,
+    "afL": 65,
+    "eR": 120,
+    "eL": 95,
+    "twR": 0,
+    "twL": 0,
+    "lfR": -8,
+    "lfL": 12,
+    "abdR": 6,
+    "abdL": 6,
+    "kR": -18,
+    "kL": -20,
+    "hrR": 0,
+    "hrL": 0,
+    "tb": 6,
+    "tl": 0,
+    "tt": 0,
+    "hy": 0,
+    "yaw": -45
+  }
+}

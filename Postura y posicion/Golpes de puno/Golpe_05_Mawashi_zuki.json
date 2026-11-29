@@ -1,0 +1,143 @@
+{
+  "v": 2,
+  "type": "sequence",
+  "name": "Mawashi-zuki",
+  "loop": true,
+  "steps": [
+    {
+      "name": "Preparación",
+      "holdMs": 800,
+      "pose": {
+        "arR": 10,
+        "arL": 10,
+        "afR": -45,
+        "afL": -45,
+        "eR": 128,
+        "eL": 128,
+        "twR": 0,
+        "twL": 0,
+        "lfR": 10,
+        "lfL": 10,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -18,
+        "kL": -20,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 1.07,
+        "y": 0,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Postura",
+      "holdMs": 600,
+      "pose": {
+        "arR": 10,
+        "arL": 10,
+        "afR": -45,
+        "afL": -45,
+        "eR": 128,
+        "eL": 128,
+        "twR": 0,
+        "twL": 0,
+        "lfR": 68,
+        "lfL": -50,
+        "abdR": 27,
+        "abdL": 14,
+        "kR": -74,
+        "kL": 0,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": -1.07,
+        "y": 0,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Mawashi-zuki",
+      "holdMs": 350,
+      "pose": {
+        "arR": 80,
+        "arL": 10,
+        "afR": 25,
+        "afL": -45,
+        "eR": 100,
+        "eL": 128,
+        "twR": 0,
+        "twL": 0,
+        "lfR": 68,
+        "lfL": -50,
+        "abdR": 27,
+        "abdL": 14,
+        "kR": -74,
+        "kL": 0,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": -1.07,
+        "y": 0,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Retira",
+      "holdMs": 550,
+      "pose": {
+        "arR": 10,
+        "arL": 10,
+        "afR": -45,
+        "afL": -45,
+        "eR": 128,
+        "eL": 128,
+        "twR": 0,
+        "twL": 0,
+        "lfR": 68,
+        "lfL": -50,
+        "abdR": 27,
+        "abdL": 14,
+        "kR": -74,
+        "kL": 0,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": -1.07,
+        "y": 0,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Preparación (fin)",
+      "holdMs": 700,
+      "pose": {
+        "arR": 10,
+        "arL": 10,
+        "afR": -45,
+        "afL": -45,
+        "eR": 128,
+        "eL": 128,
+        "twR": 0,
+        "twL": 0,
+        "lfR": 10,
+        "lfL": 10,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -18,
+        "kL": -20,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 1.07,
+        "y": 0,
+        "yaw": 0
+      }
+    }
+  ]
+}

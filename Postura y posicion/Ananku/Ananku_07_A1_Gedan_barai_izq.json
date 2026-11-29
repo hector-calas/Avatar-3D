@@ -1,0 +1,26 @@
+{
+  "v": 2,
+  "type": "posture",
+  "name": "Ananku 07 A1 Gedan-barai izq.",
+  "pose": {
+    "arR": 10,
+    "arL": 10,
+    "afR": -45,
+    "afL": 15,
+    "eR": 128,
+    "eL": 30,
+    "lfR": -50,
+    "lfL": 68,
+    "abdR": 14,
+    "abdL": 27,
+    "kR": 0,
+    "kL": -74,
+    "tb": 0,
+    "yaw": -90
+  },
+  "pos": {
+    "x": 4.03,
+    "y": -0.0,
+    "yaw": 0
+  }
+}

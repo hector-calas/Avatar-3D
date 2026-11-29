@@ -1,0 +1,26 @@
+{
+  "v": 2,
+  "type": "posture",
+  "name": "Ananku 11 A3 Shuto-uke izq.",
+  "pose": {
+    "arR": 10,
+    "arL": 25,
+    "afR": -45,
+    "afL": 55,
+    "eR": 128,
+    "eL": 95,
+    "lfR": -50,
+    "lfL": 68,
+    "abdR": 14,
+    "abdL": 27,
+    "kR": 0,
+    "kL": -74,
+    "tb": 0,
+    "yaw": -90
+  },
+  "pos": {
+    "x": -2.77,
+    "y": -0.0,
+    "yaw": 0
+  }
+}

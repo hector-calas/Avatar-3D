@@ -1,0 +1,26 @@
+{
+  "v": 2,
+  "type": "posture",
+  "name": "Ananku 15 Tenkan (giro 180°)",
+  "pose": {
+    "arR": 10,
+    "arL": 10,
+    "afR": -45,
+    "afL": -45,
+    "eR": 128,
+    "eL": 128,
+    "lfR": 10,
+    "lfL": 10,
+    "abdR": 0,
+    "abdL": 0,
+    "kR": -18,
+    "kL": -20,
+    "tb": 0,
+    "yaw": 90
+  },
+  "pos": {
+    "x": -6.17,
+    "y": -0.0,
+    "yaw": 0
+  }
+}

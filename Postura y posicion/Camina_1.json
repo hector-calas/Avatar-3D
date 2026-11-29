@@ -1,0 +1,20 @@
+{
+  "v": 2,
+  "type": "posture",
+  "name": "Camina 1",
+  "pose": {
+    "arR": 0,
+    "arL": 0,
+    "afR": -15,
+    "afL": 20,
+    "eR": 18,
+    "eL": 18,
+    "lfR": 25,
+    "lfL": -20,
+    "abdR": 0,
+    "abdL": 0,
+    "kR": -5,
+    "kL": -15,
+    "yaw": 0
+  }
+}

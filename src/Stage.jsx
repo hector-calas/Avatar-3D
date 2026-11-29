@@ -10,9 +10,10 @@ export const VIEWS = {
   face: { pos: [0, -0.1, 6.6], fov: 34, target: [0, -0.45, 0] },
   bust: { pos: [0, -0.5, 8.5], fov: 36, target: [0, -1.1, 0] },
   full: { pos: [0, -3.0, 13.0], fov: 44, target: [0, -3.0, 0] },
+  wide: { pos: [0, 2.0, 34.0], fov: 44, target: [0, -3.0, 0] },   // todo el escenario (varios avatares)
 }
-export const VIEW_ORDER = ['face', 'bust', 'full']
-export const VIEW_LABEL = { face: '◎ Cara', bust: '◉ Busto', full: '⬜ Completo' }
+export const VIEW_ORDER = ['face', 'bust', 'full', 'wide']
+export const VIEW_LABEL = { face: '◎ Cara', bust: '◉ Busto', full: '⬜ Completo', wide: '▭ Escenario' }
 
 /** Coloca la cámara según la vista; `yOff` desplaza la vista cuando el avatar está sobre el suelo. */
 function CameraController({ viewMode, orbitRef, yOff = 0 }) {
@@ -57,7 +58,7 @@ export default function Stage({
           <AxesGizmo />
         </GizmoHelper>
         <OrbitControls ref={orbitRef} makeDefault enablePan={false} target={orbitTarget}
-          minDistance={3.6} maxDistance={14}
+          minDistance={3.6} maxDistance={45}
           minPolarAngle={Math.PI * 0.25} maxPolarAngle={Math.PI * 0.75} />
       </Canvas>
       {children}

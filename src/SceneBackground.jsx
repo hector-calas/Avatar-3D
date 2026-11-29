@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import ParametricBackground from './ParametricBackground.jsx'
-import { GROUND_Y } from './ground.js'
+import { GROUND_Y, STAGE_RADIUS } from './ground.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Dos cosas independientes:
@@ -63,18 +63,18 @@ function Floor() {
   return (
     <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y - 0.02, 0]}>
-        <circleGeometry args={[10, 64]} />
+        <circleGeometry args={[STAGE_RADIUS, 96]} />
         <meshStandardMaterial color="#5b6784" roughness={0.9} transparent alphaMap={fade} depthWrite={false} />
       </mesh>
       {/* sombra: ShadowMaterial solo pinta la sombra proyectada por la luz de abajo */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y + 0.004, 0]} receiveShadow>
-        <circleGeometry args={[10, 64]} />
+        <circleGeometry args={[STAGE_RADIUS, 96]} />
         <shadowMaterial opacity={0.6} transparent depthWrite={false} />
       </mesh>
       {/* luz casi nula: existe solo para generar el mapa de sombras (el ShadowMaterial no depende de su intensidad) */}
       <directionalLight position={[1.5, 16, 2.5]} intensity={0.01} castShadow
-        shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.02}
-        shadow-camera-left={-10} shadow-camera-right={10} shadow-camera-top={10} shadow-camera-bottom={-10}
+        shadow-mapSize={[4096, 4096]} shadow-bias={-0.0004} shadow-normalBias={0.02}
+        shadow-camera-left={-STAGE_RADIUS} shadow-camera-right={STAGE_RADIUS} shadow-camera-top={STAGE_RADIUS} shadow-camera-bottom={-STAGE_RADIUS}
         shadow-camera-near={1} shadow-camera-far={45} />
     </>
   )
