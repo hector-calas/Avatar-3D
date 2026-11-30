@@ -5,6 +5,9 @@ import { SHAPES, getShapeW } from '../headShapes.js'
 import { HAIRS } from '../hair.js'
 import { NOSES, EARS, BROWS, EYES, MOUTHS, MUSTACHES, BEARDS } from '../parts.js'
 
+/** Subconjunto de un catálogo: los que llevan (o no) la marca `f`. */
+const pick = (cat, f) => Object.fromEntries(Object.entries(cat).filter(([, v]) => !!v.f === f))
+
 const FINE_TUNING = [['Barbilla', 0], ['Mandíbula', 1], ['Pómulos', 2], ['Frente', 3]]
 
 /** Pestaña «Rostro»: forma de la cabeza y rasgos. */
@@ -12,6 +15,18 @@ export default function FaceTab({ a, S, patch }) {
   const noFacialHair = a.mustache === 'none' && a.beard === 'none'
   return (
     <>
+      <Section title="Sexo">
+        <div className="chips">
+          <button className={'chip' + (a.sex < 0 ? ' on' : '')} onClick={() => S.sex(-1)}>Hombre</button>
+          <button className={'chip' + (a.sex === 0 ? ' on' : '')} onClick={() => S.sex(0)}>Neutro</button>
+          <button className={'chip' + (a.sex > 0 ? ' on' : '')}
+            onClick={() => patch({ sex: 1, mustache: 'none', beard: 'none' })}>Mujer</button>
+        </div>
+        <Slider label="Masculino ↔ Femenino" value={a.sex} onChange={S.sex} min={-1} max={1} step={0.05}
+          format={(v) => (v === 0 ? 'neutro' : v < 0 ? Math.round(-v * 100) + '% masc.' : Math.round(v * 100) + '% fem.')} />
+        <div className="fine-title">Modifica mandíbula, mentón, cejas, ojos, nariz y labios sobre el tipo elegido; se puede ajustar a mano después. «Mujer» quita además el bigote y la barba.</div>
+      </Section>
+
       <Section title="Cabeza">
         <div className="chips">
           {Object.entries(SHAPES).map(([id, sh]) => (
@@ -32,7 +47,9 @@ export default function FaceTab({ a, S, patch }) {
       </Section>
 
       <Section title="Pelo">
-        <CatalogChips catalog={HAIRS} value={a.hair} onPick={S.hair} />
+        <CatalogChips catalog={pick(HAIRS, false)} value={a.hair} onPick={S.hair} />
+        <div className="fine-title">Peinados femeninos</div>
+        <CatalogChips catalog={pick(HAIRS, true)} value={a.hair} onPick={S.hair} />
         <ColorRow label="Color" value={a.hairColor} onChange={S.hairColor} disabled={a.hair === 'none'} />
       </Section>
 

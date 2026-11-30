@@ -57,7 +57,7 @@ export default function Stage({
         <GizmoHelper alignment="top-right" margin={[70, 70]}>
           <AxesGizmo />
         </GizmoHelper>
-        <OrbitControls ref={orbitRef} makeDefault enablePan={false} target={orbitTarget}
+        <OrbitControls ref={orbitRef} makeDefault enablePan zoomToCursor target={orbitTarget}
           minDistance={3.6} maxDistance={45}
           minPolarAngle={Math.PI * 0.25} maxPolarAngle={Math.PI * 0.75} />
       </Canvas>

@@ -19,6 +19,13 @@ export const HAIRS = {
   mohawk: { label: 'Mohicano' },
   afro: { label: 'Voluminoso' },
   pony: { label: 'Coleta' },
+  // peinados de uso típicamente femenino (se muestran aparte en la pestaña Rostro)
+  bob: { label: 'Media melena', f: true },
+  longfringe: { label: 'Largo con flequillo', f: true },
+  wavy: { label: 'Ondulado', f: true },
+  bun: { label: 'Moño', f: true },
+  pigtails: { label: 'Dos coletas', f: true },
+  braid: { label: 'Trenza', f: true },
 }
 export const HAIR_DEFAULT = '#2b1d17'
 
@@ -36,9 +43,16 @@ const HAIRLINE = {
   afro: (f) => mix3(f, 0.52, 0.0, -0.35),
   pony: (f) => mix3(f, 0.64, 0.3, 0.02),
 }
+HAIRLINE.bob = HAIRLINE.long
+HAIRLINE.wavy = HAIRLINE.long
+HAIRLINE.longfringe = (f) => (f < 0.45 ? -0.45 : lerp(-0.45, 0.3, smoothstep(f, 0.45, 0.85)))   // flequillo hasta la frente
+HAIRLINE.bun = HAIRLINE.pony
+HAIRLINE.pigtails = HAIRLINE.pony
+HAIRLINE.braid = HAIRLINE.pony
 // grosor máximo (incluye DELTA: el pelo arranca hundido en la piel y emerge por interpolación)
 const DELTA = 0.025
 const THICK = { short: 0.08, bangs: 0.085, long: 0.085, afro: 0.33, pony: 0.08 }
+Object.assign(THICK, { bob: 0.085, wavy: 0.09, longfringe: 0.085, bun: 0.08, pigtails: 0.08, braid: 0.08 })
 const EDGE = 0.08
 
 const finish = (pos, col, idx) => {
@@ -92,7 +106,7 @@ function shell(head, style, base) {
 }
 
 /** pelo largo: lámina que cuelga de la línea de nacimiento trasera, sin tapar la cara */
-function curtain(head, base) {
+function curtain(head, base, { yEnd: yEnd0 = -1.85, flare = 0.12, wave = 0, jitter = 1 } = {}) {
   const Y0 = -0.3
   const M = 64
   const K = 14
@@ -106,10 +120,10 @@ function curtain(head, base) {
     const th = lerp(th0, th1, m / M)
     const [x0, z0] = head.sectionXZ(Y0, th)
     const r0 = Math.hypot(x0, z0)
-    const yEnd = -1.85 + 0.1 * Math.sin(m * 1.7) + 0.06 * Math.sin(m * 0.5)
+    const yEnd = yEnd0 + jitter * (0.1 * Math.sin(m * 1.7) + 0.06 * Math.sin(m * 0.5))
     for (let k = 0; k <= K; k++) {
       const u = k / K
-      const s = 1 + (THICK.long - DELTA + 0.02) / r0 + 0.12 * Math.pow(u, 1.4)
+      const s = 1 + (THICK.long - DELTA + 0.02) / r0 + flare * Math.pow(u, 1.4) + wave * u * Math.sin(u * 11 + m * 0.45)
       const o = (m * (K + 1) + k) * 3
       pos[o] = x0 * s
       pos[o + 1] = lerp(Y0, yEnd, u)
@@ -217,6 +231,75 @@ function ponytail(head, base) {
   return [make(tail, base.clone().multiplyScalar(1.05)), make(tie, new THREE.Color('#c0392b'))]
 }
 
+/** pone color a una geometría ya construida (sin UV) y la lleva a su sitio */
+function paint(geo, matrix, color) {
+  geo.deleteAttribute('uv')
+  if (matrix) geo.applyMatrix4(matrix)
+  const n = geo.attributes.position.count
+  const col = new Float32Array(n * 3)
+  for (let i = 0; i < n; i++) {
+    col[3 * i] = color.r
+    col[3 * i + 1] = color.g
+    col[3 * i + 2] = color.b
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3))
+  return geo
+}
+
+/** moño alto: esfera sobre la parte trasera de la coronilla, con goma */
+function bun(head, base) {
+  const b = -head.bottom
+  const y = b * 0.8
+  const [, z] = head.sectionXZ(y, 1.5 * Math.PI)   // la forma varía mucho arriba: el moño se apoya sobre la coronilla
+  const ball = new THREE.SphereGeometry(0.3, 20, 14)
+  ball.scale(1, 0.9, 1)
+  const m = new THREE.Matrix4().makeTranslation(0, b * 0.97 + 0.2, z * 0.55)
+  const tie = new THREE.TorusGeometry(0.22, 0.04, 8, 18)
+  tie.rotateX(Math.PI / 2 - 0.3)
+  return [paint(ball, m, base.clone().multiplyScalar(1.05)), paint(tie, new THREE.Matrix4().makeTranslation(0, b * 0.97 - 0.02, z * 0.55), new THREE.Color('#c0392b'))]
+}
+
+/** dos coletas: dos colas cortas a cada lado de la nuca, abiertas hacia fuera */
+function pigtails(head, base) {
+  const out = []
+  for (const s of [-1, 1]) {
+    const th = 1.5 * Math.PI + s * 0.95
+    const [x, z] = head.sectionXZ(0.35, th)
+    const m = new THREE.Matrix4()
+      .makeTranslation(x * 0.97, 0.35, z * 0.97)
+      .multiply(new THREE.Matrix4().makeRotationZ(s * 0.38))
+      .multiply(new THREE.Matrix4().makeRotationX(0.25))
+    const tail = new THREE.CylinderGeometry(0.17, 0.05, 1.0, 12, 6, true)
+    tail.translate(0, -0.5, 0)
+    const tie = new THREE.TorusGeometry(0.18, 0.045, 8, 16)
+    tie.rotateX(Math.PI / 2)
+    tie.translate(0, -0.05, 0)
+    out.push(paint(tail, m, base.clone().multiplyScalar(1.05)), paint(tie, m, new THREE.Color('#c0392b')))
+  }
+  return out
+}
+
+/** trenza: cadena de segmentos que baja por la nuca y se pega a la espalda */
+function braid(head, base) {
+  const out = []
+  const N = 12
+  for (let i = 0; i < N; i++) {
+    const y = 0.25 - i * 0.19
+    const yy = Math.max(-0.55, Math.min(0.55, y))
+    const [, zh] = head.sectionXZ(yy, 1.5 * Math.PI)
+    const z = lerp(zh - 0.1, -0.42, smoothstep(-y, 0.5, 1.5))
+    const x = (i % 2 ? 1 : -1) * 0.03
+    const r = 0.16 * (1 - 0.035 * i)
+    const seg = new THREE.SphereGeometry(r, 12, 9)
+    seg.scale(1, 1.25, 0.95)
+    out.push(paint(seg, new THREE.Matrix4().makeTranslation(x, y, z), base.clone().multiplyScalar(i % 2 ? 1.12 : 0.88)))
+  }
+  const end = new THREE.TorusGeometry(0.09, 0.03, 8, 14)
+  end.rotateX(Math.PI / 2)
+  out.push(paint(end, new THREE.Matrix4().makeTranslation(0, 0.25 - N * 0.19 + 0.05, -0.42), new THREE.Color('#c0392b')))
+  return out
+}
+
 /** devuelve la lista de geometrías (con atributo `color`) de un corte de pelo */
 export function makeHair(style, head, color) {
   if (style === 'none') return []
@@ -228,6 +311,18 @@ export function makeHair(style, head, color) {
       return [shell(head, 'long', base), curtain(head, base)]
     case 'pony':
       return [shell(head, 'pony', base), ...ponytail(head, base)]
+    case 'bob':
+      return [shell(head, 'bob', base), curtain(head, base, { yEnd: -0.98, flare: 0.22, jitter: 0.35 })]
+    case 'wavy':
+      return [shell(head, 'wavy', base), curtain(head, base, { yEnd: -1.7, flare: 0.16, wave: 0.15 })]
+    case 'longfringe':
+      return [shell(head, 'longfringe', base), curtain(head, base)]
+    case 'bun':
+      return [shell(head, 'bun', base), ...bun(head, base)]
+    case 'pigtails':
+      return [shell(head, 'pigtails', base), ...pigtails(head, base)]
+    case 'braid':
+      return [shell(head, 'braid', base), ...braid(head, base)]
     default:
       return [shell(head, style, base)]
   }

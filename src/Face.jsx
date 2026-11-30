@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { NEUTRAL } from './emotions.js'
-import { makeHead, SKIN_DEFAULT } from './headShapes.js'
+import { makeHead, getShapeW, SKIN_DEFAULT } from './headShapes.js'
+import { sexHead, sexStyle } from './sexMorph.js'
 import { makeHair, HAIR_DEFAULT } from './hair.js'
 import { NOSES, EARS, BROWS, EYES, MOUTHS, MUSTACHES, BEARDS } from './parts.js'
 import Body2 from './Body2.jsx'
@@ -18,7 +19,7 @@ const rgb = (c) => new THREE.Color().setRGB(c[0] / 255, c[1] / 255, c[2] / 255, 
 
 const COLORS = { lips: rgb([196, 98, 105]), brow: rgb([60, 42, 34]), shirt: rgb([58, 74, 112]) }
 // surfaceZ es la superficie de la cabeza DE ESTE avatar (varios avatares → varias superficies)
-const Style = createContext({ skinHex: SKIN_DEFAULT, surfaceZ: () => 0 })
+const Style = createContext({ skinHex: SKIN_DEFAULT, surfaceZ: () => 0, sex: 0 })
 
 const _n = new THREE.Vector3()
 const _z = new THREE.Vector3(0, 0, 1)
@@ -84,9 +85,9 @@ function Eye({ data, cur, kind, color }) {
   const lower = useRef()
   const pupil = useRef()
   const anchor = useRef()
-  const { skinHex, surfaceZ } = useContext(Style)
+  const { skinHex, surfaceZ, sex } = useContext(Style)
 
-  const st = EYES[kind] || EYES.normal
+  const st = useMemo(() => sexStyle('eyes', EYES[kind] || EYES.normal, sex), [kind, sex])
   const side = Math.sign(data.x) || 1
   const R = 0.43 * data.width * st.size
   const irisR = data.irisRadius * st.iris
@@ -200,8 +201,8 @@ function Brow({ data, cur, kind }) {
   const anchor = useRef()
   const tilt = useRef()
   const side = Math.sign(data.x) || 1
-  const st = BROWS[kind]
-  const { surfaceZ } = useContext(Style)
+  const { surfaceZ, sex } = useContext(Style)
+  const st = useMemo(() => sexStyle('brows', BROWS[kind], sex), [kind, sex])
   const geo = useMemo(() => (st && st.T ? makeBrowGeometry(data, st) : null), [data, st])
   useEffect(() => () => geo && geo.dispose(), [geo])
 
@@ -295,8 +296,8 @@ function fillStrip(geo, xs, top, bot, off, surfaceZ) {
 }
 
 function Mouth({ cur, data: MOUTH, kind, lipHex }) {
-  const st = MOUTHS[kind] || MOUTHS.normal
-  const { surfaceZ } = useContext(Style)
+  const { surfaceZ, sex } = useContext(Style)
+  const st = useMemo(() => sexStyle('mouth', MOUTHS[kind] || MOUTHS.normal, sex), [kind, sex])
   const lipColor = useMemo(() => new THREE.Color(lipHex), [lipHex])
   const geo = useMemo(
     () => ({ interior: makeStrip(8), teeth: makeStrip(3), upper: makeStrip(2), lower: makeStrip(2) }),
@@ -445,8 +446,8 @@ function makeNoseGeometry(p, y0, surface) {
 }
 
 function Nose({ data, kind, surface }) {
-  const { skinHex } = useContext(Style)
-  const p = NOSES[kind]
+  const { skinHex, sex } = useContext(Style)
+  const p = useMemo(() => sexStyle('nose', NOSES[kind], sex), [kind, sex])
   const dark = useMemo(() => new THREE.Color(skinHex).multiplyScalar(0.35), [skinHex])
   const built = useMemo(
     () => (p && p.bridge ? makeNoseGeometry(p, data.y, surface) : null),
@@ -630,6 +631,7 @@ export default function Face({
   shape = 'sphere',
   rounding = 0.35,
   widthProfile = null,
+  sex = 0,   // −1 masculino · 0 neutro · +1 femenino (ver sexMorph.js)
   skin = SKIN_DEFAULT,
   hair = 'short',
   hairColor = HAIR_DEFAULT,
@@ -731,7 +733,10 @@ export default function Face({
   const lift = useRef() // grupo exterior: Body2 lo sube/baja para apoyar los pies en el suelo
 
   // cabeza nueva → superficie nueva (se fija antes de que los hijos coloquen sus rasgos)
-  const head = useMemo(() => makeHead(shape, rounding, widthProfile), [shape, rounding, widthProfile])
+  const head = useMemo(() => {
+    const eff = sexHead(widthProfile ?? getShapeW(shape), rounding, sex)
+    return makeHead(shape, eff.rounding, eff.w)
+  }, [shape, rounding, widthProfile, sex])
   useEffect(() => () => head.geometry.dispose(), [head])
   const { features } = head
   const waistY = head.bottom - neckLen - torsoLen   // mismo valor que calcula Body2
@@ -739,7 +744,7 @@ export default function Face({
   useEffect(() => () => hairGeos.forEach((g) => g.dispose()), [hairGeos])
 
   const skinColor = useMemo(() => new THREE.Color(skin), [skin])
-  const style = useMemo(() => ({ skinHex: skin, surfaceZ: head.surfaceZ }), [skin, head])
+  const style = useMemo(() => ({ skinHex: skin, surfaceZ: head.surfaceZ, sex }), [skin, head, sex])
 
   // las mallas del avatar proyectan sombra solo cuando hay suelo (se re-aplica al cambiar rasgos)
   useEffect(() => {

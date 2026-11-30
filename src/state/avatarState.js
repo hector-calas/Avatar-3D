@@ -11,6 +11,7 @@ import { HAIR_DEFAULT } from '../hair.js'
 export const makeDefaults = () => ({
   // cara
   shape: 'sphere', rounding: 0.35, wAdj: getShapeW('sphere'),
+  sex: 0,   // −1 masculino · 0 neutro · +1 femenino
   skin: SKIN_DEFAULT,
   hair: 'short', hairColor: HAIR_DEFAULT,
   eyes: 'normal', eyeColor: '#607d54',
