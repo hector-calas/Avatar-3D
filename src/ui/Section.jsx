@@ -1,11 +1,22 @@
-import { useState } from 'react'
+import { createContext, useContext, useState } from 'react'
 
-/** Bloque plegable de la barra lateral. */
+const AccordionCtx = createContext(null)
+
+/** Agrupa los bloques de una pestaña: todos empiezan cerrados y solo uno está abierto a la vez. */
+export function Accordion({ children }) {
+  const [openTitle, setOpenTitle] = useState(null)
+  return <AccordionCtx.Provider value={{ openTitle, setOpenTitle }}>{children}</AccordionCtx.Provider>
+}
+
+/** Bloque plegable de la barra lateral. Dentro de un `Accordion` se comporta como acordeón. */
 export default function Section({ title, children, defaultOpen = true }) {
-  const [open, setOpen] = useState(defaultOpen)
+  const acc = useContext(AccordionCtx)
+  const [localOpen, setLocalOpen] = useState(defaultOpen)
+  const open = acc ? acc.openTitle === title : localOpen
+  const toggle = () => (acc ? acc.setOpenTitle(open ? null : title) : setLocalOpen((v) => !v))
   return (
     <div className="section">
-      <button className="section-head" onClick={() => setOpen((v) => !v)}>
+      <button className="section-head" onClick={toggle}>
         <span>{title}</span>
         <span className="section-arrow">{open ? '▾' : '▸'}</span>
       </button>

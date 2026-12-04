@@ -631,10 +631,14 @@ export default function Face({
   shape = 'sphere',
   rounding = 0.35,
   widthProfile = null,
+  headW = 1, headH = 1,                       // proporciones de la cabeza (escala ancho / alto)
+  eyeSpacing = 1, eyeLift = 0,                // separación y altura de los ojos (y de las cejas)
+  mouthLift = 0, mouthW = 1,                  // altura y anchura de la boca (y del bigote)
   sex = 0,   // −1 masculino · 0 neutro · +1 femenino (ver sexMorph.js)
   skin = SKIN_DEFAULT,
   hair = 'short',
   hairColor = HAIR_DEFAULT,
+  hairP = null,   // parámetros de la peluquería (peinado «Personalizado»)
   nose = 'normal',
   ears = 'normal',
   brows = 'natural',
@@ -738,9 +742,18 @@ export default function Face({
     return makeHead(shape, eff.rounding, eff.w)
   }, [shape, rounding, widthProfile, sex])
   useEffect(() => () => head.geometry.dispose(), [head])
-  const { features } = head
+  const features = useMemo(() => {
+    const f = head.features
+    if (eyeSpacing === 1 && eyeLift === 0 && mouthLift === 0 && mouthW === 1) return f
+    return {
+      ...f,
+      eyes: f.eyes.map((e) => ({ ...e, x: e.x * eyeSpacing, y: e.y + eyeLift })),
+      brows: f.brows.map((e) => ({ ...e, x: e.x * eyeSpacing, y: e.y + eyeLift })),
+      mouth: { ...f.mouth, y: f.mouth.y + mouthLift, halfWidth: f.mouth.halfWidth * mouthW },
+    }
+  }, [head, eyeSpacing, eyeLift, mouthLift, mouthW])
   const waistY = head.bottom - neckLen - torsoLen   // mismo valor que calcula Body2
-  const hairGeos = useMemo(() => makeHair(hair, head, hairColor), [hair, head, hairColor])
+  const hairGeos = useMemo(() => makeHair(hair, head, hairColor, hairP), [hair, head, hairColor, hairP])
   useEffect(() => () => hairGeos.forEach((g) => g.dispose()), [hairGeos])
 
   const skinColor = useMemo(() => new THREE.Color(skin), [skin])
@@ -866,7 +879,7 @@ export default function Face({
         <group ref={headBend} position={[0, waistY, 0]}>
           <group position={[0, -waistY, 0]}>
         <group position={[0, -0.85, -0.15]} ref={pivot}>
-          <group position={[0, 0.85, 0.15]}>
+          <group position={[0, 0.85, 0.15]} scale={[headW, headH, 1]}>
             <mesh geometry={head.geometry}>
               <meshStandardMaterial color={skin} roughness={0.75} />
             </mesh>

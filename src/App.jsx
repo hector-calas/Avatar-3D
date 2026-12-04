@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Accordion } from './ui/Section.jsx'
 import Stage, { VIEW_ORDER, VIEW_LABEL } from './Stage.jsx'
 import { STAGES, DEFAULT_STAGE } from './SceneBackground.jsx'
 import { defaultBackground } from './backgrounds.js'
@@ -107,6 +108,7 @@ export default function App() {
           </button>
         </div>
         <div className="sidebar-body">
+          <Accordion key={leftTab}>
           {leftTab === 'scene' ? (
             <SceneTab stage={stage} setStage={setStage} backdrop={backdrop} setBackdrop={setBackdrop}
               bgColor={bgColor} setBgColor={setBgColor} background={background} setBackground={setBackground} />
@@ -115,6 +117,7 @@ export default function App() {
           ) : (
             <FaceTab a={a} S={S} patch={patch} />
           )}
+          </Accordion>
         </div>
       </aside>
 
@@ -152,6 +155,7 @@ export default function App() {
           {rightOpen && <Tabs tabs={RIGHT_TABS} value={rightTab} onPick={setRightTab} />}
         </div>
         <div className="sidebar-body">
+          <Accordion key={rightTab}>
           {rightTab === 'posicion' ? (
             <PositionPanel a={a} S={S} patch={patch} grounded={grounded} headZ={headZ} />
           ) : rightTab === 'posturas' ? (
@@ -161,6 +165,7 @@ export default function App() {
           ) : (
             <EmotionsPanel emo={emo} />
           )}
+          </Accordion>
         </div>
       </aside>
 

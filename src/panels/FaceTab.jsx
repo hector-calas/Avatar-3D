@@ -2,7 +2,7 @@ import Section from '../ui/Section.jsx'
 import Slider from '../ui/Slider.jsx'
 import CatalogChips, { ColorRow } from '../ui/Chips.jsx'
 import { SHAPES, getShapeW } from '../headShapes.js'
-import { HAIRS } from '../hair.js'
+import { HAIRS, HAIR_CTRL, HAIR_PRESETS, HAIR_PARAMS_DEFAULT } from '../hair.js'
 import { NOSES, EARS, BROWS, EYES, MOUTHS, MUSTACHES, BEARDS } from '../parts.js'
 
 /** Subconjunto de un catálogo: los que llevan (o no) la marca `f`. */
@@ -39,6 +39,13 @@ export default function FaceTab({ a, S, patch }) {
         <Slider label="Redondeo" value={a.rounding} onChange={S.rounding} min={0} max={1}
           disabled={a.shape === 'sphere'} format={(v) => Math.round(v * 100) + '%'} />
         <ColorRow label="Piel" value={a.skin} onChange={S.skin} />
+        <div className="fine-title">Proporciones y rasgos</div>
+        <Slider label="Ancho de la cabeza" value={a.headW} onChange={S.headW} min={0.8} max={1.5} step={0.01} format={(v) => Math.round(v * 100) + '%'} />
+        <Slider label="Alto de la cabeza" value={a.headH} onChange={S.headH} min={0.75} max={1.2} step={0.01} format={(v) => Math.round(v * 100) + '%'} />
+        <Slider label="Separación de los ojos" value={a.eyeSpacing} onChange={S.eyeSpacing} min={0.6} max={1.4} step={0.01} format={(v) => Math.round(v * 100) + '%'} />
+        <Slider label="Altura de los ojos y cejas" value={a.eyeLift} onChange={S.eyeLift} min={-0.15} max={0.25} step={0.005} />
+        <Slider label="Altura de la boca" value={a.mouthLift} onChange={S.mouthLift} min={-0.2} max={0.2} step={0.005} />
+        <Slider label="Anchura de la boca" value={a.mouthW} onChange={S.mouthW} min={0.6} max={1.8} step={0.01} format={(v) => Math.round(v * 100) + '%'} />
         <div className="fine-title">Ajuste fino</div>
         {FINE_TUNING.map(([label, i]) => (
           <Slider key={i} label={label} value={a.wAdj[i]} min={0.08} max={1.4}
@@ -51,6 +58,26 @@ export default function FaceTab({ a, S, patch }) {
         <div className="fine-title">Peinados femeninos</div>
         <CatalogChips catalog={pick(HAIRS, true)} value={a.hair} onPick={S.hair} />
         <ColorRow label="Color" value={a.hairColor} onChange={S.hairColor} disabled={a.hair === 'none'} />
+      </Section>
+
+      <Section title="Peluquería">
+        <div className="fine-title">Cualquier cambio activa el peinado «Personalizado». Punto de partida:</div>
+        <div className="chips">
+          {Object.entries(HAIR_PRESETS).map(([name, over]) => (
+            <button key={name} className="chip"
+              onClick={() => patch({ hair: 'custom', hairP: { ...HAIR_PARAMS_DEFAULT, ...over } })}>{name}</button>
+          ))}
+        </div>
+        {HAIR_CTRL.map(([group, items]) => (
+          <div key={group}>
+            <div className="fine-title">{group}</div>
+            {items.map(([k, label, min, max, step]) => (
+              <Slider key={k} label={label} value={(a.hairP ?? HAIR_PARAMS_DEFAULT)[k] ?? HAIR_PARAMS_DEFAULT[k]}
+                min={min} max={max} step={step}
+                onChange={(v) => patch({ hair: 'custom', hairP: { ...HAIR_PARAMS_DEFAULT, ...a.hairP, [k]: v } })} />
+            ))}
+          </div>
+        ))}
       </Section>
 
       <Section title="Ojos">

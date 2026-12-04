@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useReducer } from 'react'
 import { SHAPES, SKIN_DEFAULT, getShapeW } from '../headShapes.js'
-import { HAIR_DEFAULT } from '../hair.js'
+import { HAIR_DEFAULT, HAIR_PARAMS_DEFAULT } from '../hair.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Estado de UN avatar como un único objeto. Es la unidad que habrá que replicar cuando
@@ -11,9 +11,12 @@ import { HAIR_DEFAULT } from '../hair.js'
 export const makeDefaults = () => ({
   // cara
   shape: 'sphere', rounding: 0.35, wAdj: getShapeW('sphere'),
+  headW: 1, headH: 1,   // proporciones de la cabeza (escala)
+  eyeSpacing: 1, eyeLift: 0, mouthLift: 0, mouthW: 1,   // reparto de los rasgos
   sex: 0,   // −1 masculino · 0 neutro · +1 femenino
   skin: SKIN_DEFAULT,
   hair: 'short', hairColor: HAIR_DEFAULT,
+  hairP: { ...HAIR_PARAMS_DEFAULT },   // peluquería: parámetros del peinado «Personalizado»
   eyes: 'normal', eyeColor: '#607d54',
   brows: 'natural',
   mouth: 'normal', lipColor: '#c46269',

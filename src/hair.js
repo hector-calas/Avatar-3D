@@ -19,6 +19,9 @@ export const HAIRS = {
   mohawk: { label: 'Mohicano' },
   afro: { label: 'Voluminoso' },
   pony: { label: 'Coleta' },
+  quiff: { label: 'Tupé con mechón' },
+  parted: { label: 'Raya al medio con vuelos' },
+  custom: { label: 'Personalizado' },
   // peinados de uso típicamente femenino (se muestran aparte en la pestaña Rostro)
   bob: { label: 'Media melena', f: true },
   longfringe: { label: 'Largo con flequillo', f: true },
@@ -28,6 +31,54 @@ export const HAIRS = {
   braid: { label: 'Trenza', f: true },
 }
 export const HAIR_DEFAULT = '#2b1d17'
+
+/**
+ * Peluquería paramétrica: peinado «Personalizado». [grupo, [[clave, etiqueta, mín, máx, paso, valor por defecto], …]]
+ * Las unidades son las de la cabeza (≈ 1 = el radio de la cabeza); las alturas van de −1 (barbilla) a 1 (coronilla).
+ */
+export const HAIR_CTRL = [
+  ['Volumen', [
+    ['vol', 'Grosor general', 0.04, 0.3, 0.005, 0.12],
+    ['top', 'Volumen de la coronilla', 0, 0.4, 0.01, 0.2],
+    ['topFront', 'Volumen: atrás ↔ delante', 0, 1, 0.05, 1],
+  ]],
+  ['Línea de nacimiento', [
+    ['front', 'Altura de la frente', 0.1, 0.7, 0.01, 0.46],
+    ['side', 'Altura en las sienes', -0.2, 0.5, 0.01, 0.3],
+    ['back', 'Largo por detrás (nuca)', -1, 0.2, 0.01, -0.8],
+    ['sideburn', 'Largo de las patillas', 0, 0.9, 0.01, 0.6],
+    ['sideburnW', 'Ancho de las patillas', 0.05, 0.35, 0.01, 0.2],
+  ]],
+  ['Raya', [
+    ['part', 'Profundidad de la raya', 0, 1, 0.05, 0.6],
+    ['partX', 'Posición de la raya (← →)', -0.5, 0.5, 0.01, 0],
+  ]],
+  ['Vuelos / flequillo', [
+    ['wings', 'Tamaño de los vuelos', 0, 1.3, 0.05, 1],
+    ['wingSpread', 'Alcance lateral', 0.3, 1, 0.01, 0.8],
+    ['wingY', 'Altura de arranque', 0.5, 1, 0.01, 0.86],
+    ['wingDrop', 'Caída hacia los lados', 0, 0.6, 0.01, 0.3],
+    ['wingCurl', 'Curvatura de la punta', 0, 0.4, 0.01, 0.12],
+    ['wingSweep', 'Reparto: izquierda ← → derecha', -1, 1, 0.05, 0],
+    ['shine', 'Contraste de los mechones', 1, 2, 0.05, 1.4],
+  ]],
+  ['Melena', [
+    ['length', 'Largo de la melena', 0, 1, 0.01, 0],
+    ['flare', 'Apertura hacia fuera', 0, 0.4, 0.01, 0.12],
+    ['wave', 'Ondulación', 0, 0.3, 0.01, 0],
+    ['jitter', 'Borde irregular', 0, 1, 0.05, 0.5],
+  ]],
+]
+export const HAIR_PARAMS_DEFAULT = Object.fromEntries(HAIR_CTRL.flatMap(([, items]) => items.map(([k, , , , , d]) => [k, d])))
+
+/** Puntos de partida de la peluquería (solo cambian los valores que indican). */
+export const HAIR_PRESETS = {
+  'Raya con vuelos': {},
+  'Tupé lateral': { part: 0, wingSweep: 1, wings: 0.9, partX: 0 },
+  'Corto': { vol: 0.08, top: 0, front: 0.64, side: 0.3, back: 0.02, sideburn: 0, part: 0, wings: 0 },
+  'Corto con raya': { vol: 0.09, top: 0.05, front: 0.55, back: 0.02, sideburn: 0.2, part: 0.8, partX: -0.2, wings: 0 },
+  'Melena con raya': { top: 0.05, back: -0.5, sideburn: 0, part: 0.8, wings: 0, length: 0.7 },
+}
 
 const { lerp, smoothstep } = THREE.MathUtils
 
@@ -43,6 +94,8 @@ const HAIRLINE = {
   afro: (f) => mix3(f, 0.52, 0.0, -0.35),
   pony: (f) => mix3(f, 0.64, 0.3, 0.02),
 }
+HAIRLINE.quiff = (f) => (f >= 0 ? lerp(0.3, 0.46, smoothstep(f, 0, 0.45)) - 0.62 * Math.exp(-(((f - 0.27) / 0.2) ** 2)) : lerp(0.3, -0.8, smoothstep(-f, 0, 0.7)))   // patillas delante de las orejas
+HAIRLINE.parted = HAIRLINE.quiff
 HAIRLINE.bob = HAIRLINE.long
 HAIRLINE.wavy = HAIRLINE.long
 HAIRLINE.longfringe = (f) => (f < 0.45 ? -0.45 : lerp(-0.45, 0.3, smoothstep(f, 0.45, 0.85)))   // flequillo hasta la frente
@@ -52,7 +105,7 @@ HAIRLINE.braid = HAIRLINE.pony
 // grosor máximo (incluye DELTA: el pelo arranca hundido en la piel y emerge por interpolación)
 const DELTA = 0.025
 const THICK = { short: 0.08, bangs: 0.085, long: 0.085, afro: 0.33, pony: 0.08 }
-Object.assign(THICK, { bob: 0.085, wavy: 0.09, longfringe: 0.085, bun: 0.08, pigtails: 0.08, braid: 0.08 })
+Object.assign(THICK, { quiff: 0.12, parted: 0.12, bob: 0.085, wavy: 0.09, longfringe: 0.085, bun: 0.08, pigtails: 0.08, braid: 0.08 })
 const EDGE = 0.08
 
 const finish = (pos, col, idx) => {
@@ -70,11 +123,11 @@ const strand = (a, y, curly) =>
     ? 1 + 0.12 * Math.sin(a * 20 + y * 9) * Math.sin(y * 16 + a * 5)
     : 1 + 0.09 * Math.sin(a * 16 + y * 2.5) + 0.05 * Math.sin(a * 41 + 1.3)
 
-function shell(head, style, base) {
+function shell(head, style, base, o = {}) {
   const { pos, nrm, idx } = head.grid
   const nv = pos.length / 3
-  const H = HAIRLINE[style]
-  const T = THICK[style]
+  const H = o.H ?? HAIRLINE[style]
+  const T = o.T ?? THICK[style]
   const curly = style === 'afro'
   const out = new Float32Array(pos.length)
   const col = new Float32Array(pos.length)
@@ -88,6 +141,9 @@ function shell(head, style, base) {
     const r = smoothstep(y - H(frontness(x, z)), 0, EDGE)
     let th = T * r
     if (curly) th += 0.05 * r * Math.sin(9 * x + 1.3) * Math.sin(9 * y) * Math.sin(9 * z + 0.7)
+    if (style === 'parted') th -= 0.35 * Math.exp(-((x / 0.045) ** 2)) * smoothstep(frontness(x, z), 0, 0.4)   // raya al medio
+    if (style === 'quiff' || style === 'parted') th += 0.2 * r * smoothstep(y, 0.1, 0.8) * smoothstep(frontness(x, z), -0.3, 0.5)   // volumen del tupé
+    if (o.mod) th = o.mod(th, x, y, z, r, frontness(x, z))
     th -= DELTA
     t[v] = th
     out[3 * v] = x + nrm[3 * v] * th
@@ -300,8 +356,66 @@ function braid(head, base) {
   return out
 }
 
+/** mechón de flequillo: arco de elipsoides que sale de la frente y barre hacia un lado (+x) */
+function lock(head, base) {
+  const out = []
+  const N = 10
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1)
+    const x = lerp(-0.3, 0.72, t)
+    const y = 0.84 - 0.36 * Math.pow(t, 1.2)
+    let z = head.surfaceZ(x, y)
+    if (!Number.isFinite(z)) z = 0.3
+    const r = lerp(0.27, 0.09, Math.pow(t, 1.1))
+    const g = new THREE.SphereGeometry(r, 12, 9)
+    g.scale(1.45, 1, 1)
+    out.push(paint(g, new THREE.Matrix4().makeTranslation(x, y, z + 0.13 + 0.06 * (1 - t)), base.clone().multiplyScalar(i % 2 ? 1.5 : 1.15)))
+  }
+  return out
+}
+
+/** vuelos laterales: dos mechones simétricos que salen de la raya y se abren hacia los lados, con la punta curvada hacia arriba */
+const WING_DEFAULT = { wings: 1, wingSpread: 0.8, wingY: 0.86, wingDrop: 0.3, wingCurl: 0.12, wingSweep: 0, shine: 1.4, partX: 0 }
+function wings(head, base, p = WING_DEFAULT) {
+  const out = []
+  const N = 10
+  for (const sg of [-1, 1]) {
+    const sz = p.wings * Math.max(0, 1 + sg * p.wingSweep * 0.85)   // reparto entre izquierda y derecha
+    if (sz < 0.05) continue
+    for (let i = 0; i < N; i++) {
+      const t = i / (N - 1)
+      const x = p.partX + sg * lerp(0.06, p.wingSpread * Math.min(1.25, 0.6 + 0.4 * sz), t)
+      const y = p.wingY - p.wingDrop * Math.pow(t, 1.3) + p.wingCurl * Math.pow(t, 4)
+      let z = head.surfaceZ(x, y)
+      if (!Number.isFinite(z)) z = 0.3
+      const r = lerp(0.3, 0.1, Math.pow(t, 1.1)) * Math.min(1.3, sz)
+      const g = new THREE.SphereGeometry(r, 12, 9)
+      g.scale(1.4, 1, 1)
+      out.push(paint(g, new THREE.Matrix4().makeTranslation(x, y, z + 0.2 + 0.08 * (1 - t)), base.clone().multiplyScalar(i % 2 ? p.shine * 1.14 : p.shine * 0.86)))
+    }
+  }
+  return out
+}
+
+/** peluquería paramétrica: casco con línea de nacimiento, volumen y raya a medida + vuelos + melena opcional */
+function custom(head, base, P) {
+  const H = (f) =>
+    f >= 0
+      ? lerp(P.side, P.front, smoothstep(f, 0, 0.45)) - P.sideburn * Math.exp(-(((f - 0.27) / P.sideburnW) ** 2))
+      : lerp(P.side, P.back, smoothstep(-f, 0, 0.7))
+  const mod = (th, x, y, z, r, f) => {
+    th += P.top * r * smoothstep(y, 0.1, 0.8) * lerp(1, smoothstep(f, -0.3, 0.5), P.topFront)
+    if (P.part > 0) th -= 0.35 * P.part * Math.exp(-(((x - P.partX) / 0.045) ** 2)) * smoothstep(f, 0, 0.4)
+    return th
+  }
+  const out = [shell(head, 'custom', base, { H, T: P.vol, mod })]
+  if (P.length > 0.02) out.push(curtain(head, base, { yEnd: lerp(-0.7, -1.9, P.length), flare: P.flare, wave: P.wave, jitter: P.jitter }))
+  if (P.wings > 0.04) out.push(...wings(head, base, P))
+  return out
+}
+
 /** devuelve la lista de geometrías (con atributo `color`) de un corte de pelo */
-export function makeHair(style, head, color) {
+export function makeHair(style, head, color, params) {
   if (style === 'none') return []
   const base = new THREE.Color(color)
   switch (style) {
@@ -311,6 +425,12 @@ export function makeHair(style, head, color) {
       return [shell(head, 'long', base), curtain(head, base)]
     case 'pony':
       return [shell(head, 'pony', base), ...ponytail(head, base)]
+    case 'quiff':
+      return [shell(head, 'quiff', base), ...lock(head, base)]
+    case 'custom':
+      return custom(head, base, { ...HAIR_PARAMS_DEFAULT, ...(params || {}) })
+    case 'parted':
+      return [shell(head, 'parted', base), ...wings(head, base)]
     case 'bob':
       return [shell(head, 'bob', base), curtain(head, base, { yEnd: -0.98, flare: 0.22, jitter: 0.35 })]
     case 'wavy':
