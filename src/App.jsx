@@ -6,6 +6,7 @@ import { defaultBackground } from './backgrounds.js'
 import FileMenu from './panels/FileMenu.jsx'
 import FaceTab from './panels/FaceTab.jsx'
 import BodyTab from './panels/BodyTab.jsx'
+import ClothesTab from './panels/ClothesTab.jsx'
 import SceneTab from './panels/SceneTab.jsx'
 import EmotionsPanel from './panels/EmotionsPanel.jsx'
 import PosturesPanel from './panels/PosturesPanel.jsx'
@@ -19,7 +20,7 @@ import { postureToPatch } from './state/postureFile.js'
 import SequencePanel from './panels/SequencePanel.jsx'
 import { downloadJson, readJsonFile } from './state/storage.js'
 
-const LEFT_TABS = [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['scene', 'Escena']]
+const LEFT_TABS = [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['clothes', 'Ropa'], ['scene', 'Escena']]
 const RIGHT_TABS = [['emociones', 'Emociones'], ['posturas', 'Posturas'], ['posicion', 'Posición'], ['secuencias', 'Secuencias']]
 
 function Tabs({ tabs, value, onPick }) {
@@ -114,6 +115,8 @@ export default function App() {
               bgColor={bgColor} setBgColor={setBgColor} background={background} setBackground={setBackground} />
           ) : leftTab === 'body2' ? (
             <BodyTab a={a} S={S} />
+          ) : leftTab === 'clothes' ? (
+            <ClothesTab a={a} S={S} patch={patch} />
           ) : (
             <FaceTab a={a} S={S} patch={patch} />
           )}

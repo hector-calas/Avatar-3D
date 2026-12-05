@@ -5,7 +5,7 @@ import { NEUTRAL } from './emotions.js'
 import { makeHead, getShapeW, SKIN_DEFAULT } from './headShapes.js'
 import { sexHead, sexStyle } from './sexMorph.js'
 import { makeHair, HAIR_DEFAULT } from './hair.js'
-import { NOSES, EARS, BROWS, EYES, MOUTHS, MUSTACHES, BEARDS } from './parts.js'
+import { NOSES, tweakNose, EARS, BROWS, EYES, MOUTHS, MUSTACHES, BEARDS } from './parts.js'
 import Body2 from './Body2.jsx'
 import { GROUND_Y } from './ground.js'
 
@@ -384,11 +384,11 @@ function smax(a, b, k) {
 function makeNoseGeometry(p, y0, surface) {
   // elipsoides: centro (cx, cy), semiejes s, inclinación rx. Su ecuador queda en la piel,
   // y el semieje z incluye la parte que antes sobresalía para conservar la altura de la cima.
-  const ell = [
+  const ell = (p.bridge ? [
     { cx: 0, cy: y0 + p.bridge.y, s: p.bridge.s, rx: p.bridge.rx, up: 0.03 },
     { cx: 0, cy: y0 + p.tip.y, s: p.tip.s, rx: 0, up: p.tip.z },
     ...[-1, 1].map((sg) => ({ cx: sg * p.alae.x, cy: y0 + p.alae.y, s: p.alae.s, rx: 0, up: p.alae.z })),
-  ].map((e) => ({ ...e, sz: (e.s[2] + e.up) * 1.3, cz: surface(e.cx, e.cy) - 0.005 }))
+  ] : []).map((e) => ({ ...e, sz: (e.s[2] + e.up) * 1.3, cz: surface(e.cx, e.cy) - 0.005 }))
 
   const zAt = (x, y) => {
     let z = surface(x, y)
@@ -405,6 +405,23 @@ function makeNoseGeometry(p, y0, surface) {
       if (disc < 0) continue
       const zi = e.cz + (-B + Math.sqrt(disc)) / (2 * A)
       z = smax(z, zi, p.k ?? 0.035)
+    }
+    if (p.pyr) {   // pirámide de cuatro caras con aristas vivas: altura = h·(1 − distancia normalizada al ápice)
+      const { y: py0, hw, hu, hl, h, up } = p.pyr
+      const dy = y - (y0 + py0)
+      if (up) {   // punta hacia arriba: base ancha abajo, la cresta frontal baja hasta cero en la punta
+        if (p.pyr.flat) {   // girada 90°: una cara plana mira al frente y las laterales caen con pendiente fuerte
+          const t = dy / hu
+          const w = hw * (1 - t)
+          if (dy >= 0 && t < 1) z += Math.max(0, Math.min(h * (1 - t), (w - Math.abs(x)) * (6 * h) / hw))
+        } else {
+          const d = Math.abs(x) / hw + dy / hu
+          if (dy >= 0 && d < 1) z += h * (1 - d)
+        }
+      } else {
+        const d = Math.max(Math.abs(x) / hw, dy >= 0 ? dy / hu : -dy / hl)
+        if (d < 1) z += h * (1 - d)
+      }
     }
     return z
   }
@@ -445,13 +462,14 @@ function makeNoseGeometry(p, y0, surface) {
   return { geometry: g, zAt }
 }
 
-function Nose({ data, kind, surface }) {
+function Nose({ data, kind, surface, params }) {
   const { skinHex, sex } = useContext(Style)
-  const p = useMemo(() => sexStyle('nose', NOSES[kind], sex), [kind, sex])
+  const p = useMemo(() => tweakNose(sexStyle('nose', NOSES[kind], sex), params), [kind, sex, params])
   const dark = useMemo(() => new THREE.Color(skinHex).multiplyScalar(0.35), [skinHex])
+  const y0 = data.y + (params?.lift ?? 0)
   const built = useMemo(
-    () => (p && p.bridge ? makeNoseGeometry(p, data.y, surface) : null),
-    [p, data.y, surface],
+    () => (p && (p.bridge || p.pyr) ? makeNoseGeometry(p, y0, surface) : null),
+    [p, y0, surface],
   )
   useEffect(() => () => built && built.geometry.dispose(), [built])
   if (!built) return null
@@ -461,11 +479,11 @@ function Nose({ data, kind, surface }) {
       <mesh geometry={built.geometry}>
         <meshStandardMaterial color={shade} roughness={0.75} />
       </mesh>
-      {[-1, 1].map((s) => {
+      {(p.nostril ? [-1, 1] : []).map((s) => {
         const x = s * p.nostril.x
-        const y = data.y + p.nostril.y
+        const y = y0 + p.nostril.y
         return (
-          <mesh key={s} position={[x, y, built.zAt(x, y) + 0.004]} rotation={[0, 0, s * 0.3]} scale={[0.022, 0.012, 0.01]}>
+          <mesh key={s} position={[x, y, built.zAt(x, y) + 0.004]} rotation={[0, 0, s * 0.3]} scale={[0.022 * (p.nostril.size ?? 1), 0.012 * (p.nostril.size ?? 1), 0.01]}>
             <sphereGeometry args={[1, 10, 8]} />
             <meshBasicMaterial color={dark} />
           </mesh>
@@ -638,6 +656,15 @@ export default function Face({
   skin = SKIN_DEFAULT,
   hair = 'short',
   hairColor = HAIR_DEFAULT,
+  topWear = 'none',
+  bottomWear = 'none',
+  shoes = 'none',
+  beltOn = false,
+  clothColor = '#f2f2ee',
+  pantsColor = '#f2f2ee',
+  shoeColor = '#2a2a2e',
+  beltColor = '#141414',
+  noseP = null,   // ajustes de la nariz (NOSE_PARAMS_DEFAULT)
   hairP = null,   // parámetros de la peluquería (peinado «Personalizado»)
   nose = 'normal',
   ears = 'normal',
@@ -811,6 +838,14 @@ export default function Face({
           bottom={head.bottom}
           neckRadius={features.neckRadius}
           skin={skin}
+          topWear={topWear}
+          bottomWear={bottomWear}
+          shoes={shoes}
+          beltOn={beltOn}
+          clothColor={clothColor}
+          pantsColor={pantsColor}
+          shoeColor={shoeColor}
+          beltColor={beltColor}
           shoulderW={shoulderW}
           shoulderD={shoulderD}
           chestD={chestD}
@@ -897,7 +932,7 @@ export default function Face({
             <Cheek data={features.cheeks[0]} cur={cur} />
             <Cheek data={features.cheeks[1]} cur={cur} />
             <Mouth cur={cur} data={features.mouth} kind={mouth} lipHex={lipColor} />
-            <Nose data={features.nose} kind={nose} surface={head.surfaceZ} />
+            <Nose data={features.nose} kind={nose} surface={head.surfaceZ} params={noseP} />
             <Mustache data={features.mouth} kind={mustache} color={facialHairColor} surface={head.surfaceZ} />
             <Beard data={features.mouth} kind={beard} color={facialHairColor} surface={head.surfaceZ} />
             {features.ears.map((e) => (

@@ -1,3 +1,4 @@
+import { NOSE_PARAMS_DEFAULT } from '../parts.js'
 import { useCallback, useMemo, useReducer } from 'react'
 import { SHAPES, SKIN_DEFAULT, getShapeW } from '../headShapes.js'
 import { HAIR_DEFAULT, HAIR_PARAMS_DEFAULT } from '../hair.js'
@@ -16,6 +17,9 @@ export const makeDefaults = () => ({
   sex: 0,   // −1 masculino · 0 neutro · +1 femenino
   skin: SKIN_DEFAULT,
   hair: 'short', hairColor: HAIR_DEFAULT,
+  topWear: 'none', bottomWear: 'none', shoes: 'none', beltOn: false,   // ropa (ver clothes.js)
+  clothColor: '#f2f2ee', pantsColor: '#f2f2ee', shoeColor: '#2a2a2e', beltColor: '#141414',
+  noseP: { ...NOSE_PARAMS_DEFAULT },   // ajustes de la nariz
   hairP: { ...HAIR_PARAMS_DEFAULT },   // peluquería: parámetros del peinado «Personalizado»
   eyes: 'normal', eyeColor: '#607d54',
   brows: 'natural',

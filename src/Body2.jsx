@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
+import { TOPS, BOTTOMS, SHOES } from './clothes.js'
 
 // Puntos de la suela en el sistema local del pie, [y, z] en unidades del radio del tobillo
 // (talón, bola, dedos, punta). Sirven para hallar el punto más bajo del pie.
@@ -87,6 +88,14 @@ export default function Body2({
   bottom        = -0.96,
   neckRadius    = 0.2,
   skin          = '#e8b494',
+  topWear       = 'none',      // ver clothes.js
+  bottomWear    = 'none',
+  shoes         = 'none',
+  beltOn        = false,
+  clothColor    = '#f2f2ee',
+  pantsColor    = '#f2f2ee',
+  shoeColor     = '#2a2a2e',
+  beltColor     = '#141414',
 
   // ── torso ─────────────────────────────────────────────────────────────────
   shoulderW     = 0.75,
@@ -248,6 +257,55 @@ export default function Body2({
   const m  = (rough = 0.72) => <meshStandardMaterial color={skinCol} roughness={rough} />
   // LatheGeometry es un tubo abierto sin tapas → DoubleSide para que no parezca hueco
   const mD = (rough = 0.72) => <meshStandardMaterial color={skinCol} roughness={rough} side={THREE.DoubleSide} />
+
+
+  // ── ropa: copias infladas de las piezas del cuerpo, en los mismos grupos articulados ──
+  const T = TOPS[topWear], B = BOTTOMS[bottomWear], SH_ = SHOES[shoes]
+  const hasTop = !!(T && T.k), hasBot = !!(B && B.pk), hasShoe = !!(SH_ && SH_.h !== undefined)
+  // tubo de revolución: radios r0,r1(en t1),r2 a lo largo de `len`; usa la fracción `frac` inicial, inflado kA→kB
+  const tube = (r0, r1, r2, t1, len, frac, [kA, kB]) => {
+    const rAt = (t) => (t < t1 ? r0 + (r1 - r0) * (t / t1) : r1 + (r2 - r1) * ((t - t1) / (1 - t1)))
+    return lathe(Array.from({ length: 7 }, (_, n) => { const s = n / 6; const t = s * frac; return [rAt(t) * (kA + (kB - kA) * s), -len * t] }))
+  }
+  const topKey = hasTop ? [topWear, neckRadius, shoulderW, shoulderD, chestW, chestD, waistW, waistD, hipW, hipD, torsoLen].join() : ''
+  const jacketGeo = useMemo(() => {
+    if (!hasTop) return null
+    const k = T.k
+    const lv = [
+      { y: 0,                rx: neckRadius * T.neck, rz: neckRadius * (T.neck - 0.05) },
+      { y: -0.08,            rx: shoulderW * k,       rz: shoulderD * (k + 0.07) },
+      { y: -0.20,            rx: shoulderW * k,       rz: shoulderD * (k + 0.07) },
+      { y: -0.32,            rx: chestW * k,          rz: chestD * (k + 0.05) },
+      { y: -torsoLen * 0.55, rx: chestW * 0.88 * (k + 0.03), rz: (chestD + waistD) * 0.52 * (k + 0.09) },
+      { y: -torsoLen,        rx: waistW * (k + 0.05), rz: waistD * (k + 0.15) },
+      { y: -torsoLen - T.hem, rx: (waistW + (hipW - waistW) * Math.min(1, T.hem / 0.22)) * k, rz: (waistD + (hipD - waistD) * Math.min(1, T.hem / 0.22)) * (k + 0.05) },
+    ]
+    return loft(T.tube ? lv.slice(2) : lv)
+  }, [topKey])   // eslint-disable-line react-hooks/exhaustive-deps
+  const pantsTopGeo = useMemo(() => !hasBot ? null : loft([
+    { y: 0,     rx: waistW * (B.pk + 0.03), rz: waistD * (B.pk + 0.13) },
+    { y: -0.22, rx: hipW * B.pk,            rz: hipD * (B.pk + 0.05) },
+    { y: -0.44, rx: hipW * 0.88 * (B.pk + 0.01), rz: hipD * 0.85 * (B.pk + 0.05) },
+    { y: -0.64, rx: hipW * 0.38 * 1.25,     rz: hipD * 0.35 * 1.3 },
+  ]), [bottomWear, waistW, waistD, hipW, hipD])   // eslint-disable-line react-hooks/exhaustive-deps
+  const beltK = (hasTop ? T.k + 0.09 : 1.0) + 0.02
+  const beltGeo = useMemo(() => !beltOn ? null : loft([
+    { y: 0.05,  rx: waistW * beltK, rz: waistD * (beltK + 0.12) },
+    { y: -0.05, rx: waistW * beltK, rz: waistD * (beltK + 0.12) },
+  ]), [beltOn, beltK, waistW, waistD])
+  const sleeveUGeo = useMemo(() => !(hasTop && T.sleeve[0] > 0) ? null : tube(uaR0, uaR1, uaR2, 0.35, UA, T.sleeve[0], T.sk), [topWear, uaR0, uaR1, uaR2, UA])   // eslint-disable-line react-hooks/exhaustive-deps
+  const sleeveFGeo = useMemo(() => !(hasTop && T.sleeve[1] > 0) ? null : tube(faR0, faR1, faR2, 0.30, FA, T.sleeve[1], T.fk), [topWear, faR0, faR1, faR2, FA])   // eslint-disable-line react-hooks/exhaustive-deps
+  const pantThighGeo = useMemo(() => !hasBot ? null : tube(thR0, thR1, thR2, 0.30, TH, B.thEnd, B.tk), [bottomWear, thR0, thR1, thR2, TH])   // eslint-disable-line react-hooks/exhaustive-deps
+  const pantShinGeo = useMemo(() => !(hasBot && B.shEnd > 0) ? null : tube(shR0, shR1, shR2, 0.25, SH, B.shEnd, B.sk), [bottomWear, shR0, shR1, shR2, SH])   // eslint-disable-line react-hooks/exhaustive-deps
+  const bootGeo = useMemo(() => !(hasShoe && SH_.h > 0) ? null : tube(shR0, shR1, shR2, 0.25, SH, 1, [1.22, 1.22]), [shoes, shR0, shR1, shR2, SH])   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => [jacketGeo, pantsTopGeo, beltGeo, sleeveUGeo, sleeveFGeo, pantThighGeo, pantShinGeo, bootGeo].forEach((g) => g && g.dispose()),
+    [jacketGeo, pantsTopGeo, beltGeo, sleeveUGeo, sleeveFGeo, pantThighGeo, pantShinGeo, bootGeo])
+  const mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.92, side: THREE.DoubleSide })
+  const clothMat = useMemo(() => mat(clothColor), [clothColor])
+  const pantsMat = useMemo(() => mat(pantsColor), [pantsColor])
+  const shoeMat = useMemo(() => mat(shoeColor), [shoeColor])
+  const beltMat = useMemo(() => mat(beltColor), [beltColor])
+  useEffect(() => () => { clothMat.dispose(); pantsMat.dispose(); shoeMat.dispose(); beltMat.dispose() }, [clothMat, pantsMat, shoeMat, beltMat])
 
   // ── rasgos de volumen ────────────────────────────────────────────────────────
   const bustR     = bustSize * 0.24
@@ -607,6 +665,8 @@ export default function Body2({
         </mesh>
       )}
 
+      {hasBot && <mesh position={[0, waistY, 0]} geometry={pantsTopGeo} material={pantsMat} />}
+
       </group>
 
       {/* ── tronco superior: gira alrededor de la cintura al inclinarse (poseTorsoBend) ── */}
@@ -644,6 +704,20 @@ export default function Body2({
         </mesh>
       ))}
 
+      {hasTop && <mesh position={[0, torsoY, 0]} geometry={jacketGeo} material={clothMat} />}
+      {beltOn && (
+        <>
+          <mesh position={[0, waistY, 0]} geometry={beltGeo} material={beltMat} />
+          {/* nudo y dos puntas colgando */}
+          <mesh position={[0, waistY, waistD * (beltK + 0.12) + 0.01]} material={beltMat}><boxGeometry args={[0.10, 0.11, 0.05]} /></mesh>
+          {[-1, 1].map((s) => (
+            <mesh key={s} position={[s * 0.05, waistY - 0.13, waistD * (beltK + 0.12) + 0.03]} rotation={[0.08, 0, s * 0.18]} material={beltMat}>
+              <boxGeometry args={[0.055, 0.20, 0.012]} />
+            </mesh>
+          ))}
+        </>
+      )}
+
       {/* ── brazos (×2) — articulados ── */}
       {[-1, 1].map((s, i) => (
         <group key={s}
@@ -652,14 +726,18 @@ export default function Body2({
           <mesh>
             <sphereGeometry args={[uaR0 * 1.08, 20, 16]} />{m()}
           </mesh>
+          {hasTop && T.sleeve[0] > 0 && <mesh material={clothMat}><sphereGeometry args={[uaR0 * T.sk[0] * 1.02, 20, 16]} /></mesh>}
           <group ref={(el) => { twistRefs.current[i] = el }}>
           <mesh geometry={upperArmGeo}>{mD()}</mesh>
+          {sleeveUGeo && <mesh geometry={sleeveUGeo} material={clothMat} />}
           {/* codo */}
           <group ref={(el) => { elbowRefs.current[i] = el }} position={[0, -UA, 0]}>
             <mesh>
               <sphereGeometry args={[Math.max(uaR2, faR0) * 1.12, 18, 14]} />{m()}
             </mesh>
             <mesh geometry={forearmGeo}>{mD()}</mesh>
+            {sleeveFGeo && <mesh geometry={sleeveFGeo} material={clothMat} />}
+            {sleeveFGeo && <mesh material={clothMat}><sphereGeometry args={[Math.max(uaR2 * T.sk[1], faR0 * T.fk[0]) * 1.05, 18, 14]} /></mesh>}
             {/* muñeca + mano */}
             <group position={[0, -FA, 0]}>
               <mesh>
@@ -689,6 +767,8 @@ export default function Body2({
           </mesh>
           <group ref={(el) => { legTwistRefs.current[i] = el }}>
           <mesh geometry={thighGeo}>{mD()}</mesh>
+          {hasBot && <mesh geometry={pantThighGeo} material={pantsMat} />}
+          {hasBot && <mesh material={pantsMat}><sphereGeometry args={[thR0 * B.tk[0] * 1.02, 20, 16]} /></mesh>}
           {/* rodilla */}
           <group ref={(el) => { kneeRefs.current[i] = el }}
             position={[0, -TH, 0]}>
@@ -696,6 +776,9 @@ export default function Body2({
               <sphereGeometry args={[Math.max(thR2, shR0) * 1.14, 20, 16]} />{m()}
             </mesh>
             <mesh geometry={shinGeo}>{mD()}</mesh>
+            {pantShinGeo && <mesh geometry={pantShinGeo} material={pantsMat} />}
+            {bootGeo && <mesh geometry={bootGeo} material={shoeMat} />}
+            {hasBot && B.shEnd > 0 && <mesh material={pantsMat}><sphereGeometry args={[Math.max(thR2 * B.tk[1], shR0 * B.sk[0]) * 1.02, 20, 16]} /></mesh>}
             {/* tobillo + pie */}
             <group ref={(el) => { footRefs.current[i] = el }}
               position={[0, -SH, 0]}>
@@ -706,6 +789,11 @@ export default function Body2({
                 rotation={[-0.22, 0, 0]} scale={[1.05, 0.46, 1.90]}>
                 <sphereGeometry args={[shR2 * 1.45, 20, 14]} />{m(0.90)}
               </mesh>
+              {hasShoe && (
+                <mesh position={[0, -shR2 * 0.63, shR2 * 1.5]} rotation={[-0.22, 0, 0]} scale={[1.14, 0.58, 2.0]} material={shoeMat}>
+                  <sphereGeometry args={[shR2 * 1.45, 20, 14]} />
+                </mesh>
+              )}
             </group>
           </group>
           </group>

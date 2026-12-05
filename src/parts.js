@@ -39,6 +39,22 @@ export const NOSES = {
     alae: { x: 0.085, y: -0.14, z: 0.06, s: [0.055, 0.055, 0.055] },
     nostril: { x: 0.035, y: -0.2, z: 0.16 },
   },
+  // pirámide de cuatro caras: ápice en (0, y+pyr.y); hw = semiancho de la base, hu / hl = alcance hacia arriba / abajo, h = altura
+  pyramid: {
+    label: 'Punta al frente',
+    group: 'pyr',
+    pyr: { y: -0.1, hw: 0.12, hu: 0.2, hl: 0.1, h: 0.17 },
+  },
+  pyramidUp: {
+    label: 'Punta arriba · arista',
+    group: 'pyr',
+    pyr: { y: -0.2, hw: 0.14, hu: 0.5, h: 0.14, up: true },
+  },
+  pyramidFlat: {
+    label: 'Punta arriba · cara',
+    group: 'pyr',
+    pyr: { y: -0.2, hw: 0.14, hu: 0.5, h: 0.12, up: true, flat: true },
+  },
 }
 
 /** s = escala del lóbulo (sx, sy, sz); out = separación del cráneo; flare = apertura hacia fuera (rad) */
@@ -172,4 +188,49 @@ export const BEARDS = {
     { cx:  0.14, dcy: -0.26, rx: 0.10, ry: 0.08 },
     { cx: -0.14, dcy: -0.26, rx: 0.10, ry: 0.08 },
   ]},
+}
+
+/** Parámetros de ajuste de la nariz (valores neutros). Se aplican sobre cualquier tipo de `NOSES`. */
+export const NOSE_PARAMS_DEFAULT = {
+  size: 1, width: 1, height: 1, depth: 1, lift: 0, tipY: 0, tipZ: 1, bridge: 1, alae: 1, nostril: 1, smooth: 1,
+}
+
+/** [clave, etiqueta, mín, máx, paso, solo orgánicas?] */
+export const NOSE_CTRL = [
+  ['Tamaño', [
+    ['size', 'Tamaño general', 0.5, 1.8, 0.01],
+    ['width', 'Anchura', 0.5, 1.8, 0.01],
+    ['height', 'Longitud (alto)', 0.5, 1.8, 0.01],
+    ['depth', 'Proyección (hacia delante)', 0.3, 2, 0.01],
+    ['lift', 'Posición vertical', -0.12, 0.12, 0.005],
+  ]],
+  ['Orgánicas', [
+    ['tipY', 'Punta: subir / bajar', -0.08, 0.08, 0.005, true],
+    ['tipZ', 'Punta: proyección', 0.3, 2, 0.01, true],
+    ['bridge', 'Puente: grosor', 0.4, 2, 0.01, true],
+    ['alae', 'Alas: separación', 0.4, 1.8, 0.01, true],
+    ['nostril', 'Fosas: tamaño (0 = sin fosas)', 0, 2, 0.05, true],
+    ['smooth', 'Suavidad de la unión', 0.3, 3, 0.05, true],
+  ]],
+]
+
+/** Copia del estilo de la nariz con los parámetros aplicados (para elipsoides y pirámides). */
+export function tweakNose(p, q) {
+  if (!p) return p
+  const { size, width, height, depth, tipY, tipZ, bridge, alae, nostril, smooth } = { ...NOSE_PARAMS_DEFAULT, ...q }
+  const sw = size * width, sh = size * height, sd = size * depth
+  if (p.pyr) {
+    const { y, hw, hu, hl, h } = p.pyr
+    return { ...p, pyr: { ...p.pyr, y: y * sh, hw: hw * sw, hu: hu * sh, hl: hl && hl * sh, h: h * sd } }
+  }
+  if (!p.bridge) return p
+  const sc = (s, a = 1) => [s[0] * sw * a, s[1] * sh, s[2] * sd]
+  return {
+    ...p,
+    k: (p.k ?? 0.035) * smooth,
+    bridge: { ...p.bridge, y: p.bridge.y * sh, s: sc(p.bridge.s).map((v, i) => (i === 0 ? v * bridge : v)) },
+    tip: { ...p.tip, y: p.tip.y * sh + tipY, z: p.tip.z * sd * tipZ, s: sc(p.tip.s).map((v, i) => (i === 2 ? v * tipZ : v)) },
+    alae: { ...p.alae, x: p.alae.x * sw * alae, y: p.alae.y * sh, z: p.alae.z * sd, s: sc(p.alae.s) },
+    nostril: nostril > 0 && p.nostril ? { ...p.nostril, x: p.nostril.x * sw, y: p.nostril.y * sh, z: p.nostril.z * sd, size: nostril } : null,
+  }
 }

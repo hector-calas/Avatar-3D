@@ -43,7 +43,7 @@ const W = {
   eyes:  { normal:4, big:3, small:3, almond:3, droopy:2, cat:2, goat:1, anime:2, bead:0.5 },
   brows: { none:1, natural:4, thick:3, thin:3, arched:3, straight:2, angular:2, bushy:2, unibrow:1 },
   mouth: { none:1, normal:4, thin:3, full:3, wide:2, small:3, smirk:2, grin:2, pout:2, line:1, robot:1 },
-  nose:  { none:1, normal:4, small:3, aquiline:2, wide:2, long:2 },
+  nose:  { none:1, normal:4, small:3, aquiline:2, wide:2, long:2, pyramid:0.3, pyramidUp:0.3, pyramidFlat:0.3 },
   ears:  { none:1, normal:4, small:3, big:2, flared:2, elf:1 },
   emo:   { neutral:3, happy:3, sad:2, angry:2, surprised:2, fear:1, disgust:1, contempt:1, thinking:3, embarrassed:2 },
 }

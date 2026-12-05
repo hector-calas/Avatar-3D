@@ -1,14 +1,50 @@
+import { useState } from 'react'
 import Section from '../ui/Section.jsx'
 import Slider from '../ui/Slider.jsx'
 import CatalogChips, { ColorRow } from '../ui/Chips.jsx'
 import { SHAPES, getShapeW } from '../headShapes.js'
 import { HAIRS, HAIR_CTRL, HAIR_PRESETS, HAIR_PARAMS_DEFAULT } from '../hair.js'
-import { NOSES, EARS, BROWS, EYES, MOUTHS, MUSTACHES, BEARDS } from '../parts.js'
+import { NOSES, NOSE_CTRL, NOSE_PARAMS_DEFAULT, EARS, BROWS, EYES, MOUTHS, MUSTACHES, BEARDS } from '../parts.js'
 
 /** Subconjunto de un catálogo: los que llevan (o no) la marca `f`. */
 const pick = (cat, f) => Object.fromEntries(Object.entries(cat).filter(([, v]) => !!v.f === f))
 
-const FINE_TUNING = [['Barbilla', 0], ['Mandíbula', 1], ['Pómulos', 2], ['Frente', 3]]
+/** Narices por familias: «Orgánicas» (fusión de elipsoides) y «Pirámides» (aristas vivas). */
+const NOSE_GROUPS = [['org', 'Orgánicas'], ['pyr', 'Pirámides']]
+const noseGroup = (id) => NOSES[id]?.group ?? 'org'
+
+function NoseTabs({ a, S }) {
+  const [tab, setTab] = useState(noseGroup(a.nose))
+  const cat = Object.fromEntries(Object.entries(NOSES).filter(([, v]) => (v.group ?? 'org') === tab))
+  return (
+    <>
+      <div className="chips" role="tablist" style={{ marginBottom: 6 }}>
+        {NOSE_GROUPS.map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={tab === id}
+            className={'chip' + (tab === id ? ' on' : '')} onClick={() => setTab(id)}>{label}</button>
+        ))}
+      </div>
+      <CatalogChips catalog={cat} value={a.nose} onPick={S.nose} />
+      {NOSE_CTRL.map(([group, items]) => {
+        const org = !NOSES[a.nose]?.pyr
+        if (group === 'Orgánicas' && !org) return null
+        return (
+          <div key={group}>
+            <div className="fine-title">{group === 'Orgánicas' ? 'Detalle (solo narices orgánicas)' : 'Ajustes de la nariz'}</div>
+            {items.map(([k, label, min, max, step]) => (
+              <Slider key={k} label={label} value={(a.noseP ?? NOSE_PARAMS_DEFAULT)[k] ?? NOSE_PARAMS_DEFAULT[k]}
+                min={min} max={max} step={step}
+                onChange={(v) => S.noseP({ ...NOSE_PARAMS_DEFAULT, ...a.noseP, [k]: v })} />
+            ))}
+          </div>
+        )
+      })}
+      <button className="chip" style={{ marginTop: 8 }} onClick={() => S.noseP({ ...NOSE_PARAMS_DEFAULT })}>Restablecer ajustes</button>
+    </>
+  )
+}
+
+const FINE_TUNING =[['Barbilla', 0], ['Mandíbula', 1], ['Pómulos', 2], ['Frente', 3]]
 
 /** Pestaña «Rostro»: forma de la cabeza y rasgos. */
 export default function FaceTab({ a, S, patch }) {
@@ -95,7 +131,7 @@ export default function FaceTab({ a, S, patch }) {
       </Section>
 
       <Section title="Nariz">
-        <CatalogChips catalog={NOSES} value={a.nose} onPick={S.nose} />
+        <NoseTabs a={a} S={S} />
       </Section>
 
       <Section title="Orejas">
