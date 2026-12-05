@@ -140,6 +140,8 @@ Pestaña **Escena** de la barra izquierda, con secciones cerradas al abrir (acor
 
 > **E0 hecho en parte (2026-12-05):** `state/sceneFile.js` y `panels/SceneFile.jsx`; el archivo guarda `stage`, `floor` y `backdrop` (id, color y fondo paramétrico), validados al cargar. Faltan `light`, `objects` y `camera`, que se añadirán a medida que existan. La escena aún no es un único estado en `App.jsx`: son cuatro estados sueltos (`stage`, `floor`, `backdrop`/`bgColor`, `background`) que se juntan en un objeto al guardar.
 
+> **E1 hecho (2026-12-05):** `src/lights.js` con parámetros planos (`ambient`, `skyColor`, `groundColor`, `keyInt`, `keyColor`, `keyAz`, `keyEl`, `keyShadow`, `fillInt`, `fillColor`, `fillAz`, `fillEl`), siete puntos de partida y la luz principal proyectando la sombra real; el archivo de escena guarda `light`. Difiere de §3.3 en que los parámetros son planos y no anidados (`ambient`/`key`/`fill`). Los fondos ya no escalan las luces.
+
 ## 7. Fases
 
 | Fase | Contenido | Criterio de aceptación |

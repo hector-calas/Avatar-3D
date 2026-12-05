@@ -4,6 +4,7 @@ import Stage, { VIEW_ORDER, VIEW_LABEL } from './Stage.jsx'
 import { STAGES, DEFAULT_STAGE } from './SceneBackground.jsx'
 import { defaultBackground } from './backgrounds.js'
 import { defaultFloor } from './floors.js'
+import { LIGHT_DEFAULT } from './lights.js'
 import FileMenu from './panels/FileMenu.jsx'
 import FaceTab from './panels/FaceTab.jsx'
 import BodyTab from './panels/BodyTab.jsx'
@@ -53,6 +54,7 @@ export default function App() {
   const [bgColor, setBgColor] = useState('#3a5a8c')
   const [background, setBackground] = useState(() => defaultBackground())
   const [floor, setFloor] = useState(() => defaultFloor())   // piso: tipo + parámetros (floors.js)
+  const [light, setLight] = useState(() => ({ ...LIGHT_DEFAULT }))   // iluminación (lights.js)
   const [leftTab, setLeftTab] = useState('rostro')
   const [rightTab, setRightTab] = useState('emociones')
   const [leftOpen, setLeftOpen] = useState(true)
@@ -63,8 +65,8 @@ export default function App() {
 
   const grounded = STAGES[stage]?.type === 'floor'
   // la escena (piso, fondo…) como un objeto, para guardarla y cargarla de una vez
-  const scene = { stage, floor, backdrop, bgColor, background }
-  const loadScene = (s) => { setStage(s.stage); setFloor(s.floor); setBackdrop(s.backdrop); setBgColor(s.bgColor); setBackground(s.background) }
+  const scene = { stage, floor, backdrop, bgColor, background, light }
+  const loadScene = (s) => { setStage(s.stage); setFloor(s.floor); setBackdrop(s.backdrop); setBgColor(s.bgColor); setBackground(s.background); setLight(s.light) }
 
   const resetToBase = () => {
     stopSequences()
@@ -72,6 +74,7 @@ export default function App() {
     reset()
     setStage(DEFAULT_STAGE)
     setFloor(defaultFloor())
+    setLight({ ...LIGHT_DEFAULT })
     setBackdrop('dark')
   }
 
@@ -119,7 +122,7 @@ export default function App() {
           {leftTab === 'scene' ? (
             <SceneTab stage={stage} setStage={setStage} backdrop={backdrop} setBackdrop={setBackdrop}
               bgColor={bgColor} setBgColor={setBgColor} background={background} setBackground={setBackground}
-              floor={floor} setFloor={setFloor} scene={scene} loadScene={loadScene} />
+              floor={floor} setFloor={setFloor} scene={scene} loadScene={loadScene} light={light} setLight={setLight} />
           ) : leftTab === 'body2' ? (
             <BodyTab a={a} S={S} />
           ) : leftTab === 'clothes' ? (
@@ -132,7 +135,7 @@ export default function App() {
       </aside>
 
       {/* ── Canvas central ── */}
-      <Stage a={a} S={S} pose={emo.pose} speaking={emo.speaking} backdrop={backdrop} stage={stage} floor={floor} bgColor={bgColor}
+      <Stage a={a} S={S} pose={emo.pose} speaking={emo.speaking} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
         background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
         <FileMenu avatarName={avatarName} setAvatarName={setAvatarName} onSaveAvatar={saveAvatar}
           onLoadAvatar={onLoadFile} loadError={loadError} emo={emo}
