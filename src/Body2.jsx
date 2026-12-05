@@ -280,7 +280,7 @@ export default function Body2({
   const B = gB && resolveBottom(gB)
   const SH_ = SHOES[shoes]
   const Tkey = JSON.stringify(T), Bkey = JSON.stringify(B)
-  const hasTop = !!(T && T.k), hasBot = !!(B && B.pk), hasShoe = !!(SH_ && SH_.h !== undefined)
+  const hasTop = !!(T && T.k), hasBot = !!(B && B.pk), hasShoe = !!(SH_ && SH_.h !== undefined), hasSandal = !!(SH_ && SH_.sandal)
   // tubo de revolución: radios r0,r1(en t1),r2 a lo largo de `len`; usa la fracción `frac` inicial, inflado kA→kB
   const tube = (r0, r1, r2, t1, len, frac, [kA, kB]) => {
     const rAt = (t) => (t < t1 ? r0 + (r1 - r0) * (t / t1) : r1 + (r2 - r1) * ((t - t1) / (1 - t1)))
@@ -336,6 +336,36 @@ export default function Body2({
     return Array.from({ length: n }, (_, q) => { const y = n === 1 ? (y0 + y1) / 2 : y0 + ((y1 - y0) * q) / (n - 1); return [y, rzAtY(y)] })
   })()
 
+  // falda de la túnica: cuelga de la cintura y se ensancha hasta la rodilla (1) o el tobillo (2); sigue a la pelvis
+  // (las piernas se mueven por dentro; con poses extremas —patadas, sentarse— pueden atravesarla)
+  const skirtKey = hasTop && T.skirtL > 0.02 ? [Tkey, waistW, waistD, hipW, hipD, TH, SH].join() : ''
+  const skirtGeo = useMemo(() => {
+    if (!skirtKey) return null
+    const k = T.k, ci = T.cinch ?? 0, L = T.skirtL, fl = T.flare
+    const drop = 0.52 + TH * Math.min(L, 1) + SH * Math.max(0, L - 1)                     // desde la cintura hasta el bajo
+    const rxH = Math.max(hipW * (k + 0.1 + fl), hipW * 0.45 + thR1 * 1.15 + fl * 0.3) + 0.2 * Math.max(0, L - 1)   // el bajo siempre rodea los muslos
+    const rzH = hipD * k + 0.22 + 0.8 * fl + 0.48 * Math.max(0, L - 1)                       // más ancha de delante a atrás cuanto más larga: deja pasar las piernas al caminar
+    const rxP = hipW * (k + 0.02), rzP = hipD * (k + 0.07)
+    const mix = (a, b, t) => a + (b - a) * t
+    const at = (u) => ({ y: -(0.22 + (drop - 0.22) * u), rx: mix(rxP, rxH, u * u * 0.6 + u * 0.4), rz: mix(rzP, rzH, u * u * 0.6 + u * 0.4) })
+    return loft([
+      { y: 0, rx: waistW * (k + 0.05 - ci), rz: waistD * (k + 0.15 - ci) },
+      { y: -0.22, rx: rxP, rz: rzP },
+      at(0.3), at(0.65), at(1),
+    ], 44)
+  }, [skirtKey])   // eslint-disable-line react-hooks/exhaustive-deps
+  // sobrepliegue: una segunda capa corta sobre el pecho, desde los hombros (peplo)
+  const foldGeo = useMemo(() => {
+    if (!hasTop || !(T.overfold > 0.02)) return null
+    const f = Math.min(T.overfold, 0.95) * torsoLen, lv = jacketLv
+    const sample = (y) => {
+      for (let n = 0; n < lv.length - 1; n++) if (y <= lv[n].y && y >= lv[n + 1].y) { const t = (lv[n].y - y) / (lv[n].y - lv[n + 1].y); return { rx: lv[n].rx + (lv[n + 1].rx - lv[n].rx) * t, rz: lv[n].rz + (lv[n + 1].rz - lv[n].rz) * t } }
+      return { rx: lv[lv.length - 1].rx, rz: lv[lv.length - 1].rz }
+    }
+    const y0 = T.tube ? -0.22 : -0.1
+    return loft([0, 0.25, 0.5, 0.75, 1].map((u) => { const y = y0 - (f - y0 * 0) * u; const r = sample(y); return { y, rx: r.rx * 1.04 + 0.012, rz: r.rz * 1.05 + 0.014 } }), 40)
+  }, [topKey, torsoLen])   // eslint-disable-line react-hooks/exhaustive-deps
+
   const pantsTopGeo = useMemo(() => !hasBot ? null : loft([
     { y: 0,     rx: waistW * (B.pk + 0.03), rz: waistD * (B.pk + 0.13) },
     { y: -0.22, rx: hipW * B.pk,            rz: hipD * (B.pk + 0.05) },
@@ -352,15 +382,16 @@ export default function Body2({
   const pantThighGeo = useMemo(() => !hasBot ? null : tube(thR0, thR1, thR2, 0.30, TH, B.thEnd, B.tk), [Bkey, thR0, thR1, thR2, TH])   // eslint-disable-line react-hooks/exhaustive-deps
   const pantShinGeo = useMemo(() => !(hasBot && B.shEnd > 0) ? null : tube(shR0, shR1, shR2, 0.25, SH, B.shEnd, B.sk), [Bkey, shR0, shR1, shR2, SH])   // eslint-disable-line react-hooks/exhaustive-deps
   const bootGeo = useMemo(() => !(hasShoe && SH_.h > 0) ? null : tube(shR0, shR1, shR2, 0.25, SH, 1, [1.22, 1.22]), [shoes, shR0, shR1, shR2, SH])   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => [jacketGeo, collarGeo, pantsTopGeo, beltGeo, sleeveUGeo, sleeveFGeo, pantThighGeo, pantShinGeo, bootGeo].forEach((g) => g && g.dispose()),
-    [jacketGeo, collarGeo, pantsTopGeo, beltGeo, sleeveUGeo, sleeveFGeo, pantThighGeo, pantShinGeo, bootGeo])
+  useEffect(() => () => [jacketGeo, collarGeo, skirtGeo, foldGeo, pantsTopGeo, beltGeo, sleeveUGeo, sleeveFGeo, pantThighGeo, pantShinGeo, bootGeo].forEach((g) => g && g.dispose()),
+    [jacketGeo, collarGeo, skirtGeo, foldGeo, pantsTopGeo, beltGeo, sleeveUGeo, sleeveFGeo, pantThighGeo, pantShinGeo, bootGeo])
   const mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.92, side: THREE.DoubleSide })
   const clothMat = useMemo(() => mat(clothColor), [clothColor])
+  const foldMat = useMemo(() => mat(new THREE.Color(clothColor).multiplyScalar(0.92)), [clothColor])
   const pantsMat = useMemo(() => mat(pantsColor), [pantsColor])
   const shoeMat = useMemo(() => mat(shoeColor), [shoeColor])
   const beltMat = useMemo(() => mat(beltColor), [beltColor])
   const buttonMat = useMemo(() => mat(buttonColor), [buttonColor])
-  useEffect(() => () => { clothMat.dispose(); pantsMat.dispose(); shoeMat.dispose(); beltMat.dispose(); buttonMat.dispose() }, [clothMat, pantsMat, shoeMat, beltMat, buttonMat])
+  useEffect(() => () => { clothMat.dispose(); foldMat.dispose(); pantsMat.dispose(); shoeMat.dispose(); beltMat.dispose(); buttonMat.dispose() }, [clothMat, foldMat, pantsMat, shoeMat, beltMat, buttonMat])
 
   // ── rasgos de volumen ────────────────────────────────────────────────────────
   const bustR     = bustSize * 0.24
@@ -725,6 +756,7 @@ export default function Body2({
       )}
 
       {hasBot && <mesh position={[0, waistY, 0]} geometry={pantsTopGeo} material={pantsMat} />}
+      {skirtGeo && <mesh position={[0, waistY, 0]} geometry={skirtGeo} material={clothMat} />}
 
       </group>
 
@@ -764,6 +796,7 @@ export default function Body2({
       ))}
 
       {hasTop && <mesh position={[0, torsoY, 0]} geometry={jacketGeo} material={clothMat} />}
+      {foldGeo && <mesh position={[0, torsoY, 0]} geometry={foldGeo} material={foldMat} />}
       {collarGeo && <mesh position={[0, torsoY, 0]} geometry={collarGeo} material={clothMat} scale={[1, 1, 0.93]} />}
       {buttonPts.map(([y, rz], q) => (
         <mesh key={q} position={[0, torsoY + y, rz + 0.006]} scale={[1, 1, 0.45]} material={buttonMat}>
@@ -843,6 +876,10 @@ export default function Body2({
             <mesh geometry={shinGeo}>{mD()}</mesh>
             {pantShinGeo && <mesh geometry={pantShinGeo} material={pantsMat} />}
             {bootGeo && <mesh geometry={bootGeo} material={shoeMat} />}
+            {hasSandal && [0.42, 0.68].map((t) => {   // correas alrededor de la pantorrilla
+              const r = t < 0.25 ? shR0 + (shR1 - shR0) * (t / 0.25) : shR1 + (shR2 - shR1) * ((t - 0.25) / 0.75)
+              return <mesh key={t} position={[0, -SH * t, 0]} rotation={[Math.PI / 2, 0, 0]} material={shoeMat}><torusGeometry args={[r * 1.07, 0.018, 8, 24]} /></mesh>
+            })}
             {hasBot && B.shEnd > 0 && <mesh material={pantsMat}><sphereGeometry args={[Math.max(thR2 * B.tk[1], shR0 * B.sk[0]) * 1.10, 20, 16]} /></mesh>}
             {/* tobillo + pie */}
             <group ref={(el) => { footRefs.current[i] = el }}
@@ -854,6 +891,15 @@ export default function Body2({
                 rotation={[-0.22, 0, 0]} scale={[1.05, 0.46, 1.90]}>
                 <sphereGeometry args={[shR2 * 1.45, 20, 14]} />{m(0.90)}
               </mesh>
+              {hasSandal && (
+                <>
+                  <mesh position={[0, -shR2 * 0.93, shR2 * 1.5]} rotation={[-0.22, 0, 0]} scale={[1.12, 0.16, 2.0]} material={shoeMat}>
+                    <sphereGeometry args={[shR2 * 1.45, 20, 14]} />
+                  </mesh>
+                  <mesh rotation={[Math.PI / 2, 0, 0]} material={shoeMat}><torusGeometry args={[shR2 * 1.28, 0.018, 8, 22]} /></mesh>
+                  <mesh position={[0, -shR2 * 0.5, shR2 * 1.3]} rotation={[-0.22, 0, 0]} scale={[1, 0.62, 1]} material={shoeMat}><torusGeometry args={[shR2 * 1.4, 0.018, 8, 22]} /></mesh>
+                </>
+              )}
               {hasShoe && (
                 <mesh position={[0, -shR2 * 0.63, shR2 * 1.5]} rotation={[-0.22, 0, 0]} scale={[1.14, 0.58, 2.0]} material={shoeMat}>
                   <sphereGeometry args={[shR2 * 1.45, 20, 14]} />
