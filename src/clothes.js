@@ -3,7 +3,7 @@
 // El usuario puede ajustar cualquier prenda: sus cambios se guardan aparte en `garmentP[id]`.
 
 /** Valores neutros de una prenda de arriba: sin abertura, sin botones y sin cuello. */
-export const TOP_BASE = { openDepth: 0, openWidth: 0.35, buttons: 0, collarH: 0, collarFold: 0, skirtL: 0, flare: 0.5, overfold: 0 }
+export const TOP_BASE = { openDepth: 0, openWidth: 0.35, buttons: 0, collarH: 0, collarFold: 0, skirtL: 0, flare: 0.5, overfold: 0, blouse: 0, trim: 0 }
 const top = (label, p) => ({ label, p: { ...TOP_BASE, ...p } })
 
 /** Prendas de la parte de arriba. `p`: valores de fábrica (claves de TOP_CTRL). */
@@ -20,6 +20,9 @@ export const TOPS = {
   // túnicas de una pieza (griegas): el torso más una falda propia que baja hasta la rodilla o el tobillo
   tunic: top('Túnica (quitón)', { loose: 1.06, cinch: 0.06, hem: 0.12, collar: 1.3, bare: 0, sleeveL: 0.42, sleeveLoose: 1.14, cuff: 1.16, skirtL: 1.0, flare: 0.55, overfold: 0 }),
   peplos: top('Túnica (peplo)', { loose: 1.05, cinch: 0.08, hem: 0.1, collar: 1.2, bare: 0, sleeveL: 0.16, sleeveLoose: 1.3, cuff: 1.3, skirtL: 1.85, flare: 0.5, overfold: 0.6 }),
+  // túnicas rectas: caída casi recta, bolsa de tela sobre el cinturón, mangas anchas, cuello amplio y ribete en el bajo
+  tunicShort: top('Túnica corta', { loose: 1.18, cinch: 0.03, hem: 0.1, collar: 1.5, bare: 0, sleeveL: 0.55, sleeveLoose: 1.3, cuff: 1.28, skirtL: 0.85, flare: 0.1, overfold: 0, blouse: 0.6, trim: 0.12 }),
+  tunicLong: top('Túnica larga', { loose: 1.16, cinch: 0.03, hem: 0.1, collar: 1.5, bare: 0, sleeveL: 0.5, sleeveLoose: 1.3, cuff: 1.3, skirtL: 1.55, flare: 0.12, overfold: 0, blouse: 0.55, trim: 0.14 }),
   gi: top('Chaqueta karategi', { openDepth: 0.55, openWidth: 0.5, loose: 1.07, cinch: 0, hem: 0.22, collar: 1.45, bare: 0, sleeveL: 1.68, sleeveLoose: 1.28, cuff: 2.0 }),
 }
 
@@ -52,6 +55,8 @@ export const OUTFIT_PRESETS = {
   Casual: { topWear: 'longsleeve', bottomWear: 'long', shoes: 'boots', beltOn: false, clothColor: '#b04a3a', pantsColor: '#2f4a6b', shoeColor: '#3b2a1e' },
   Quitón: { topWear: 'tunic', bottomWear: 'none', shoes: 'sandals', beltOn: true, clothColor: '#f4efe2', shoeColor: '#8a6a3a', beltColor: '#8b6b3d' },
   Peplo: { topWear: 'peplos', bottomWear: 'none', shoes: 'sandals', beltOn: true, clothColor: '#e9dec3', shoeColor: '#8a6a3a', beltColor: '#7a5c34' },
+  'Túnica corta': { topWear: 'tunicShort', bottomWear: 'none', shoes: 'sandals', beltOn: true, clothColor: '#ece3cc', beltColor: '#8a3b2e', shoeColor: '#8a6a3a' },
+  'Túnica larga': { topWear: 'tunicLong', bottomWear: 'none', shoes: 'sandals', beltOn: true, clothColor: '#e4d8bd', beltColor: '#2f4a7a', shoeColor: '#8a6a3a' },
   Desnudo: { topWear: 'none', bottomWear: 'none', shoes: 'none', beltOn: false },
 }
 
@@ -83,10 +88,12 @@ export const TOP_CTRL = [
     ['openWidth', 'Abertura: anchura', 0.1, 1, 0.01],
     ['buttons', 'Botones', 0, 9, 1],
   ]],
-  ['Falda y sobrepliegue (túnica)', [
+  ['Falda, bolsa y ribete (túnica)', [
     ['skirtL', 'Largo de la falda (0 sin; 1 rodilla; 2 tobillo)', 0, 2, 0.01],
     ['flare', 'Vuelo de la falda', 0, 1, 0.01],
     ['overfold', 'Sobrepliegue sobre el pecho (largo; 0 sin)', 0, 1, 0.01],
+    ['blouse', 'Bolsa de tela sobre el cinturón', 0, 1, 0.01],
+    ['trim', 'Ribete del bajo (color del cinturón)', 0, 0.4, 0.01],
   ]],
   ['Mangas', [
     ['sleeveL', 'Largo (0 sin; 1 codo; 2 muñeca)', 0, 2, 0.01],
@@ -114,7 +121,7 @@ export function resolveTop(q) {
   const s = span(q.sleeveL, q.sleeveLoose, q.cuff)
   return { k: q.loose, cinch: q.cinch, neck: q.collar, hem: q.hem, tube: q.bare > 0.5,
     openDepth: q.openDepth, openWidth: q.openWidth, buttons: q.buttons, collarH: q.collarH, collarFold: q.collarFold,
-    skirtL: q.skirtL ?? 0, flare: q.flare ?? 0.5, overfold: q.overfold ?? 0,
+    skirtL: q.skirtL ?? 0, flare: q.flare ?? 0.5, overfold: q.overfold ?? 0, blouse: q.blouse ?? 0, trim: q.trim ?? 0,
     sleeve: s.fr, sk: [s.k1[0], s.k1[1]], fk: [s.k2[0], s.k2[1]] }
 }
 /** Ídem para el pantalón. */

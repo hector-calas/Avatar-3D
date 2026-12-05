@@ -295,7 +295,9 @@ export default function Body2({
       { y: -0.20,            rx: shoulderW * k,       rz: shoulderD * (k + 0.07) },
       { y: -0.32,            rx: chestW * k,          rz: chestD * (k + 0.05) },
       { y: -torsoLen * 0.55, rx: chestW * 0.88 * (k + 0.03 - ci * 0.5), rz: (chestD + waistD) * 0.52 * (k + 0.09 - ci * 0.5) },
-      { y: -torsoLen,        rx: waistW * (k + 0.05 - ci), rz: waistD * (k + 0.15 - ci) },
+      // bolsa de tela que sobresale por encima del cinturón (kolpos): el torso se abulta y la cintura lo recoge
+      ...(T.blouse > 0 ? [{ y: -torsoLen * 0.8, rx: waistW * (k + 0.05 + 0.3 * T.blouse), rz: waistD * (k + 0.15 + 0.6 * T.blouse) }] : []),
+      { y: -torsoLen,        rx: waistW * (k + 0.05 - ci - (T.blouse > 0 ? 0.05 : 0)), rz: waistD * (k + 0.15 - ci - (T.blouse > 0 ? 0.05 : 0)) },
       { y: -torsoLen - T.hem, rx: (waistW + (hipW - waistW) * Math.min(1, T.hem / 0.22)) * k, rz: (waistD + (hipD - waistD) * Math.min(1, T.hem / 0.22)) * (k + 0.05) },
     ]
     return T.tube ? lv.slice(2) : lv
@@ -339,20 +341,35 @@ export default function Body2({
   // falda de la túnica: cuelga de la cintura y se ensancha hasta la rodilla (1) o el tobillo (2); sigue a la pelvis
   // (las piernas se mueven por dentro; con poses extremas —patadas, sentarse— pueden atravesarla)
   const skirtKey = hasTop && T.skirtL > 0.02 ? [Tkey, waistW, waistD, hipW, hipD, TH, SH].join() : ''
-  const skirtGeo = useMemo(() => {
-    if (!skirtKey) return null
-    const k = T.k, ci = T.cinch ?? 0, L = T.skirtL, fl = T.flare
+  /** Perfil de la falda: `drop` (de la cintura al bajo) y `at(u)` = anillo a la fracción u (0 cadera … 1 bajo). */
+  const skirtShape = () => {
+    const k = T.k, L = T.skirtL, fl = T.flare
     const drop = 0.52 + TH * Math.min(L, 1) + SH * Math.max(0, L - 1)                     // desde la cintura hasta el bajo
     const rxH = Math.max(hipW * (k + 0.1 + fl), hipW * 0.45 + thR1 * 1.15 + fl * 0.3) + 0.2 * Math.max(0, L - 1)   // el bajo siempre rodea los muslos
-    const rzH = hipD * k + 0.22 + 0.8 * fl + 0.48 * Math.max(0, L - 1)                       // más ancha de delante a atrás cuanto más larga: deja pasar las piernas al caminar
+    // de delante a atrás, lo bastante ancha para que las piernas pasen al caminar (más cuanto más larga)
+    const rzH = Math.max(hipD * k + 0.22 + 0.8 * fl + 0.48 * Math.max(0, L - 1), 0.25 + 0.55 * Math.min(1, drop / (0.52 + TH)))
     const rxP = hipW * (k + 0.02), rzP = hipD * (k + 0.07)
     const mix = (a, b, t) => a + (b - a) * t
     const at = (u) => ({ y: -(0.22 + (drop - 0.22) * u), rx: mix(rxP, rxH, u * u * 0.6 + u * 0.4), rz: mix(rzP, rzH, u * u * 0.6 + u * 0.4) })
+    return { drop, at, rxP, rzP }
+  }
+  // falda de la túnica: cuelga de la cintura y baja hasta la rodilla (1) o el tobillo (2); sigue a la pelvis
+  // (las piernas se mueven por dentro; con poses extremas —patadas, sentarse— pueden atravesarla)
+  const skirtGeo = useMemo(() => {
+    if (!skirtKey) return null
+    const ci = T.cinch ?? 0, { at, rxP, rzP } = skirtShape()
     return loft([
-      { y: 0, rx: waistW * (k + 0.05 - ci), rz: waistD * (k + 0.15 - ci) },
+      { y: 0, rx: waistW * (T.k + 0.05 - ci - (T.blouse > 0 ? 0.05 : 0)), rz: waistD * (T.k + 0.15 - ci - (T.blouse > 0 ? 0.05 : 0)) },
       { y: -0.22, rx: rxP, rz: rzP },
       at(0.3), at(0.65), at(1),
     ], 44)
+  }, [skirtKey])   // eslint-disable-line react-hooks/exhaustive-deps
+  // ribete: una banda en el bajo de la falda, un poco más gruesa; usa el color del cinturón
+  const trimGeo = useMemo(() => {
+    if (!skirtKey || !(T.trim > 0.01)) return null
+    const { drop, at } = skirtShape()
+    const u0 = Math.min(0.98, Math.max(0.4, (drop - T.trim - 0.22) / (drop - 0.22)))
+    return loft([u0, (u0 + 1) / 2, 1].map((u) => { const r = at(u); return { y: r.y, rx: r.rx * 1.015 + 0.006, rz: r.rz * 1.015 + 0.006 } }), 44)
   }, [skirtKey])   // eslint-disable-line react-hooks/exhaustive-deps
   // sobrepliegue: una segunda capa corta sobre el pecho, desde los hombros (peplo)
   const foldGeo = useMemo(() => {
@@ -382,8 +399,8 @@ export default function Body2({
   const pantThighGeo = useMemo(() => !hasBot ? null : tube(thR0, thR1, thR2, 0.30, TH, B.thEnd, B.tk), [Bkey, thR0, thR1, thR2, TH])   // eslint-disable-line react-hooks/exhaustive-deps
   const pantShinGeo = useMemo(() => !(hasBot && B.shEnd > 0) ? null : tube(shR0, shR1, shR2, 0.25, SH, B.shEnd, B.sk), [Bkey, shR0, shR1, shR2, SH])   // eslint-disable-line react-hooks/exhaustive-deps
   const bootGeo = useMemo(() => !(hasShoe && SH_.h > 0) ? null : tube(shR0, shR1, shR2, 0.25, SH, 1, [1.22, 1.22]), [shoes, shR0, shR1, shR2, SH])   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => [jacketGeo, collarGeo, skirtGeo, foldGeo, pantsTopGeo, beltGeo, sleeveUGeo, sleeveFGeo, pantThighGeo, pantShinGeo, bootGeo].forEach((g) => g && g.dispose()),
-    [jacketGeo, collarGeo, skirtGeo, foldGeo, pantsTopGeo, beltGeo, sleeveUGeo, sleeveFGeo, pantThighGeo, pantShinGeo, bootGeo])
+  useEffect(() => () => [jacketGeo, collarGeo, skirtGeo, trimGeo, foldGeo, pantsTopGeo, beltGeo, sleeveUGeo, sleeveFGeo, pantThighGeo, pantShinGeo, bootGeo].forEach((g) => g && g.dispose()),
+    [jacketGeo, collarGeo, skirtGeo, trimGeo, foldGeo, pantsTopGeo, beltGeo, sleeveUGeo, sleeveFGeo, pantThighGeo, pantShinGeo, bootGeo])
   const mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.92, side: THREE.DoubleSide })
   const clothMat = useMemo(() => mat(clothColor), [clothColor])
   const foldMat = useMemo(() => mat(new THREE.Color(clothColor).multiplyScalar(0.92)), [clothColor])
@@ -757,6 +774,7 @@ export default function Body2({
 
       {hasBot && <mesh position={[0, waistY, 0]} geometry={pantsTopGeo} material={pantsMat} />}
       {skirtGeo && <mesh position={[0, waistY, 0]} geometry={skirtGeo} material={clothMat} />}
+      {trimGeo && <mesh position={[0, waistY, 0]} geometry={trimGeo} material={beltMat} />}
 
       </group>
 
