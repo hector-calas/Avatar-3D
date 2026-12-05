@@ -134,6 +134,10 @@ Pestaña **Escena** de la barra izquierda, con secciones cerradas al abrir (acor
 - Archivo independiente `{ v: 1, type: 'scene', … }`, validado contra los catálogos al cargar (como `state/outfitFile.js`): ids desconocidos, números fuera de rango o colores mal formados se descartan, no rompen la escena.
 - La escena es **estado del frontend**; el backend solo dice *qué* (por ejemplo «luz de atardecer», «pon una silla») con una herramienta del LLM, y el frontend decide *cómo*. Entra en el tercer contrato de [ARQUITECTURA.md](../ARQUITECTURA.md) cuando se haga B1.
 
+> **E2 parcial (2026-12-05):** el piso ya está implementado con una variante: `src/floors.js` (catálogo con `params`, `period` y `draw`, mismo patrón que `backgrounds.js`), 7 tipos —`plain`, `checker`, `boards`, `tiles`, `tatami`, `terrain`, `grid`—, 12 puntos de partida y los parámetros comunes `size`, `shape` (`disc`/`square`), `edge` (`fade`/`cut`), `roughness` y `shadow`. Los colores van como `color`/`color2` por tipo, no como un par común. Falta guardarlo en el archivo de escena (E0) y el borde `horizon` (E6).
+
+> **Fondo: cielo implementado (2026-12-05).** Tipo `sky` en `backgrounds.js` (cúpula con degradado, sol, nubes y estrellas) y cinco puntos de partida. Siguen pendientes las siluetas de horizonte, el interior (paredes) y los fondos abstractos de FONDOS_PARAMETRICOS.md. La niebla automática del piso hacia el horizonte (E6) no está hecha: hoy el borde difuminado del piso deja ver el color «más allá del piso» del cielo.
+
 ## 7. Fases
 
 | Fase | Contenido | Criterio de aceptación |

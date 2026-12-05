@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { BG_TYPES } from './backgrounds.js'
@@ -85,7 +85,7 @@ const setRaw = (target, hex) => {
 }
 
 /** Fondo paramétrico 2d. Va dentro del <Canvas>. */
-export default function ParametricBackground({ background }) {
+function Background2d({ background }) {
   const { type, params } = background
   const def = BG_TYPES[type]
   // el tiempo vive en el material para que sobreviva a re-renders sin saltos
@@ -136,4 +136,117 @@ export default function ParametricBackground({ background }) {
       <planeGeometry args={[2, 2]} />
     </mesh>
   )
+}
+
+
+// ── Cielo: cúpula que acompaña a la cámara ───────────────────────────────────
+const SKY_VERT = /* glsl */ `
+  varying vec3 vDir;
+  void main() {
+    vDir = position;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`
+const SKY_FRAG = /* glsl */ `
+  precision highp float;
+  varying vec3 vDir;
+  uniform vec3 uZenith, uHorizon, uGround, uSunDir, uSunColor, uCloudColor;
+  uniform float uHaze, uSunSize, uSunGlow, uClouds, uStars, uTime, uIntensity;
+
+  float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float h31(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+  float vnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+  }
+  float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * vnoise(p); p *= 2.03; a *= 0.5; } return s; }
+
+  void main() {
+    vec3 d = normalize(vDir);
+    float h = d.y;
+    // degradado del cielo y del terreno lejano
+    float t = pow(clamp(h, 0.0, 1.0), mix(0.3, 1.6, uHaze));
+    vec3 col = mix(uHorizon, uZenith, t);
+    col = mix(col, uGround, smoothstep(0.0, -0.12, h));
+
+    // sol: disco, halo y resplandor cálido hacia él
+    float sd = dot(d, uSunDir);
+    float cosR = cos(uSunSize);
+    float disc = smoothstep(cosR - 0.0015, cosR + 0.0006, sd);
+    float glow = pow(max(sd, 0.0), 48.0) * 0.8 + pow(max(sd, 0.0), 5.0) * 0.3;
+    float above = smoothstep(-0.03, 0.02, h);
+    col += uSunColor * (glow * uSunGlow) * above;
+    col = mix(col, uSunColor, disc * above);
+
+    // nubes: ruido proyectado sobre un plano alto; se pierden hacia el horizonte
+    float cm = 0.0;
+    if (h > 0.0 && uClouds > 0.0) {
+      vec2 uv = d.xz / (h + 0.22) * 1.4 + vec2(uTime * 0.02, uTime * 0.007);
+      float n = fbm(uv);
+      cm = smoothstep(1.0 - uClouds * 0.85, 1.0 - uClouds * 0.85 + 0.28, n) * smoothstep(0.0, 0.22, h);
+      vec3 cc = uCloudColor * (0.8 + 0.2 * smoothstep(0.35, 0.8, n)) + uSunColor * glow * uSunGlow * 0.35;
+      col = mix(col, cc, cm * 0.92);
+    }
+
+    // estrellas: solo se ven sobre el cielo oscuro y despejado
+    if (uStars > 0.0) {
+      vec3 cell = floor(d * 260.0);
+      float r = h31(cell);
+      float star = step(1.0 - 0.014 * uStars, r) * smoothstep(0.02, 0.2, h);
+      float tw = 0.65 + 0.35 * sin(uTime * 2.5 + r * 60.0);
+      float dark = smoothstep(0.55, 0.12, dot(col, vec3(0.333)));
+      col += vec3(1.0) * star * tw * dark * (1.0 - cm);
+    }
+    gl_FragColor = vec4(col * uIntensity, 1.0);
+  }
+`
+
+function SkyDome({ params }) {
+  const mesh = useRef()
+  const material = useMemo(() => new THREE.ShaderMaterial({
+    vertexShader: SKY_VERT,
+    fragmentShader: SKY_FRAG,
+    side: THREE.BackSide,
+    depthTest: false,
+    depthWrite: false,
+    uniforms: {
+      uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uGround: { value: new THREE.Color() },
+      uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunColor: { value: new THREE.Color() }, uCloudColor: { value: new THREE.Color() },
+      uHaze: { value: 0.5 }, uSunSize: { value: 0.04 }, uSunGlow: { value: 0.5 }, uClouds: { value: 0.3 },
+      uStars: { value: 0 }, uTime: { value: 0 }, uIntensity: { value: 1 },
+    },
+  }), [])
+  useEffect(() => () => material.dispose(), [material])
+
+  useFrame((state, dt) => {
+    const u = material.uniforms
+    if (params.animate) u.uTime.value += Math.min(dt, 0.05) * params.speed
+    setRaw(u.uZenith.value, params.zenith)
+    setRaw(u.uHorizon.value, params.horizon)
+    setRaw(u.uGround.value, params.ground)
+    setRaw(u.uSunColor.value, params.sunColor)
+    setRaw(u.uCloudColor.value, params.cloudColor)
+    // dirección del sol: azimut sobre el suelo (0° = hacia −Z, la «pared» del fondo) y altura
+    const az = (params.sunAz * Math.PI) / 180, el = (params.sunEl * Math.PI) / 180
+    u.uSunDir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el))
+    u.uHaze.value = params.haze
+    u.uSunSize.value = params.sunSize
+    u.uSunGlow.value = params.sunGlow
+    u.uClouds.value = params.clouds
+    u.uStars.value = params.stars
+    u.uIntensity.value = params.intensity
+    if (mesh.current) mesh.current.position.copy(state.camera.position)   // la cúpula acompaña a la cámara: sin paralaje
+  }, -20)
+
+  return (
+    <mesh ref={mesh} renderOrder={-1} frustumCulled={false} material={material}>
+      <sphereGeometry args={[500, 48, 32]} />
+    </mesh>
+  )
+}
+
+/** Fondo paramétrico: 2d (plano a pantalla completa) o cielo (cúpula). Va dentro del <Canvas>. */
+export default function ParametricBackground({ background }) {
+  if (background.type === 'sky') return <SkyDome params={background.params} />
+  return <Background2d background={background} />
 }

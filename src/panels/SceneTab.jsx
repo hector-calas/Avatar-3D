@@ -2,15 +2,30 @@ import Section from '../ui/Section.jsx'
 import CatalogChips, { ColorRow } from '../ui/Chips.jsx'
 import BackgroundPanel from '../BackgroundPanel.jsx'
 import { STAGES, BACKDROPS } from '../SceneBackground.jsx'
-import { BG_TYPES, defaultParams } from '../backgrounds.js'
+import { BG_TYPES, SKY_PRESETS, defaultParams } from '../backgrounds.js'
+import { FLOOR_COMMON, FLOOR_TYPES, FLOOR_PRESETS, floorDefs, sanitizeFloor } from '../floors.js'
 
 /** Pestaña «Escena»: el escenario (el espacio 3D donde está el avatar) y el fondo (lo que se ve detrás). */
-export default function SceneTab({ stage, setStage, backdrop, setBackdrop, bgColor, setBgColor, background, setBackground }) {
+export default function SceneTab({ stage, setStage, backdrop, setBackdrop, bgColor, setBgColor, background, setBackground, floor, setFloor }) {
   return (
     <>
-      <Section title="Escenario">
-        <CatalogChips catalog={STAGES} value={stage} onPick={setStage} />
-        <div className="fine-title">Suelo en Z = 0 con sombra; los pies del avatar se apoyan en él.</div>
+      <Section title="Piso">
+        <div className="fine-title">Puntos de partida</div>
+        <div className="chips">
+          {Object.entries(FLOOR_PRESETS).map(([name, p]) => (
+            <button key={name} className="chip" onClick={() => setFloor(sanitizeFloor({ type: p.type, params: { ...p.params } }))}>{name}</button>
+          ))}
+        </div>
+        <div className="fine-title">Tipo</div>
+        <div className="chips">
+          {Object.entries(FLOOR_TYPES).map(([id, t]) => (
+            <button key={id} className={'chip' + (floor.type === id ? ' on' : '')}
+              onClick={() => setFloor((f) => sanitizeFloor({ type: id, params: Object.fromEntries(Object.entries(f.params).filter(([k]) => k in FLOOR_COMMON)) }))}>{t.label}</button>
+          ))}
+        </div>
+        <BackgroundPanel defs={floorDefs(floor.type)} params={floor.params}
+          onChange={(params) => setFloor((f) => ({ ...f, params }))} />
+        <div className="fine-title">Suelo en Z = 0 con sombra; los pies del avatar se apoyan en él. Cambiar de tipo conserva los parámetros que coinciden (tamaño, forma, borde…).</div>
       </Section>
 
       <Section title="Fondo">
@@ -27,6 +42,17 @@ export default function SceneTab({ stage, setStage, backdrop, setBackdrop, bgCol
                 </button>
               ))}
             </div>
+            {background.type === 'sky' && (
+              <>
+                <div className="fine-title">Puntos de partida</div>
+                <div className="chips">
+                  {Object.entries(SKY_PRESETS).map(([name, over]) => (
+                    <button key={name} className="chip"
+                      onClick={() => setBackground({ v: 1, type: 'sky', params: { ...defaultParams('sky'), ...over } })}>{name}</button>
+                  ))}
+                </div>
+              </>
+            )}
             <BackgroundPanel type={background.type} params={background.params}
               onChange={(params) => setBackground((b) => ({ ...b, params }))} />
           </>

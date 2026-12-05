@@ -2,15 +2,15 @@ import Section from '../ui/Section.jsx'
 import { AvatarSliders } from '../ui/Slider.jsx'
 import { STAGE_RADIUS } from '../ground.js'
 
-const LIMIT = STAGE_RADIUS - 5
-const POSITION = [
-  ['X', 'avatarX', -LIMIT, LIMIT, 0.05],
-  ['Y', 'avatarY', -LIMIT, LIMIT, 0.05],
-  ['Giro', 'avatarYaw', -180, 180, 1, '°'],
-]
 
 /** Pestaña «Posición»: dónde está el avatar en el escenario (ver docs/COORDENADAS.md). */
-export default function PositionPanel({ a, S, patch, grounded, headZ }) {
+export default function PositionPanel({ a, S, patch, grounded, headZ, floorSize = STAGE_RADIUS }) {
+  const LIMIT = floorSize - 5   // el avatar se queda dentro del piso
+  const POSITION = [
+    ['X', 'avatarX', -LIMIT, LIMIT, 0.05],
+    ['Y', 'avatarY', -LIMIT, LIMIT, 0.05],
+    ['Giro', 'avatarYaw', -180, 180, 1, '°'],
+  ]
   return (
     <>
       <Section title="Posición en el escenario">

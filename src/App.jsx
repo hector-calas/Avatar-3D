@@ -3,6 +3,7 @@ import { Accordion } from './ui/Section.jsx'
 import Stage, { VIEW_ORDER, VIEW_LABEL } from './Stage.jsx'
 import { STAGES, DEFAULT_STAGE } from './SceneBackground.jsx'
 import { defaultBackground } from './backgrounds.js'
+import { defaultFloor } from './floors.js'
 import FileMenu from './panels/FileMenu.jsx'
 import FaceTab from './panels/FaceTab.jsx'
 import BodyTab from './panels/BodyTab.jsx'
@@ -51,6 +52,7 @@ export default function App() {
   const [backdrop, setBackdrop] = useState('dark')         // fondo: lo que se ve detrás
   const [bgColor, setBgColor] = useState('#3a5a8c')
   const [background, setBackground] = useState(() => defaultBackground())
+  const [floor, setFloor] = useState(() => defaultFloor())   // piso: tipo + parámetros (floors.js)
   const [leftTab, setLeftTab] = useState('rostro')
   const [rightTab, setRightTab] = useState('emociones')
   const [leftOpen, setLeftOpen] = useState(true)
@@ -66,6 +68,7 @@ export default function App() {
     emo.resetEmotion()
     reset()
     setStage(DEFAULT_STAGE)
+    setFloor(defaultFloor())
     setBackdrop('dark')
   }
 
@@ -112,7 +115,8 @@ export default function App() {
           <Accordion key={leftTab}>
           {leftTab === 'scene' ? (
             <SceneTab stage={stage} setStage={setStage} backdrop={backdrop} setBackdrop={setBackdrop}
-              bgColor={bgColor} setBgColor={setBgColor} background={background} setBackground={setBackground} />
+              bgColor={bgColor} setBgColor={setBgColor} background={background} setBackground={setBackground}
+              floor={floor} setFloor={setFloor} />
           ) : leftTab === 'body2' ? (
             <BodyTab a={a} S={S} />
           ) : leftTab === 'clothes' ? (
@@ -125,7 +129,7 @@ export default function App() {
       </aside>
 
       {/* ── Canvas central ── */}
-      <Stage a={a} S={S} pose={emo.pose} speaking={emo.speaking} backdrop={backdrop} stage={stage} bgColor={bgColor}
+      <Stage a={a} S={S} pose={emo.pose} speaking={emo.speaking} backdrop={backdrop} stage={stage} floor={floor} bgColor={bgColor}
         background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
         <FileMenu avatarName={avatarName} setAvatarName={setAvatarName} onSaveAvatar={saveAvatar}
           onLoadAvatar={onLoadFile} loadError={loadError} emo={emo}
@@ -160,7 +164,7 @@ export default function App() {
         <div className="sidebar-body">
           <Accordion key={rightTab}>
           {rightTab === 'posicion' ? (
-            <PositionPanel a={a} S={S} patch={patch} grounded={grounded} headZ={headZ} />
+            <PositionPanel a={a} S={S} patch={patch} grounded={grounded} headZ={headZ} floorSize={floor.params.size} />
           ) : rightTab === 'posturas' ? (
             <PosturesPanel a={a} S={S} patch={patch} applyPose={applyPose} stopSequences={stopSequences} />
           ) : rightTab === 'secuencias' ? (

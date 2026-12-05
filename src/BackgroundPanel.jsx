@@ -1,8 +1,8 @@
 import { paramDefs, isVisible } from './backgrounds.js'
 
-/** Panel de parámetros generado desde la tabla del tipo de fondo (sin UI por tipo). */
-export default function BackgroundPanel({ type, params, onChange }) {
-  const defs = paramDefs(type)
+/** Panel de parámetros generado desde una tabla (la del tipo de fondo, o `defs` para otros catálogos, como el piso). */
+export default function BackgroundPanel({ type, params, onChange, defs: given }) {
+  const defs = given ?? paramDefs(type)
   const set = (key, value) => onChange({ ...params, [key]: value })
 
   return (
