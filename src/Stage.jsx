@@ -157,7 +157,7 @@ export default function Stage({
       <Canvas camera={{ position: [0, -0.1, 6.6], fov: 34 }} dpr={[1, 2]} shadows
         gl={{ antialias: true, preserveDrawingBuffer: true }}>
         <SceneBackground backdrop={backdrop} stage={stage} background={background} floor={floor} light={light} />
-        <SceneObjects objects={objects} selected={selectedObject} />
+        <SceneObjects objects={objects} selected={selectedObject} light={light} />
         <CameraController viewMode={viewMode} orbitRef={orbitRef} yOff={yOff} />
         {rigRef && <CameraRig rigRef={rigRef} orbitRef={orbitRef} />}
         {cast.map((e) => (

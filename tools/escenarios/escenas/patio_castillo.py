@@ -15,7 +15,7 @@ def crear():
             e.obj('block', x, y, 20, color='#7a3a30', shape='cone', sx=8.6, sy=6.4, sz=8.6)
     e.obj('stairs', 22, 16, yaw=-90, color=P, steps=10, rise=0.7, run=1.2, width=3)             # escalera al camino de ronda
     e.obj('block', 27, 16, color=P2, shape='box', sx=3, sy=7, sz=20)
-    for x, y in ((-6, 25), (6, 25), (-26, 12), (26, -1)): e.obj('lamp', x, y, color='#f2a040', color2='#2a2a2e', height=5.5, shadeW=1.0, shadeH=0.9)
+    for x, y in ((-6, 25), (6, 25), (-26, 12), (26, -1)): e.obj('torch', x, y, height=5.5)
     for x in (-13, 13):                                                                       # estandartes
         e.obj('column', x, 24, color='#4a4a50', color2='#4a4a50', height=11, radius=0.3, shaft='round', ends=False)
         e.obj('block', x, 24.4, 6.5, color='#b8352a' if x < 0 else '#2f4aa8', shape='box', sx=0.2, sy=4.2, sz=2.6)

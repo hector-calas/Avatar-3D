@@ -1,4 +1,4 @@
-import { cyl, ball, cone, rand, range, select } from './shared.js'
+import { cyl, ball, cone, rand, range, select, bool, flame, smoke } from './shared.js'
 
 // Naturaleza (spec: docs/specs/OBJETOS.md §4). Formas estilizadas de elipsoides, conos y cilindros,
 // como el cuerpo del avatar. Las irregularidades salen de una semilla: misma semilla, mismo objeto.
@@ -129,6 +129,34 @@ export const NATURE = {
       }
       return parts
     },
+    support: () => [],
+  },
+
+  campfire: {
+    cat: 'nature', label: 'Hoguera',
+    colors: { color: ['Piedras', '#6b6b70'], color2: ['Leños', '#5a3a22'], color3: ['Llama', '#ff9a2e'] },
+    params: {
+      size:  range('Tamaño', 0.5, 2.5, 0.05, 1),
+      on:    bool('Encendida', true),
+      smoke: bool('Con humo', true, { showIf: { on: ['true'] } }),
+    },
+    build: (p) => {
+      const k = p.size, parts = []
+      for (let i = 0; i < 9; i++) {                                        // anillo de piedras
+        const a = (i / 9) * Math.PI * 2
+        parts.push({ ...ball([Math.cos(a) * 0.95 * k, 0.17 * k, Math.sin(a) * 0.95 * k], [0.5 * k, 0.34 * k, 0.42 * k]), rot: [0, -a, 0] })
+      }
+      for (let i = 0; i < 4; i++) {                                        // leños cruzados
+        const a = (i / 4) * Math.PI * 2 + 0.4
+        parts.push({ ...cyl([Math.cos(a) * 0.2 * k, 0.28 * k, Math.sin(a) * 0.2 * k], [0.18 * k, 1.1 * k, 0.18 * k], 'color2'), rot: [Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9] })
+      }
+      if (p.on) {
+        parts.push(flame([0, 0.8 * k, 0], [0.8 * k, 1.5 * k, 0.8 * k], 'color3', 0), flame([0.05 * k, 0.6 * k, 0], [0.45 * k, 1.0 * k, 0.45 * k], '#ffe27a', 2))
+        if (p.smoke) parts.push(smoke([0, 1.7 * k, 0], [0.7 * k, 5 * k, 0.7 * k], 6))
+      }
+      return parts
+    },
+    emit: (p) => (p.on ? [{ c: [0, 1.0 * p.size, 0], color: '#ff9a40', i: 90 * p.size, d: 30, fl: 0.18 }] : []),
     support: () => [],
   },
 }

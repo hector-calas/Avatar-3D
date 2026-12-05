@@ -28,7 +28,9 @@
   "fillInt": 0.4,
   "fillColor": "#ffd8b0",
   "fillAz": 230,
-  "fillEl": 15
+  "fillEl": 15,
+  "emitOn": true,
+  "emitInt": 1
  },
  "backdrop": {
   "id": "param",
@@ -413,6 +415,21 @@
   },
   {
    "id": "o22",
+   "type": "brazier",
+   "x": -19.6,
+   "y": -3.5,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 2.2,
+    "width": 1.8
+   },
+   "color": "#2e2c2a"
+  },
+  {
+   "id": "o23",
    "type": "lamp",
    "x": -19,
    "y": 2.5,

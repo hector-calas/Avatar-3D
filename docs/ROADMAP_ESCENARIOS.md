@@ -116,9 +116,9 @@ Para una escena ya escrita (a mano o de otra herramienta): `python tools/escenar
 - Las 34 escenas se cargan sin errores, con 100 objetos como máximo (la que más, el parque europeo con 98) y con el centro (radio 9) libre.
 - Todas llevan las cámaras *Avatares*, *General*, *Esquina* y *Contrapicado* más una propia, y un recorrido.
 - Las escenas de exterior reparten la vegetación dejando despejado el sector por donde mira la cámara de *Avatares*, y sus planos generales quedan fuera del bosque; en la selva caben menos árboles de los pedidos (22 de 32) por su tamaño.
-- Mejorables en T5: `calle_noche` y `campamento_noche` son oscuras (la luz de las farolas y del fuego no ilumina); `plaza_skatepark` y `patio_castillo` quedan algo vacías; el ring tiene solo tres lados de cuerdas, a propósito, para no tapar a los avatares; las mesetas y los riscos son cajas apiladas.
+- Mejorables en T5: `calle_noche` aún es oscura en el suelo (las farolas iluminan poco; subir `emitInt` o `power`); `campamento_noche` ya tiene hoguera encendida; `plaza_skatepark` y `patio_castillo` quedan algo vacías; el ring tiene solo tres lados de cuerdas, a propósito, para no tapar a los avatares; las mesetas y los riscos son cajas apiladas.
 - Los interiores usan paredes de 30 de alto y no llevan techo: con techo, los planos generales mostraban una franja negra encima de las paredes.
 
 ## 6. Límites conocidos
 
-Sin agua, nieve, fuego, lluvia o niebla. Los edificios son cajas con tejados inclinados, sin ventanas. Los árboles son masas redondas. Las salas no tienen ventanas ni puertas reales. Los caminos son losas rectas de 0,2 de altura (el avatar sube y baja un escalón al pisarlas). La luz de las lámparas no ilumina.
+Sin agua, nieve, lluvia o niebla (el fuego ya existe: hoguera, antorcha y brasero). Los edificios son cajas con tejados inclinados, sin ventanas. Los árboles son masas redondas. Las salas no tienen ventanas ni puertas reales. Los caminos son losas rectas de 0,2 de altura (el avatar sube y baja un escalón al pisarlas). Las lámparas, el fuego y las pantallas iluminan, pero solo ocho a la vez.

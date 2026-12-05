@@ -16,6 +16,7 @@ def crear():
         e.obj('block', x, y, color='#6e4a2a', shape='cylinder', sx=2.4, sy=3.0, sz=2.4)
     e.obj('block', -22.4, 0, color='#6d5a50', shape='box', sx=2.2, sy=7, sz=6)                    # chimenea
     e.obj('block', -22.1, 0, color='#1a1410', shape='box', sx=2.3, sy=3, sz=3.4)
+    e.obj('brazier', -19.6, -3.5, color='#2e2c2a', height=2.2, width=1.8)                       # fuego junto a la chimenea
     e.obj('lamp', -19, 2.5, color='#f2c070', color2='#2a1c12', height=6, shadeW=1.3, shadeH=1.0)
     e.camaras_base(general=((0, -34, 12), (0, 8, 5), 58), extra=[('La barra', (-6, 2, 4), (0, 19, 3.2), 58)])
     return e

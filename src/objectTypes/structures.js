@@ -1,4 +1,4 @@
-import { box, cyl, clamp, range, bool, select, seat } from './shared.js'
+import { box, cyl, clamp, range, bool, select, seat, flame } from './shared.js'
 
 // Estructuras (spec: docs/specs/OBJETOS.md §4): piezas de construcción. El Bloque conserva la
 // composición libre del plan original; la pared admite un hueco de puerta o de ventana.
@@ -14,9 +14,11 @@ export const STRUCTURES = {
       sx: range('Ancho', 0.2, 20, 0.1, 3),
       sy: range('Alto', 0.2, 20, 0.1, 1.5),
       sz: range('Fondo', 0.2, 20, 0.1, 3),
+      glow: range('Brillo propio (ventana encendida)', 0, 2, 0.05, 0),
     },
     build: (p) => {
       const c = [0, p.sy / 2, 0], s = [p.sx, p.sy, p.sz]
+      if (p.glow > 0) return [{ k: p.shape === 'box' ? 'box' : p.shape === 'cylinder' ? 'cyl' : p.shape === 'cone' ? 'cyl' : p.shape, c, s, r: 'color', g: p.glow, ...(p.shape === 'cone' ? { top: 0 } : {}) }]
       if (p.shape === 'cylinder') return [{ k: 'cyl', c, s, r: 'color' }]
       if (p.shape === 'cone') return [{ k: 'cyl', c, s, top: 0, r: 'color' }]
       if (p.shape === 'sphere') return [{ k: 'sphere', c, s, r: 'color' }]
@@ -127,6 +129,46 @@ export const STRUCTURES = {
       for (let j = 0; j < p.rails; j++) parts.push(box([0, H * (0.8 - j * 0.45 / Math.max(1, p.rails - 1)), p.postT / 2 + 0.05], [L, 0.18, 0.1]))
       return parts
     },
+    support: () => [],
+  },
+
+  torch: {
+    cat: 'structures', label: 'Antorcha',
+    colors: { color: ['Mástil', '#5a3d24'], color2: ['Cazoleta', '#2a2a2d'], color3: ['Llama', '#ff9a2e'] },
+    params: {
+      height: range('Alto', 2, 9, 0.1, 5),
+      on:     bool('Encendida', true),
+    },
+    build: (p) => {
+      const H = p.height, parts = [
+        cyl([0, H / 2, 0], [0.16, H, 0.16], 'color'),
+        cyl([0, H + 0.12, 0], [0.5, 0.36, 0.5], 'color2', 1.5),
+      ]
+      if (p.on) parts.push(flame([0, H + 0.65, 0], [0.5, 1.0, 0.5], 'color3', 1), flame([0, H + 0.5, 0], [0.28, 0.6, 0.28], '#ffe27a', 3))
+      return parts
+    },
+    emit: (p) => (p.on ? [{ c: [0, p.height + 0.7, 0], color: '#ff9a40', i: 45, d: 22, fl: 0.2 }] : []),
+    support: () => [],
+  },
+
+  brazier: {
+    cat: 'structures', label: 'Brasero',
+    colors: { color: ['Metal', '#2e2c2a'], color2: ['Brasas', '#c8421a'], color3: ['Llama', '#ff9a2e'] },
+    params: {
+      height: range('Alto', 1, 4, 0.05, 2),
+      width:  range('Ancho', 0.8, 3, 0.05, 1.6),
+      on:     bool('Encendido', true),
+    },
+    build: (p) => {
+      const H = p.height, W = p.width, parts = [
+        cyl([0, H * 0.3, 0], [0.18, H * 0.6, 0.18], 'color'),
+        cyl([0, 0.06, 0], [W * 0.6, 0.12, W * 0.6], 'color'),
+        cyl([0, H * 0.6 + 0.2, 0], [W, 0.4, W], 'color', 0.7),
+      ]
+      if (p.on) parts.push({ ...cyl([0, H * 0.6 + 0.38, 0], [W * 0.62, 0.06, W * 0.62], 'color2'), g: 1.2 }, flame([0, H * 0.6 + 0.4 + W * 0.3, 0], [W * 0.5, W * 0.6, W * 0.5], 'color3', 0.5))
+      return parts
+    },
+    emit: (p) => (p.on ? [{ c: [0, p.height * 0.6 + 0.4 + p.width * 0.35, 0], color: '#ff9a40', i: 40 * p.width / 1.6, d: 20, fl: 0.2 }] : []),
     support: () => [],
   },
 }

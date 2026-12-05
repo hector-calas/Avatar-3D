@@ -21,13 +21,14 @@ export const DEVICES = {
       const cy = standH + (h + 2 * bez) / 2
       const parts = [
         box([0, cy, 0], [w + 2 * bez, h + 2 * bez, depth], 'color2'),
-        box([0, cy, depth / 2 + 0.005], [w, h, 0.03], p.on ? 'color3' : 'color'),
+        { ...box([0, cy, depth / 2 + 0.005], [w, h, 0.03], p.on ? 'color3' : 'color'), g: p.on ? 0.8 : 0 },
       ]
       if (p.mount === 'stand') {
         parts.push(box([0, 0.04, 0], [w * 0.35, 0.08, 0.9], 'color2'), box([0, standH / 2, -0.04], [0.25, standH, 0.18], 'color2'))
       }
       return parts
     },
+    emit: (p) => (p.on ? [{ c: [0, (p.mount === 'stand' ? 0.7 : 0) + p.width * 0.28, 1.2], color: 'color3', i: 10 * p.width / 4, d: 12 }] : []),
     support: () => [],
   },
 
@@ -70,15 +71,18 @@ export const DEVICES = {
       height: range('Alto', 1, 9, 0.1, 6),
       shadeW: range('Ancho de la pantalla', 0.6, 3, 0.05, 1.8),
       shadeH: range('Alto de la pantalla', 0.4, 2, 0.05, 1.1),
+      on:     bool('Encendida', true),
+      power:  range('Potencia de la luz', 0.2, 3, 0.05, 1, { showIf: { on: ['true'] } }),
     },
     build: (p) => {
       const H = p.height, sh = Math.min(p.shadeH, H * 0.5)
       return [
         cyl([0, 0.06, 0], [Math.max(0.6, p.shadeW * 0.5), 0.12, Math.max(0.6, p.shadeW * 0.5)], 'color2'),
         cyl([0, (H - sh) / 2 + 0.06, 0], [0.1, H - sh, 0.1], 'color2'),
-        cyl([0, H - sh / 2, 0], [p.shadeW, sh, p.shadeW], 'color', 0.62),     // pantalla troncocónica
+        { ...cyl([0, H - sh / 2, 0], [p.shadeW, sh, p.shadeW], 'color', 0.62), g: p.on ? 0.9 : 0 },     // pantalla troncocónica
       ]
     },
+    emit: (p) => (p.on ? [{ c: [0, p.height - Math.min(p.shadeH, p.height * 0.5) / 2, 0], color: '#ffd9a0', i: 55 * p.power, d: 24 }] : []),
     support: () => [],
   },
 

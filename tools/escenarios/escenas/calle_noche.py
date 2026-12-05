@@ -12,7 +12,7 @@ def crear():
             e.obj('block', x, y, color=cols[(k + (sg > 0) * 3) % 6], shape='box', sx=14, sy=alto, sz=16)
             for h in (3.5, 8, 12.5):                                                          # ventanas encendidas
                 for dy in (-4, 4):
-                    if e.rng.random() < 0.7: e.obj('block', x - sg * 7.1, y + dy, h, color='#f2c860', shape='box', sx=0.2, sy=1.6, sz=1.6)
+                    if e.rng.random() < 0.7: e.obj('block', x - sg * 7.1, y + dy, h, color='#f2c860', shape='box', sx=0.2, sy=1.6, sz=1.6, glow=1.0)
     for sg in (-1, 1):
         for y in (-18, 0, 18): e.obj('platform', sg * 14, y, color='#4a4c56', length=18.6, width=3, height=0.2, yaw=90)   # aceras
     for sg in (-1, 1):

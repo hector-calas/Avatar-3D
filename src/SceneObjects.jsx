@@ -1,10 +1,17 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { OBJECT_TYPES } from './objects.js'
+import { LIGHT_DEFAULT } from './lights.js'
 
-// Dibujo de los objetos del escenario (spec: docs/specs/OBJETOS.md §6). Va dentro del <Canvas>.
+// Dibujo de los objetos del escenario (spec: docs/specs/OBJETOS.md §6 y §11). Va dentro del <Canvas>.
 // Todas las piezas son geometrías unitarias compartidas y escaladas por malla, así que cambiar un
 // parámetro no reconstruye geometrías; los materiales se comparten por color.
+// Luz que emite: una pieza con `g` (brillo propio) se ve encendida; una con `u` es una llama o un
+// brillo sin sombreado; y los objetos con `emit(p)` (lámparas, fuego, pantallas) añaden luces puntuales
+// reales a la escena, hasta MAX_EMISORES (los más cercanos al centro y más potentes).
+
+const MAX_EMISORES = 8
 
 const wedge = (() => {
   // triángulo en el plano (profundidad, altura), extruido a lo ancho; alto por detrás (−z)
@@ -27,16 +34,50 @@ const cylGeo = (top) => {
   if (!cylCache.has(key)) cylCache.set(key, new THREE.CylinderGeometry(0.5 * top, 0.5, 1, 40))
   return cylCache.get(key)
 }
+const geoOf = (p) => (p.k === 'cyl' ? cylGeo(p.top ?? 1) : GEO[p.k])
 
 const matCache = new Map()
-function matFor(color, selected) {
-  const key = color + (selected ? '*' : '')
+function matFor(color, selected, g = 0) {
+  const key = color + (selected ? '*' : '') + (g ? '~' + g : '')
   if (!matCache.has(key)) {
-    matCache.set(key, new THREE.MeshStandardMaterial({
-      color, roughness: 0.8, emissive: selected ? '#4a78d8' : '#000000', emissiveIntensity: selected ? 0.12 : 0,
-    }))
+    matCache.set(key, new THREE.MeshStandardMaterial(g
+      ? { color, roughness: 0.6, emissive: color, emissiveIntensity: g }
+      : { color, roughness: 0.8, emissive: selected ? '#4a78d8' : '#000000', emissiveIntensity: selected ? 0.12 : 0 }))
   }
   return matCache.get(key)
+}
+const basicCache = new Map()
+const basicFor = (color) => {   // sin sombreado ni niebla: llamas y brillos
+  if (!basicCache.has(color)) basicCache.set(color, new THREE.MeshBasicMaterial({ color, toneMapped: false, fog: false }))
+  return basicCache.get(color)
+}
+
+/** Llama: un cono que respira y se mece (el tiempo sale del reloj de la escena, así que es reproducible). */
+function Flame({ p, color }) {
+  const ref = useRef()
+  useFrame(({ clock }) => {
+    const m = ref.current; if (!m) return
+    const t = clock.elapsedTime * p.fl.speed + p.fl.ph
+    const k = 1 + p.fl.amp * (Math.sin(t) * 0.6 + Math.sin(t * 2.3 + 1.7) * 0.4)
+    m.scale.set(p.s[0] * (1 + (1 - k) * 0.5), p.s[1] * k, p.s[2] * (1 + (1 - k) * 0.5))
+    m.position.set(p.c[0] + Math.sin(t * 0.7) * 0.04 * p.s[0], p.c[1] - p.s[1] / 2 + (p.s[1] * k) / 2, p.c[2])
+  })
+  return <mesh ref={ref} geometry={geoOf(p)} material={basicFor(color)} position={p.c} scale={p.s} />
+}
+
+/** Humo: unas bolas grises que suben, crecen y se desvanecen, en bucle. */
+function Smoke({ p, color }) {
+  const refs = useRef([])
+  const mats = useMemo(() => Array.from({ length: p.n }, () => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false, fog: false })), [p.n, color])
+  useFrame(({ clock }) => {
+    for (let i = 0; i < p.n; i++) {
+      const m = refs.current[i]; if (!m) continue
+      const u = (clock.elapsedTime * 0.22 + i / p.n) % 1
+      m.position.set(p.c[0] + Math.sin(u * 6 + i) * 0.25 * p.s[0], p.c[1] + u * p.s[1], p.c[2] + Math.cos(u * 5 + i) * 0.25 * p.s[0])
+      m.scale.setScalar(p.s[0] * (0.35 + 0.9 * u)); mats[i].opacity = 0.32 * (1 - u) * Math.min(1, u * 6)
+    }
+  })
+  return mats.map((mat, i) => <mesh key={i} ref={(el) => { refs.current[i] = el }} geometry={GEO.sphere} material={mat} />)
 }
 
 function SceneObject({ o, selected }) {
@@ -46,17 +87,64 @@ function SceneObject({ o, selected }) {
   return (
     // X → x, Y (hacia dentro) → −z, Z (arriba) → y
     <group position={[o.x, o.lift, -o.y]} rotation={[0, (o.yaw * Math.PI) / 180, 0]} scale={o.scale}>
-      {parts.map((p, i) => (
-        <mesh key={i} geometry={p.k === 'cyl' ? cylGeo(p.top ?? 1) : GEO[p.k]}
-          material={matFor(o[p.r ?? 'color'], selected)}
-          position={p.c} scale={p.s} rotation={p.rot ?? [0, 0, 0]} castShadow receiveShadow />
-      ))}
+      {parts.map((p, i) => {
+        const color = p.r && p.r[0] === '#' ? p.r : o[p.r ?? 'color']
+        if (p.k === 'smoke') return <Smoke key={i} p={p} color={color} />
+        if (p.fl) return <Flame key={i} p={p} color={color} />
+        return (
+          <mesh key={i} geometry={geoOf(p)} material={p.u ? basicFor(color) : matFor(color, selected, p.g)}
+            position={p.c} scale={p.s} rotation={p.rot ?? [0, 0, 0]} castShadow={!p.u && !p.g} receiveShadow={!p.u} />
+        )
+      })}
     </group>
   )
 }
 
-/** Todos los objetos visibles de la escena; el seleccionado se tiñe de azul. */
-export default function SceneObjects({ objects = [], selected = null }) {
-  return objects.filter((o) => o.visible && o.type in OBJECT_TYPES)
-    .map((o) => <SceneObject key={o.id} o={o} selected={o.id === selected} />)
+/** Emisores de luz de los objetos visibles, en coordenadas del mundo: [{ pos, color, i, d, fl, ph }]. */
+function collectEmitters(objects) {
+  const out = []
+  for (const o of objects) {
+    const t = OBJECT_TYPES[o.type]
+    if (!o.visible || !t || !t.emit) continue
+    const th = (o.yaw * Math.PI) / 180, cs = Math.cos(th), sn = Math.sin(th)
+    for (const e of t.emit(o.params)) {
+      const [cx, cy, cz] = e.c
+      out.push({
+        pos: [o.x + (cx * cs + cz * sn) * o.scale, o.lift + cy * o.scale, -o.y + (-cx * sn + cz * cs) * o.scale],
+        color: e.color.startsWith('#') ? e.color : o[e.color], i: e.i * o.scale, d: e.d * Math.max(0.6, o.scale), fl: e.fl ?? 0, ph: (o.x * 1.7 + o.y * 0.9) % 6.28,
+      })
+    }
+  }
+  return out
+}
+
+/**
+ * Las luces puntuales de los emisores: siempre MAX_EMISORES ranuras (así el número de luces de la escena no
+ * cambia y el sombreado no se recompila) con las más importantes: la potencia entre la distancia al centro.
+ */
+function Emitters({ objects, light }) {
+  const list = useMemo(() => collectEmitters(objects), [objects])
+  const best = useMemo(() => [...list].sort((a, b) => b.i / (1 + Math.hypot(b.pos[0], b.pos[2]) ** 2 * 0.02) - a.i / (1 + Math.hypot(a.pos[0], a.pos[2]) ** 2 * 0.02)).slice(0, MAX_EMISORES), [list])
+  const refs = useRef([])
+  const n = light.emitOn && list.length ? MAX_EMISORES : 0
+  useFrame(({ clock }) => {
+    for (let k = 0; k < n; k++) {
+      const l = refs.current[k], e = best[k]; if (!l) continue
+      if (!e) { l.intensity = 0; continue }
+      const t = clock.elapsedTime
+      const flick = e.fl ? 1 + e.fl * (Math.sin(t * 11 + e.ph) * 0.5 + Math.sin(t * 23 + e.ph * 2) * 0.3) : 1
+      l.position.set(...e.pos); l.color.set(e.color); l.distance = e.d; l.intensity = e.i * (light.emitInt ?? 1) * flick
+    }
+  })
+  return Array.from({ length: n }, (_, k) => <pointLight key={k} ref={(el) => { refs.current[k] = el }} intensity={0} decay={2} />)
+}
+
+/** Todos los objetos visibles de la escena y sus luces; el seleccionado se tiñe de azul. */
+export default function SceneObjects({ objects = [], selected = null, light = LIGHT_DEFAULT }) {
+  return (
+    <>
+      {objects.filter((o) => o.visible && o.type in OBJECT_TYPES).map((o) => <SceneObject key={o.id} o={o} selected={o.id === selected} />)}
+      <Emitters objects={objects} light={light} />
+    </>
+  )
 }

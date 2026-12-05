@@ -5,16 +5,13 @@ def crear():
     e = Escena('campamento_noche', 'Naturaleza', 'Campamento de noche')
     e.piso('Tierra', tam=40, color='#4a3a2a', color2='#33281c')
     e.cielo('Noche', ground='#0f1428')
-    e.luz('Noche', ambient=0.7, keyInt=1.2, fillInt=0.45, skyColor='#4a5a9a')
+    e.luz('Noche', ambient=0.45, keyInt=0.8, fillInt=0.3, skyColor='#4a5a9a')
     for ang, c in ((105, '#d9702f'), (150, '#4f8a4f'), (205, '#3a6fb0')):                                  # tres tiendas de campaña
         a = math.radians(ang); x, y = math.cos(a) * 17, math.sin(a) * 17
         e.obj('block', x, y, yaw=ang, color=c, shape='cone', sx=7, sy=5, sz=7)
         e.obj('lamp', x + 4.2, y - 2.5, color='#f2c070', color2='#2a2a2e', height=1.6, shadeW=0.9, shadeH=0.7)
-    FX, FY = 12, 9                                                                                         # la hoguera (sin llamas): piedras y troncos alrededor
-    for k in range(8):
-        a = math.radians(45 * k); e.obj('rock', FX + math.cos(a) * 1.7, FY + math.sin(a) * 1.7, yaw=k * 40, color='#6a6a64', size=1.0, squash=0.7, irreg=0.6, seed=k + 3)
-    e.obj('block', FX, FY, color='#2a1a10', shape='cylinder', sx=2.2, sy=0.5, sz=2.2)
-    e.obj('block', FX, FY, 0.5, color='#d9602a', shape='cone', sx=1.3, sy=1.6, sz=1.3)
+    FX, FY = 12, 9                                                                                         # la hoguera encendida
+    e.obj('campfire', FX, FY, color='#6a6a64', color2='#5a3a22', color3='#ff9a2e', size=1.4)
     for ang in (40, 160, 280):
         a = math.radians(ang); e.obj('log', FX + math.cos(a) * 4, FY + math.sin(a) * 4, yaw=ang + 90, color='#6e5035', color2='#c9a56a', length=4, radius=0.55, pose='lying')
     e.obj('chair', 7, 14, yaw=-130, color='#3a5a8a', color2='#2a2a2e', height=1.4, width=1.6, backH=2, legs='four')

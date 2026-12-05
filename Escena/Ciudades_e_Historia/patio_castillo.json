@@ -30,7 +30,9 @@
   "fillInt": 0.5,
   "fillColor": "#bcd4ff",
   "fillAz": 230,
-  "fillEl": 15
+  "fillEl": 15,
+  "emitOn": true,
+  "emitInt": 1
  },
  "backdrop": {
   "id": "param",
@@ -300,7 +302,7 @@
   },
   {
    "id": "o16",
-   "type": "lamp",
+   "type": "torch",
    "x": -6,
    "y": 25,
    "lift": 0,
@@ -308,16 +310,12 @@
    "scale": 1,
    "visible": true,
    "params": {
-    "height": 5.5,
-    "shadeW": 1.0,
-    "shadeH": 0.9
-   },
-   "color": "#f2a040",
-   "color2": "#2a2a2e"
+    "height": 5.5
+   }
   },
   {
    "id": "o17",
-   "type": "lamp",
+   "type": "torch",
    "x": 6,
    "y": 25,
    "lift": 0,
@@ -325,16 +323,12 @@
    "scale": 1,
    "visible": true,
    "params": {
-    "height": 5.5,
-    "shadeW": 1.0,
-    "shadeH": 0.9
-   },
-   "color": "#f2a040",
-   "color2": "#2a2a2e"
+    "height": 5.5
+   }
   },
   {
    "id": "o18",
-   "type": "lamp",
+   "type": "torch",
    "x": -26,
    "y": 12,
    "lift": 0,
@@ -342,16 +336,12 @@
    "scale": 1,
    "visible": true,
    "params": {
-    "height": 5.5,
-    "shadeW": 1.0,
-    "shadeH": 0.9
-   },
-   "color": "#f2a040",
-   "color2": "#2a2a2e"
+    "height": 5.5
+   }
   },
   {
    "id": "o19",
-   "type": "lamp",
+   "type": "torch",
    "x": 26,
    "y": -1,
    "lift": 0,
@@ -359,12 +349,8 @@
    "scale": 1,
    "visible": true,
    "params": {
-    "height": 5.5,
-    "shadeW": 1.0,
-    "shadeH": 0.9
-   },
-   "color": "#f2a040",
-   "color2": "#2a2a2e"
+    "height": 5.5
+   }
   },
   {
    "id": "o20",

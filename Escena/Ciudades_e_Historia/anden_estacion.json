@@ -30,7 +30,9 @@
   "fillInt": 0.3,
   "fillColor": "#ffffff",
   "fillAz": 230,
-  "fillEl": 20
+  "fillEl": 20,
+  "emitOn": true,
+  "emitInt": 1
  },
  "backdrop": {
   "id": "param",

@@ -19,6 +19,8 @@ export const LIGHT_DEFS = {
   fillColor:  { label: 'Relleno: color', type: 'color', default: '#8fb0ff' },
   fillAz:     { label: 'Relleno: dirección', type: 'range', min: 0, max: 360, step: 1, default: 233 },
   fillEl:     { label: 'Relleno: altura', type: 'range', min: 0, max: 90, step: 1, default: 11 },
+  emitOn:     { label: 'Las lámparas, el fuego y las pantallas iluminan', type: 'bool', default: true },
+  emitInt:    { label: 'Fuerza de esa luz', type: 'range', min: 0, max: 3, step: 0.05, default: 1, showIf: { emitOn: ['true'] } },
 }
 
 export const LIGHT_DEFAULT = Object.fromEntries(Object.entries(LIGHT_DEFS).map(([k, d]) => [k, d.default]))

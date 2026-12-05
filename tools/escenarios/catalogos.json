@@ -355,7 +355,9 @@
   "fillInt": 0.55,
   "fillColor": "#8fb0ff",
   "fillAz": 233,
-  "fillEl": 11
+  "fillEl": 11,
+  "emitOn": true,
+  "emitInt": 1
  },
  "luzPara": {
   "Día": "Día",
@@ -630,6 +632,12 @@
      "min": 0.2,
      "max": 20,
      "def": 3
+    },
+    "glow": {
+     "tipo": "range",
+     "min": 0,
+     "max": 2,
+     "def": 0
     }
    }
   },
@@ -832,6 +840,54 @@
     }
    }
   },
+  "torch": {
+   "cat": "structures",
+   "label": "Antorcha",
+   "colores": {
+    "color": "#5a3d24",
+    "color2": "#2a2a2d",
+    "color3": "#ff9a2e"
+   },
+   "params": {
+    "height": {
+     "tipo": "range",
+     "min": 2,
+     "max": 9,
+     "def": 5
+    },
+    "on": {
+     "tipo": "bool",
+     "def": true
+    }
+   }
+  },
+  "brazier": {
+   "cat": "structures",
+   "label": "Brasero",
+   "colores": {
+    "color": "#2e2c2a",
+    "color2": "#c8421a",
+    "color3": "#ff9a2e"
+   },
+   "params": {
+    "height": {
+     "tipo": "range",
+     "min": 1,
+     "max": 4,
+     "def": 2
+    },
+    "width": {
+     "tipo": "range",
+     "min": 0.8,
+     "max": 3,
+     "def": 1.6
+    },
+    "on": {
+     "tipo": "bool",
+     "def": true
+    }
+   }
+  },
   "pine": {
    "cat": "nature",
    "label": "Pino",
@@ -1013,6 +1069,31 @@
     }
    }
   },
+  "campfire": {
+   "cat": "nature",
+   "label": "Hoguera",
+   "colores": {
+    "color": "#6b6b70",
+    "color2": "#5a3a22",
+    "color3": "#ff9a2e"
+   },
+   "params": {
+    "size": {
+     "tipo": "range",
+     "min": 0.5,
+     "max": 2.5,
+     "def": 1
+    },
+    "on": {
+     "tipo": "bool",
+     "def": true
+    },
+    "smoke": {
+     "tipo": "bool",
+     "def": true
+    }
+   }
+  },
   "tv": {
    "cat": "devices",
    "label": "Televisor",
@@ -1096,6 +1177,16 @@
      "min": 0.4,
      "max": 2,
      "def": 1.1
+    },
+    "on": {
+     "tipo": "bool",
+     "def": true
+    },
+    "power": {
+     "tipo": "range",
+     "min": 0.2,
+     "max": 3,
+     "def": 1
     }
    }
   },

@@ -15,3 +15,6 @@ export const ball = (c, s, r = 'color') => ({ k: 'sphere', c, s, r })
 export const cone = (c, s, r = 'color') => ({ k: 'cyl', c, s, r, top: 0 })
 /** Todas las piezas a escala `k` (posición y tamaño); los giros no cambian. */
 export const scaled = (parts, k) => (k === 1 ? parts : parts.map((q) => ({ ...q, c: q.c.map((v) => v * k), s: q.s.map((v) => v * k) })))
+/** Llama animada (cono sin sombreado que respira) y humo (bolas que suben). Solo los dibuja SceneObjects.jsx. */
+export const flame = (c, s, r = '#ffb23a', ph = 0, amp = 0.22, speed = 9) => ({ k: 'cyl', c, s, r, top: 0, u: true, fl: { speed, amp, ph } })
+export const smoke = (c, s, n = 6, r = '#8a8a8e') => ({ k: 'smoke', c, s, n, r })
