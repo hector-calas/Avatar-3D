@@ -1,0 +1,1235 @@
+{
+ "v": 1,
+ "type": "scene",
+ "name": "spot",
+ "stage": "floor",
+ "floor": {
+  "type": "tiles",
+  "params": {
+   "color": "#3b3f4a",
+   "grout": "#1c1e25",
+   "tile": 2.4,
+   "groutW": 0.07,
+   "variance": 0.18,
+   "bond": true
+  }
+ },
+ "backdrop": {
+  "id": "param",
+  "color": "#3a5a8c",
+  "background": {
+   "v": 1,
+   "type": "gradient",
+   "params": {
+    "colorA": "#5a35e0",
+    "colorB": "#06061a",
+    "scale": 0.85
+   }
+  }
+ },
+ "avatars": [
+  {
+   "v": 2,
+   "name": "Corredor",
+   "avatarX": 0,
+   "avatarY": 0,
+   "topWear": "tshirt",
+   "bottomWear": "shorts",
+   "shoes": "sneakers",
+   "clothColor": "#3a7bd5",
+   "pantsColor": "#222831",
+   "shoeColor": "#f2f2ee",
+   "sequence": {
+    "v": 2,
+    "type": "sequence",
+    "name": "Camina",
+    "loop": true,
+    "steps": [
+     {
+      "name": "Camina 1",
+      "holdMs": 150,
+      "pose": {
+       "arR": 0,
+       "arL": 0,
+       "afR": -15,
+       "afL": 20,
+       "eR": 18,
+       "eL": 18,
+       "lfR": 25,
+       "lfL": -20,
+       "abdR": 0,
+       "abdL": 0,
+       "kR": -5,
+       "kL": -15,
+       "yaw": 0
+      }
+     },
+     {
+      "name": "Camina 2",
+      "holdMs": 150,
+      "pose": {
+       "arR": 0,
+       "arL": 0,
+       "afR": -8,
+       "afL": 12,
+       "eR": 18,
+       "eL": 18,
+       "lfR": 15,
+       "lfL": -15,
+       "abdR": 0,
+       "abdL": 0,
+       "kR": -25,
+       "kL": -45,
+       "yaw": 0
+      }
+     },
+     {
+      "name": "Camina 3",
+      "holdMs": 150,
+      "pose": {
+       "arR": 0,
+       "arL": 0,
+       "afR": 0,
+       "afL": 0,
+       "eR": 18,
+       "eL": 18,
+       "lfR": 0,
+       "lfL": 15,
+       "abdR": 0,
+       "abdL": 0,
+       "kR": -8,
+       "kL": -65,
+       "yaw": 0
+      }
+     },
+     {
+      "name": "Camina 4",
+      "holdMs": 150,
+      "pose": {
+       "arR": 0,
+       "arL": 0,
+       "afR": 10,
+       "afL": -10,
+       "eR": 18,
+       "eL": 18,
+       "lfR": -15,
+       "lfL": 25,
+       "abdR": 0,
+       "abdL": 0,
+       "kR": -10,
+       "kL": -20,
+       "yaw": 0
+      }
+     },
+     {
+      "name": "Camina 5",
+      "holdMs": 150,
+      "pose": {
+       "arL": 0,
+       "arR": 0,
+       "afL": -15,
+       "afR": 20,
+       "eL": 18,
+       "eR": 18,
+       "lfL": 25,
+       "lfR": -20,
+       "abdL": 0,
+       "abdR": 0,
+       "kL": -5,
+       "kR": -15,
+       "yaw": 0
+      }
+     },
+     {
+      "name": "Camina 6",
+      "holdMs": 150,
+      "pose": {
+       "arL": 0,
+       "arR": 0,
+       "afL": -8,
+       "afR": 12,
+       "eL": 18,
+       "eR": 18,
+       "lfL": 15,
+       "lfR": -15,
+       "abdL": 0,
+       "abdR": 0,
+       "kL": -25,
+       "kR": -45,
+       "yaw": 0
+      }
+     },
+     {
+      "name": "Camina 7",
+      "holdMs": 150,
+      "pose": {
+       "arL": 0,
+       "arR": 0,
+       "afL": 0,
+       "afR": 0,
+       "eL": 18,
+       "eR": 18,
+       "lfL": 0,
+       "lfR": 15,
+       "abdL": 0,
+       "abdR": 0,
+       "kL": -8,
+       "kR": -65,
+       "yaw": 0
+      }
+     },
+     {
+      "name": "Camina 8",
+      "holdMs": 150,
+      "pose": {
+       "arL": 0,
+       "arR": 0,
+       "afL": 10,
+       "afR": -10,
+       "eL": 18,
+       "eR": 18,
+       "lfL": -15,
+       "lfR": 25,
+       "abdL": 0,
+       "abdR": 0,
+       "kL": -10,
+       "kR": -20,
+       "yaw": 0
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "script": {
+  "v": 1,
+  "type": "script",
+  "bpm": 120,
+  "end": 50000,
+  "cues": [
+   {
+    "b": 0,
+    "do": "avatar.play"
+   },
+   {
+    "b": 0,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     3.2
+    ],
+    "radius": 13,
+    "height": 4.2,
+    "speed": 22,
+    "fov": 38
+   },
+   {
+    "b": 0,
+    "do": "camera.punch",
+    "fov": -9,
+    "ms": 400
+   },
+   {
+    "b": 4,
+    "do": "camera.punch",
+    "fov": -7,
+    "ms": 260
+   },
+   {
+    "b": 4,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     3.6
+    ],
+    "radius": 12.5,
+    "height": 3.8,
+    "speed": 32,
+    "fov": 38
+   },
+   {
+    "b": 8,
+    "do": "avatar.random",
+    "mode": 3,
+    "body": true
+   },
+   {
+    "b": 8,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 220
+   },
+   {
+    "b": 9,
+    "do": "avatar.random",
+    "mode": 2,
+    "body": false
+   },
+   {
+    "b": 10,
+    "do": "avatar.random",
+    "mode": 3,
+    "body": true
+   },
+   {
+    "b": 10,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 220
+   },
+   {
+    "b": 11,
+    "do": "avatar.random",
+    "mode": 3,
+    "body": false
+   },
+   {
+    "b": 12,
+    "do": "avatar.random",
+    "mode": 2,
+    "body": true
+   },
+   {
+    "b": 12,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 220
+   },
+   {
+    "b": 13,
+    "do": "avatar.random",
+    "mode": 3,
+    "body": false
+   },
+   {
+    "b": 14,
+    "do": "avatar.random",
+    "mode": 3,
+    "body": true
+   },
+   {
+    "b": 14,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 220
+   },
+   {
+    "b": 15,
+    "do": "avatar.random",
+    "mode": 2,
+    "body": false
+   },
+   {
+    "b": 16,
+    "do": "avatar.random",
+    "mode": 3,
+    "body": true
+   },
+   {
+    "b": 16,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 220
+   },
+   {
+    "b": 17,
+    "do": "avatar.random",
+    "mode": 3,
+    "body": false
+   },
+   {
+    "b": 18,
+    "do": "avatar.random",
+    "mode": 2,
+    "body": true
+   },
+   {
+    "b": 18,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 220
+   },
+   {
+    "b": 19,
+    "do": "avatar.random",
+    "mode": 3,
+    "body": false
+   },
+   {
+    "b": 20,
+    "do": "avatar.random",
+    "mode": 3,
+    "body": true
+   },
+   {
+    "b": 20,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 220
+   },
+   {
+    "b": 21,
+    "do": "avatar.random",
+    "mode": 2,
+    "body": false
+   },
+   {
+    "b": 22,
+    "do": "avatar.random",
+    "mode": 3,
+    "body": true
+   },
+   {
+    "b": 22,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 220
+   },
+   {
+    "b": 23,
+    "do": "avatar.random",
+    "mode": 3,
+    "body": false
+   },
+   {
+    "b": 24,
+    "do": "avatar.random",
+    "mode": 2,
+    "body": true
+   },
+   {
+    "b": 24,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 220
+   },
+   {
+    "b": 25,
+    "do": "avatar.random",
+    "mode": 3,
+    "body": false
+   },
+   {
+    "b": 26,
+    "do": "avatar.random",
+    "mode": 3,
+    "body": true
+   },
+   {
+    "b": 26,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 220
+   },
+   {
+    "b": 27,
+    "do": "avatar.random",
+    "mode": 2,
+    "body": false
+   },
+   {
+    "b": 8,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     5.7
+    ],
+    "radius": 9.5,
+    "height": 5.7,
+    "speed": 55,
+    "fov": 32,
+    "arc": 50
+   },
+   {
+    "b": 14,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     3.6
+    ],
+    "radius": 13,
+    "height": 3.6,
+    "speed": 60,
+    "fov": 40,
+    "arc": 70
+   },
+   {
+    "b": 20,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     5.6
+    ],
+    "radius": 9.5,
+    "height": 5.8,
+    "speed": 60,
+    "fov": 33,
+    "arc": 55
+   },
+   {
+    "b": 25,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     3.6
+    ],
+    "radius": 12.5,
+    "height": 3.8,
+    "speed": -34,
+    "fov": 40
+   },
+   {
+    "b": 28,
+    "do": "avatar.random",
+    "mode": 1,
+    "body": true
+   },
+   {
+    "b": 28,
+    "do": "avatar.outfit",
+    "preset": "Karategi"
+   },
+   {
+    "b": 30,
+    "do": "avatar.outfit",
+    "preset": "Deporte"
+   },
+   {
+    "b": 32,
+    "do": "avatar.outfit",
+    "preset": "Casual"
+   },
+   {
+    "b": 34,
+    "do": "avatar.outfit",
+    "random": true
+   },
+   {
+    "b": 34,
+    "do": "camera.punch",
+    "fov": -5,
+    "ms": 200
+   },
+   {
+    "b": 35,
+    "do": "avatar.outfit",
+    "random": true
+   },
+   {
+    "b": 36,
+    "do": "avatar.outfit",
+    "random": true
+   },
+   {
+    "b": 36,
+    "do": "camera.punch",
+    "fov": -5,
+    "ms": 200
+   },
+   {
+    "b": 37,
+    "do": "avatar.outfit",
+    "random": true
+   },
+   {
+    "b": 38,
+    "do": "avatar.outfit",
+    "random": true
+   },
+   {
+    "b": 38,
+    "do": "camera.punch",
+    "fov": -5,
+    "ms": 200
+   },
+   {
+    "b": 39,
+    "do": "avatar.outfit",
+    "random": true
+   },
+   {
+    "b": 40,
+    "do": "avatar.outfit",
+    "random": true
+   },
+   {
+    "b": 40,
+    "do": "camera.punch",
+    "fov": -5,
+    "ms": 200
+   },
+   {
+    "b": 41,
+    "do": "avatar.outfit",
+    "random": true
+   },
+   {
+    "b": 42,
+    "do": "avatar.outfit",
+    "random": true
+   },
+   {
+    "b": 42,
+    "do": "camera.punch",
+    "fov": -5,
+    "ms": 200
+   },
+   {
+    "b": 43,
+    "do": "avatar.outfit",
+    "random": true
+   },
+   {
+    "b": 44,
+    "do": "avatar.outfit",
+    "random": true
+   },
+   {
+    "b": 44,
+    "do": "camera.punch",
+    "fov": -5,
+    "ms": 200
+   },
+   {
+    "b": 45,
+    "do": "avatar.outfit",
+    "random": true
+   },
+   {
+    "b": 46,
+    "do": "avatar.outfit",
+    "random": true
+   },
+   {
+    "b": 46,
+    "do": "camera.punch",
+    "fov": -5,
+    "ms": 200
+   },
+   {
+    "b": 47,
+    "do": "avatar.outfit",
+    "random": true
+   },
+   {
+    "b": 28,
+    "do": "world.set",
+    "gradient": {
+     "colorA": "#e0307a",
+     "colorB": "#12041a",
+     "scale": 0.85
+    }
+   },
+   {
+    "b": 32,
+    "do": "world.set",
+    "gradient": {
+     "colorA": "#2d7cf0",
+     "colorB": "#040a1c",
+     "scale": 0.85
+    }
+   },
+   {
+    "b": 36,
+    "do": "world.set",
+    "gradient": {
+     "colorA": "#14b88a",
+     "colorB": "#03140f",
+     "scale": 0.85
+    }
+   },
+   {
+    "b": 40,
+    "do": "world.set",
+    "gradient": {
+     "colorA": "#f0a030",
+     "colorB": "#1c1004",
+     "scale": 0.85
+    }
+   },
+   {
+    "b": 44,
+    "do": "world.set",
+    "gradient": {
+     "colorA": "#8a3df0",
+     "colorB": "#0a041c",
+     "scale": 0.85
+    }
+   },
+   {
+    "b": 28,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     3.7
+    ],
+    "radius": 12,
+    "height": 4.2,
+    "speed": 40,
+    "fov": 40
+   },
+   {
+    "b": 36,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     4.2
+    ],
+    "radius": 9.5,
+    "height": 1.6,
+    "speed": 46,
+    "fov": 48
+   },
+   {
+    "b": 42,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     3.4
+    ],
+    "radius": 13,
+    "height": 8.5,
+    "speed": -42,
+    "fov": 42
+   },
+   {
+    "b": 48,
+    "do": "world.set",
+    "room": "Dojo",
+    "floor": "Tatami"
+   },
+   {
+    "b": 50,
+    "do": "world.set",
+    "sky": "Día",
+    "floor": "Césped"
+   },
+   {
+    "b": 52,
+    "do": "world.set",
+    "sky": "Atardecer",
+    "floor": "Arena"
+   },
+   {
+    "b": 54,
+    "do": "world.set",
+    "sky": "Noche",
+    "floor": "Hormigón"
+   },
+   {
+    "b": 56,
+    "do": "world.set",
+    "room": "Cabaña de madera",
+    "floor": "Madera oscura"
+   },
+   {
+    "b": 58,
+    "do": "world.set",
+    "sky": "Montañas (día)",
+    "floor": "Césped"
+   },
+   {
+    "b": 60,
+    "do": "world.set",
+    "sky": "Ciudad (noche)",
+    "floor": "Losas oscuras"
+   },
+   {
+    "b": 62,
+    "do": "world.set",
+    "sky": "Bosque (amanecer)",
+    "floor": "Tierra"
+   },
+   {
+    "b": 64,
+    "do": "world.set",
+    "room": "Ladrillo",
+    "floor": "Madera clara"
+   },
+   {
+    "b": 66,
+    "do": "world.set",
+    "sky": "Colinas",
+    "floor": "Césped"
+   },
+   {
+    "b": 68,
+    "do": "world.set",
+    "sky": "Amanecer",
+    "floor": "Arena"
+   },
+   {
+    "b": 70,
+    "do": "world.set",
+    "room": "Sala blanca",
+    "floor": "Baldosa blanca"
+   },
+   {
+    "b": 72,
+    "do": "world.set",
+    "sky": "Montañas (atardecer)",
+    "floor": "Tierra"
+   },
+   {
+    "b": 74,
+    "do": "world.set",
+    "room": "Estudio oscuro",
+    "floor": "Rejilla"
+   },
+   {
+    "b": 50,
+    "do": "objects.ring",
+    "types": [
+     "bench",
+     "rock",
+     "bush",
+     "flower",
+     "log",
+     "platform"
+    ],
+    "n": 5,
+    "radius": 13,
+    "scale": 1.3,
+    "seed": 50
+   },
+   {
+    "b": 50,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 240
+   },
+   {
+    "b": 54,
+    "do": "objects.ring",
+    "types": [
+     "bench",
+     "rock",
+     "bush",
+     "flower",
+     "log",
+     "platform"
+    ],
+    "n": 9,
+    "radius": 14,
+    "scale": 1.3,
+    "seed": 54
+   },
+   {
+    "b": 54,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 240
+   },
+   {
+    "b": 58,
+    "do": "objects.ring",
+    "types": [
+     "pine",
+     "tree",
+     "bush",
+     "rock",
+     "flower",
+     "column",
+     "fence",
+     "dog",
+     "cat",
+     "horse"
+    ],
+    "n": 12,
+    "radius": 14,
+    "scale": 1.2,
+    "seed": 58
+   },
+   {
+    "b": 58,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 240
+   },
+   {
+    "b": 62,
+    "do": "objects.ring",
+    "types": [
+     "pine",
+     "tree",
+     "bush",
+     "rock",
+     "flower",
+     "column",
+     "fence",
+     "dog",
+     "cat",
+     "horse"
+    ],
+    "n": 16,
+    "radius": 15,
+    "scale": 1.2,
+    "seed": 62
+   },
+   {
+    "b": 62,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 240
+   },
+   {
+    "b": 66,
+    "do": "objects.ring",
+    "types": [
+     "makiwara",
+     "bag",
+     "sofa",
+     "table",
+     "chair",
+     "lamp",
+     "tv",
+     "bench",
+     "rabbit",
+     "bird",
+     "turtle",
+     "shelf"
+    ],
+    "n": 14,
+    "radius": 13.5,
+    "scale": 1.3,
+    "seed": 66
+   },
+   {
+    "b": 66,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 240
+   },
+   {
+    "b": 70,
+    "do": "objects.ring",
+    "types": [
+     "makiwara",
+     "bag",
+     "sofa",
+     "table",
+     "chair",
+     "lamp",
+     "tv",
+     "bench",
+     "rabbit",
+     "bird",
+     "turtle",
+     "shelf"
+    ],
+    "n": 20,
+    "radius": 15,
+    "scale": 1.2,
+    "seed": 70
+   },
+   {
+    "b": 70,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 240
+   },
+   {
+    "b": 74,
+    "do": "objects.ring",
+    "types": [
+     "pine",
+     "tree",
+     "bush",
+     "rock",
+     "flower",
+     "column",
+     "fence",
+     "dog",
+     "cat",
+     "horse"
+    ],
+    "n": 22,
+    "radius": 17,
+    "scale": 1.1,
+    "seed": 74
+   },
+   {
+    "b": 74,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 240
+   },
+   {
+    "b": 48,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     3.8
+    ],
+    "radius": 11.5,
+    "height": 4.6,
+    "speed": 48,
+    "fov": 44
+   },
+   {
+    "b": 56,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     3.8
+    ],
+    "radius": 11,
+    "height": 6.0,
+    "speed": -52,
+    "fov": 46
+   },
+   {
+    "b": 64,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     3.8
+    ],
+    "radius": 11,
+    "height": 3.4,
+    "speed": 56,
+    "fov": 44
+   },
+   {
+    "b": 70,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     3.6
+    ],
+    "radius": 11.5,
+    "height": 7.5,
+    "speed": -58,
+    "fov": 46
+   },
+   {
+    "b": 76,
+    "do": "objects.clear"
+   },
+   {
+    "b": 76,
+    "do": "world.set",
+    "room": "Dojo",
+    "floor": "Tatami"
+   },
+   {
+    "b": 76,
+    "do": "cast.ring",
+    "n": 5,
+    "radius": 6.5,
+    "mode": 2
+   },
+   {
+    "b": 76,
+    "do": "camera.punch",
+    "fov": -9,
+    "ms": 420
+   },
+   {
+    "b": 76,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     3.2
+    ],
+    "radius": 19,
+    "height": 9.5,
+    "speed": -30,
+    "fov": 42
+   },
+   {
+    "b": 80,
+    "do": "avatar.outfit",
+    "random": true,
+    "target": "all"
+   },
+   {
+    "b": 80,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 220
+   },
+   {
+    "b": 83,
+    "do": "avatar.outfit",
+    "random": true,
+    "target": "all"
+   },
+   {
+    "b": 83,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 220
+   },
+   {
+    "b": 86,
+    "do": "avatar.outfit",
+    "random": true,
+    "target": "all"
+   },
+   {
+    "b": 86,
+    "do": "camera.punch",
+    "fov": -6,
+    "ms": 220
+   },
+   {
+    "b": 88,
+    "do": "avatar.face",
+    "emotion": "happy",
+    "intensity": 1.1,
+    "target": "all"
+   },
+   {
+    "b": 89,
+    "do": "avatar.face",
+    "emotion": "surprised",
+    "intensity": 1.0,
+    "target": "all"
+   },
+   {
+    "b": 90,
+    "do": "avatar.face",
+    "emotion": "angry",
+    "intensity": 0.9,
+    "target": "all"
+   },
+   {
+    "b": 91,
+    "do": "avatar.face",
+    "emotion": "happy",
+    "intensity": 1.2,
+    "target": "all"
+   },
+   {
+    "b": 92,
+    "do": "avatar.face",
+    "emotion": "thinking",
+    "intensity": 1.0,
+    "target": "all"
+   },
+   {
+    "b": 93,
+    "do": "avatar.face",
+    "emotion": "happy",
+    "intensity": 1.3,
+    "target": "all"
+   },
+   {
+    "b": 88,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     3.4
+    ],
+    "radius": 14,
+    "height": 4.5,
+    "speed": 34,
+    "fov": 42
+   },
+   {
+    "b": 92,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     2.0
+    ],
+    "radius": 12.5,
+    "height": 20,
+    "speed": 26,
+    "fov": 50
+   },
+   {
+    "b": 94,
+    "do": "world.set",
+    "floor": "Losas oscuras",
+    "gradient": {
+     "colorA": "#5a35e0",
+     "colorB": "#06061a",
+     "scale": 0.85
+    }
+   },
+   {
+    "b": 95,
+    "do": "avatar.face",
+    "emotion": "happy",
+    "intensity": 1.3,
+    "target": "all"
+   },
+   {
+    "b": 95,
+    "do": "camera.punch",
+    "fov": -5,
+    "ms": 220
+   },
+   {
+    "b": 96,
+    "do": "avatar.face",
+    "emotion": "happy",
+    "intensity": 1.3,
+    "target": "all"
+   },
+   {
+    "b": 96,
+    "do": "camera.punch",
+    "fov": -5,
+    "ms": 220
+   },
+   {
+    "b": 97,
+    "do": "avatar.face",
+    "emotion": "happy",
+    "intensity": 1.3,
+    "target": "all"
+   },
+   {
+    "b": 97,
+    "do": "camera.punch",
+    "fov": -5,
+    "ms": 220
+   },
+   {
+    "b": 98,
+    "do": "avatar.face",
+    "emotion": "happy",
+    "intensity": 1.3,
+    "target": "all"
+   },
+   {
+    "b": 98,
+    "do": "camera.punch",
+    "fov": -5,
+    "ms": 220
+   },
+   {
+    "b": 98,
+    "do": "camera.orbit",
+    "center": [
+     0,
+     0,
+     3.2
+    ],
+    "radius": 24,
+    "height": 15,
+    "speed": 22,
+    "fov": 48
+   }
+  ]
+ }
+}
