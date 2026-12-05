@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Accordion } from './ui/Section.jsx'
 import Stage, { VIEW_ORDER, VIEW_LABEL } from './Stage.jsx'
 import { STAGES, DEFAULT_STAGE } from './SceneBackground.jsx'
@@ -11,6 +11,8 @@ import BodyTab from './panels/BodyTab.jsx'
 import ClothesTab from './panels/ClothesTab.jsx'
 import SceneTab from './panels/SceneTab.jsx'
 import ObjectsTab from './panels/ObjectsTab.jsx'
+import AvatarsTab from './panels/AvatarsTab.jsx'
+import { MAX_AVATARS, newActor, slotX, parseActor } from './state/castFile.js'
 import EmotionsPanel from './panels/EmotionsPanel.jsx'
 import PosturesPanel from './panels/PosturesPanel.jsx'
 import PositionPanel from './panels/PositionPanel.jsx'
@@ -23,7 +25,7 @@ import { postureToPatch } from './state/postureFile.js'
 import SequencePanel from './panels/SequencePanel.jsx'
 import { downloadJson, readJsonFile } from './state/storage.js'
 
-const LEFT_TABS = [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['clothes', 'Ropa'], ['scene', 'Escena'], ['objects', 'Objetos']]
+const LEFT_TABS = [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['clothes', 'Ropa'], ['avatars', 'Avatares'], ['scene', 'Escena'], ['objects', 'Objetos']]
 const RIGHT_TABS = [['emociones', 'Emociones'], ['posturas', 'Posturas'], ['posicion', 'Posición'], ['secuencias', 'Secuencias']]
 
 function Tabs({ tabs, value, onPick }) {
@@ -40,7 +42,7 @@ function Tabs({ tabs, value, onPick }) {
 }
 
 export default function App() {
-  const { a, S, patch, reset, applyPose } = useAvatar()
+  const { a, S, patch, reset, load, applyPose } = useAvatar()
   const emo = useEmotions()
 
   // reproducción de la secuencia de posturas
@@ -58,6 +60,10 @@ export default function App() {
   const [light, setLight] = useState(() => ({ ...LIGHT_DEFAULT }))   // iluminación (lights.js)
   const [objects, setObjects] = useState([])                // objetos del escenario (objects.js)
   const [selObj, setSelObj] = useState(null)                 // id del objeto seleccionado
+  const [avatars, setAvatars] = useState([{ id: 'a1', ...newActor() }])   // el reparto (state/castFile.js)
+  const [selId, setSelId] = useState('a1')                   // avatar seleccionado: el que editan los paneles
+  const [showRing, setShowRing] = useState(true)
+  const [castError, setCastError] = useState('')
   const [leftTab, setLeftTab] = useState('rostro')
   const [rightTab, setRightTab] = useState('emociones')
   const [leftOpen, setLeftOpen] = useState(true)
@@ -66,18 +72,63 @@ export default function App() {
   const [loadError, setLoadError] = useState('')
   const [headZ, setHeadZ] = useState(0)   // altura Z de la cabeza sobre el suelo (la calcula el anclaje)
 
+  // El avatar seleccionado vive en los editores (`a`, `emo`, `avatarName`); los demás, en la lista.
+  // `cast` junta todos con el estado vivo del seleccionado, para dibujarlos y guardarlos.
+  const cast = useMemo(() => avatars.map((e) => (e.id === selId
+    ? { ...e, name: avatarName, a, emo: { pose: emo.pose, emotionId: emo.emotionId, intensity: emo.intensity, speaking: emo.speaking } }
+    : e)), [avatars, selId, avatarName, a, emo.pose, emo.emotionId, emo.intensity, emo.speaking])
+  const nextId = (list) => 'a' + (Math.max(0, ...list.map((e) => +e.id.slice(1))) + 1)
+
+  /** Pone un avatar del reparto en los editores (lo anterior se guarda en la lista con `list`). */
+  const enter = (list, entry) => {
+    stopSequences()
+    setAvatars(list); setSelId(entry.id)
+    load(entry.a); emo.restore(entry.emo); setAvatarName(entry.name ?? '')
+  }
+  const selectAvatar = (id) => { if (id !== selId) enter(cast, cast.find((e) => e.id === id)) }
+  const addActor = (actor) => {   // actor: { name, a, emo } sin id; se coloca en un sitio libre
+    if (cast.length >= MAX_AVATARS) return
+    const entry = { id: nextId(cast), ...actor, a: { ...actor.a, avatarX: slotX(cast.length), avatarY: 0, avatarYaw: 0 } }
+    enter([...cast, entry], entry)
+  }
+  const addAvatar = () => addActor(newActor())
+  const duplicateAvatar = () => {
+    const cur = cast.find((e) => e.id === selId)
+    addActor({ name: cur.name ? cur.name + ' (copia)' : '', a: { ...cur.a, walking: false, waving: false, wavingLeft: false }, emo: { ...cur.emo, pose: { ...cur.emo.pose } } })
+  }
+  const deleteAvatar = () => {
+    if (cast.length < 2) return
+    const rest = cast.filter((e) => e.id !== selId)
+    enter(rest, rest[0])
+  }
+  const loadNewAvatar = (obj) => {
+    const actor = obj && parseActor(obj)
+    if (!actor) { setCastError('Archivo de avatar no válido'); return }
+    setCastError(''); addActor(actor)
+  }
+  /** Cambios sobre un avatar cualquiera (el seleccionado pasa por su editor). */
+  const patchAvatar = (id, p) => {
+    if (id === selId) patch(p)
+    else setAvatars((l) => l.map((e) => (e.id === id ? { ...e, a: { ...e.a, ...p } } : e)))
+  }
+
   const grounded = STAGES[stage]?.type === 'floor'
   // la escena (piso, fondo…) como un objeto, para guardarla y cargarla de una vez
-  const scene = { stage, floor, backdrop, bgColor, background, light, objects }
+  const scene = { stage, floor, backdrop, bgColor, background, light, objects, avatars: cast }
   const loadScene = (s) => {
     setStage(s.stage); setFloor(s.floor); setBackdrop(s.backdrop); setBgColor(s.bgColor); setBackground(s.background); setLight(s.light)
     setObjects(s.objects ?? []); setSelObj(null)
+    if (s.avatars) {   // la escena trae su reparto: sustituye al actual; sin él se conservan los avatares
+      const list = s.avatars.map((actor, i) => ({ id: 'a' + (i + 1), ...actor }))
+      enter(list, list[0])
+    }
   }
 
   const resetToBase = () => {
     stopSequences()
     emo.resetEmotion()
     reset()
+    setAvatars([{ id: 'a1', ...newActor() }]); setSelId('a1'); setAvatarName('')
     setStage(DEFAULT_STAGE)
     setFloor(defaultFloor())
     setLight({ ...LIGHT_DEFAULT })
@@ -130,6 +181,10 @@ export default function App() {
             <SceneTab stage={stage} setStage={setStage} backdrop={backdrop} setBackdrop={setBackdrop}
               bgColor={bgColor} setBgColor={setBgColor} background={background} setBackground={setBackground}
               floor={floor} setFloor={setFloor} scene={scene} loadScene={loadScene} light={light} setLight={setLight} />
+          ) : leftTab === 'avatars' ? (
+            <AvatarsTab cast={cast} selId={selId} onSelect={selectAvatar} onAdd={addAvatar} onDuplicate={duplicateAvatar}
+              onDelete={deleteAvatar} onLoadNew={loadNewAvatar} name={avatarName} setName={setAvatarName}
+              showRing={showRing} setShowRing={setShowRing} error={castError} />
           ) : leftTab === 'objects' ? (
             <ObjectsTab objects={objects} setObjects={setObjects} sel={selObj} setSel={setSelObj} floorSize={floor.params.size} />
           ) : leftTab === 'body2' ? (
@@ -144,7 +199,7 @@ export default function App() {
       </aside>
 
       {/* ── Canvas central ── */}
-      <Stage a={a} S={S} pose={emo.pose} speaking={emo.speaking} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
+      <Stage cast={cast} selectedId={selId} onPatch={patchAvatar} showRing={showRing && leftTab !== 'objects'} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
         objects={objects} selectedObject={leftTab === 'objects' ? selObj : null} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
         <FileMenu avatarName={avatarName} setAvatarName={setAvatarName} onSaveAvatar={saveAvatar}
           onLoadAvatar={onLoadFile} loadError={loadError} emo={emo}

@@ -172,3 +172,5 @@ Orden: E0 primero (todo lo demás se guarda en ella); E1 y E2 después, porque c
 - ¿El avatar puede estar *dentro* de un objeto (atravesarlo)? Se propone permitirlo y avisar en la interfaz.
 - Rendimiento de las sombras con varios objetos: el mapa actual es de 4096²; se medirá en E1.
 - ¿Los objetos se pueden animar (una puerta que se abre)? Fuera de este alcance.
+
+> **E7 hecho en parte (2026-12-05):** varios avatares con uno seleccionado, pestaña Avatares y reparto en el archivo de escena; ver [AVATARES.md](AVATARES.md). Falta la selección con clic (A4) y que varios avatares actúen a la vez.

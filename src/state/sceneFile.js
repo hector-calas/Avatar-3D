@@ -3,16 +3,18 @@ import { BG_TYPES, defaultBackground, sanitizeParams } from '../backgrounds.js'
 import { sanitizeFloor, defaultFloor } from '../floors.js'
 import { sanitizeLight } from '../lights.js'
 import { sanitizeObjects } from '../objects.js'
+import { serializeActor, parseActor, MAX_AVATARS } from './castFile.js'
 
 // Una escena es un archivo .json independiente del avatar (spec: docs/specs/ESCENARIO.md §3):
-//   { v: 1, type: 'scene', name, stage, floor, light, objects, backdrop: { id, color, background } }
-// Los objetos son opcionales (docs/specs/OBJETOS.md §8). Más adelante se añadirá la cámara.
+//   { v: 1, type: 'scene', name, stage, floor, light, objects, avatars, backdrop: { id, color, background } }
+// Los objetos y los avatares son opcionales (docs/specs/OBJETOS.md §8, docs/specs/AVATARES.md): una
+// escena sin `avatars` deja los avatares que haya. Más adelante se añadirá la cámara.
 
 const HEX = /^#[0-9a-fA-F]{6}$/
 
 /** Estado de la escena → objeto de archivo. */
-export function serializeScene({ stage, floor, backdrop, bgColor, background, light, objects = [] }, name) {
-  return { v: 1, type: 'scene', name: name || 'escena', stage, floor, light, objects, backdrop: { id: backdrop, color: bgColor, background } }
+export function serializeScene({ stage, floor, backdrop, bgColor, background, light, objects = [], avatars }, name) {
+  return { v: 1, type: 'scene', name: name || 'escena', stage, floor, light, objects, ...(avatars ? { avatars: avatars.map(serializeActor) } : {}), backdrop: { id: backdrop, color: bgColor, background } }
 }
 
 /**
@@ -30,6 +32,11 @@ export function parseScene(obj) {
     floor: obj.floor ? sanitizeFloor(obj.floor) : defaultFloor(),
     light: sanitizeLight(obj.light),
     objects: sanitizeObjects(obj.objects),
+    avatars: (() => {
+      if (!Array.isArray(obj.avatars)) return null
+      const list = obj.avatars.slice(0, MAX_AVATARS).map(parseActor).filter(Boolean)
+      return list.length ? list : null   // sin avatares válidos se conservan los actuales
+    })(),
     backdrop: bd.id in BACKDROPS ? bd.id : 'dark',
     bgColor: typeof bd.color === 'string' && HEX.test(bd.color) ? bd.color : '#3a5a8c',
     background: type ? { v: 1, type, params: sanitizeParams(type, bg.params) } : defaultBackground(),

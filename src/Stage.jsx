@@ -33,12 +33,24 @@ function CameraController({ viewMode, orbitRef, yOff = 0 }) {
   return null
 }
 
+/** Aro en el suelo bajo el avatar seleccionado (solo cuando hay varios avatares). */
+function SelectionRing({ x, y }) {
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.03, -y]} renderOrder={5}>
+      <ringGeometry args={[1.55, 1.8, 56]} />
+      <meshBasicMaterial color="#4a9dff" transparent opacity={0.85} depthWrite={false} />
+    </mesh>
+  )
+}
+
 /**
- * Lienzo 3D con el avatar, el escenario y la cámara. `children` se dibuja encima (insignia, botones).
- * `a` es el estado del avatar (ver state/avatarState.js): sus claves coinciden con las props de Face.
+ * Lienzo 3D con los avatares, el escenario y la cámara. `children` se dibuja encima (insignia, botones).
+ * `cast` es el reparto: una lista de { id, a, emo } donde `a` es el estado del avatar (ver
+ * state/avatarState.js, sus claves coinciden con las props de Face) y `emo` su estado facial.
+ * `onPatch(id, cambios)` cambia el estado de un avatar (p. ej. al terminar un saludo).
  */
 export default function Stage({
-  a, S, pose, speaking, backdrop, stage, bgColor, background, floor, light, objects, selectedObject, viewMode, grounded, onHeadZ, children,
+  cast, selectedId, onPatch, showRing = true, backdrop, stage, bgColor, background, floor, light, objects, selectedObject, viewMode, grounded, onHeadZ, children,
 }) {
   const orbitRef = useRef()
   const yOff = grounded ? REST_HEAD_HEIGHT : 0
@@ -55,9 +67,15 @@ export default function Stage({
         <SceneBackground backdrop={backdrop} stage={stage} background={background} floor={floor} light={light} />
         <SceneObjects objects={objects} selected={selectedObject} />
         <CameraController viewMode={viewMode} orbitRef={orbitRef} yOff={yOff} />
-        <Face {...a} widthProfile={a.wAdj} pose={pose} speaking={speaking}
-          grounded={grounded} supportFn={supportFn} onHeadZ={onHeadZ}
-          onWaveDone={() => S.waving(false)} onWaveLeftDone={() => S.wavingLeft(false)} />
+        {cast.map((e) => (
+          <Face key={e.id} {...e.a} widthProfile={e.a.wAdj} pose={e.emo.pose} speaking={e.emo.speaking}
+            grounded={grounded} supportFn={supportFn} onHeadZ={e.id === selectedId ? onHeadZ : undefined}
+            onWaveDone={() => onPatch(e.id, { waving: false })} onWaveLeftDone={() => onPatch(e.id, { wavingLeft: false })} />
+        ))}
+        {showRing && cast.length > 1 && grounded && (() => {
+          const sel = cast.find((e) => e.id === selectedId)
+          return sel ? <SelectionRing x={sel.a.avatarX} y={sel.a.avatarY} /> : null
+        })()}
         <GizmoHelper alignment="top-right" margin={[70, 70]}>
           <AxesGizmo />
         </GizmoHelper>

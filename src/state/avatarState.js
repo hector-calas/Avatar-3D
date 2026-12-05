@@ -100,6 +100,7 @@ function reducer(state, act) {
     }
     case 'patch': return { ...state, ...act.p }
     case 'reset': return makeDefaults()
+    case 'replace': return { ...makeDefaults(), ...act.s }   // otro avatar completo (cambio de avatar seleccionado)
     default: return state
   }
 }
@@ -110,6 +111,7 @@ function reducer(state, act) {
  *  S.clave(v)   setter de una clave (acepta una función de actualización)
  *  patch(obj)   cambia varias claves a la vez
  *  reset()      vuelve a los valores por defecto
+ *  load(estado) sustituye el estado entero (otro avatar)
  *  applyPose(p) aplica una postura en formato corto (lo no indicado va a 0)
  */
 export function useAvatar() {
@@ -117,9 +119,10 @@ export function useAvatar() {
   const set = useCallback((k, v) => dispatch({ type: 'set', k, v }), [])
   const patch = useCallback((p) => dispatch({ type: 'patch', p }), [])
   const reset = useCallback(() => dispatch({ type: 'reset' }), [])
+  const load = useCallback((s) => dispatch({ type: 'replace', s }), [])
   const S = useMemo(() => Object.fromEntries(Object.keys(DEFAULTS).map((k) => [k, (v) => set(k, v)])), [set])
   const applyPose = useCallback((p) => patch(poseToPatch(p)), [patch])
-  return { a, S, set, patch, reset, applyPose }
+  return { a, S, set, patch, reset, load, applyPose }
 }
 
 // ── Archivo del avatar ───────────────────────────────────────────────────────

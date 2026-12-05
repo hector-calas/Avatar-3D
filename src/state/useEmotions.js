@@ -5,6 +5,15 @@ import { readJson, writeJson } from './storage.js'
 const KEY = 'face3d.customEmotions'
 export const roundPose = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v * 100) / 100]))
 
+/** Pose facial válida a partir de un objeto cualquiera: ignora las claves desconocidas y recorta los valores. */
+export function sanitizePose(obj) {
+  const next = { ...NEUTRAL }
+  if (obj && typeof obj === 'object') {
+    for (const [k, v] of Object.entries(obj)) if (k in NEUTRAL && typeof v === 'number') next[k] = clampParam(k, v)
+  }
+  return next
+}
+
 /** Pose facial (15 parámetros), emoción activa, reacciones temporizadas y emociones propias. */
 export function useEmotions() {
   const [pose, setPose] = useState(NEUTRAL)
@@ -42,11 +51,12 @@ export function useEmotions() {
 
   /** Sustituye la pose completa (ignora las claves desconocidas). */
   const loadPose = (obj) => {
-    const next = { ...NEUTRAL }
-    for (const [k, v] of Object.entries(obj)) {
-      if (k in NEUTRAL && typeof v === 'number') next[k] = clampParam(k, v)
-    }
-    stopReaction(); setEmotionId(null); setPose(next)
+    stopReaction(); setEmotionId(null); setPose(sanitizePose(obj))
+  }
+
+  /** Pone el estado facial completo de otro avatar (al cambiar de avatar seleccionado). */
+  const restore = ({ pose: p, emotionId: id, intensity: k, speaking: sp }) => {
+    stopReaction(); setPose(p ?? NEUTRAL); setEmotionId(id ?? null); setIntensity(k ?? 1); setSpeaking(!!sp)
   }
 
   const runReaction = (reaction) => {
@@ -92,6 +102,6 @@ export function useEmotions() {
   return {
     pose, emotionId, intensity, speaking, setSpeaking, running, library,
     stopReaction, applyEmotion, pickEmotion, changeIntensity, setParam, loadPose,
-    runReaction, saveCustom, deleteCustom, resetEmotion, setEmotionId, setIntensity,
+    runReaction, saveCustom, deleteCustom, resetEmotion, setEmotionId, setIntensity, restore,
   }
 }
