@@ -1,8 +1,9 @@
 import { useMemo, useRef } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { OBJECT_TYPES, POS_MAX } from './objects.js'
 import { LIGHT_DEFAULT } from './lights.js'
+import { useGroundDrag } from './useGroundDrag.js'
 
 // Dibujo de los objetos del escenario (spec: docs/specs/OBJETOS.md §6 y §11). Va dentro del <Canvas>.
 // Todas las piezas son geometrías unitarias compartidas y escaladas por malla, así que cambiar un
@@ -113,54 +114,11 @@ function Water({ p, color }) {
   return <mesh geometry={waterGeo} material={mat} position={p.c} scale={[p.s[0], 1, p.s[2]]} receiveShadow />
 }
 
-/**
- * Selección y arrastre con el ratón: pulsar sobre un objeto lo elige y, si se mueve el ratón más de unos
- * píxeles, lo arrastra por un plano horizontal a la altura del punto agarrado (la cámara se bloquea mientras).
- */
-function useObjectDrag(o, interact) {
-  const { camera, gl, raycaster, controls } = useThree()
-  return useMemo(() => {
-    if (!interact) return {}
-    return {
-      onPointerOver: (e) => { e.stopPropagation(); gl.domElement.style.cursor = 'grab' },
-      onPointerOut: () => { gl.domElement.style.cursor = '' },
-      onPointerDown: (e) => {
-        if (e.button !== 0) return
-        e.stopPropagation()
-        interact.onSelect(o.id)
-        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -e.point.y)
-        const hit = new THREE.Vector3()
-        const ray = (ev) => {
-          const r = gl.domElement.getBoundingClientRect()
-          raycaster.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), camera)
-          return raycaster.ray.intersectPlane(plane, hit)
-        }
-        const start = { x: e.clientX, y: e.clientY }
-        const off = { x: o.x - e.point.x, y: o.y + e.point.z }   // objeto − punto agarrado, en coordenadas del escenario
-        let moving = false
-        const move = (ev) => {
-          if (!moving && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 4) return
-          if (!moving) { moving = true; if (controls) controls.enabled = false; gl.domElement.style.cursor = 'grabbing' }
-          if (!ray(ev)) return
-          const c = (v) => Math.min(POS_MAX, Math.max(-POS_MAX, Math.round(v * 20) / 20))
-          interact.onMove(o.id, c(hit.x + off.x), c(-hit.z + off.y))
-        }
-        const up = () => {
-          window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up)
-          if (controls) controls.enabled = true
-          gl.domElement.style.cursor = ''
-        }
-        window.addEventListener('pointermove', move); window.addEventListener('pointerup', up)
-      },
-    }
-  }, [interact, o.id, o.x, o.y, camera, gl, raycaster, controls])   // eslint-disable-line react-hooks/exhaustive-deps
-}
-
 function SceneObject({ o, selected, interact }) {
   const t = OBJECT_TYPES[o.type]
   const pj = JSON.stringify(o.params)
   const parts = useMemo(() => t.build(o.params), [t, pj])   // eslint-disable-line react-hooks/exhaustive-deps
-  const drag = useObjectDrag(o, interact)
+  const drag = useGroundDrag(o.id, o.x, o.y, interact, POS_MAX)
   return (
     // X → x, Y (hacia dentro) → −z, Z (arriba) → y
     <group position={[o.x, o.lift, -o.y]} rotation={[0, (o.yaw * Math.PI) / 180, 0]} scale={o.scale} {...drag}>

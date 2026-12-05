@@ -684,6 +684,7 @@ export default function Face({
   avatarX = 0,        // posición en el escenario (ver docs/COORDENADAS.md)
   avatarY = 0,
   avatarYaw = 0,
+  pointer = null,     // manejadores de ratón del avatar (clic para elegirlo, arrastre para moverlo; ver useGroundDrag.js)
   onHeadZ,
   shoulderW = 0.75,
   torsoLen = 0.85,
@@ -832,7 +833,7 @@ export default function Face({
 
   return (
     <Style.Provider value={style}>
-     <group ref={place}>
+     <group ref={place} {...pointer}>
      <group ref={lift}>
       <group ref={root} position={[0, 0, 0]}>
         <Body2

@@ -5,6 +5,7 @@ import Face from './Face.jsx'
 import AxesGizmo from './AxesGizmo.jsx'
 import SceneBackground, { stageStyle } from './SceneBackground.jsx'
 import SceneObjects from './SceneObjects.jsx'
+import { useGroundDrag, useMoveKey } from './useGroundDrag.js'
 import { makeSupportFn } from './supports.js'
 import { REST_HEAD_HEIGHT } from './ground.js'
 
@@ -135,6 +136,12 @@ function SelectionRing({ x, y }) {
   )
 }
 
+/** Avatar con los manejadores de ratón (clic: elegir; con la tecla de mover: arrastrar). */
+function FaceDraggable({ id, x, y, interact, ...props }) {
+  const pointer = useGroundDrag(id, x, y, interact, 60)
+  return <Face {...props} pointer={pointer} />
+}
+
 /**
  * Lienzo 3D con los avatares, el escenario y la cámara. `children` se dibuja encima (insignia, botones).
  * `cast` es el reparto: una lista de { id, a, emo } donde `a` es el estado del avatar (ver
@@ -142,10 +149,12 @@ function SelectionRing({ x, y }) {
  * `onPatch(id, cambios)` cambia el estado de un avatar (p. ej. al terminar un saludo).
  */
 export default function Stage({
-  cast, selectedId, onPatch, rigRef, showRing = true, showHelpers = true, backdrop, stage, bgColor, background, floor, light, objects, selectedObject, onSelectObject, onMoveObject, viewMode, grounded, onHeadZ, children,
+  cast, selectedId, onPatch, rigRef, showRing = true, showHelpers = true, backdrop, stage, bgColor, background, floor, light, objects, selectedObject, onSelectObject, onMoveObject, onSelectAvatar, onMoveAvatar, viewMode, grounded, onHeadZ, children,
 }) {
   const orbitRef = useRef()
-  const interact = useMemo(() => (onSelectObject && onMoveObject ? { onSelect: onSelectObject, onMove: onMoveObject } : null), [onSelectObject, onMoveObject])
+  const [keyHeld, keyRef] = useMoveKey()
+  const interact = useMemo(() => (onSelectObject && onMoveObject ? { onSelect: onSelectObject, onMove: onMoveObject, keyRef } : null), [onSelectObject, onMoveObject, keyRef])
+  const interactAv = useMemo(() => (onSelectAvatar && onMoveAvatar ? { onSelect: onSelectAvatar, onMove: onMoveAvatar, keyRef } : null), [onSelectAvatar, onMoveAvatar, keyRef])
   const yOff = grounded ? REST_HEAD_HEIGHT : 0
   const supportFn = useMemo(() => makeSupportFn(objects), [objects])   // dónde puede apoyarse el avatar
   const orbitTarget = useMemo(() => {
@@ -163,7 +172,7 @@ export default function Stage({
         <CameraController viewMode={viewMode} orbitRef={orbitRef} yOff={yOff} />
         {rigRef && <CameraRig rigRef={rigRef} orbitRef={orbitRef} />}
         {cast.map((e) => (
-          <Face key={e.id} {...e.a} widthProfile={e.a.wAdj} pose={e.emo.pose} speaking={e.emo.speaking}
+          <FaceDraggable key={e.id} id={e.id} x={e.a.avatarX} y={e.a.avatarY} interact={interactAv} {...e.a} widthProfile={e.a.wAdj} pose={e.emo.pose} speaking={e.emo.speaking}
             grounded={grounded} supportFn={supportFn} onHeadZ={e.id === selectedId ? onHeadZ : undefined}
             onWaveDone={() => onPatch(e.id, { waving: false })} onWaveLeftDone={() => onPatch(e.id, { wavingLeft: false })} />
         ))}
@@ -180,6 +189,11 @@ export default function Stage({
           minDistance={3.6} maxDistance={100}
           minPolarAngle={Math.PI * 0.25} maxPolarAngle={Math.PI * 0.75} />
       </Canvas>
+      {interact && (
+        <div style={{ position: 'absolute', left: 12, bottom: 12, fontSize: 11, pointerEvents: 'none', color: keyHeld ? '#7fb2ff' : '#9aa4b8', opacity: keyHeld ? 1 : 0.6 }}>
+          {keyHeld ? 'Modo mover: arrastra un objeto o avatar' : 'Mantén G y arrastra para mover'}
+        </div>
+      )}
       {children}
     </div>
   )

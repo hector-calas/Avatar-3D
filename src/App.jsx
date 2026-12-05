@@ -350,7 +350,7 @@ export default function App() {
 
       {/* ── Canvas central ── */}
       <Stage cast={cast} selectedId={selId} onPatch={patchAvatar} rigRef={rigRef} showHelpers={helpers} showRing={showRing && leftTab !== 'objects'} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
-        objects={objects} selectedObject={leftTab === 'objects' ? selObj : null} onSelectObject={pickObject} onMoveObject={moveObject} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
+        objects={objects} selectedObject={leftTab === 'objects' ? selObj : null} onSelectObject={pickObject} onMoveObject={moveObject} onSelectAvatar={selectAvatar} onMoveAvatar={(id, x, y) => patchAvatar(id, { avatarX: x, avatarY: y })} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
         <FileMenu avatarName={avatarName} setAvatarName={setAvatarName} onSaveAvatar={saveAvatar}
           onLoadAvatar={onLoadFile} loadError={loadError} emo={emo}
           a={a} patch={patch} stopSequences={stopSequences}
