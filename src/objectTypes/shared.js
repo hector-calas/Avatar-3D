@@ -18,3 +18,5 @@ export const scaled = (parts, k) => (k === 1 ? parts : parts.map((q) => ({ ...q,
 /** Llama animada (cono sin sombreado que respira) y humo (bolas que suben). Solo los dibuja SceneObjects.jsx. */
 export const flame = (c, s, r = '#ffb23a', ph = 0, amp = 0.22, speed = 9) => ({ k: 'cyl', c, s, r, top: 0, u: true, fl: { speed, amp, ph } })
 export const smoke = (c, s, n = 6, r = '#8a8a8e') => ({ k: 'smoke', c, s, n, r })
+/** Superficie de agua con olas (la dibuja SceneObjects.jsx). `amp` es la altura de las olas y `k` su frecuencia. */
+export const water = (c, w, d, r = 'color', { amp = 0.08, fq = 1.2, speed = 1, flow = [1, 0], op = 0.85 } = {}) => ({ k: 'water', c, s: [w, 1, d], r, amp, fq, speed, flow, op })

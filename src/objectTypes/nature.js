@@ -1,4 +1,4 @@
-import { cyl, ball, cone, rand, range, select, bool, flame, smoke } from './shared.js'
+import { cyl, ball, cone, rand, range, select, bool, flame, smoke, water, box } from './shared.js'
 
 // Naturaleza (spec: docs/specs/OBJETOS.md §4). Formas estilizadas de elipsoides, conos y cilindros,
 // como el cuerpo del avatar. Las irregularidades salen de una semilla: misma semilla, mismo objeto.
@@ -157,6 +157,32 @@ export const NATURE = {
       return parts
     },
     emit: (p) => (p.on ? [{ c: [0, 1.0 * p.size, 0], color: '#ff9a40', i: 90 * p.size, d: 30, fl: 0.18 }] : []),
+    support: () => [],
+  },
+
+  water: {
+    cat: 'nature', label: 'Agua',
+    colors: { color: ['Agua', '#2f7fa8'], color2: ['Espuma y orilla', '#e8f2f4'] },
+    params: {
+      width:  range('Ancho', 2, 60, 0.5, 20),
+      depth:  range('Fondo', 2, 60, 0.5, 12),
+      waves:  range('Altura de las olas', 0, 0.6, 0.01, 0.1),
+      freq:   range('Frecuencia de las olas', 0.3, 3, 0.05, 1),
+      speed:  range('Velocidad', 0, 3, 0.05, 1),
+      flow:   range('Dirección de la corriente (grados)', -180, 180, 5, 0),
+      foam:   bool('Espuma en la orilla', true),
+      opacity: range('Transparencia', 0.4, 1, 0.01, 0.85),
+    },
+    build: (p) => {
+      const a = (p.flow * Math.PI) / 180, W = p.width, D = p.depth
+      const parts = [water([0, 0.12, 0], W, D, 'color', { amp: p.waves, fq: p.freq, speed: p.speed, flow: [Math.cos(a), Math.sin(a)], op: p.opacity })]
+      if (p.foam) {
+        const t = 0.35
+        parts.push(box([0, 0.1, D / 2 - t / 2], [W, 0.06, t], 'color2'), box([0, 0.1, -D / 2 + t / 2], [W, 0.06, t], 'color2'),
+          box([W / 2 - t / 2, 0.1, 0], [t, 0.06, D - 2 * t], 'color2'), box([-W / 2 + t / 2, 0.1, 0], [t, 0.06, D - 2 * t], 'color2'))
+      }
+      return parts
+    },
     support: () => [],
   },
 }

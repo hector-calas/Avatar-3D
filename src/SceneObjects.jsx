@@ -80,6 +80,38 @@ function Smoke({ p, color }) {
   return mats.map((mat, i) => <mesh key={i} ref={(el) => { refs.current[i] = el }} geometry={GEO.sphere} material={mat} />)
 }
 
+/**
+ * Agua: un plano subdividido cuyas olas se calculan en el sombreador (se inyectan en el material estándar:
+ * desplazamiento y normal inclinada, así la luz brilla en las crestas). El tiempo es el del reloj de la escena.
+ */
+const waterGeo = new THREE.PlaneGeometry(1, 1, 80, 80).rotateX(-Math.PI / 2)
+function Water({ p, color }) {
+  const mat = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({ color, roughness: 0.12, metalness: 0.15, transparent: true, opacity: p.op ?? 0.85 })
+    const u = { uT: { value: 0 }, uSize: { value: new THREE.Vector2(p.s[0], p.s[2]) }, uAmp: { value: p.amp }, uK: { value: p.fq }, uDir: { value: new THREE.Vector2(p.flow[0], p.flow[1]) } }
+    m.userData.u = u
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, u)
+      sh.vertexShader = 'uniform float uT; uniform vec2 uSize; uniform float uAmp; uniform float uK; uniform vec2 uDir;\n' +
+        `vec3 wv(vec2 q) { // q en unidades del objeto; devuelve (altura, dh/dx, dh/dz)
+          float a = dot(q, uDir) * uK - uT * 1.3, b = (q.x * 0.8 - q.y * 0.6) * uK * 1.9 + uT * 1.7, c = (q.x * 0.3 + q.y * 0.95) * uK * 3.1 - uT * 2.3;
+          float h = sin(a) * 0.5 + sin(b) * 0.3 + sin(c) * 0.2;
+          float dx = cos(a) * uDir.x * 0.5 + cos(b) * 0.8 * 1.9 * 0.3 + cos(c) * 0.3 * 3.1 * 0.2;
+          float dz = cos(a) * uDir.y * 0.5 - cos(b) * 0.6 * 1.9 * 0.3 + cos(c) * 0.95 * 3.1 * 0.2;
+          return vec3(h, dx, dz) * vec3(uAmp, uAmp * uK, uAmp * uK); }
+` +
+        sh.vertexShader
+          .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+            vec3 w0 = wv(position.xz * uSize); objectNormal = normalize(vec3(-w0.y, 1.0, -w0.z));`)
+          .replace('#include <begin_vertex>', `#include <begin_vertex>
+            transformed.y += w0.x / 1.0;`)
+    }
+    return m
+  }, [color, p.op, p.s[0], p.s[2], p.amp, p.fq, p.flow[0], p.flow[1]])   // eslint-disable-line react-hooks/exhaustive-deps
+  useFrame(({ clock }) => { mat.userData.u.uT.value = clock.elapsedTime * p.speed })
+  return <mesh geometry={waterGeo} material={mat} position={p.c} scale={[p.s[0], 1, p.s[2]]} receiveShadow />
+}
+
 function SceneObject({ o, selected }) {
   const t = OBJECT_TYPES[o.type]
   const pj = JSON.stringify(o.params)
@@ -89,6 +121,7 @@ function SceneObject({ o, selected }) {
     <group position={[o.x, o.lift, -o.y]} rotation={[0, (o.yaw * Math.PI) / 180, 0]} scale={o.scale}>
       {parts.map((p, i) => {
         const color = p.r && p.r[0] === '#' ? p.r : o[p.r ?? 'color']
+        if (p.k === 'water') return <Water key={i} p={p} color={color} />
         if (p.k === 'smoke') return <Smoke key={i} p={p} color={color} />
         if (p.fl) return <Flame key={i} p={p} color={color} />
         return (

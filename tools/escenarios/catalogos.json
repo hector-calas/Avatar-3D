@@ -1094,6 +1094,62 @@
     }
    }
   },
+  "water": {
+   "cat": "nature",
+   "label": "Agua",
+   "colores": {
+    "color": "#2f7fa8",
+    "color2": "#e8f2f4"
+   },
+   "params": {
+    "width": {
+     "tipo": "range",
+     "min": 2,
+     "max": 60,
+     "def": 20
+    },
+    "depth": {
+     "tipo": "range",
+     "min": 2,
+     "max": 60,
+     "def": 12
+    },
+    "waves": {
+     "tipo": "range",
+     "min": 0,
+     "max": 0.6,
+     "def": 0.1
+    },
+    "freq": {
+     "tipo": "range",
+     "min": 0.3,
+     "max": 3,
+     "def": 1
+    },
+    "speed": {
+     "tipo": "range",
+     "min": 0,
+     "max": 3,
+     "def": 1
+    },
+    "flow": {
+     "tipo": "range",
+     "min": -180,
+     "max": 180,
+     "def": 0
+    },
+    "foam": {
+     "tipo": "bool",
+     "def": true
+    },
+    "opacity": {
+     "tipo": "range",
+     "min": 0.4,
+     "max": 1,
+     "def": 0.85
+    }
+   }
+  },
   "tv": {
    "cat": "devices",
    "label": "Televisor",
