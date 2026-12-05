@@ -88,7 +88,7 @@ Estado de cada cambio de código necesario:
 1. **Superficie por avatar — hecho.** `surfaceZ` ya no es una variable de módulo en `Face.jsx`: viaja por el contexto `Style`, una por avatar.
 2. **Grupo de transformación por avatar — hecho (sin `pivot`).** `x`, `y` y `yaw` (`avatarX`, `avatarY`, `avatarYaw`) colocan un grupo por encima del de anclaje (`lift`). El giro es siempre sobre la vertical de la cabeza; el `pivot` queda pendiente.
 3. **Suelo en Z = 0 — hecho.** Disco, luz de sombra y cámaras reajustados.
-4. **Estado por avatar — hecho (2026-12-05).** `App.jsx` mantiene una lista de avatares (`avatars`) con uno seleccionado, que vive en los editores (`useAvatar`, `useEmotions`); ver [specs/AVATARES.md](specs/AVATARES.md). Sigue pendiente un reproductor de secuencias por avatar: hoy hay uno, que actúa sobre el seleccionado.
+4. **Estado por avatar — hecho (2026-12-05).** `App.jsx` mantiene una lista de avatares (`avatars`) con uno seleccionado, que vive en los editores (`useAvatar`, `useEmotions`); ver [specs/AVATARES.md](specs/AVATARES.md). Cada avatar tiene su secuencia y su propio reproductor (`useCastPlayer`, A5).
 
 ## 7. Decisiones
 

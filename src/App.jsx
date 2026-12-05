@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Accordion } from './ui/Section.jsx'
 import Stage, { VIEW_ORDER, VIEW_LABEL } from './Stage.jsx'
 import { STAGES, DEFAULT_STAGE } from './SceneBackground.jsx'
@@ -12,13 +12,13 @@ import ClothesTab from './panels/ClothesTab.jsx'
 import SceneTab from './panels/SceneTab.jsx'
 import ObjectsTab from './panels/ObjectsTab.jsx'
 import AvatarsTab from './panels/AvatarsTab.jsx'
-import { MAX_AVATARS, newActor, slotX, parseActor } from './state/castFile.js'
+import { MAX_AVATARS, newActor, slotX, parseActor, emptySeq } from './state/castFile.js'
 import EmotionsPanel from './panels/EmotionsPanel.jsx'
 import PosturesPanel from './panels/PosturesPanel.jsx'
 import PositionPanel from './panels/PositionPanel.jsx'
 import { useAvatar, serializeAvatar, parseAvatar } from './state/avatarState.js'
 import { useEmotions, roundPose } from './state/useEmotions.js'
-import { useStepPlayer } from './state/useStepPlayer.js'
+import { useCastPlayer } from './state/useCastPlayer.js'
 import { randomAvatar } from './state/randomize.js'
 import { useSequence } from './state/sequenceState.js'
 import { postureToPatch } from './state/postureFile.js'
@@ -45,11 +45,11 @@ export default function App() {
   const { a, S, patch, reset, load, applyPose } = useAvatar()
   const emo = useEmotions()
 
-  // reproducción de la secuencia de posturas
-  const applyStep = (step) => patch(postureToPatch(step))
-  const sequence = useSequence()                                  // secuencia de posturas que se edita
-  const seqPlayer = useStepPlayer(applyStep)
-  const stopSequences = () => seqPlayer.stop()
+  // Secuencias: el editor (`sequence`) es el del avatar seleccionado; cada avatar reproduce la suya con
+  // su propio temporizador (useCastPlayer), también cuando no está seleccionado.
+  const sequence = useSequence()
+  const patchAvatarRef = useRef(null)                             // siempre el patchAvatar de este render
+  const castPlayer = useCastPlayer((id, step) => patchAvatarRef.current(id, postureToPatch(step)))
 
   const [viewMode, setViewMode] = useState('full')
   const [stage, setStage] = useState(DEFAULT_STAGE)       // escenario: lo que hay en el espacio 3D
@@ -75,15 +75,22 @@ export default function App() {
   // El avatar seleccionado vive en los editores (`a`, `emo`, `avatarName`); los demás, en la lista.
   // `cast` junta todos con el estado vivo del seleccionado, para dibujarlos y guardarlos.
   const cast = useMemo(() => avatars.map((e) => (e.id === selId
-    ? { ...e, name: avatarName, a, emo: { pose: emo.pose, emotionId: emo.emotionId, intensity: emo.intensity, speaking: emo.speaking } }
-    : e)), [avatars, selId, avatarName, a, emo.pose, emo.emotionId, emo.intensity, emo.speaking])
+    ? { ...e, name: avatarName, a, emo: { pose: emo.pose, emotionId: emo.emotionId, intensity: emo.intensity, speaking: emo.speaking },
+        seq: { name: sequence.name, loop: sequence.loop, steps: sequence.steps } }
+    : e)), [avatars, selId, avatarName, a, emo.pose, emo.emotionId, emo.intensity, emo.speaking, sequence.name, sequence.loop, sequence.steps])
+  const st = castPlayer.get(selId)
+  const seqPlayer = {   // el reproductor del avatar seleccionado, con la forma que espera el panel de secuencias
+    activeId: st.activeId, index: st.index, ended: st.ended,
+    play: (o) => castPlayer.play(selId, o), stop: () => castPlayer.stop(selId), show: (steps, i) => castPlayer.show(selId, steps, i),
+  }
+  const stopSequences = () => castPlayer.stop(selId)   // al tocar la postura a mano, la secuencia del seleccionado se para
   const nextId = (list) => 'a' + (Math.max(0, ...list.map((e) => +e.id.slice(1))) + 1)
 
   /** Pone un avatar del reparto en los editores (lo anterior se guarda en la lista con `list`). */
   const enter = (list, entry) => {
-    stopSequences()
     setAvatars(list); setSelId(entry.id)
     load(entry.a); emo.restore(entry.emo); setAvatarName(entry.name ?? '')
+    sequence.load(entry.seq ?? emptySeq())
   }
   const selectAvatar = (id) => { if (id !== selId) enter(cast, cast.find((e) => e.id === id)) }
   const addActor = (actor) => {   // actor: { name, a, emo } sin id; se coloca en un sitio libre
@@ -94,11 +101,12 @@ export default function App() {
   const addAvatar = () => addActor(newActor())
   const duplicateAvatar = () => {
     const cur = cast.find((e) => e.id === selId)
-    addActor({ name: cur.name ? cur.name + ' (copia)' : '', a: { ...cur.a, walking: false, waving: false, wavingLeft: false }, emo: { ...cur.emo, pose: { ...cur.emo.pose } } })
+    addActor({ name: cur.name ? cur.name + ' (copia)' : '', a: { ...cur.a, walking: false, waving: false, wavingLeft: false }, emo: { ...cur.emo, pose: { ...cur.emo.pose } }, seq: { ...cur.seq } })
   }
   const deleteAvatar = () => {
     if (cast.length < 2) return
     const rest = cast.filter((e) => e.id !== selId)
+    castPlayer.forget(selId)
     enter(rest, rest[0])
   }
   const loadNewAvatar = (obj) => {
@@ -111,11 +119,22 @@ export default function App() {
     if (id === selId) patch(p)
     else setAvatars((l) => l.map((e) => (e.id === id ? { ...e, a: { ...e.a, ...p } } : e)))
   }
+  patchAvatarRef.current = patchAvatar
+
+  /** Reproduce la secuencia de cada avatar que tenga una, a la vez; o las para todas. */
+  const playAll = () => cast.forEach((e) => {
+    if (e.seq.steps.length) castPlayer.play(e.id, { id: 'sequence', steps: e.seq.steps, loop: e.seq.loop, from: 0, intervalMs: (s) => s.hold })
+  })
+  const ensemble = {
+    items: cast.map((e, i) => ({ id: e.id, name: e.name?.trim() || `Avatar ${i + 1}`, steps: e.seq.steps.length, running: castPlayer.get(e.id).activeId !== null })),
+    playAll, stopAll: castPlayer.stopAll,
+  }
 
   const grounded = STAGES[stage]?.type === 'floor'
   // la escena (piso, fondo…) como un objeto, para guardarla y cargarla de una vez
   const scene = { stage, floor, backdrop, bgColor, background, light, objects, avatars: cast }
   const loadScene = (s) => {
+    castPlayer.stopAll()
     setStage(s.stage); setFloor(s.floor); setBackdrop(s.backdrop); setBgColor(s.bgColor); setBackground(s.background); setLight(s.light)
     setObjects(s.objects ?? []); setSelObj(null)
     if (s.avatars) {   // la escena trae su reparto: sustituye al actual; sin él se conservan los avatares
@@ -125,10 +144,10 @@ export default function App() {
   }
 
   const resetToBase = () => {
-    stopSequences()
+    castPlayer.stopAll()
     emo.resetEmotion()
     reset()
-    setAvatars([{ id: 'a1', ...newActor() }]); setSelId('a1'); setAvatarName('')
+    setAvatars([{ id: 'a1', ...newActor() }]); setSelId('a1'); setAvatarName(''); sequence.load(emptySeq())
     setStage(DEFAULT_STAGE)
     setFloor(defaultFloor())
     setLight({ ...LIGHT_DEFAULT })
@@ -183,7 +202,7 @@ export default function App() {
               floor={floor} setFloor={setFloor} scene={scene} loadScene={loadScene} light={light} setLight={setLight} />
           ) : leftTab === 'avatars' ? (
             <AvatarsTab cast={cast} selId={selId} onSelect={selectAvatar} onAdd={addAvatar} onDuplicate={duplicateAvatar}
-              onDelete={deleteAvatar} onLoadNew={loadNewAvatar} name={avatarName} setName={setAvatarName}
+              onDelete={deleteAvatar} onLoadNew={loadNewAvatar} runningIds={ensemble.items.filter((x) => x.running).map((x) => x.id)} name={avatarName} setName={setAvatarName}
               showRing={showRing} setShowRing={setShowRing} error={castError} />
           ) : leftTab === 'objects' ? (
             <ObjectsTab objects={objects} setObjects={setObjects} sel={selObj} setSel={setSelObj} floorSize={floor.params.size} />
@@ -238,7 +257,7 @@ export default function App() {
           ) : rightTab === 'posturas' ? (
             <PosturesPanel a={a} S={S} patch={patch} applyPose={applyPose} stopSequences={stopSequences} />
           ) : rightTab === 'secuencias' ? (
-            <SequencePanel a={a} sequence={sequence} player={seqPlayer} />
+            <SequencePanel a={a} sequence={sequence} player={seqPlayer} ensemble={ensemble} />
           ) : (
             <EmotionsPanel emo={emo} />
           )}

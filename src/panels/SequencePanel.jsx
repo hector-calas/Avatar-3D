@@ -25,9 +25,10 @@ function MsInput({ value, onCommit, title, width = 64 }) {
 
 /**
  * Pestaña «Secuencias»: lista de posturas (con posición opcional) que se reproducen una tras otra.
- * `sequence` es useSequence(); `player` es un useStepPlayer.
+ * `sequence` es useSequence() (la del avatar seleccionado); `player` es el reproductor de ese avatar y
+ * `ensemble` el conjunto de todos los avatares ({ items, playAll, stopAll }, ver App.jsx).
  */
-export default function SequencePanel({ a, sequence, player }) {
+export default function SequencePanel({ a, sequence, player, ensemble }) {
   const [message, setMessage] = useState('')
   const { steps, selected, withPos, setWithPos } = sequence
   const running = player.activeId === 'sequence'
@@ -72,6 +73,21 @@ export default function SequencePanel({ a, sequence, player }) {
 
   return (
     <>
+      {ensemble && ensemble.items.length > 1 && (
+        <Section title="Todos los avatares">
+          {ensemble.items.map((x) => (
+            <div key={x.id} style={{ fontSize: 12, marginBottom: 2 }}>
+              {x.running ? '▶ ' : '· '}{x.name}: {x.steps ? `${x.steps} paso(s)` : 'sin secuencia'}
+            </div>
+          ))}
+          <div className="chips" style={{ marginTop: 6 }}>
+            <button className="chip on" disabled={!ensemble.items.some((x) => x.steps)} onClick={ensemble.playAll}>▶ Reproducir todas</button>
+            <button className="chip" disabled={!ensemble.items.some((x) => x.running)} onClick={ensemble.stopAll}>⏹ Parar todas</button>
+          </div>
+          <div className="fine-title">Cada avatar reproduce su secuencia por su cuenta; empiezan a la vez, pero no quedan sincronizadas si duran distinto. La de abajo es la del avatar seleccionado.</div>
+        </Section>
+      )}
+
       <Section title="Reproducir">
         <div style={{ fontSize: 12, marginBottom: 6 }}>
           {steps.length === 0

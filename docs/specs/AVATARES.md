@@ -1,6 +1,6 @@
 # Spec — Varios avatares en la escena (reparto)
 
-> **Estado: A0–A3 hechos (2026-12-05); A4 pendiente.** Desarrolla la fase **E7** de [ESCENARIO.md](ESCENARIO.md) y el §6 de [COORDENADAS.md](../COORDENADAS.md).
+> **Estado: A0–A3 y A5 hechos (2026-12-05); A4 pendiente.** Desarrolla la fase **E7** de [ESCENARIO.md](ESCENARIO.md) y el §6 de [COORDENADAS.md](../COORDENADAS.md).
 
 **Criterio de aceptación:** el usuario añade varios avatares a la escena, los selecciona, edita cada uno con los paneles de siempre, y guarda y carga el reparto completo en el archivo de escena, o un avatar suelto en su propio archivo.
 
@@ -37,10 +37,19 @@
 | **A2** | Emoción y pose por avatar (por el cambio de selección). | Hecho |
 | **A3** | Reparto en el archivo de escena y «cargar como nuevo». | Hecho |
 | **A4** | Selección con clic en el lienzo, compartida con los objetos (O5). | Pendiente |
+| **A5** | Una secuencia por avatar y reproductores independientes. | Hecho |
+
+## 6. Secuencias por avatar (A5)
+
+- **Datos:** cada elemento del reparto lleva `seq: { name, loop, steps }`. El editor de secuencias (`useSequence`, panel Secuencias) edita la del seleccionado y se carga con `sequence.load` al cambiar de avatar, igual que los demás editores.
+- **Reproducción:** `state/useCastPlayer.js` (sustituye al antiguo `useStepPlayer`) lleva un temporizador por avatar. `play(id, …)`, `stop(id)`, `show(id, …)`, `stopAll()` y `forget(id)`. Cada paso se aplica con `patchAvatar(id, postura)`, que va al editor si el avatar está seleccionado y a la lista si no. **Cambiar de avatar ya no para las secuencias.**
+- **Interfaz:** el panel Secuencias muestra, si hay varios avatares, una sección «Todos los avatares» con cuántos pasos tiene cada uno, «▶ Reproducir todas» y «⏹ Parar todas»; la pestaña Avatares marca con ▶ los que están sonando. Editar los pasos de un avatar o mover su postura a mano para solo la secuencia de ese avatar.
+- **Archivos:** la secuencia va dentro de cada avatar del archivo de escena (`sequence`, el formato de siempre). El archivo de avatar suelto no la lleva. Cargar una escena o pulsar «Base» para todas las secuencias.
 
 ## 4. Límites
 
-- **Solo el seleccionado «actúa»:** las secuencias de posturas y las reacciones temporizadas corren solo para él, y se **paran al cambiar de avatar**. Los demás conservan su última pose y su última expresión. Una acción continua (caminar, saludar) sí sigue, porque es parte del estado del avatar. Una **coreografía de varios a la vez** exige un reproductor por avatar o una línea de tiempo común; queda para cuando se haga la línea de tiempo con la cámara.
+- **Secuencias (A5):** cada avatar tiene la suya y la reproduce por su cuenta, también cuando no está seleccionado (§6). Lo que **sigue sin ser por avatar** son las **reacciones y emociones temporizadas** (`runReaction` en `useEmotions`): corren solo para el seleccionado y se paran al cambiar de avatar; el resto conserva su última expresión. Una acción continua (caminar, saludar) sí sigue, porque es parte del estado del avatar.
+- Las secuencias de varios avatares **empiezan a la vez, pero no están sincronizadas**: cada una lleva su temporizador. Una coreografía exacta pide una línea de tiempo común, que encaja con la cámara.
 - Los avatares **no colisionan** entre sí: se pueden atravesar.
 - Hay un **tope de 6** avatares, provisional: no se ha medido el rendimiento con más. Cada avatar son muchas mallas y una simulación por fotograma.
 - Todos comparten la lista de emociones propias (se guarda en el navegador), la ropa y los colores son por avatar.

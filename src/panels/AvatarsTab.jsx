@@ -9,7 +9,7 @@ export const actorLabel = (e, i) => e.name?.trim() || `Avatar ${i + 1}`
  * Pestaña «Avatares»: el reparto de la escena (spec: docs/specs/AVATARES.md). Los paneles de Rostro,
  * Cuerpo, Ropa, Posturas, Emociones, Posición y Secuencias editan el avatar seleccionado aquí.
  */
-export default function AvatarsTab({ cast, selId, onSelect, onAdd, onDuplicate, onDelete, onLoadNew, name, setName, showRing, setShowRing, error }) {
+export default function AvatarsTab({ cast, selId, onSelect, onAdd, onDuplicate, onDelete, onLoadNew, runningIds = [], name, setName, showRing, setShowRing, error }) {
   const full = cast.length >= MAX_AVATARS
   const sel = cast.findIndex((e) => e.id === selId)
   return (
@@ -18,7 +18,7 @@ export default function AvatarsTab({ cast, selId, onSelect, onAdd, onDuplicate, 
         <div className="fine-title">{cast.length} de {MAX_AVATARS} avatares. El seleccionado es el que editan los demás paneles.</div>
         <div className="chips">
           {cast.map((e, i) => (
-            <button key={e.id} className={'chip' + (e.id === selId ? ' on' : '')} onClick={() => onSelect(e.id)}>{actorLabel(e, i)}</button>
+            <button key={e.id} className={'chip' + (e.id === selId ? ' on' : '')} onClick={() => onSelect(e.id)}>{actorLabel(e, i)}{runningIds.includes(e.id) ? ' ▶' : ''}</button>
           ))}
         </div>
         <div className="chips" style={{ marginTop: 8 }}>
