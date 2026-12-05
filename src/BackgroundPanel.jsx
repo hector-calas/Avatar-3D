@@ -15,7 +15,7 @@ export default function BackgroundPanel({ type, params, onChange, defs: given })
               <span>{d.label}</span>
               <input type="range" min={d.min} max={d.max} step={d.step ?? 0.01} value={v}
                 onChange={(e) => set(key, +e.target.value)} />
-              <output>{(+v).toFixed(2)}</output>
+              <output>{(+v).toFixed((d.step ?? 0.01) >= 1 ? 0 : 2)}</output>
             </label>
           )
         }

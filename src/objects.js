@@ -1,4 +1,6 @@
 import { isVisible } from './backgrounds.js'
+import { FURNITURE } from './objectTypes/furniture.js'
+import { STRUCTURES } from './objectTypes/structures.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Objetos del escenario (spec: docs/specs/OBJETOS.md). Cada tipo es una receta paramétrica de un
@@ -31,54 +33,8 @@ export const SCALE_MIN = 0.3
 export const SCALE_MAX = 3
 export const LIFT_MAX = 30
 
-const SHAPE_LABELS = { box: 'Caja', cylinder: 'Cilindro', cone: 'Cono', sphere: 'Esfera', wedge: 'Cuña' }
-
-export const OBJECT_TYPES = {
-  block: {
-    cat: 'structures', label: 'Bloque',
-    colors: { color: ['Color', '#9aa4b8'] },
-    params: {
-      shape: { label: 'Forma', type: 'select', options: Object.keys(SHAPE_LABELS), optionLabels: SHAPE_LABELS, default: 'box' },
-      sx: { label: 'Ancho', type: 'range', min: 0.2, max: 20, step: 0.1, default: 3 },
-      sy: { label: 'Alto', type: 'range', min: 0.2, max: 20, step: 0.1, default: 1.5 },
-      sz: { label: 'Fondo', type: 'range', min: 0.2, max: 20, step: 0.1, default: 3 },
-    },
-    build: (p) => {
-      const c = [0, p.sy / 2, 0], s = [p.sx, p.sy, p.sz]
-      if (p.shape === 'cylinder') return [{ k: 'cyl', c, s, r: 'color' }]
-      if (p.shape === 'cone') return [{ k: 'cyl', c, s, top: 0, r: 'color' }]
-      if (p.shape === 'sphere') return [{ k: 'sphere', c, s, r: 'color' }]
-      if (p.shape === 'wedge') return [{ k: 'wedge', c, s, r: 'color' }]
-      return [{ k: 'box', c, s, r: 'color' }]
-    },
-    // la cara superior solo es plana en la caja y el cilindro
-    support: (p) => (p.shape === 'box' || p.shape === 'cylinder'
-      ? [{ shape: p.shape === 'box' ? 'box' : 'cyl', center: [0, 0], size: [p.sx, p.sz], top: p.sy, use: 'stand' }]
-      : []),
-  },
-
-  bench: {
-    cat: 'furniture', label: 'Banco',
-    colors: { color: ['Asiento', '#8a6a3f'], color2: ['Patas', '#3b2f25'] },
-    params: {
-      length: { label: 'Largo', type: 'range', min: 2.5, max: 10, step: 0.1, default: 5 },
-      depth:  { label: 'Fondo', type: 'range', min: 1, max: 3, step: 0.05, default: 1.6 },
-      height: { label: 'Altura del asiento', type: 'range', min: 0.8, max: 2.4, step: 0.05, default: 1.4 },
-      back:   { label: 'Con respaldo', type: 'bool', default: false },
-      backH:  { label: 'Alto del respaldo', type: 'range', min: 0.8, max: 3, step: 0.05, default: 1.8, showIf: { back: ['true'] } },
-    },
-    build: (p) => {
-      const t = 0.18                                   // grosor del asiento
-      const parts = [{ k: 'box', c: [0, p.height - t / 2, 0], s: [p.length, t, p.depth], r: 'color' }]
-      for (const sx of [-1, 1]) {                      // dos costados macizos en lugar de cuatro patas
-        parts.push({ k: 'box', c: [sx * (p.length / 2 - 0.25), (p.height - t) / 2, 0], s: [0.3, p.height - t, p.depth * 0.85], r: 'color2' })
-      }
-      if (p.back) parts.push({ k: 'box', c: [0, p.height + p.backH / 2, -p.depth / 2 + 0.1], s: [p.length, p.backH, 0.2], r: 'color' })
-      return parts
-    },
-    support: (p) => [{ shape: 'box', center: [0, 0], size: [p.length, p.depth], top: p.height, use: 'sit' }],
-  },
-}
+// Catálogo completo: Estructuras y Muebles (O1). El orden de las claves es el de los botones.
+export const OBJECT_TYPES = { ...FURNITURE, ...STRUCTURES }
 
 // ── Parámetros ───────────────────────────────────────────────────────────────
 
