@@ -174,3 +174,5 @@ Orden: E0 primero (todo lo demás se guarda en ella); E1 y E2 después, porque c
 - ¿Los objetos se pueden animar (una puerta que se abre)? Fuera de este alcance.
 
 > **E7 hecho en parte (2026-12-05):** varios avatares con uno seleccionado, pestaña Avatares y reparto en el archivo de escena; ver [AVATARES.md](AVATARES.md). Falta la selección con clic (A4) y que varios avatares actúen a la vez.
+
+> **E5 hecho (2026-12-05):** encuadres guardados, recorrido de planos y «Reproducir escena»; ver [CAMARAS.md](CAMARAS.md). La cámara va en el archivo de escena (`camera`). Difiere de §3.5 en que los encuadres son una lista con `id` y el recorrido es aparte (`track`), y en que se guardan en coordenadas del escenario.

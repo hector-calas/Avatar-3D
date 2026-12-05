@@ -12,6 +12,9 @@ import ClothesTab from './panels/ClothesTab.jsx'
 import SceneTab from './panels/SceneTab.jsx'
 import ObjectsTab from './panels/ObjectsTab.jsx'
 import AvatarsTab from './panels/AvatarsTab.jsx'
+import CameraTab from './panels/CameraTab.jsx'
+import { emptyCamera } from './cameras.js'
+import { useCameraTrack } from './state/useCameraTrack.js'
 import { MAX_AVATARS, newActor, slotX, parseActor, emptySeq } from './state/castFile.js'
 import EmotionsPanel from './panels/EmotionsPanel.jsx'
 import PosturesPanel from './panels/PosturesPanel.jsx'
@@ -26,7 +29,7 @@ import { postureToPatch } from './state/postureFile.js'
 import SequencePanel from './panels/SequencePanel.jsx'
 import { downloadJson, readJsonFile } from './state/storage.js'
 
-const LEFT_TABS = [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['clothes', 'Ropa'], ['avatars', 'Avatares'], ['scene', 'Escena'], ['objects', 'Objetos']]
+const LEFT_TABS = [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['clothes', 'Ropa'], ['avatars', 'Avatares'], ['scene', 'Escena'], ['objects', 'Objetos'], ['camera', 'Cámara']]
 const RIGHT_TABS = [['emociones', 'Emociones'], ['posturas', 'Posturas'], ['posicion', 'Posición'], ['secuencias', 'Secuencias']]
 
 function Tabs({ tabs, value, onPick }) {
@@ -55,6 +58,9 @@ export default function App() {
   const reactionPlayer = useReactionPlayer((id, f) => faceRef.current(id, f))   // reacciones, también por avatar
 
   const [viewMode, setViewMode] = useState('full')
+  const rigRef = useRef(null)                                   // la cámara del lienzo (Stage.jsx)
+  const [cam, setCam] = useState(emptyCamera)                    // encuadres y recorrido de la cámara (cameras.js)
+  const camTrack = useCameraTrack(rigRef)
   const [stage, setStage] = useState(DEFAULT_STAGE)       // escenario: lo que hay en el espacio 3D
   const [backdrop, setBackdrop] = useState('dark')         // fondo: lo que se ve detrás
   const [bgColor, setBgColor] = useState('#3a5a8c')
@@ -161,11 +167,19 @@ export default function App() {
     applyCurrent: () => applyToAll({ name: sequence.name, loop: sequence.loop, relative: sequence.relative, steps: sequence.steps }),
   }
 
+  // una toma: las secuencias de los avatares y el recorrido de la cámara a la vez
+  const sceneShot = {
+    canPlay: ensemble.items.some((x) => x.steps) || cam.track.length > 0,
+    play: () => { playAll(); if (cam.track.length) camTrack.play(cam.shots, cam.track, cam.loop) },
+    stop: () => { castPlayer.stopAll(); camTrack.stop() },
+  }
+
   const grounded = STAGES[stage]?.type === 'floor'
   // la escena (piso, fondo…) como un objeto, para guardarla y cargarla de una vez
-  const scene = { stage, floor, backdrop, bgColor, background, light, objects, avatars: cast }
+  const scene = { stage, floor, backdrop, bgColor, background, light, objects, avatars: cast, camera: cam }
   const loadScene = (s) => {
-    castPlayer.stopAll(); reactionPlayer.stopAll()
+    castPlayer.stopAll(); reactionPlayer.stopAll(); camTrack.stop()
+    setCam(s.camera ?? emptyCamera())
     setStage(s.stage); setFloor(s.floor); setBackdrop(s.backdrop); setBgColor(s.bgColor); setBackground(s.background); setLight(s.light)
     setObjects(s.objects ?? []); setSelObj(null)
     if (s.avatars) {   // la escena trae su reparto: sustituye al actual; sin él se conservan los avatares
@@ -175,7 +189,7 @@ export default function App() {
   }
 
   const resetToBase = () => {
-    castPlayer.stopAll(); reactionPlayer.stopAll()
+    castPlayer.stopAll(); reactionPlayer.stopAll(); camTrack.stop(); setCam(emptyCamera()); setViewMode('full')
     emo.resetEmotion()
     reset()
     setAvatars([{ id: 'a1', ...newActor() }]); setSelId('a1'); setAvatarName(''); sequence.load(emptySeq())
@@ -234,6 +248,8 @@ export default function App() {
             <SceneTab stage={stage} setStage={setStage} backdrop={backdrop} setBackdrop={setBackdrop}
               bgColor={bgColor} setBgColor={setBgColor} background={background} setBackground={setBackground}
               floor={floor} setFloor={setFloor} scene={scene} loadScene={loadScene} light={light} setLight={setLight} />
+          ) : leftTab === 'camera' ? (
+            <CameraTab cam={cam} setCam={setCam} rigRef={rigRef} onView={setViewMode} track={camTrack} scene={sceneShot} />
           ) : leftTab === 'avatars' ? (
             <AvatarsTab cast={cast} selId={selId} onSelect={selectAvatar} onAdd={addAvatar} onDuplicate={duplicateAvatar}
               onDelete={deleteAvatar} onLoadNew={loadNewAvatar} runningIds={ensemble.items.filter((x) => x.running).map((x) => x.id)} name={avatarName} setName={setAvatarName}
@@ -252,7 +268,7 @@ export default function App() {
       </aside>
 
       {/* ── Canvas central ── */}
-      <Stage cast={cast} selectedId={selId} onPatch={patchAvatar} showRing={showRing && leftTab !== 'objects'} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
+      <Stage cast={cast} selectedId={selId} onPatch={patchAvatar} rigRef={rigRef} showRing={showRing && leftTab !== 'objects'} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
         objects={objects} selectedObject={leftTab === 'objects' ? selObj : null} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
         <FileMenu avatarName={avatarName} setAvatarName={setAvatarName} onSaveAvatar={saveAvatar}
           onLoadAvatar={onLoadFile} loadError={loadError} emo={emo}

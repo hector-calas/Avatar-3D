@@ -4,17 +4,18 @@ import { sanitizeFloor, defaultFloor } from '../floors.js'
 import { sanitizeLight } from '../lights.js'
 import { sanitizeObjects } from '../objects.js'
 import { serializeActor, parseActor, MAX_AVATARS } from './castFile.js'
+import { sanitizeCamera } from '../cameras.js'
 
 // Una escena es un archivo .json independiente del avatar (spec: docs/specs/ESCENARIO.md §3):
-//   { v: 1, type: 'scene', name, stage, floor, light, objects, avatars, backdrop: { id, color, background } }
-// Los objetos y los avatares son opcionales (docs/specs/OBJETOS.md §8, docs/specs/AVATARES.md): una
-// escena sin `avatars` deja los avatares que haya. Más adelante se añadirá la cámara.
+//   { v: 1, type: 'scene', name, stage, floor, light, objects, avatars, camera, backdrop: { id, color, background } }
+// Los objetos, los avatares y la cámara son opcionales (docs/specs/OBJETOS.md §8, docs/specs/AVATARES.md): una
+// escena sin `avatars` deja los avatares que haya y una sin `camera` la deja sin encuadres.
 
 const HEX = /^#[0-9a-fA-F]{6}$/
 
 /** Estado de la escena → objeto de archivo. */
-export function serializeScene({ stage, floor, backdrop, bgColor, background, light, objects = [], avatars }, name) {
-  return { v: 1, type: 'scene', name: name || 'escena', stage, floor, light, objects, ...(avatars ? { avatars: avatars.map(serializeActor) } : {}), backdrop: { id: backdrop, color: bgColor, background } }
+export function serializeScene({ stage, floor, backdrop, bgColor, background, light, objects = [], avatars, camera }, name) {
+  return { v: 1, type: 'scene', name: name || 'escena', stage, floor, light, objects, ...(avatars ? { avatars: avatars.map(serializeActor) } : {}), ...(camera ? { camera } : {}), backdrop: { id: backdrop, color: bgColor, background } }
 }
 
 /**
@@ -37,6 +38,7 @@ export function parseScene(obj) {
       const list = obj.avatars.slice(0, MAX_AVATARS).map(parseActor).filter(Boolean)
       return list.length ? list : null   // sin avatares válidos se conservan los actuales
     })(),
+    camera: sanitizeCamera(obj.camera),
     backdrop: bd.id in BACKDROPS ? bd.id : 'dark',
     bgColor: typeof bd.color === 'string' && HEX.test(bd.color) ? bd.color : '#3a5a8c',
     background: type ? { v: 1, type, params: sanitizeParams(type, bg.params) } : defaultBackground(),

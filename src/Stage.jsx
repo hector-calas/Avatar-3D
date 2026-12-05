@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, GizmoHelper } from '@react-three/drei'
 import Face from './Face.jsx'
 import AxesGizmo from './AxesGizmo.jsx'
@@ -33,6 +33,49 @@ function CameraController({ viewMode, orbitRef, yOff = 0 }) {
   return null
 }
 
+const ease = (t) => t * t * (3 - 2 * t)   // arranque y llegada suaves
+
+/**
+ * La cámara para quien está fuera del lienzo (spec: docs/specs/CAMARAS.md). Rellena `rigRef.current`:
+ *  get()            { pos, target, fov } actuales (coordenadas del mundo: Y arriba)
+ *  set(vista)       coloca la cámara de golpe          flyTo(vista, ms)  la lleva con un movimiento suave
+ *  setFov(grados)   cambia el campo de visión           stop()  detiene un movimiento en curso
+ */
+function CameraRig({ rigRef, orbitRef }) {
+  const { camera } = useThree()
+  const tween = useRef(null)
+  useEffect(() => {
+    const orbit = () => orbitRef.current
+    const apply = (v) => {
+      camera.position.set(...v.pos); camera.fov = v.fov; camera.updateProjectionMatrix()
+      if (orbit()) { orbit().target.set(...v.target); orbit().update() }
+    }
+    rigRef.current = {
+      get: () => ({ pos: camera.position.toArray(), target: orbit() ? orbit().target.toArray() : [0, 0, 0], fov: camera.fov }),
+      set: (v) => { tween.current = null; apply(v) },
+      setFov: (f) => { camera.fov = f; camera.updateProjectionMatrix() },
+      stop: () => { tween.current = null },
+      flyTo: (v, ms) => {
+        if (!(ms > 0)) { tween.current = null; apply(v); return }
+        tween.current = { from: rigRef.current.get(), to: v, t: 0, ms }
+      },
+    }
+    return () => { rigRef.current = null }
+  }, [camera, orbitRef, rigRef])
+  useFrame((_, dt) => {
+    const tw = tween.current
+    if (!tw) return
+    tw.t += Math.min(dt, 0.05) * 1000
+    const k = ease(Math.min(1, tw.t / tw.ms)), mix = (a, b) => a + (b - a) * k
+    camera.position.set(mix(tw.from.pos[0], tw.to.pos[0]), mix(tw.from.pos[1], tw.to.pos[1]), mix(tw.from.pos[2], tw.to.pos[2]))
+    camera.fov = mix(tw.from.fov, tw.to.fov); camera.updateProjectionMatrix()
+    const o = orbitRef.current
+    if (o) { o.target.set(mix(tw.from.target[0], tw.to.target[0]), mix(tw.from.target[1], tw.to.target[1]), mix(tw.from.target[2], tw.to.target[2])); o.update() }
+    if (tw.t >= tw.ms) tween.current = null
+  })
+  return null
+}
+
 /** Aro en el suelo bajo el avatar seleccionado (solo cuando hay varios avatares). */
 function SelectionRing({ x, y }) {
   return (
@@ -50,7 +93,7 @@ function SelectionRing({ x, y }) {
  * `onPatch(id, cambios)` cambia el estado de un avatar (p. ej. al terminar un saludo).
  */
 export default function Stage({
-  cast, selectedId, onPatch, showRing = true, backdrop, stage, bgColor, background, floor, light, objects, selectedObject, viewMode, grounded, onHeadZ, children,
+  cast, selectedId, onPatch, rigRef, showRing = true, backdrop, stage, bgColor, background, floor, light, objects, selectedObject, viewMode, grounded, onHeadZ, children,
 }) {
   const orbitRef = useRef()
   const yOff = grounded ? REST_HEAD_HEIGHT : 0
@@ -67,6 +110,7 @@ export default function Stage({
         <SceneBackground backdrop={backdrop} stage={stage} background={background} floor={floor} light={light} />
         <SceneObjects objects={objects} selected={selectedObject} />
         <CameraController viewMode={viewMode} orbitRef={orbitRef} yOff={yOff} />
+        {rigRef && <CameraRig rigRef={rigRef} orbitRef={orbitRef} />}
         {cast.map((e) => (
           <Face key={e.id} {...e.a} widthProfile={e.a.wAdj} pose={e.emo.pose} speaking={e.emo.speaking}
             grounded={grounded} supportFn={supportFn} onHeadZ={e.id === selectedId ? onHeadZ : undefined}
