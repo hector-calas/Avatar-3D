@@ -152,6 +152,8 @@ const SKY_FRAG = /* glsl */ `
   varying vec3 vDir;
   uniform vec3 uZenith, uHorizon, uGround, uSunDir, uSunColor, uCloudColor;
   uniform float uHaze, uSunSize, uSunGlow, uClouds, uStars, uTime, uIntensity;
+  uniform float uSilType, uSilLayers, uSilHeight, uSilDetail, uSilFog, uSilWin, uSilSeed;
+  uniform vec3 uSilColor;
 
   float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float h31(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -160,6 +162,32 @@ const SKY_FRAG = /* glsl */ `
     return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
   }
   float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * vnoise(p); p *= 2.03; a *= 0.5; } return s; }
+
+  // relieve normalizado (0-1) de una capa en el angulo a (0..1 vuelta); n = numero de accidentes, tipo 1-4
+  float rnd(float i, float seed) { return h21(vec2(i, seed)); }
+  float relief(float a, float n, float seed, float type, out float cell) {
+    float x = a * n;
+    float i0 = floor(x), f = fract(x);
+    float i1 = mod(i0 + 1.0, n);
+    i0 = mod(i0, n);
+    cell = i0;
+    float r0 = rnd(i0, seed), r1 = rnd(i1, seed);
+    if (type < 1.5) {                                   // montañas: crestas afiladas con un segundo detalle
+      float m = mix(0.08 + 0.92 * r0 * r0, 0.08 + 0.92 * r1 * r1, f);
+      float x2 = a * n * 2.7 + seed; float j = floor(x2);
+      float m2 = mix(rnd(mod(j, n * 3.0), seed + 3.0), rnd(mod(j + 1.0, n * 3.0), seed + 3.0), fract(x2));
+      return 0.6 * m + 0.4 * m2 * m2;
+    } else if (type < 2.5) {                            // colinas: suaves
+      float s = f * f * (3.0 - 2.0 * f);
+      return 0.3 + 0.7 * mix(r0, r1, s);
+    } else if (type < 3.5) {                            // ciudad: bloques con hueco entre edificios
+      float hgt = 0.12 + 0.88 * pow(r0, 1.6);
+      return f > 0.93 ? 0.0 : hgt;
+    }                                                   // bosque: pinos triangulares de altura variable
+    float tall = 0.45 + 0.55 * r0;
+    float tri = 1.0 - abs(2.0 * f - 1.0);
+    return tall * (0.25 + 0.75 * pow(tri, 1.15));
+  }
 
   void main() {
     vec3 d = normalize(vDir);
@@ -197,9 +225,32 @@ const SKY_FRAG = /* glsl */ `
       float dark = smoothstep(0.55, 0.12, dot(col, vec3(0.333)));
       col += vec3(1.0) * star * tw * dark * (1.0 - cm);
     }
+    // siluetas de horizonte: capas de la más lejana a la más cercana; las lejanas se velan hacia el horizonte
+    if (uSilType > 0.5 && h > -0.03) {
+      float az = atan(d.x, -d.z) / 6.2831853 + 0.5;
+      for (int i = 0; i < 4; i++) {
+        if (float(i) >= uSilLayers) break;
+        float k = uSilLayers > 1.5 ? float(i) / (uSilLayers - 1.0) : 1.0;   // 0 = lejana, 1 = cercana
+        float n = floor(uSilDetail * (0.7 + 0.6 * k) + 0.5);
+        float cell;
+        float rel = relief(az, n, uSilSeed + float(i) * 13.7, uSilType, cell);
+        float top = uSilHeight * (1.0 - 0.3 * (1.0 - k)) * rel;
+        vec3 lc = mix(uSilColor, uHorizon, uSilFog * (1.0 - k) * 0.9);
+        float inside = (1.0 - smoothstep(top - 0.0015, top + 0.0015, h)) * smoothstep(-0.03, 0.0, h);
+        // ciudad: ventanas encendidas en las capas cercanas
+        if (uSilType > 2.5 && uSilType < 3.5 && uSilWin > 0.0 && k > 0.4) {
+          float wx = floor(fract(az * n) * 5.0), wy = floor(h / 0.011);
+          float lit = step(0.72, h21(vec2(cell * 7.0 + wx, wy + uSilSeed))) * step(0.01, h) * step(0.2, fract(fract(az * n) * 5.0)) * step(fract(h / 0.011), 0.65);
+          lc += vec3(1.0, 0.82, 0.45) * lit * uSilWin * (0.5 + 0.5 * k);
+        }
+        col = mix(col, lc, inside);
+      }
+    }
     gl_FragColor = vec4(col * uIntensity, 1.0);
   }
 `
+
+const SIL_TYPES = { none: 0, mountains: 1, hills: 2, city: 3, forest: 4 }
 
 function SkyDome({ params }) {
   const mesh = useRef()
@@ -214,6 +265,8 @@ function SkyDome({ params }) {
       uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunColor: { value: new THREE.Color() }, uCloudColor: { value: new THREE.Color() },
       uHaze: { value: 0.5 }, uSunSize: { value: 0.04 }, uSunGlow: { value: 0.5 }, uClouds: { value: 0.3 },
       uStars: { value: 0 }, uTime: { value: 0 }, uIntensity: { value: 1 },
+      uSilType: { value: 0 }, uSilLayers: { value: 3 }, uSilHeight: { value: 0.14 }, uSilDetail: { value: 14 },
+      uSilFog: { value: 0.6 }, uSilWin: { value: 0 }, uSilSeed: { value: 7 }, uSilColor: { value: new THREE.Color() },
     },
   }), [])
   useEffect(() => () => material.dispose(), [material])
@@ -235,6 +288,14 @@ function SkyDome({ params }) {
     u.uClouds.value = params.clouds
     u.uStars.value = params.stars
     u.uIntensity.value = params.intensity
+    u.uSilType.value = SIL_TYPES[params.silhouette] ?? 0
+    u.uSilLayers.value = params.silLayers
+    u.uSilHeight.value = params.silHeight
+    u.uSilDetail.value = params.silDetail
+    u.uSilFog.value = params.silFog
+    u.uSilWin.value = params.windows
+    u.uSilSeed.value = params.silSeed
+    setRaw(u.uSilColor.value, params.silColor)
     if (mesh.current) mesh.current.position.copy(state.camera.position)   // la cúpula acompaña a la cámara: sin paralaje
   }, -20)
 

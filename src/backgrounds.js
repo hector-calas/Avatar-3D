@@ -21,6 +21,9 @@ export const COMMON_PARAMS = {
   animate:   { label: 'Animar',    type: 'bool',  default: true },
 }
 
+/** Condición «hay silueta de horizonte» para mostrar sus parámetros. */
+const SIL_ON = { silhouette: ['mountains', 'hills', 'city', 'forest'] }
+
 export const BG_TYPES = {
   // Cielo: cúpula alrededor de la cámara (la línea del horizonte queda siempre a la altura del ojo).
   // Ver ParametricBackground.jsx (SkyDome) y docs/specs/ESCENARIO.md.
@@ -42,6 +45,16 @@ export const BG_TYPES = {
       clouds:    { label: 'Nubes', type: 'range', min: 0, max: 1, step: 0.01, default: 0.35 },
       cloudColor: { label: 'Color de las nubes', type: 'color', default: '#ffffff' },
       stars:     { label: 'Estrellas', type: 'range', min: 0, max: 1, step: 0.01, default: 0 },
+      // siluetas de horizonte: capas de relieve, de la más lejana (clara, velada) a la más cercana
+      silhouette: { label: 'Horizonte', type: 'select', options: ['none', 'mountains', 'hills', 'city', 'forest'],
+                    optionLabels: { none: 'Ninguno', mountains: 'Montañas', hills: 'Colinas', city: 'Ciudad', forest: 'Bosque' }, default: 'none' },
+      silLayers:  { label: 'Capas', type: 'range', min: 1, max: 4, step: 1, default: 3, showIf: SIL_ON },
+      silHeight:  { label: 'Altura', type: 'range', min: 0.02, max: 0.5, step: 0.005, default: 0.14, showIf: SIL_ON },
+      silDetail:  { label: 'Detalle (cuántos accidentes)', type: 'range', min: 3, max: 200, step: 1, default: 14, showIf: SIL_ON },
+      silColor:   { label: 'Color de la capa cercana', type: 'color', default: '#2b3a52', showIf: SIL_ON },
+      silFog:     { label: 'Velo de las capas lejanas', type: 'range', min: 0, max: 1, step: 0.01, default: 0.6, showIf: SIL_ON },
+      windows:    { label: 'Ventanas encendidas', type: 'range', min: 0, max: 1, step: 0.01, default: 0, showIf: { silhouette: ['city'] } },
+      silSeed:    { label: 'Variación', type: 'range', min: 1, max: 99, step: 1, default: 7, showIf: SIL_ON },
     },
   },
 
@@ -97,6 +110,11 @@ export function sanitizeParams(type, params = {}) {
 
 /** Puntos de partida del cielo (se aplican sobre los valores por defecto del tipo). */
 export const SKY_PRESETS = {
+  'Montañas (día)': { silhouette: 'mountains', silColor: '#3d5573', silFog: 0.7, silHeight: 0.17, silDetail: 22, clouds: 0.4 },
+  'Montañas (atardecer)': { zenith: '#3b4a86', horizon: '#f2a65a', ground: '#5a4448', haze: 0.7, sunAz: 20, sunEl: 6, sunSize: 0.06, sunColor: '#ffb066', sunGlow: 0.9, clouds: 0.45, cloudColor: '#ffd2a6', silhouette: 'mountains', silColor: '#2a2140', silFog: 0.75, silHeight: 0.2, silDetail: 22 },
+  'Colinas': { silhouette: 'hills', silColor: '#4f7a4a', silFog: 0.55, silHeight: 0.09, silDetail: 8, ground: '#4a6b44' },
+  'Ciudad (noche)': { zenith: '#05081a', horizon: '#2a3560', ground: '#0d1226', haze: 0.55, sunAz: 330, sunEl: 32, sunSize: 0.03, sunColor: '#dfe8ff', sunGlow: 0.3, clouds: 0.1, cloudColor: '#4a5a86', stars: 0.6, silhouette: 'city', silColor: '#0b0f1e', silFog: 0.5, silHeight: 0.13, silDetail: 28, windows: 0.8 },
+  'Bosque (amanecer)': { zenith: '#5e7fb8', horizon: '#f6c9a8', ground: '#2e3a34', haze: 0.8, sunAz: 335, sunEl: 4, sunSize: 0.05, sunColor: '#ffd9a0', sunGlow: 0.5, clouds: 0.3, cloudColor: '#fff0e0', silhouette: 'forest', silColor: '#1d2e2a', silFog: 0.65, silHeight: 0.07, silDetail: 150 },
   'Día': {},
   'Atardecer': { zenith: '#3b4a86', horizon: '#f2a65a', ground: '#7a5a4e', haze: 0.7, sunAz: 20, sunEl: 6, sunSize: 0.06, sunColor: '#ffb066', sunGlow: 0.9, clouds: 0.45, cloudColor: '#ffd2a6' },
   'Amanecer': { zenith: '#5e7fb8', horizon: '#f6c9a8', ground: '#8a8296', haze: 0.8, sunAz: 335, sunEl: 4, sunSize: 0.05, sunColor: '#ffd9a0', sunGlow: 0.5, clouds: 0.3, cloudColor: '#fff0e0' },
