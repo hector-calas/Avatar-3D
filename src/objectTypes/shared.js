@@ -6,3 +6,10 @@ export const range = (label, min, max, step, def, extra = {}) => ({ label, type:
 export const bool = (label, def, extra = {}) => ({ label, type: 'bool', default: def, ...extra })
 export const select = (label, options, optionLabels, def, extra = {}) => ({ label, type: 'select', options, optionLabels, default: def, ...extra })
 export const seat = (size, top, center = [0, 0], use = 'sit') => ({ shape: 'box', center, size, top, use })
+/** Generador pseudoaleatorio con semilla (mulberry32): mismo resultado siempre para la misma semilla. */
+export function rand(seed) {
+  let a = (seed * 2654435761) >>> 0
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+}
+export const ball = (c, s, r = 'color') => ({ k: 'sphere', c, s, r })
+export const cone = (c, s, r = 'color') => ({ k: 'cyl', c, s, r, top: 0 })

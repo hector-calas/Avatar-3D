@@ -1,6 +1,7 @@
 import { isVisible } from './backgrounds.js'
 import { FURNITURE } from './objectTypes/furniture.js'
 import { STRUCTURES } from './objectTypes/structures.js'
+import { NATURE } from './objectTypes/nature.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Objetos del escenario (spec: docs/specs/OBJETOS.md). Cada tipo es una receta paramétrica de un
@@ -14,7 +15,7 @@ import { STRUCTURES } from './objectTypes/structures.js'
 // en las coordenadas del escenario (X derecha, Y hacia dentro, Z arriba): X → x, Y → −z.
 //
 // Pieza: { k: 'box' | 'cyl' | 'sphere' | 'wedge', c: [x, y, z] centro, s: [sx, sy, sz] tamaño,
-//          r: 'color' | 'color2' (papel de color), top?: razón del radio superior (cyl; 0 = cono),
+//          r: 'color' | 'color2' | 'color3' (papel de color), top?: razón del radio superior (cyl; 0 = cono),
 //          rot?: [rx, ry, rz] en radianes }
 // Superficie de apoyo: { shape: 'box' | 'cyl', center: [x, z], size: [sx, sz], top, use: 'stand' | 'sit' }
 // ─────────────────────────────────────────────────────────────────────────────
@@ -33,8 +34,8 @@ export const SCALE_MIN = 0.3
 export const SCALE_MAX = 3
 export const LIFT_MAX = 30
 
-// Catálogo completo: Estructuras y Muebles (O1). El orden de las claves es el de los botones.
-export const OBJECT_TYPES = { ...FURNITURE, ...STRUCTURES }
+// Catálogo completo (O1, O2). El orden de las claves es el de los botones.
+export const OBJECT_TYPES = { ...FURNITURE, ...STRUCTURES, ...NATURE }
 
 // ── Parámetros ───────────────────────────────────────────────────────────────
 
@@ -72,7 +73,7 @@ export function createObject(typeId, list) {
     id: nextId(list), type: typeId, visible: true,
     x: n % 2 ? -7 : 7, y: -(Math.floor(n / 2) % 4) * 3,
     lift: 0, yaw: 0, scale: 1,
-    color: t.colors.color[1], color2: t.colors.color2?.[1] ?? '#ffffff',
+    color: t.colors.color[1], color2: t.colors.color2?.[1] ?? '#ffffff', color3: t.colors.color3?.[1] ?? '#ffffff',
     params: typeDefaults(typeId),
   }
 }
@@ -98,6 +99,7 @@ export function sanitizeObjects(list) {
       scale: clamp(num(o.scale, 1), SCALE_MIN, SCALE_MAX),
       color: typeof o.color === 'string' && HEX.test(o.color) ? o.color : t.colors.color[1],
       color2: typeof o.color2 === 'string' && HEX.test(o.color2) ? o.color2 : (t.colors.color2?.[1] ?? '#ffffff'),
+      color3: typeof o.color3 === 'string' && HEX.test(o.color3) ? o.color3 : (t.colors.color3?.[1] ?? '#ffffff'),
       params: sanitizeTypeParams(o.type, o.params),
     })
   }
