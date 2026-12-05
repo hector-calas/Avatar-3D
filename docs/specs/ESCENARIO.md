@@ -138,6 +138,8 @@ Pestaña **Escena** de la barra izquierda, con secciones cerradas al abrir (acor
 
 > **Fondo: cielo implementado (2026-12-05).** Tipo `sky` en `backgrounds.js` (cúpula con degradado, sol, nubes y estrellas) y cinco puntos de partida. Las **siluetas de horizonte** (montañas, colinas, ciudad, bosque) también están hechas, como parámetros del mismo tipo `sky`. El **interior** (tipo `room`: paredes lisa, shoji, madera y ladrillo, zócalo, techo, cinco puntos de partida) también está hecho. Siguen pendientes los huecos (ventanas y puertas) y los fondos abstractos de FONDOS_PARAMETRICOS.md. La niebla automática del piso hacia el horizonte (E6) no está hecha: hoy el borde difuminado del piso deja ver el color «más allá del piso» del cielo.
 
+> **E0 hecho en parte (2026-12-05):** `state/sceneFile.js` y `panels/SceneFile.jsx`; el archivo guarda `stage`, `floor` y `backdrop` (id, color y fondo paramétrico), validados al cargar. Faltan `light`, `objects` y `camera`, que se añadirán a medida que existan. La escena aún no es un único estado en `App.jsx`: son cuatro estados sueltos (`stage`, `floor`, `backdrop`/`bgColor`, `background`) que se juntan en un objeto al guardar.
+
 ## 7. Fases
 
 | Fase | Contenido | Criterio de aceptación |

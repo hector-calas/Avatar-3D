@@ -62,6 +62,9 @@ export default function App() {
   const [headZ, setHeadZ] = useState(0)   // altura Z de la cabeza sobre el suelo (la calcula el anclaje)
 
   const grounded = STAGES[stage]?.type === 'floor'
+  // la escena (piso, fondo…) como un objeto, para guardarla y cargarla de una vez
+  const scene = { stage, floor, backdrop, bgColor, background }
+  const loadScene = (s) => { setStage(s.stage); setFloor(s.floor); setBackdrop(s.backdrop); setBgColor(s.bgColor); setBackground(s.background) }
 
   const resetToBase = () => {
     stopSequences()
@@ -116,7 +119,7 @@ export default function App() {
           {leftTab === 'scene' ? (
             <SceneTab stage={stage} setStage={setStage} backdrop={backdrop} setBackdrop={setBackdrop}
               bgColor={bgColor} setBgColor={setBgColor} background={background} setBackground={setBackground}
-              floor={floor} setFloor={setFloor} />
+              floor={floor} setFloor={setFloor} scene={scene} loadScene={loadScene} />
           ) : leftTab === 'body2' ? (
             <BodyTab a={a} S={S} />
           ) : leftTab === 'clothes' ? (
@@ -134,7 +137,7 @@ export default function App() {
         <FileMenu avatarName={avatarName} setAvatarName={setAvatarName} onSaveAvatar={saveAvatar}
           onLoadAvatar={onLoadFile} loadError={loadError} emo={emo}
           a={a} patch={patch} stopSequences={stopSequences}
-          sequence={sequence} stopSeq={seqPlayer.stop} />
+          sequence={sequence} stopSeq={seqPlayer.stop} scene={scene} loadScene={loadScene} />
         <div className="badge">
           {emo.emotionId ? emo.library[emo.emotionId]?.label : 'Pose manual'}
           {emo.running && <span className="dot" />}

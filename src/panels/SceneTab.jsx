@@ -3,12 +3,18 @@ import CatalogChips, { ColorRow } from '../ui/Chips.jsx'
 import BackgroundPanel from '../BackgroundPanel.jsx'
 import { STAGES, BACKDROPS } from '../SceneBackground.jsx'
 import { BG_TYPES, SKY_PRESETS, ROOM_PRESETS, defaultParams } from '../backgrounds.js'
+import SceneFile from './SceneFile.jsx'
 import { FLOOR_COMMON, FLOOR_TYPES, FLOOR_PRESETS, floorDefs, sanitizeFloor } from '../floors.js'
 
 /** Pestaña «Escena»: el escenario (el espacio 3D donde está el avatar) y el fondo (lo que se ve detrás). */
-export default function SceneTab({ stage, setStage, backdrop, setBackdrop, bgColor, setBgColor, background, setBackground, floor, setFloor }) {
+export default function SceneTab({ stage, setStage, backdrop, setBackdrop, bgColor, setBgColor, background, setBackground, floor, setFloor, scene, loadScene }) {
   return (
     <>
+      <Section title="Guardar / cargar escena">
+        <SceneFile scene={scene} onLoad={loadScene} />
+        <div className="fine-title">Archivo .json aparte del avatar: piso y fondo (luz, objetos y cámara se añadirán aquí).</div>
+      </Section>
+
       <Section title="Piso">
         <div className="fine-title">Puntos de partida</div>
         <div className="chips">

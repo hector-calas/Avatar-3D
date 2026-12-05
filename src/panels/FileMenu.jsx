@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import PostureFile from './PostureFile.jsx'
 import EmotionFile from './EmotionFile.jsx'
 import OutfitFile from './OutfitFile.jsx'
+import SceneFile from './SceneFile.jsx'
 import SequenceFile from './SequenceFile.jsx'
 
 /** Fila «↓ Guardar / ↑ Cargar» de un tipo de archivo. */
@@ -25,7 +26,7 @@ function FileRow({ title, saveLabel = '↓ Guardar', loadLabel = '↑ Cargar', o
  * Menú «Archivo»: todo lo que se guarda en disco o se carga de él, en un solo sitio.
  * (La postura también se puede guardar y cargar desde su pestaña «Posturas».)
  */
-export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLoadAvatar, loadError, emo, a, patch, stopSequences, sequence, stopSeq }) {
+export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLoadAvatar, loadError, emo, a, patch, stopSequences, sequence, stopSeq, scene, loadScene }) {
   const [open, setOpen] = useState(false)
   const box = useRef(null)
 
@@ -56,6 +57,10 @@ export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLo
           <div className="file-group">
             <div className="fine-title">Secuencia de posturas</div>
             <SequenceFile sequence={sequence} stopPlayer={stopSeq} />
+          </div>
+          <div className="file-group">
+            <div className="fine-title">Escena (piso y fondo)</div>
+            <SceneFile scene={scene} onLoad={loadScene} />
           </div>
           <div className="file-group">
             <div className="fine-title">Ropa</div>
