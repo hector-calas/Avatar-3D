@@ -20,12 +20,12 @@ export const FLOOR_COMMON = {
 }
 
 // ── utilidades de dibujo ─────────────────────────────────────────────────────
-function rng(seed) {   // mulberry32
+export function rng(seed) {   // mulberry32
   let a = (seed * 2654435761) >>> 0
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
 }
-const mix = (c1, c2, t) => new THREE.Color(c1).lerp(new THREE.Color(c2), t).getStyle()
-const shade = (c, k) => new THREE.Color(c).multiplyScalar(k).getStyle()
+export const mix = (c1, c2, t) => new THREE.Color(c1).lerp(new THREE.Color(c2), t).getStyle()
+export const shade = (c, k) => new THREE.Color(c).multiplyScalar(k).getStyle()
 /** Dibuja `fn(dx, dy)` también desplazada ±W para que lo que sale por un borde entre por el opuesto. */
 function wrapped(ctx, W, H, fn) { for (const dx of [-W, 0, W]) for (const dy of [-H, 0, H]) fn(dx, dy) }
 

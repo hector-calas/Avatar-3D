@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { BG_TYPES } from './backgrounds.js'
+import { makeWallTexture } from './walls.js'
+import { GROUND_Y } from './ground.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Fondos 2d: un plano a pantalla completa con ShaderMaterial, dibujado detrás de
@@ -306,8 +308,45 @@ function SkyDome({ params }) {
   )
 }
 
-/** Fondo paramétrico: 2d (plano a pantalla completa) o cielo (cúpula). Va dentro del <Canvas>. */
+// ── Sala: paredes de geometría real ──────────────────────────────────────────
+function Room({ params }) {
+  const { material, colorA, colorB, dado, panel, seed, distance: d, height: H, sides, ceiling, ceilColor, baseColor } = params
+  const map = useMemo(() => makeWallTexture({ material, colorA, colorB, dado, panel, seed, distance: d, height: H }),
+    [material, colorA, colorB, dado, panel, seed, d, H])
+  useEffect(() => () => map && map.dispose(), [map])
+  const y = GROUND_Y + H / 2
+  const walls = [
+    { key: 'back', pos: [0, y, -d], rot: [0, 0, 0] },
+    ...(sides !== 'back' ? [{ key: 'left', pos: [-d, y, 0], rot: [0, Math.PI / 2, 0] }] : []),
+    ...(sides === 'three' || sides === 'all' ? [{ key: 'right', pos: [d, y, 0], rot: [0, -Math.PI / 2, 0] }] : []),
+    ...(sides === 'all' ? [{ key: 'front', pos: [0, y, d], rot: [0, Math.PI, 0] }] : []),
+  ]
+  return (
+    <>
+      {walls.map((w) => (
+        <mesh key={w.key} position={w.pos} rotation={w.rot}>
+          <planeGeometry args={[2 * d, H]} />
+          <meshStandardMaterial key={map ? 'm' : 'c'} map={map} color={map ? '#ffffff' : colorA} roughness={0.95} />
+        </mesh>
+      ))}
+      {/* suelo de la sala, bajo el piso: el borde difuminado del piso se funde con él */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y - 0.06, 0]}>
+        <planeGeometry args={[2 * d, 2 * d]} />
+        <meshStandardMaterial color={baseColor} roughness={1} />
+      </mesh>
+      {ceiling && (
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, GROUND_Y + H, 0]}>
+          <planeGeometry args={[2 * d, 2 * d]} />
+          <meshStandardMaterial color={ceilColor} roughness={1} />
+        </mesh>
+      )}
+    </>
+  )
+}
+
+/** Fondo paramétrico: 2d (plano a pantalla completa), cielo (cúpula) o sala (paredes). Va dentro del <Canvas>. */
 export default function ParametricBackground({ background }) {
   if (background.type === 'sky') return <SkyDome params={background.params} />
+  if (background.type === 'room') return <Room params={background.params} />
   return <Background2d background={background} />
 }

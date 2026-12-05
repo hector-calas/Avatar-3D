@@ -25,6 +25,29 @@ export const COMMON_PARAMS = {
 const SIL_ON = { silhouette: ['mountains', 'hills', 'city', 'forest'] }
 
 export const BG_TYPES = {
+  // Sala: paredes de geometría real alrededor del piso (con paralaje al orbitar). Ver walls.js.
+  room: {
+    label: 'Sala',
+    kind: '3d',
+    keepCommon: [],
+    params: {
+      material:  { label: 'Pared', type: 'select', options: ['plain', 'shoji', 'wood', 'brick'],
+                   optionLabels: { plain: 'Lisa', shoji: 'Shoji (papel)', wood: 'Madera', brick: 'Ladrillo' }, default: 'plain' },
+      colorA:    { label: 'Color de la pared', type: 'color', default: '#d9d4c8' },
+      colorB:    { label: 'Color del marco / zócalo', type: 'color', default: '#6b4a2b' },
+      dado:      { label: 'Zócalo (altura, 0 = sin)', type: 'range', min: 0, max: 6, step: 0.1, default: 0 },
+      panel:     { label: 'Tamaño de panel / ladrillo', type: 'range', min: 0.4, max: 3, step: 0.05, default: 1.4, showIf: { material: ['shoji', 'wood', 'brick'] } },
+      sides:     { label: 'Paredes', type: 'select', options: ['back', 'corner', 'three', 'all'],
+                   optionLabels: { back: 'Solo el fondo', corner: 'Fondo + izquierda', three: 'Fondo + lados', all: 'Las cuatro' }, default: 'three' },
+      distance:  { label: 'Distancia a las paredes', type: 'range', min: 14, max: 60, step: 1, default: 32 },
+      height:    { label: 'Altura', type: 'range', min: 6, max: 60, step: 0.5, default: 30 },
+      ceiling:   { label: 'Techo', type: 'bool', default: false },
+      ceilColor: { label: 'Color del techo', type: 'color', default: '#cfcabd', showIf: { ceiling: ['true'] } },
+      baseColor: { label: 'Piso de la sala (bajo el piso)', type: 'color', default: '#3a3a40' },
+      seed:      { label: 'Variación', type: 'range', min: 1, max: 99, step: 1, default: 5, showIf: { material: ['shoji', 'wood', 'brick'] } },
+    },
+  },
+
   // Cielo: cúpula alrededor de la cámara (la línea del horizonte queda siempre a la altura del ojo).
   // Ver ParametricBackground.jsx (SkyDome) y docs/specs/ESCENARIO.md.
   sky: {
@@ -120,4 +143,13 @@ export const SKY_PRESETS = {
   'Amanecer': { zenith: '#5e7fb8', horizon: '#f6c9a8', ground: '#8a8296', haze: 0.8, sunAz: 335, sunEl: 4, sunSize: 0.05, sunColor: '#ffd9a0', sunGlow: 0.5, clouds: 0.3, cloudColor: '#fff0e0' },
   'Noche': { zenith: '#05081a', horizon: '#1c2a52', ground: '#0d1226', haze: 0.5, sunAz: 330, sunEl: 32, sunSize: 0.035, sunColor: '#dfe8ff', sunGlow: 0.35, clouds: 0.12, cloudColor: '#4a5a86', stars: 0.8 },
   'Nublado': { zenith: '#8c96a3', horizon: '#c9ced6', ground: '#7d8590', haze: 0.7, sunAz: 25, sunEl: 40, sunSize: 0.02, sunColor: '#ffffff', sunGlow: 0.1, clouds: 0.9, cloudColor: '#e6e9ee' },
+}
+
+/** Puntos de partida de la sala. */
+export const ROOM_PRESETS = {
+  'Dojo': { material: 'shoji', colorA: '#efe6cf', colorB: '#6b4a2b', dado: 2.2, panel: 1.5, sides: 'three', baseColor: '#2a2420' },
+  'Sala blanca': { material: 'plain', colorA: '#e9e6df', colorB: '#8f8a80', dado: 1.6, sides: 'three', baseColor: '#8f8a80' },
+  'Estudio oscuro': { material: 'plain', colorA: '#2b2f3a', colorB: '#14161c', dado: 0, sides: 'back', baseColor: '#14161c' },
+  'Ladrillo': { material: 'brick', colorA: '#a4573a', colorB: '#6d5a50', dado: 0, panel: 1.2, sides: 'three', baseColor: '#2a2523' },
+  'Cabaña de madera': { material: 'wood', colorA: '#b98a5a', colorB: '#6b4426', dado: 0, panel: 1.4, sides: 'all', height: 14, distance: 24, ceiling: true, ceilColor: '#8b5e3c', baseColor: '#46301b' },
 }

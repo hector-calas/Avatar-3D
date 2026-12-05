@@ -2,7 +2,7 @@ import Section from '../ui/Section.jsx'
 import CatalogChips, { ColorRow } from '../ui/Chips.jsx'
 import BackgroundPanel from '../BackgroundPanel.jsx'
 import { STAGES, BACKDROPS } from '../SceneBackground.jsx'
-import { BG_TYPES, SKY_PRESETS, defaultParams } from '../backgrounds.js'
+import { BG_TYPES, SKY_PRESETS, ROOM_PRESETS, defaultParams } from '../backgrounds.js'
 import { FLOOR_COMMON, FLOOR_TYPES, FLOOR_PRESETS, floorDefs, sanitizeFloor } from '../floors.js'
 
 /** Pestaña «Escena»: el escenario (el espacio 3D donde está el avatar) y el fondo (lo que se ve detrás). */
@@ -49,6 +49,17 @@ export default function SceneTab({ stage, setStage, backdrop, setBackdrop, bgCol
                   {Object.entries(SKY_PRESETS).map(([name, over]) => (
                     <button key={name} className="chip"
                       onClick={() => setBackground({ v: 1, type: 'sky', params: { ...defaultParams('sky'), ...over } })}>{name}</button>
+                  ))}
+                </div>
+              </>
+            )}
+            {background.type === 'room' && (
+              <>
+                <div className="fine-title">Puntos de partida</div>
+                <div className="chips">
+                  {Object.entries(ROOM_PRESETS).map(([name, over]) => (
+                    <button key={name} className="chip"
+                      onClick={() => setBackground({ v: 1, type: 'room', params: { ...defaultParams('room'), ...over } })}>{name}</button>
                   ))}
                 </div>
               </>
