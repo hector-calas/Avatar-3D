@@ -177,7 +177,10 @@ export default function App() {
     if (!obj || ![1, 2].includes(obj.v)) { setLoadError('Formato no reconocido'); return }
     setLoadError('')
     if (typeof obj.name === 'string') setAvatarName(obj.name)
-    patch(parseAvatar(obj))
+    // el archivo guarda también la posición en el escenario; al personalizar el avatar seleccionado se
+    // conserva la que tiene ahora (la posición solo se toma al añadir un avatar nuevo desde archivo)
+    const { avatarX, avatarY, avatarYaw, ...custom } = parseAvatar(obj)
+    patch(custom)
     if (typeof obj.intensity === 'number') emo.setIntensity(obj.intensity)
     if (obj.pose && typeof obj.pose === 'object') emo.loadPose(obj.pose)
     if (typeof obj.emotionId === 'string') emo.setEmotionId(obj.emotionId)
