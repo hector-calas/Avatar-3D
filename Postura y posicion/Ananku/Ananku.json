@@ -27,6 +27,27 @@
         "x": 6.17,
         "y": 0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "neutral",
+        "intensity": 1,
+        "pose": {
+          "eyeOpen": 0.72,
+          "squint": 0,
+          "pupil": 1,
+          "browHeight": 0,
+          "browTilt": 0,
+          "smile": 0.2,
+          "asym": 0,
+          "mouthOpen": 0,
+          "mouthWidth": 0,
+          "blush": 0,
+          "headPitch": 0,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -52,6 +73,27 @@
         "x": 6.17,
         "y": 0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "neutral",
+        "intensity": 1,
+        "pose": {
+          "eyeOpen": 0.72,
+          "squint": 0,
+          "pupil": 1,
+          "browHeight": 0,
+          "browTilt": 0,
+          "smile": 0.2,
+          "asym": 0,
+          "mouthOpen": 0,
+          "mouthWidth": 0,
+          "blush": 0,
+          "headPitch": 0,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -77,6 +119,27 @@
         "x": 6.17,
         "y": 0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "neutral",
+        "intensity": 1,
+        "pose": {
+          "eyeOpen": 0.72,
+          "squint": 0,
+          "pupil": 1,
+          "browHeight": 0,
+          "browTilt": 0,
+          "smile": 0.2,
+          "asym": 0,
+          "mouthOpen": 0,
+          "mouthWidth": 0,
+          "blush": 0,
+          "headPitch": 0,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -102,6 +165,27 @@
         "x": 6.17,
         "y": 0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.3,
+        "pose": {
+          "eyeOpen": 0.74,
+          "squint": 0.14,
+          "pupil": 0.93,
+          "browHeight": -0.16,
+          "browTilt": -0.3,
+          "smile": -0.01,
+          "asym": 0,
+          "mouthOpen": 0.04,
+          "mouthWidth": 0.06,
+          "blush": 0.09,
+          "headPitch": 0.03,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -127,6 +211,27 @@
         "x": 6.17,
         "y": 0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -152,6 +257,27 @@
         "x": 6.17,
         "y": 0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.3,
+        "pose": {
+          "eyeOpen": 0.74,
+          "squint": 0.14,
+          "pupil": 0.93,
+          "browHeight": -0.16,
+          "browTilt": -0.3,
+          "smile": -0.01,
+          "asym": 0,
+          "mouthOpen": 0.04,
+          "mouthWidth": 0.06,
+          "blush": 0.09,
+          "headPitch": 0.03,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -177,6 +303,27 @@
         "x": 4.03,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -202,6 +349,27 @@
         "x": 4.03,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -227,6 +395,27 @@
         "x": 0.63,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -252,6 +441,27 @@
         "x": 0.63,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -277,6 +487,27 @@
         "x": -2.77,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -302,6 +533,27 @@
         "x": -2.77,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -327,6 +579,27 @@
         "x": -6.17,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -352,6 +625,27 @@
         "x": -6.17,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -377,6 +671,27 @@
         "x": -6.17,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -402,6 +717,27 @@
         "x": -4.03,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -427,6 +763,27 @@
         "x": -4.03,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -452,6 +809,27 @@
         "x": -0.63,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -477,6 +855,27 @@
         "x": -0.63,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -502,6 +901,27 @@
         "x": 2.77,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -527,6 +947,27 @@
         "x": 2.77,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -552,6 +993,27 @@
         "x": 6.17,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -577,6 +1039,27 @@
         "x": 6.17,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -602,6 +1085,27 @@
         "x": 6.17,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.3,
+        "pose": {
+          "eyeOpen": 0.74,
+          "squint": 0.14,
+          "pupil": 0.93,
+          "browHeight": -0.16,
+          "browTilt": -0.3,
+          "smile": -0.01,
+          "asym": 0,
+          "mouthOpen": 0.04,
+          "mouthWidth": 0.06,
+          "blush": 0.09,
+          "headPitch": 0.03,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -627,6 +1131,27 @@
         "x": 6.17,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "neutral",
+        "intensity": 1,
+        "pose": {
+          "eyeOpen": 0.72,
+          "squint": 0,
+          "pupil": 1,
+          "browHeight": 0,
+          "browTilt": 0,
+          "smile": 0.2,
+          "asym": 0,
+          "mouthOpen": 0,
+          "mouthWidth": 0,
+          "blush": 0,
+          "headPitch": 0,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -652,6 +1177,27 @@
         "x": 6.17,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "neutral",
+        "intensity": 1,
+        "pose": {
+          "eyeOpen": 0.72,
+          "squint": 0,
+          "pupil": 1,
+          "browHeight": 0,
+          "browTilt": 0,
+          "smile": 0.2,
+          "asym": 0,
+          "mouthOpen": 0,
+          "mouthWidth": 0,
+          "blush": 0,
+          "headPitch": 0,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -677,6 +1223,27 @@
         "x": 6.17,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "neutral",
+        "intensity": 1,
+        "pose": {
+          "eyeOpen": 0.72,
+          "squint": 0,
+          "pupil": 1,
+          "browHeight": 0,
+          "browTilt": 0,
+          "smile": 0.2,
+          "asym": 0,
+          "mouthOpen": 0,
+          "mouthWidth": 0,
+          "blush": 0,
+          "headPitch": 0,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     },
     {
@@ -702,6 +1269,27 @@
         "x": 6.17,
         "y": -0.0,
         "yaw": 0
+      },
+      "emotion": {
+        "id": "neutral",
+        "intensity": 1,
+        "pose": {
+          "eyeOpen": 0.72,
+          "squint": 0,
+          "pupil": 1,
+          "browHeight": 0,
+          "browTilt": 0,
+          "smile": 0.2,
+          "asym": 0,
+          "mouthOpen": 0,
+          "mouthWidth": 0,
+          "blush": 0,
+          "headPitch": 0,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
       }
     }
   ]
