@@ -10,6 +10,7 @@ import FaceTab from './panels/FaceTab.jsx'
 import BodyTab from './panels/BodyTab.jsx'
 import ClothesTab from './panels/ClothesTab.jsx'
 import SceneTab from './panels/SceneTab.jsx'
+import ObjectsTab from './panels/ObjectsTab.jsx'
 import EmotionsPanel from './panels/EmotionsPanel.jsx'
 import PosturesPanel from './panels/PosturesPanel.jsx'
 import PositionPanel from './panels/PositionPanel.jsx'
@@ -22,7 +23,7 @@ import { postureToPatch } from './state/postureFile.js'
 import SequencePanel from './panels/SequencePanel.jsx'
 import { downloadJson, readJsonFile } from './state/storage.js'
 
-const LEFT_TABS = [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['clothes', 'Ropa'], ['scene', 'Escena']]
+const LEFT_TABS = [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['clothes', 'Ropa'], ['scene', 'Escena'], ['objects', 'Objetos']]
 const RIGHT_TABS = [['emociones', 'Emociones'], ['posturas', 'Posturas'], ['posicion', 'Posición'], ['secuencias', 'Secuencias']]
 
 function Tabs({ tabs, value, onPick }) {
@@ -55,6 +56,8 @@ export default function App() {
   const [background, setBackground] = useState(() => defaultBackground())
   const [floor, setFloor] = useState(() => defaultFloor())   // piso: tipo + parámetros (floors.js)
   const [light, setLight] = useState(() => ({ ...LIGHT_DEFAULT }))   // iluminación (lights.js)
+  const [objects, setObjects] = useState([])                // objetos del escenario (objects.js)
+  const [selObj, setSelObj] = useState(null)                 // id del objeto seleccionado
   const [leftTab, setLeftTab] = useState('rostro')
   const [rightTab, setRightTab] = useState('emociones')
   const [leftOpen, setLeftOpen] = useState(true)
@@ -65,8 +68,11 @@ export default function App() {
 
   const grounded = STAGES[stage]?.type === 'floor'
   // la escena (piso, fondo…) como un objeto, para guardarla y cargarla de una vez
-  const scene = { stage, floor, backdrop, bgColor, background, light }
-  const loadScene = (s) => { setStage(s.stage); setFloor(s.floor); setBackdrop(s.backdrop); setBgColor(s.bgColor); setBackground(s.background); setLight(s.light) }
+  const scene = { stage, floor, backdrop, bgColor, background, light, objects }
+  const loadScene = (s) => {
+    setStage(s.stage); setFloor(s.floor); setBackdrop(s.backdrop); setBgColor(s.bgColor); setBackground(s.background); setLight(s.light)
+    setObjects(s.objects ?? []); setSelObj(null)
+  }
 
   const resetToBase = () => {
     stopSequences()
@@ -76,6 +82,7 @@ export default function App() {
     setFloor(defaultFloor())
     setLight({ ...LIGHT_DEFAULT })
     setBackdrop('dark')
+    setObjects([]); setSelObj(null)
   }
 
   const randomize = (mode) => {
@@ -123,6 +130,8 @@ export default function App() {
             <SceneTab stage={stage} setStage={setStage} backdrop={backdrop} setBackdrop={setBackdrop}
               bgColor={bgColor} setBgColor={setBgColor} background={background} setBackground={setBackground}
               floor={floor} setFloor={setFloor} scene={scene} loadScene={loadScene} light={light} setLight={setLight} />
+          ) : leftTab === 'objects' ? (
+            <ObjectsTab objects={objects} setObjects={setObjects} sel={selObj} setSel={setSelObj} floorSize={floor.params.size} />
           ) : leftTab === 'body2' ? (
             <BodyTab a={a} S={S} />
           ) : leftTab === 'clothes' ? (
@@ -136,7 +145,7 @@ export default function App() {
 
       {/* ── Canvas central ── */}
       <Stage a={a} S={S} pose={emo.pose} speaking={emo.speaking} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
-        background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
+        objects={objects} selectedObject={leftTab === 'objects' ? selObj : null} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
         <FileMenu avatarName={avatarName} setAvatarName={setAvatarName} onSaveAvatar={saveAvatar}
           onLoadAvatar={onLoadFile} loadError={loadError} emo={emo}
           a={a} patch={patch} stopSequences={stopSequences}

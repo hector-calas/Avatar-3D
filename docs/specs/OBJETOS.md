@@ -1,6 +1,6 @@
 # Spec — Objetos del escenario
 
-> **Estado: propuesta (2026-12-05), sin código.** Desarrolla la fase **E3** (y prepara la **E4**) de [ESCENARIO.md](ESCENARIO.md); sustituye su §3.4. Los objetos son **estáticos** y de **cinco categorías**: Muebles, Animales, Aparatos, Naturaleza y Estructuras. «Vehículos» queda reservada. Los varios avatares (E7) se tratan después de cerrar el escenario.
+> **Estado: propuesta (2026-12-05). O0 hecho el mismo día** (ver la nota al final); el resto, sin código. Desarrolla la fase **E3** (y prepara la **E4**) de [ESCENARIO.md](ESCENARIO.md); sustituye su §3.4. Los objetos son **estáticos** y de **cinco categorías**: Muebles, Animales, Aparatos, Naturaleza y Estructuras. «Vehículos» queda reservada. Los varios avatares (E7) se tratan después de cerrar el escenario.
 
 **Criterio de aceptación general:** el usuario coloca en la escena un banco, un pino y un perro, los mueve, gira, escala y recolorea, guarda la escena en un `.json`, la carga en otra sesión y obtiene lo mismo, con sombras sobre el piso.
 
@@ -49,7 +49,8 @@ Sustituye la tabla de ESCENARIO.md §3.4. La escena guarda **instancias**, no ge
 - **Posición:** `pos` es el punto del suelo bajo el centro del objeto; la **base** del objeto está en Z = 0 + `lift`. No hay altura absoluta que el usuario deba calcular.
 - **Tamaño:** un `scale` global (0.3–3) más los parámetros propios del tipo (largo del banco, altura del árbol…). El escalado no uniforme se logra con parámetros, no con un vector libre; así las proporciones siguen siendo coherentes.
 - **Apilar** (un jarrón sobre una mesa): se usa `lift` con la altura de la superficie; la unión automática («poner sobre») queda para después (§9).
-- **Límites de validación:** como máximo 100 objetos; `pos` dentro de ±1.5 × el tamaño del piso; `scale` y cada parámetro acotados por su tabla.
+- **Límites de validación:** como máximo 100 objetos; `pos` dentro de ±60 (1,5 × el piso más grande, 40; la validación no conoce el piso de la escena); `lift` de 0 a 30; `scale` de 0,3 a 3; cada parámetro acotado por su tabla.
+- **Forma real en el código:** la instancia lleva `x` e `y` sueltos (no `pos: [x, y]`) y `visible`; `color` y `color2` son los papeles de color del tipo. Los identificadores son `o1`, `o2`…
 
 ## 3. Referencias de tamaño
 
@@ -149,7 +150,7 @@ Ejemplos: silla → un `sit` en el asiento; tarima → un `stand`; árbol, perro
 
 - Cada instancia es un `THREE.Group` de mallas. Los materiales se **comparten por color y rugosidad** en una caché, para no crear uno por pieza.
 - Todas las piezas **proyectan y reciben sombra** de la luz principal (E1). La cámara de sombra ya se ajusta al tamaño del piso; los objetos que queden fuera del piso no proyectan.
-- Las geometrías de cada tipo se **cachean por parámetros**: mover o girar un objeto no la reconstruye; cambiar un parámetro sí.
+- Las geometrías son **unitarias y compartidas** (caja, esfera, cuña, cilindros por razón de radio) y cada pieza solo lleva posición y escala: mover, girar o cambiar un parámetro **no reconstruye geometrías**. (Sustituye a la idea inicial de cachearlas por parámetros.)
 - **Presupuesto:** unos 100 objetos y decenas de miles de triángulos en total; se medirá con una escena de 30 objetos en E3 (el mapa de sombras es de 4096², heredado de E1).
 - Las piezas no usan texturas en esta fase (colores lisos con rugosidad). Si se añade veta de madera o similar, irá como textura procedural, igual que el piso.
 
@@ -207,3 +208,5 @@ Orden recomendado: O0 primero (todo cuelga de ahí), después **Estructuras y Mu
 - Cómo conviven el arrastre de un objeto y la órbita de la cámara (O5).
 - Escalado de los animales: ¿cada tipo con su `scale` propio o todos relativos al avatar? Se propone relativo al avatar.
 - ¿Plantillas de escena en el catálogo (Comedor, Jardín, Dojo)? Se decidirá cuando haya objetos suficientes.
+
+> **O0 hecho (2026-12-05):** `src/objects.js` (catálogo con `OBJECT_CATS`, `OBJECT_TYPES`, `createObject`, `cloneObject`, `sanitizeObjects`), `src/SceneObjects.jsx` (dibujo con geometrías unitarias y materiales compartidos por color) y `src/panels/ObjectsTab.jsx` (pestaña «Objetos»: añadir por categoría, lista, ficha). Tipos: **Bloque** (`block`, en Estructuras: caja, cilindro, cono, esfera, cuña) y **Banco** (`bench`, en Muebles). Los objetos van en el archivo de escena (`objects`). Detalles que difieren de la propuesta: los títulos de sección de la pestaña son fijos («Añadir», «En la escena», «Ficha») porque el acordeón identifica la sección abierta por su título; la selección es solo por lista (sin clic en el lienzo, O5) y tiñe el objeto de azul mientras la pestaña Objetos está abierta. Verificado con Playwright: añadir, duplicar, ocultar, borrar, guardar, cargar, reinicio con «Base» y un archivo hostil (tipo desconocido, números fuera de rango, colores mal formados, 156 objetos → 97 válidos).

@@ -4,6 +4,7 @@ import { OrbitControls, GizmoHelper } from '@react-three/drei'
 import Face from './Face.jsx'
 import AxesGizmo from './AxesGizmo.jsx'
 import SceneBackground, { stageStyle } from './SceneBackground.jsx'
+import SceneObjects from './SceneObjects.jsx'
 import { REST_HEAD_HEIGHT } from './ground.js'
 
 export const VIEWS = {
@@ -36,7 +37,7 @@ function CameraController({ viewMode, orbitRef, yOff = 0 }) {
  * `a` es el estado del avatar (ver state/avatarState.js): sus claves coinciden con las props de Face.
  */
 export default function Stage({
-  a, S, pose, speaking, backdrop, stage, bgColor, background, floor, light, viewMode, grounded, onHeadZ, children,
+  a, S, pose, speaking, backdrop, stage, bgColor, background, floor, light, objects, selectedObject, viewMode, grounded, onHeadZ, children,
 }) {
   const orbitRef = useRef()
   const yOff = grounded ? REST_HEAD_HEIGHT : 0
@@ -50,6 +51,7 @@ export default function Stage({
       <Canvas camera={{ position: [0, -0.1, 6.6], fov: 34 }} dpr={[1, 2]} shadows
         gl={{ antialias: true, preserveDrawingBuffer: true }}>
         <SceneBackground backdrop={backdrop} stage={stage} background={background} floor={floor} light={light} />
+        <SceneObjects objects={objects} selected={selectedObject} />
         <CameraController viewMode={viewMode} orbitRef={orbitRef} yOff={yOff} />
         <Face {...a} widthProfile={a.wAdj} pose={pose} speaking={speaking}
           grounded={grounded} onHeadZ={onHeadZ}
