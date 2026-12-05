@@ -241,7 +241,7 @@ export default function App() {
   }
   scriptRef.current = runCue
   /** Reproduce el guion desde el principio; el primer avatar queda seleccionado. */
-  const playScript = () => { if (cast[0] && selId !== cast[0].id) selectAvatar(cast[0].id); scriptPlayer.play(script) }
+  const playScript = (from = 0) => { if (cast[0] && selId !== cast[0].id) selectAvatar(cast[0].id); scriptPlayer.play(script, from) }
 
   // una toma: las secuencias de los avatares y el recorrido de la cámara a la vez
   const sceneShot = {
@@ -325,7 +325,8 @@ export default function App() {
               bgColor={bgColor} setBgColor={setBgColor} background={background} setBackground={setBackground}
               floor={floor} setFloor={setFloor} scene={scene} loadScene={loadScene} light={light} setLight={setLight} />
           ) : leftTab === 'script' ? (
-            <ScriptTab script={script} setScript={setScript} player={scriptPlayer} onPlay={playScript} />
+            <ScriptTab script={script} setScript={setScript} player={scriptPlayer} onPlay={playScript} onTest={(c) => scriptRef.current(c)}
+              ctx={{ shots: cam.shots.map((s) => [s.id, s.name]), emotions: Object.entries(emo.library).map(([id, e]) => [id, e.label]) }} face={face} rigRef={rigRef} />
           ) : leftTab === 'camera' ? (
             <CameraTab cam={cam} setCam={setCam} helpers={helpers} setHelpers={setHelpers} rigRef={rigRef} onView={setViewMode} track={camTrack} scene={sceneShot} />
           ) : leftTab === 'avatars' ? (
