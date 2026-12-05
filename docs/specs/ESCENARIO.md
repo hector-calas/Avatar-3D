@@ -90,6 +90,8 @@ Hoy la luz depende del fondo. Pasa a ser propia, con los multiplicadores actuale
 
 ### 3.4 Objetos (`objects[]`)
 
+> **Desarrollado en [OBJETOS.md](OBJETOS.md)** (2026-12-05): catálogo de tipos paramétricos en cinco categorías, instancias, superficies de apoyo y fases O0–O5. La tabla de abajo es el planteamiento original y queda sustituida por esa spec; la primitiva libre sobrevive como el tipo «Bloque» de Estructuras.
+
 Piezas primitivas combinables; no hay modelos importados.
 
 | Campo | Descripción |
@@ -125,7 +127,7 @@ Pestaña **Escena** de la barra izquierda, con secciones cerradas al abrir (acor
 1. **Piso:** el catálogo de §3.1. La actual «Escenario» pasa a llamarse así.
 2. **Fondo:** como ahora.
 3. **Luz:** preset y deslizadores de §3.3.
-4. **Objetos:** lista de piezas, «+ Añadir» por tipo y, para la seleccionada, posición, altura, giro, tamaño, color y «apoyar en el suelo».
+4. ~~**Objetos**~~ → **pestaña propia al mismo nivel que Escena** (ver [OBJETOS.md](OBJETOS.md) §7).
 5. **Cámara:** vistas y «Guardar encuadre actual».
 6. **Guardar / cargar escena:** `.json`; también en el menú Archivo.
 

@@ -1,0 +1,209 @@
+# Spec — Objetos del escenario
+
+> **Estado: propuesta (2026-12-05), sin código.** Desarrolla la fase **E3** (y prepara la **E4**) de [ESCENARIO.md](ESCENARIO.md); sustituye su §3.4. Los objetos son **estáticos** y de **cinco categorías**: Muebles, Animales, Aparatos, Naturaleza y Estructuras. «Vehículos» queda reservada. Los varios avatares (E7) se tratan después de cerrar el escenario.
+
+**Criterio de aceptación general:** el usuario coloca en la escena un banco, un pino y un perro, los mueve, gira, escala y recolorea, guarda la escena en un `.json`, la carga en otra sesión y obtiene lo mismo, con sombras sobre el piso.
+
+---
+
+## 1. Idea central: el objeto es una receta, no una malla
+
+Igual que una nariz o una prenda, **cada tipo de objeto es una entrada de un catálogo** con una tabla de parámetros, y la geometría se construye con **primitivas** al vuelo. Sin modelos importados ni texturas de archivo: es reproducible, funciona offline y se guarda como JSON.
+
+Un tipo del catálogo (`src/objects/…`, por categoría) tiene:
+
+| Campo | Descripción |
+|---|---|
+| `cat` | `furniture`, `animals`, `devices`, `nature`, `structures`. |
+| `label` | Nombre que ve el usuario. |
+| `params` | Parámetros propios, con la misma forma que `BG_TYPES` y `FLOOR_TYPES` (`range`, `color`, `select`, `bool`, `showIf`). El panel se genera de la tabla. |
+| `build(p)` | Devuelve la lista de **piezas** (primitiva, posición, tamaño, giro, papel de color) en coordenadas locales. |
+| `support(p)` | Devuelve las **superficies de apoyo** (ver §5). Puede ser vacía. |
+
+Papeles de color: cada tipo declara sus colores (`color`, `color2`, `color3`) y cada pieza usa uno. Así una silla tiene «madera» y «tapizado»; un perro, «pelaje» y «hocico».
+
+### Primitivas
+
+`box`, `cylinder` (radio superior e inferior distintos: sirve de cono), `sphere` (con escala por eje: elipsoide), `capsule`, `wedge` (cuña) y `lathe` (perfil de revolución, para jarrones, troncos, lámparas). Todas ya existen en el proyecto o son una línea de three.js; el cuerpo y la ropa usan las mismas técnicas.
+
+Los animales y las plantas son **estilizados** (elipsoides, cilindros y conos, como el cuerpo del avatar), no realistas. Es una decisión de estilo: encaja con el avatar y no exige modelado.
+
+## 2. Instancia en la escena (`objects[]`)
+
+Sustituye la tabla de ESCENARIO.md §3.4. La escena guarda **instancias**, no geometría:
+
+```jsonc
+{
+  "id": "o3",
+  "type": "bench",          // id del catálogo
+  "pos": [4, -2],           // X, Y en el suelo (coordenadas del escenario)
+  "lift": 0,                // altura extra sobre el suelo (Z); 0 = apoyado
+  "yaw": 90,                // giro sobre la vertical, en grados
+  "scale": 1,               // tamaño global
+  "color": "#8a6a3f",       // papeles de color del tipo
+  "color2": "#3b2f25",
+  "params": { "length": 1.4 }
+}
+```
+
+- **Posición:** `pos` es el punto del suelo bajo el centro del objeto; la **base** del objeto está en Z = 0 + `lift`. No hay altura absoluta que el usuario deba calcular.
+- **Tamaño:** un `scale` global (0.3–3) más los parámetros propios del tipo (largo del banco, altura del árbol…). El escalado no uniforme se logra con parámetros, no con un vector libre; así las proporciones siguen siendo coherentes.
+- **Apilar** (un jarrón sobre una mesa): se usa `lift` con la altura de la superficie; la unión automática («poner sobre») queda para después (§9).
+- **Límites de validación:** como máximo 100 objetos; `pos` dentro de ±1.5 × el tamaño del piso; `scale` y cada parámetro acotados por su tabla.
+
+## 3. Referencias de tamaño
+
+El avatar por defecto mide unos 6.4 (COORDENADAS.md §2): rodilla ≈ 1.4, cadera ≈ 2.9, centro de la cabeza ≈ 5.4. Los tipos se dimensionan contra esa escala. *Todas son estimaciones a ajustar al verlas junto al avatar.*
+
+| Objeto | Medida de partida |
+|---|---|
+| Silla | asiento a 1.4; respaldo hasta 3.4; ancho 1.7 |
+| Mesa | tablero a 2.9; 5 × 3 |
+| Puerta | 7.5 de alto × 3.5 de ancho |
+| Escalón | alto 0.7 |
+| Perro / gato | 1.5 / 1.1 de alto a la cruz |
+| Caballo | 5.0 de alto a la cruz |
+| Pino / árbol | 14 / 12 de alto |
+
+## 4. Primer catálogo propuesto
+
+Seis tipos por categoría. Cada uno con sus parámetros principales.
+
+### Muebles
+| Tipo | Parámetros principales |
+|---|---|
+| Silla | altura del asiento, alto del respaldo, ancho, patas (4 / pedestal) |
+| Mesa | largo, ancho, alto, patas (4 / pedestal / bloque), grosor del tablero |
+| Banco | largo, alto, con o sin respaldo |
+| Sofá | plazas (1–3), alto del respaldo, brazos sí/no |
+| Cama | ancho, largo, cabecero sí/no |
+| Estantería | alto, ancho, número de baldas |
+
+### Naturaleza
+| Tipo | Parámetros principales |
+|---|---|
+| Pino | alto, número de capas, color del follaje |
+| Árbol de copa redonda | alto, grosor del tronco, tamaño de la copa |
+| Arbusto | ancho, alto, densidad (número de masas) |
+| Roca | tamaño, aplastamiento, irregularidad (semilla) |
+| Tronco | largo, grosor, tumbado / de pie |
+| Flor | alto, color de los pétalos, número de pétalos |
+
+### Estructuras
+| Tipo | Parámetros principales |
+|---|---|
+| Bloque | primitiva (`box`, `cylinder`, `cone`, `wedge`, `sphere`) y tamaño por eje; conserva la composición libre del plan original |
+| Pared | largo, alto, grosor, **hueco** (ninguno / puerta / ventana) con su posición |
+| Columna | alto, radio, base y capitel sí/no, fuste cuadrado / redondo |
+| Tarima / escalón | largo, ancho, alto, `solid` |
+| Escalera | número de peldaños, alto total, ancho |
+| Valla | largo, alto, separación de los postes |
+
+### Aparatos
+| Tipo | Parámetros principales |
+|---|---|
+| Televisor | diagonal, soporte (pie / pared) |
+| Ordenador | monitor + teclado; portátil / sobremesa |
+| Lámpara de pie | alto, forma de la pantalla (lathe), color |
+| Radio | ancho, antena sí/no |
+| Makiwara | alto, grosor (útil para el karate del proyecto) |
+| Saco de boxeo | alto, radio, colgado de una cadena |
+
+*«Aparatos» se interpreta como electrónica, electrodomésticos y equipo de entrenamiento. Si pensabas en otra cosa, solo cambia esta lista.*
+
+### Animales (estáticos)
+| Tipo | Parámetros principales |
+|---|---|
+| Perro | tamaño, largo del hocico, orejas (caídas / erguidas), cola |
+| Gato | tamaño, sentado / de pie |
+| Pájaro | tamaño, pico, cola |
+| Conejo | tamaño, largo de las orejas |
+| Caballo | tamaño, crin sí/no |
+| Tortuga | tamaño, alto del caparazón |
+
+Todos van en una **pose fija** (de pie o sentado, elegible donde tenga sentido). Sin esqueleto ni animación: cuando se quieran animar habrá que dar a cada animal articulaciones, como el cuerpo del avatar.
+
+### Vehículos (reservada)
+No se implementa ahora: la forma de coche, bicicleta o barco con primitivas es costosa y poco convincente. La categoría existe en el catálogo como vacía para no cambiar el formato después.
+
+## 5. Superficies de apoyo (preparación de E4)
+
+Aunque en E3 nadie las use, cada tipo declara **desde el principio** dónde puede apoyarse el avatar, para no rehacer el catálogo después.
+
+`support(p)` devuelve una lista de superficies **horizontales** en coordenadas locales:
+
+| Campo | Descripción |
+|---|---|
+| `shape` | `box` o `cyl` (en planta). |
+| `center`, `size` | Rectángulo `[cx, cy]` + `[sx, sy]`, o círculo `[cx, cy]` + `r`. |
+| `top` | Altura de la superficie, en coordenadas locales. |
+| `use` | `stand` (de pie: escalón, tarima), `sit` (sentarse: asiento, banco, sofá, borde de la cama) o `lean` (reservado). |
+
+La función de E4, `supportHeight(x, y)`, transforma estas superficies a coordenadas del escenario (posición, giro, escala, `lift`) y devuelve la mayor altura bajo el punto. Es la que sustituye al escalar `groundY` de `Body2.jsx` (ESCENARIO.md §4).
+
+Ejemplos: silla → un `sit` en el asiento; tarima → un `stand`; árbol, perro y flor → ninguna superficie; mesa → un `stand` en el tablero (no pensado para sentarse).
+
+**Límites heredados de E4:** solo cuenta la cara superior; no hay colisión lateral (el avatar atraviesa un respaldo o una pared). Los objetos sin superficie de apoyo no afectan al avatar.
+
+## 6. Dibujo, sombras y rendimiento
+
+- Cada instancia es un `THREE.Group` de mallas. Los materiales se **comparten por color y rugosidad** en una caché, para no crear uno por pieza.
+- Todas las piezas **proyectan y reciben sombra** de la luz principal (E1). La cámara de sombra ya se ajusta al tamaño del piso; los objetos que queden fuera del piso no proyectan.
+- Las geometrías de cada tipo se **cachean por parámetros**: mover o girar un objeto no la reconstruye; cambiar un parámetro sí.
+- **Presupuesto:** unos 100 objetos y decenas de miles de triángulos en total; se medirá con una escena de 30 objetos en E3 (el mapa de sombras es de 4096², heredado de E1).
+- Las piezas no usan texturas en esta fase (colores lisos con rugosidad). Si se añade veta de madera o similar, irá como textura procedural, igual que el piso.
+
+## 7. Interfaz
+
+**Objetos es una pestaña de la barra izquierda, al mismo nivel que Rostro, Cuerpo, Ropa y Escena** (`LEFT_TABS` en `App.jsx`: `['objects', 'Objetos']`, con su panel `panels/ObjectsTab.jsx`). No va dentro de Escena: la lista de objetos y el catálogo crecerán, y la ropa ya se separó por la misma razón.
+
+Qué queda en cada pestaña:
+- **Escena:** piso, luz, fondo y el archivo de escena.
+- **Objetos:** añadir, lista y ficha de objetos (abajo).
+- **Guardado:** el archivo de escena sigue en Escena y guarda también los objetos, porque son parte de la escena. La pestaña Objetos no tiene archivo propio en la primera versión; más adelante podría exportarse un «conjunto» de objetos (un comedor) para reutilizarlo, como el archivo de ropa.
+
+Secciones de la pestaña (acordeón, como las demás):
+
+1. **Añadir:** pestañas por categoría (como las de la nariz) con los tipos como botones; al pulsar uno se crea en el centro del escenario, delante del avatar.
+2. **Lista** de objetos de la escena: seleccionar, duplicar, borrar, mostrar u ocultar.
+3. **Ficha del seleccionado:** `X`, `Y`, giro, escala, altura sobre el suelo («Apoyar en el suelo» pone `lift` en 0), colores y los parámetros propios del tipo, generados desde la tabla.
+4. **Plantillas de escena** (más adelante): conjuntos listos, como «Comedor» (mesa + cuatro sillas) o «Jardín».
+
+La **selección con clic en el lienzo** y arrastrar en el suelo son deseables, pero no entran en la primera versión: se empieza con deslizadores y lista. El arrastre convivirá con la órbita de la cámara, y eso hay que diseñarlo con cuidado (ver §9).
+
+## 8. Archivo
+
+- Las instancias van en la escena: `objects: [...]` dentro de `{ v: 1, type: 'scene', … }` (`state/sceneFile.js`). No hace falta subir la versión del archivo: es un campo nuevo opcional, y las escenas anteriores se cargan con `objects: []`.
+- `sanitizeObjects()` valida al cargar, como `sanitizeLight` y `sanitizeFloor`: tipo desconocido, número fuera de rango o color mal formado se **descarta o se corrige**, nunca rompe la escena. Los parámetros de cada objeto se validan contra la tabla de su tipo.
+- La escena crece: un archivo con 100 objetos es JSON pequeño (unos 150 bytes por instancia).
+
+## 9. Fases
+
+| Fase | Contenido | Criterio de aceptación |
+|---|---|---|
+| **O0** | Formato del catálogo, caché de materiales y geometrías, `sanitizeObjects`, pestaña «Objetos» con añadir, lista y ficha; tipos de prueba: **Bloque** y **Banco**; guardar en la escena. | Un banco y un bloque se colocan, se giran y se guardan; sombra sobre el piso. |
+| **O1** | **Estructuras** y **Muebles** completos. | Una mesa con cuatro sillas se compone y se guarda. |
+| **O2** | **Naturaleza**. | Un bosquecillo de pinos, rocas y arbustos sobre el terreno. |
+| **O3** | **Aparatos**. | Un makiwara y un saco al lado del avatar. |
+| **O4** | **Animales**. | Un perro sentado junto al avatar, reconocible de perfil. |
+| **O5** | Selección con clic y arrastre en el suelo. | Seleccionar un objeto y moverlo sin que la cámara se mueva. |
+| **E4** | `supportHeight` en `Body2.jsx` con las superficies de §5. | El avatar se sienta en un banco y sus nalgas y pies no atraviesan el objeto. |
+
+Orden recomendado: O0 primero (todo cuelga de ahí), después **Estructuras y Muebles** (los que más necesita el avatar, y los más sencillos: son cajas y cilindros), luego Naturaleza. Los **animales** al final, por ser la categoría que más depende del ojo.
+
+## 10. Decisiones y preguntas abiertas
+
+**Decisiones**
+- Objeto = **receta paramétrica** de un catálogo (como las narices y la ropa), no una malla importada.
+- La escena guarda instancias con `type`, posición, giro, escala, color y parámetros.
+- Las superficies de apoyo se declaran **desde el primer tipo**, aunque E4 llegue después.
+- Estilo **estilizado** para animales y plantas, coherente con el avatar.
+- «Vehículos» se reserva sin implementar.
+- Sin física, sin colisión lateral y sin animación en esta fase.
+
+**Abiertas**
+- ¿Un objeto puede estar sobre otro de forma automática («poner sobre»)? Hoy se hace a mano con `lift`.
+- ¿Las lámparas emiten luz? Se propone que no en la primera versión (solo el modelo de la lámpara); una luz puntual por objeto encarece las sombras y exige más del render.
+- Cómo conviven el arrastre de un objeto y la órbita de la cámara (O5).
+- Escalado de los animales: ¿cada tipo con su `scale` propio o todos relativos al avatar? Se propone relativo al avatar.
+- ¿Plantillas de escena en el catálogo (Comedor, Jardín, Dojo)? Se decidirá cuando haya objetos suficientes.
