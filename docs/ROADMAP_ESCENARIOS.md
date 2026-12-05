@@ -121,6 +121,6 @@ Para una escena ya escrita (a mano o de otra herramienta): `python tools/escenar
 
 ## 6. Límites conocidos
 
-Sin nieve, lluvia o niebla (el agua existe: objeto Agua, escenas río, lago y costa) (el fuego ya existe: hoguera, antorcha y brasero). Los edificios son cajas con tejados inclinados, sin ventanas. Los árboles son masas redondas. Las salas no tienen ventanas ni puertas reales. Los caminos son losas rectas de 0,2 de altura (el avatar sube y baja un escalón al pisarlas). Las lámparas, el fuego y las pantallas iluminan, pero solo ocho a la vez.
+Sin nieve, lluvia o niebla (los vehículos ya existen como objetos estáticos) (el agua existe: objeto Agua, escenas río, lago y costa) (el fuego ya existe: hoguera, antorcha y brasero). Los edificios son cajas con tejados inclinados, sin ventanas. Los árboles son masas redondas. Las salas no tienen ventanas ni puertas reales. Los caminos son losas rectas de 0,2 de altura (el avatar sube y baja un escalón al pisarlas). Las lámparas, el fuego y las pantallas iluminan, pero solo ocho a la vez.
 
 **Añadidas tras T4 (2026-12-05):** `rio_puente`, `ribera_lago`, `costa_playa` (agua) y `egipto` (pirámides escalonadas de bloques, avenida de columnas de 22 de alto, pilono, obeliscos, esfinge, colosos, Nilo con faluchos). Las cámaras de una escena pueden estar hasta 100 de su objetivo (antes el lienzo las limitaba a 45, así que los planos lejanos salían más cerca de lo guardado). `vista_previa.py` admite `--espera`.

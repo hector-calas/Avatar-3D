@@ -4,6 +4,7 @@ import { STRUCTURES } from './objectTypes/structures.js'
 import { NATURE } from './objectTypes/nature.js'
 import { DEVICES } from './objectTypes/devices.js'
 import { ANIMALS } from './objectTypes/animals.js'
+import { VEHICLES } from './objectTypes/vehicles.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Objetos del escenario (spec: docs/specs/OBJETOS.md). Cada tipo es una receta paramétrica de un
@@ -28,6 +29,7 @@ export const OBJECT_CATS = {
   devices:    { label: 'Aparatos' },
   nature:     { label: 'Naturaleza' },
   structures: { label: 'Estructuras' },
+  vehicles:   { label: 'Vehículos' },
 }
 
 export const MAX_OBJECTS = 100
@@ -37,7 +39,7 @@ export const SCALE_MAX = 3
 export const LIFT_MAX = 30
 
 // Catálogo completo (O1, O2). El orden de las claves es el de los botones.
-export const OBJECT_TYPES = { ...FURNITURE, ...STRUCTURES, ...NATURE, ...DEVICES, ...ANIMALS }
+export const OBJECT_TYPES = { ...FURNITURE, ...STRUCTURES, ...NATURE, ...DEVICES, ...ANIMALS, ...VEHICLES }
 
 // ── Parámetros ───────────────────────────────────────────────────────────────
 

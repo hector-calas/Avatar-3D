@@ -866,6 +866,73 @@
   },
   {
    "id": "o47",
+   "type": "car",
+   "x": -9,
+   "y": -22,
+   "lift": 0,
+   "yaw": 8,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "sedan",
+    "lights": true
+   },
+   "color": "#2c6fb7"
+  },
+  {
+   "id": "o48",
+   "type": "car",
+   "x": 8,
+   "y": -26,
+   "lift": 0,
+   "yaw": -180,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "hatch"
+   },
+   "color": "#c8352b"
+  },
+  {
+   "id": "o49",
+   "type": "bus",
+   "x": -6,
+   "y": 31,
+   "lift": 0,
+   "yaw": -180,
+   "scale": 1,
+   "visible": true,
+   "params": {},
+   "color": "#e8b02a"
+  },
+  {
+   "id": "o50",
+   "type": "car",
+   "x": 9,
+   "y": 20,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "sport",
+    "lights": true
+   },
+   "color": "#2a2a30"
+  },
+  {
+   "id": "o51",
+   "type": "bicycle",
+   "x": 13,
+   "y": -4,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {}
+  },
+  {
+   "id": "o52",
    "type": "bench",
    "x": -15,
    "y": -10,
@@ -881,7 +948,7 @@
    "color2": "#1e2024"
   },
   {
-   "id": "o48",
+   "id": "o53",
    "type": "bench",
    "x": 15,
    "y": 6,
@@ -897,7 +964,7 @@
    "color2": "#1e2024"
   },
   {
-   "id": "o49",
+   "id": "o54",
    "type": "tree",
    "x": -14.5,
    "y": 14,
@@ -915,7 +982,7 @@
    "color2": "#4a3a30"
   },
   {
-   "id": "o50",
+   "id": "o55",
    "type": "tree",
    "x": 14.5,
    "y": -14,
@@ -933,7 +1000,7 @@
    "color2": "#4a3a30"
   },
   {
-   "id": "o51",
+   "id": "o56",
    "type": "tree",
    "x": -14.5,
    "y": -2,
@@ -951,7 +1018,7 @@
    "color2": "#4a3a30"
   },
   {
-   "id": "o52",
+   "id": "o57",
    "type": "tree",
    "x": 14.5,
    "y": 22,
@@ -1005,16 +1072,16 @@
     "id": "c3",
     "name": "Esquina",
     "pos": [
-     28,
-     -26,
-     10
+     10,
+     -44,
+     14
     ],
     "target": [
      0,
-     4,
-     3.6
+     10,
+     4
     ],
-    "fov": 50
+    "fov": 52
    },
    {
     "id": "c4",

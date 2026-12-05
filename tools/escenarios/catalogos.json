@@ -1495,6 +1495,192 @@
      "def": 0.7
     }
    }
+  },
+  "car": {
+   "cat": "vehicles",
+   "label": "Coche",
+   "colores": {
+    "color": "#c8352b",
+    "color2": "#f2efe6",
+    "color3": "#1a1a1c"
+   },
+   "params": {
+    "kind": {
+     "tipo": "select",
+     "def": "sedan",
+     "opciones": [
+      "sedan",
+      "hatch",
+      "pickup",
+      "sport"
+     ]
+    },
+    "length": {
+     "tipo": "range",
+     "min": 10,
+     "max": 20,
+     "def": 15
+    },
+    "lights": {
+     "tipo": "bool",
+     "def": false
+    }
+   }
+  },
+  "van": {
+   "cat": "vehicles",
+   "label": "Furgoneta",
+   "colores": {
+    "color": "#f2efe6",
+    "color2": "#2c6fb7",
+    "color3": "#1a1a1c"
+   },
+   "params": {
+    "length": {
+     "tipo": "range",
+     "min": 14,
+     "max": 24,
+     "def": 18
+    },
+    "lights": {
+     "tipo": "bool",
+     "def": false
+    }
+   }
+  },
+  "bus": {
+   "cat": "vehicles",
+   "label": "Autobús",
+   "colores": {
+    "color": "#e8b02a",
+    "color2": "#c43b2f",
+    "color3": "#1a1a1c"
+   },
+   "params": {
+    "length": {
+     "tipo": "range",
+     "min": 24,
+     "max": 44,
+     "def": 34
+    }
+   }
+  },
+  "truck": {
+   "cat": "vehicles",
+   "label": "Camión",
+   "colores": {
+    "color": "#2f6a4a",
+    "color2": "#d8d4c8",
+    "color3": "#1a1a1c"
+   },
+   "params": {
+    "length": {
+     "tipo": "range",
+     "min": 24,
+     "max": 44,
+     "def": 32
+    },
+    "tipper": {
+     "tipo": "bool",
+     "def": false
+    }
+   }
+  },
+  "bicycle": {
+   "cat": "vehicles",
+   "label": "Bicicleta",
+   "colores": {
+    "color": "#2b6cc4",
+    "color2": "#222226",
+    "color3": "#1a1a1c"
+   },
+   "params": {
+    "size": {
+     "tipo": "range",
+     "min": 0.7,
+     "max": 1.6,
+     "def": 1
+    }
+   }
+  },
+  "motorcycle": {
+   "cat": "vehicles",
+   "label": "Moto",
+   "colores": {
+    "color": "#d0382b",
+    "color2": "#202024",
+    "color3": "#1a1a1c"
+   },
+   "params": {
+    "lights": {
+     "tipo": "bool",
+     "def": false
+    }
+   }
+  },
+  "boat": {
+   "cat": "vehicles",
+   "label": "Barca",
+   "colores": {
+    "color": "#8a5a2f",
+    "color2": "#f2ead0",
+    "color3": "#5a3a20"
+   },
+   "params": {
+    "kind": {
+     "tipo": "select",
+     "def": "row",
+     "opciones": [
+      "row",
+      "sail",
+      "motor"
+     ]
+    },
+    "length": {
+     "tipo": "range",
+     "min": 10,
+     "max": 40,
+     "def": 20
+    }
+   }
+  },
+  "plane": {
+   "cat": "vehicles",
+   "label": "Avioneta",
+   "colores": {
+    "color": "#e9e6df",
+    "color2": "#c43b2f",
+    "color3": "#1a1a1c"
+   },
+   "params": {
+    "length": {
+     "tipo": "range",
+     "min": 16,
+     "max": 40,
+     "def": 26
+    }
+   }
+  },
+  "train": {
+   "cat": "vehicles",
+   "label": "Tren",
+   "colores": {
+    "color": "#2a4a7a",
+    "color2": "#c8b48a",
+    "color3": "#1f1f22"
+   },
+   "params": {
+    "wagons": {
+     "tipo": "range",
+     "min": 0,
+     "max": 4,
+     "def": 1
+    },
+    "track": {
+     "tipo": "bool",
+     "def": true
+    }
+   }
   }
  },
  "conjuntos": {

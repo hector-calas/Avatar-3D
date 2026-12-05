@@ -19,5 +19,5 @@ def crear():
     e.disperso('pine', 26, 20, 38, escala=(0.9, 1.35), colores=['#1f3f2e', '#27503a'], color2='#3a2a1e', height=16, width=3.2, layers=5)
     e.disperso('rock', 8, 13, 34, escala=(0.8, 1.6), color='#6a6a64', size=2.4, squash=0.6, irreg=0.6, seed=9)
     e.disperso('bush', 8, 12, 30, escala=(0.8, 1.2), color='#2a4a2a', width=2.6, height=1.4, masses=4)
-    e.camaras_base(general=((0, -60, 26), (0, 4, 3), 46), esquina=((40, -42, 24), (0, 4, 3), 48), extra=[('La hoguera', (2, -3, 3), (12, 9, 1.5), 56)])
+    e.camaras_base(general=((0, -60, 26), (0, 4, 3), 46), esquina=((30, -34, 34), (0, 4, 3), 52), extra=[('La hoguera', (2, -3, 3), (12, 9, 1.5), 56)])
     return e

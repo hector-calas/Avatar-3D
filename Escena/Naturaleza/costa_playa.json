@@ -592,6 +592,40 @@
   },
   {
    "id": "o33",
+   "type": "boat",
+   "x": 12,
+   "y": 30,
+   "lift": 0.2,
+   "yaw": -25,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "sail",
+    "length": 24
+   },
+   "color": "#f2f0e8",
+   "color2": "#e03030",
+   "color3": "#5a3a20"
+  },
+  {
+   "id": "o34",
+   "type": "boat",
+   "x": -16,
+   "y": 24,
+   "lift": 0.2,
+   "yaw": 40,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "motor",
+    "length": 16
+   },
+   "color": "#e8b02a",
+   "color2": "#2c6fb7",
+   "color3": "#5a3a20"
+  },
+  {
+   "id": "o35",
    "type": "turtle",
    "x": 8,
    "y": 14,

@@ -19,5 +19,5 @@ def crear():
         for dy in (-2.6, 2.6): e.obj('column', TX + dx, TY + dy, 0.8, color='#6a4a2f', color2='#6a4a2f', height=5.5, radius=0.3, shaft='square', ends=False)
     e.obj('block', TX, TY, 6.3, color='#4a4036', shape='cone', sx=11, sy=2.8, sz=9)
     e.disperso('bush', 8, 14, 28, escala=(0.6, 1.0), color='#3f7a3a', width=2.4, height=1.3, masses=4)
-    e.camaras_base(general=((0, -46, 15), (0, 8, 4), 54), extra=[('Las rocas', (2, -2, 3.5), (-15, 13, 2), 56)])
+    e.camaras_base(general=((0, -46, 15), (0, 8, 4), 54), esquina=((26, -40, 30), (0, 6, 3), 52), extra=[('Las rocas', (2, -2, 3.5), (-15, 13, 2), 56)])
     return e
