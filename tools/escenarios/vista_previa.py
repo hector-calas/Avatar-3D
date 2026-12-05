@@ -15,6 +15,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('objetivos', nargs='+', help='carpetas de Escena/ o archivos .json (relativos a Escena/)')
 ap.add_argument('--tomas', default='Avatares,General')
 ap.add_argument('--salida', default=str(RAIZ / 'tools' / 'escenarios' / '_vistas'))
+ap.add_argument('--espera', type=int, default=2300, help='ms tras elegir un plano (sube si la cámara no llega)')
 ap.add_argument('--por-hoja', type=int, default=6)
 a = ap.parse_args()
 tomas = [t.strip() for t in a.tomas.split(',')]
@@ -43,7 +44,7 @@ with sync_playwright() as p:
         for t in tomas:
             chip = pg.locator('aside.sidebar-left .section-body .chip', has_text=t)
             if not chip.count(): continue
-            chip.first.click(); pg.wait_for_timeout(2300)
+            chip.first.click(); pg.wait_for_timeout(a.espera)
             img = salida / f'{f.stem}_{t}.png'; pg.locator('canvas').first.screenshot(path=str(img)); fila.append(Image.open(img).convert('RGB'))
         filas.append((f"{f.parent.name}/{f.stem}", fila)); print('visto', f.parent.name, f.stem, flush=True)
     b.close()
