@@ -20,7 +20,7 @@ import { useAvatar, serializeAvatar, parseAvatar } from './state/avatarState.js'
 import { useEmotions, roundPose } from './state/useEmotions.js'
 import { useCastPlayer } from './state/useCastPlayer.js'
 import { randomAvatar } from './state/randomize.js'
-import { useSequence } from './state/sequenceState.js'
+import { useSequence, placeSteps } from './state/sequenceState.js'
 import { postureToPatch } from './state/postureFile.js'
 import SequencePanel from './panels/SequencePanel.jsx'
 import { downloadJson, readJsonFile } from './state/storage.js'
@@ -76,12 +76,14 @@ export default function App() {
   // `cast` junta todos con el estado vivo del seleccionado, para dibujarlos y guardarlos.
   const cast = useMemo(() => avatars.map((e) => (e.id === selId
     ? { ...e, name: avatarName, a, emo: { pose: emo.pose, emotionId: emo.emotionId, intensity: emo.intensity, speaking: emo.speaking },
-        seq: { name: sequence.name, loop: sequence.loop, steps: sequence.steps } }
-    : e)), [avatars, selId, avatarName, a, emo.pose, emo.emotionId, emo.intensity, emo.speaking, sequence.name, sequence.loop, sequence.steps])
+        seq: { name: sequence.name, loop: sequence.loop, relative: sequence.relative, steps: sequence.steps } }
+    : e)), [avatars, selId, avatarName, a, emo.pose, emo.emotionId, emo.intensity, emo.speaking, sequence.name, sequence.loop, sequence.relative, sequence.steps])
   const st = castPlayer.get(selId)
+  // Con posiciones relativas, el paso desde el que se empieza ocurre donde esté el avatar ahora.
+  const stepsFor = (e, seq, from) => (seq.relative ? placeSteps(seq.steps, from, { x: e.a.avatarX, y: e.a.avatarY, yaw: e.a.avatarYaw }) : seq.steps)
   const seqPlayer = {   // el reproductor del avatar seleccionado, con la forma que espera el panel de secuencias
     activeId: st.activeId, index: st.index, ended: st.ended,
-    play: (o) => castPlayer.play(selId, o), stop: () => castPlayer.stop(selId), show: (steps, i) => castPlayer.show(selId, steps, i),
+    play: (o) => castPlayer.play(selId, { ...o, steps: stepsFor(cast.find((e) => e.id === selId), { relative: sequence.relative, steps: o.steps }, o.from ?? 0) }), stop: () => castPlayer.stop(selId), show: (steps, i) => castPlayer.show(selId, steps, i),
   }
   const stopSequences = () => castPlayer.stop(selId)   // al tocar la postura a mano, la secuencia del seleccionado se para
   const nextId = (list) => 'a' + (Math.max(0, ...list.map((e) => +e.id.slice(1))) + 1)
@@ -123,7 +125,7 @@ export default function App() {
 
   /** Reproduce la secuencia de cada avatar que tenga una, a la vez; o las para todas. */
   const playAll = () => cast.forEach((e) => {
-    if (e.seq.steps.length) castPlayer.play(e.id, { id: 'sequence', steps: e.seq.steps, loop: e.seq.loop, from: 0, intervalMs: (s) => s.hold })
+    if (e.seq.steps.length) castPlayer.play(e.id, { id: 'sequence', steps: stepsFor(e, e.seq, 0), loop: e.seq.loop, from: 0, intervalMs: (s) => s.hold })
   })
   const ensemble = {
     items: cast.map((e, i) => ({ id: e.id, name: e.name?.trim() || `Avatar ${i + 1}`, steps: e.seq.steps.length, running: castPlayer.get(e.id).activeId !== null })),

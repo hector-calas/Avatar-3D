@@ -105,6 +105,17 @@ export default function SequencePanel({ a, sequence, player, ensemble }) {
           <input type="checkbox" checked={sequence.loop} onChange={(e) => { player.stop(); sequence.setLoop(e.target.checked) }} />
           Repetir en bucle
         </label>
+        <label className="check" style={{ marginTop: 4 }} title="El paso desde el que empiezas ocurre donde esté el avatar; el resto se desplaza igual">
+          <input type="checkbox" checked={!!sequence.relative} onChange={(e) => { player.stop(); sequence.setRelative(e.target.checked) }} />
+          Posiciones relativas al avatar
+        </label>
+        <div className="fine-title">
+          {sequence.relative
+            ? (steps.some((s) => s.pos)
+              ? 'Al reproducir, el paso de partida ocurre donde esté el avatar y los demás se desplazan igual (y giran con él). Así varios avatares pueden hacer la misma coreografía sin superponerse.'
+              : 'Ningún paso incluye posición: marca «Incluir posición en el escenario» al añadir pasos para que haya algo que desplazar.')
+            : 'Sin marcar, cada paso lleva al avatar a la posición exacta en que se guardó.'}
+        </div>
       </Section>
 
       <Section title="Tiempo">

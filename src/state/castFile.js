@@ -13,7 +13,7 @@ export const MAX_AVATARS = 6
 export const defaultEmo = () => ({ pose: sanitizePose(), emotionId: 'neutral', intensity: 1, speaking: false })
 
 /** Avatar nuevo (valores por defecto) como elemento del reparto, sin identificador. */
-export const emptySeq = () => ({ name: '', loop: true, steps: [] })
+export const emptySeq = () => ({ name: '', loop: true, relative: false, steps: [] })
 export const newActor = (over = {}) => ({ name: '', a: { ...makeDefaults(), ...over }, emo: defaultEmo(), seq: emptySeq() })
 
 /** Sitio libre en el escenario para el avatar número `count` (0 = el centro): 5, −5, 10, −10… */

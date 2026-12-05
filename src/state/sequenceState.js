@@ -4,8 +4,11 @@ import { FILE_VERSION } from './avatarState.js'
 
 // Una secuencia es una lista de pasos; cada paso es una postura (con posición opcional) y el
 // tiempo que dura antes de pasar al siguiente. Como archivo .json:
-//   { v: 2, type: 'sequence', name, loop, steps: [ { name, holdMs, pose, pos? } ] }
+//   { v: 2, type: 'sequence', name, loop, relative?, steps: [ { name, holdMs, pose, pos? } ] }
 // `holdMs` son milisegundos (50–60000). Los archivos antiguos con `hold` en segundos se siguen leyendo.
+// `relative` (opcional, por defecto false): las posiciones de los pasos se leen como un desplazamiento
+// respecto al sitio donde esté el avatar al empezar (ver `placeSteps`), para que varios avatares
+// ejecuten la misma secuencia sin superponerse.
 // Las poses se suavizan solas al cambiar de paso, así que `holdMs` incluye el tiempo de la transición.
 // Dentro de la aplicación cada paso lleva `hold` en milisegundos.
 
@@ -14,9 +17,9 @@ export const HOLD_MAX = 60000    // ms
 export const HOLD_DEFAULT = 1000 // ms
 const clampHold = (v) => Math.round(Math.min(HOLD_MAX, Math.max(HOLD_MIN, v)))
 
-export function serializeSequence({ name, loop, steps }) {
+export function serializeSequence({ name, loop, steps, relative }) {
   return {
-    v: FILE_VERSION, type: 'sequence', name: name || 'secuencia', loop,
+    v: FILE_VERSION, type: 'sequence', name: name || 'secuencia', loop, ...(relative ? { relative: true } : {}),
     steps: steps.map(({ name: n, hold, pose, pos }) => ({ name: n, holdMs: hold, pose, ...(pos ? { pos } : {}) })),
   }
 }
@@ -34,13 +37,35 @@ export function parseSequence(obj) {
       pose: migratePose(s.pose, obj.v),
       ...(s.pos ? { pos: s.pos } : {}),
     }))
-  return steps.length ? { name: obj.name ?? '', loop: obj.loop !== false, steps } : null
+  return steps.length ? { name: obj.name ?? '', loop: obj.loop !== false, relative: obj.relative === true, steps } : null
+}
+
+/**
+ * Pasos con las posiciones llevadas al sitio de un avatar: el paso `from` ocurre donde está el avatar
+ * (`cur` = { x, y, yaw }) y el resto conserva su desplazamiento y su giro respecto a ese (una
+ * transformación rígida: si el avatar mira hacia otro lado, toda la coreografía gira con él).
+ * La referencia es la última posición guardada en `from` o antes; si no hay ninguna, la primera de la
+ * secuencia. Los pasos sin posición no cambian, y sin ninguna posición se devuelven los mismos pasos.
+ * El giro `yaw` va en grados y crece en sentido antihorario visto desde arriba, igual que `avatarYaw`.
+ */
+export function placeSteps(steps, from, cur) {
+  let ref = null
+  for (let i = Math.min(from, steps.length - 1); i >= 0 && !ref; i--) ref = steps[i].pos ?? null
+  if (!ref) ref = steps.find((s) => s.pos)?.pos ?? null
+  if (!ref) return steps
+  const dyaw = cur.yaw - (ref.yaw ?? 0), r = (dyaw * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r)
+  return steps.map((st) => {
+    if (!st.pos) return st
+    const dx = st.pos.x - ref.x, dy = st.pos.y - ref.y
+    return { ...st, pos: { x: cur.x + dx * c - dy * s, y: cur.y + dx * s + dy * c, yaw: (st.pos.yaw ?? 0) + dyaw } }
+  })
 }
 
 /** Estado de la secuencia que se está editando. */
 export function useSequence() {
   const [name, setName] = useState('')
   const [loop, setLoop] = useState(true)
+  const [relative, setRelative] = useState(false)   // posiciones relativas al avatar (ver placeSteps)
   const [steps, setSteps] = useState([])
   const [selected, setSelected] = useState(-1)
   const [defaultHold, setDefaultHold] = useState(HOLD_DEFAULT)   // ms de los pasos nuevos
@@ -75,10 +100,10 @@ export function useSequence() {
   const setAllHold = (v) => setSteps((s) => s.map((st) => ({ ...st, hold: clampHold(v) })))
   const renameStep = (i, v) => setSteps((s) => s.map((st, k) => (k === i ? { ...st, name: v } : st)))
   const clear = () => { setSteps([]); setSelected(-1) }
-  const load = (seq) => { setName(seq.name); setLoop(seq.loop); setSteps(seq.steps); setSelected(-1) }
+  const load = (seq) => { setName(seq.name); setLoop(seq.loop); setRelative(!!seq.relative); setSteps(seq.steps); setSelected(-1) }
 
   return {
-    name, setName, loop, setLoop, steps, selected, setSelected, withPos, setWithPos, defaultHold, setDefaultHold,
+    name, setName, loop, setLoop, relative, setRelative, steps, selected, setSelected, withPos, setWithPos, defaultHold, setDefaultHold,
     addStep, addEntries, replaceStep, removeStep, moveStep, setHold, setAllHold, renameStep, clear, load,
   }
 }
