@@ -13,10 +13,14 @@ export function migratePose(pose, fileVersion) {
   return out
 }
 
-/** Estado del avatar → { pose, pos? } (la parte común a posturas y pasos de secuencia). */
-export function capturePosture(a, withPos) {
+/**
+ * Estado del avatar → { pose, pos?, emotion? } (la parte común a posturas y pasos de secuencia).
+ * `face` ({ id, intensity, pose }) es la expresión facial a guardar en el paso; sin ella no se guarda.
+ */
+export function capturePosture(a, withPos, face = null) {
   const out = { pose: { ...patchToPose(a), yaw: a.poseBodyYaw } }
   if (withPos) out.pos = { x: a.avatarX, y: a.avatarY, yaw: a.avatarYaw }
+  if (face) out.emotion = { id: face.id ?? null, intensity: face.intensity, pose: { ...face.pose } }
   return out
 }
 

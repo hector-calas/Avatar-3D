@@ -19,6 +19,7 @@ import PositionPanel from './panels/PositionPanel.jsx'
 import { useAvatar, serializeAvatar, parseAvatar } from './state/avatarState.js'
 import { useEmotions, roundPose } from './state/useEmotions.js'
 import { useCastPlayer } from './state/useCastPlayer.js'
+import { useReactionPlayer } from './state/useReactionPlayer.js'
 import { randomAvatar } from './state/randomize.js'
 import { useSequence, placeSteps } from './state/sequenceState.js'
 import { postureToPatch } from './state/postureFile.js'
@@ -48,8 +49,10 @@ export default function App() {
   // Secuencias: el editor (`sequence`) es el del avatar seleccionado; cada avatar reproduce la suya con
   // su propio temporizador (useCastPlayer), también cuando no está seleccionado.
   const sequence = useSequence()
-  const patchAvatarRef = useRef(null)                             // siempre el patchAvatar de este render
-  const castPlayer = useCastPlayer((id, step) => patchAvatarRef.current(id, postureToPatch(step)))
+  const stepRef = useRef(null)                                    // aplica un paso a un avatar (siempre el de este render)
+  const faceRef = useRef(null)                                    // cambia la expresión de un avatar cualquiera
+  const castPlayer = useCastPlayer((id, step) => stepRef.current(id, step))
+  const reactionPlayer = useReactionPlayer((id, f) => faceRef.current(id, f))   // reacciones, también por avatar
 
   const [viewMode, setViewMode] = useState('full')
   const [stage, setStage] = useState(DEFAULT_STAGE)       // escenario: lo que hay en el espacio 3D
@@ -108,7 +111,7 @@ export default function App() {
   const deleteAvatar = () => {
     if (cast.length < 2) return
     const rest = cast.filter((e) => e.id !== selId)
-    castPlayer.forget(selId)
+    castPlayer.forget(selId); reactionPlayer.stop(selId)
     enter(rest, rest[0])
   }
   const loadNewAvatar = (obj) => {
@@ -121,7 +124,27 @@ export default function App() {
     if (id === selId) patch(p)
     else setAvatars((l) => l.map((e) => (e.id === id ? { ...e, a: { ...e.a, ...p } } : e)))
   }
-  patchAvatarRef.current = patchAvatar
+  /** Cambia partes de la expresión de un avatar (el seleccionado pasa por su editor, los demás por la lista). */
+  const applyFace = (id, f) => {
+    if (id === selId) emo.setFace(f)
+    else setAvatars((l) => l.map((e) => (e.id === id ? { ...e, emo: { ...e.emo, ...f } } : e)))
+  }
+  faceRef.current = applyFace
+  // un paso de secuencia: la postura (y la posición) y, si la lleva, la expresión
+  stepRef.current = (id, step) => {
+    patchAvatar(id, postureToPatch(step))
+    if (step.emotion) applyFace(id, { pose: step.emotion.pose, emotionId: step.emotion.id, intensity: step.emotion.intensity })
+  }
+  // lo que ve el panel de emociones: las reacciones son del avatar seleccionado, pero siguen sonando al cambiar de avatar
+  const stopMine = (fn) => (...args) => { reactionPlayer.stop(selId); return fn(...args) }
+  const emoView = {
+    ...emo,
+    running: reactionPlayer.running[selId] ?? null,
+    runReaction: (r) => { emo.stopReaction(); reactionPlayer.run(selId, r, emo.library) },
+    stopReaction: stopMine(emo.stopReaction), pickEmotion: stopMine(emo.pickEmotion), changeIntensity: stopMine(emo.changeIntensity),
+    setParam: stopMine(emo.setParam), loadPose: stopMine(emo.loadPose), resetEmotion: stopMine(emo.resetEmotion),
+  }
+  const face = { id: emo.emotionId, intensity: emo.intensity, pose: roundPose(emo.pose) }
 
   /** Reproduce la secuencia de cada avatar que tenga una, a la vez; o las para todas. */
   const playAll = () => cast.forEach((e) => {
@@ -142,7 +165,7 @@ export default function App() {
   // la escena (piso, fondo…) como un objeto, para guardarla y cargarla de una vez
   const scene = { stage, floor, backdrop, bgColor, background, light, objects, avatars: cast }
   const loadScene = (s) => {
-    castPlayer.stopAll()
+    castPlayer.stopAll(); reactionPlayer.stopAll()
     setStage(s.stage); setFloor(s.floor); setBackdrop(s.backdrop); setBgColor(s.bgColor); setBackground(s.background); setLight(s.light)
     setObjects(s.objects ?? []); setSelObj(null)
     if (s.avatars) {   // la escena trae su reparto: sustituye al actual; sin él se conservan los avatares
@@ -152,7 +175,7 @@ export default function App() {
   }
 
   const resetToBase = () => {
-    castPlayer.stopAll()
+    castPlayer.stopAll(); reactionPlayer.stopAll()
     emo.resetEmotion()
     reset()
     setAvatars([{ id: 'a1', ...newActor() }]); setSelId('a1'); setAvatarName(''); sequence.load(emptySeq())
@@ -164,7 +187,7 @@ export default function App() {
   }
 
   const randomize = (mode) => {
-    emo.stopReaction()
+    emoView.stopReaction()
     const { patch: p, emotionId, intensity } = randomAvatar(mode)
     patch(p)
     emo.applyEmotion(emotionId, intensity)
@@ -237,7 +260,7 @@ export default function App() {
           sequence={sequence} stopSeq={seqPlayer.stop} onSequenceAll={cast.length > 1 ? applyToAll : undefined} scene={scene} loadScene={loadScene} />
         <div className="badge">
           {emo.emotionId ? emo.library[emo.emotionId]?.label : 'Pose manual'}
-          {emo.running && <span className="dot" />}
+          {emoView.running && <span className="dot" />}
         </div>
         <div className="stage-btns">
           <button className="base-btn" onClick={resetToBase} title="Restaurar avatar por defecto">↺ Base</button>
@@ -268,9 +291,9 @@ export default function App() {
           ) : rightTab === 'posturas' ? (
             <PosturesPanel a={a} S={S} patch={patch} applyPose={applyPose} stopSequences={stopSequences} />
           ) : rightTab === 'secuencias' ? (
-            <SequencePanel a={a} sequence={sequence} player={seqPlayer} ensemble={ensemble} />
+            <SequencePanel a={a} face={face} sequence={sequence} player={seqPlayer} ensemble={ensemble} />
           ) : (
-            <EmotionsPanel emo={emo} />
+            <EmotionsPanel emo={emoView} />
           )}
           </Accordion>
         </div>

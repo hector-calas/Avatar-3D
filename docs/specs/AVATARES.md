@@ -1,6 +1,6 @@
 # Spec — Varios avatares en la escena (reparto)
 
-> **Estado: A0–A3 y A5 hechos (2026-12-05); A4 pendiente.** Desarrolla la fase **E7** de [ESCENARIO.md](ESCENARIO.md) y el §6 de [COORDENADAS.md](../COORDENADAS.md).
+> **Estado: A0–A3, A5 y A6 hechos (2026-12-05); A4 pendiente.** Desarrolla la fase **E7** de [ESCENARIO.md](ESCENARIO.md) y el §6 de [COORDENADAS.md](../COORDENADAS.md).
 
 **Criterio de aceptación:** el usuario añade varios avatares a la escena, los selecciona, edita cada uno con los paneles de siempre, y guarda y carga el reparto completo en el archivo de escena, o un avatar suelto en su propio archivo.
 
@@ -38,6 +38,7 @@
 | **A3** | Reparto en el archivo de escena y «cargar como nuevo». | Hecho |
 | **A4** | Selección con clic en el lienzo, compartida con los objetos (O5). | Pendiente |
 | **A5** | Una secuencia por avatar y reproductores independientes. | Hecho |
+| **A6** | Emoción en los pasos de la secuencia y reacciones por avatar. | Hecho |
 
 ## 6. Secuencias por avatar (A5)
 
@@ -46,11 +47,13 @@
 - **Interfaz:** el panel Secuencias muestra, si hay varios avatares, una sección «Todos los avatares» con cuántos pasos tiene cada uno, «▶ Reproducir todas» y «⏹ Parar todas»; la pestaña Avatares marca con ▶ los que están sonando. Editar los pasos de un avatar o mover su postura a mano para solo la secuencia de ese avatar.
 - **Posiciones relativas (coreografías):** una secuencia puede marcarse `relative` (casilla «Posiciones relativas al avatar» en Secuencias → Reproducir; se guarda en el archivo de la secuencia). Al reproducirla, `placeSteps` (`state/sequenceState.js`) lleva las posiciones de los pasos al sitio del avatar: **el paso de partida ocurre donde esté el avatar** y los demás conservan su desplazamiento respecto a él. Es una transformación rígida: si el avatar mira hacia otro lado (`avatarYaw`), toda la coreografía gira con él (los giros de los pasos se suman a la diferencia de giro). La referencia es la última posición guardada en el paso de partida o antes; los pasos sin posición no cambian. Así, **la misma secuencia lanzada en cuatro avatares colocados a distancia no los superpone**. Las posiciones se calculan al dar al Play (o a «Reproducir todas»), una vez por reproducción, de modo que el bucle repite siempre el mismo recorrido. Sin la casilla, cada paso lleva al avatar a la posición exacta en que se guardó (como antes).
 - **La misma secuencia para todos:** en Secuencias → Archivo, «↑ Cargar en todos» lee un archivo de secuencia y se lo da a **todos** los avatares, con las **posiciones relativas activadas** (para que no se superpongan; se puede desmarcar después). En «Todos los avatares», «⎘ Dar esta secuencia a todos» copia la que se está editando a los demás avatares (pasos, tiempos, bucle y relativas). Ambos paran las secuencias que estuvieran sonando. También está «Cargar en todos» en el menú Archivo. Los archivos de secuencia anteriores a las posiciones relativas (sin el campo `relative`) se leen como absolutas: para varios avatares hay que marcar la casilla o usar «Cargar en todos».
+- **Emoción en los pasos (A6):** un paso puede llevar `emotion: { id, intensity, pose }`, la expresión facial completa (los 15 parámetros) más el id de la emoción para la etiqueta. Se guarda con la casilla «Incluir emoción» (junto a «Incluir posición»), que toma la expresión actual del avatar; en la lista de pasos se marca con ☺. Al reproducir, el paso aplica la expresión **al avatar al que pertenece**, esté o no seleccionado (`applyFace` en `App.jsx`). Un paso sin `emotion` no cambia la cara, y los archivos anteriores siguen valiendo. Como se guarda la pose completa, funciona con emociones propias y expresiones sin nombre. Va en el archivo de la secuencia y en el de escena.
+- **Reacciones por avatar (A6):** `state/useReactionPlayer.js` lleva un conjunto de temporizadores por avatar (`run`, `stop`, `stopAll`, y `running` por avatar). Una reacción lanzada en un avatar **sigue sonando al cambiar de selección** y termina en neutra. Tocar a mano la emoción del avatar (elegir una, cambiar la intensidad o un parámetro, cargar una pose o reiniciar) para la reacción de ese avatar. «Base», cargar una escena o borrar un avatar paran las suyas.
 - **Archivos:** la secuencia va dentro de cada avatar del archivo de escena (`sequence`, el formato de siempre). El archivo de avatar suelto no la lleva. Cargar una escena o pulsar «Base» para todas las secuencias.
 
 ## 4. Límites
 
-- **Secuencias (A5):** cada avatar tiene la suya y la reproduce por su cuenta, también cuando no está seleccionado (§6). Lo que **sigue sin ser por avatar** son las **reacciones y emociones temporizadas** (`runReaction` en `useEmotions`): corren solo para el seleccionado y se paran al cambiar de avatar; el resto conserva su última expresión. Una acción continua (caminar, saludar) sí sigue, porque es parte del estado del avatar.
+- **Secuencias y reacciones (A5, A6):** cada avatar tiene su secuencia y sus reacciones, y las reproduce por su cuenta, también cuando no está seleccionado (§6). Una acción continua (caminar, saludar) sí sigue, porque es parte del estado del avatar.
 - Con posiciones relativas, repetir una secuencia **sin bucle** parte de donde terminó la anterior, así que el avatar se va desplazando en cada repetición (con bucle, vuelve a su recorrido). El paso 1 ocurre siempre «donde esté el avatar ahora».
 - Las secuencias de varios avatares **empiezan a la vez, pero no están sincronizadas**: cada una lleva su temporizador. Una coreografía exacta pide una línea de tiempo común, que encaja con la cámara.
 - Los avatares **no colisionan** entre sí: se pueden atravesar.

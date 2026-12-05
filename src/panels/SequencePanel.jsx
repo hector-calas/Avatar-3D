@@ -26,11 +26,13 @@ function MsInput({ value, onCommit, title, width = 64 }) {
 /**
  * Pestaña «Secuencias»: lista de posturas (con posición opcional) que se reproducen una tras otra.
  * `sequence` es useSequence() (la del avatar seleccionado); `player` es el reproductor de ese avatar y
- * `ensemble` el conjunto de todos los avatares ({ items, playAll, stopAll }, ver App.jsx).
+ * `ensemble` el conjunto de todos los avatares ({ items, playAll, stopAll }, ver App.jsx) y `face` la
+ * expresión actual del avatar ({ id, intensity, pose }), que se guarda en los pasos si se marca «Incluir emoción».
  */
-export default function SequencePanel({ a, sequence, player, ensemble }) {
+export default function SequencePanel({ a, face, sequence, player, ensemble }) {
   const [message, setMessage] = useState('')
-  const { steps, selected, withPos, setWithPos } = sequence
+  const { steps, selected, withPos, setWithPos, withEmo, setWithEmo } = sequence
+  const faceNow = withEmo ? face : null
   const running = player.activeId === 'sequence'
   const current = running ? player.index : selected
 
@@ -142,8 +144,8 @@ export default function SequencePanel({ a, sequence, player, ensemble }) {
             padding: '2px 4px', borderRadius: 6,
             background: current === i ? 'rgba(106,168,255,0.18)' : 'transparent' }}>
             <button className={'chip' + (selected === i ? ' on' : '')} style={{ flex: 1, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' }}
-              title={s.pos ? 'Postura + posición' : 'Solo postura'} onClick={() => select(i)}>
-              {i + 1}. {s.name}{s.pos ? ' ⌖' : ''}
+              title={(s.pos ? 'Postura + posición' : 'Solo postura') + (s.emotion ? ' + emoción' : '')} onClick={() => select(i)}>
+              {i + 1}. {s.name}{s.pos ? ' ⌖' : ''}{s.emotion ? ' ☺' : ''}
             </button>
             <MsInput value={s.hold} title={`Milisegundos que dura el paso (${HOLD_MIN}–${HOLD_MAX})`}
               onCommit={(v) => edit(sequence.setHold)(i, v)} />
@@ -157,9 +159,13 @@ export default function SequencePanel({ a, sequence, player, ensemble }) {
           <input type="checkbox" checked={withPos} onChange={(e) => setWithPos(e.target.checked)} />
           <span>Incluir posición en el escenario</span>
         </label>
+        <label className="check">
+          <input type="checkbox" checked={withEmo} onChange={(e) => setWithEmo(e.target.checked)} />
+          <span>Incluir emoción (la expresión actual de la cara)</span>
+        </label>
         <div className="chips">
-          <button className="chip on" onClick={edit(() => sequence.addStep(a, withPos))}>+ Añadir paso</button>
-          <button className="chip" disabled={selected < 0} onClick={edit(() => sequence.replaceStep(selected, a, withPos))}
+          <button className="chip on" onClick={edit(() => sequence.addStep(a, withPos, faceNow))}>+ Añadir paso</button>
+          <button className="chip" disabled={selected < 0} onClick={edit(() => sequence.replaceStep(selected, a, withPos, faceNow))}
             title="Sustituye el paso seleccionado por la postura actual">⟳ Actualizar paso</button>
           <button className="chip" disabled={!steps.length} onClick={edit(sequence.clear)}>Vaciar</button>
         </div>
@@ -171,7 +177,7 @@ export default function SequencePanel({ a, sequence, player, ensemble }) {
         </label>
         {message && <span className="err" style={{ display: 'block', marginTop: 4 }}>{message}</span>}
         <div className="fine-title">
-          Cada paso guarda la postura actual del avatar. Al reproducir, el avatar pasa de uno a otro con suavidad.
+          Cada paso guarda la postura actual del avatar (⌖ si incluye posición, ☺ si incluye emoción). Al reproducir, el avatar pasa de uno a otro con suavidad; si un paso no lleva emoción, la cara no cambia.
         </div>
       </Section>
 

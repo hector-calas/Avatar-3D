@@ -54,6 +54,14 @@ export function useEmotions() {
     stopReaction(); setEmotionId(null); setPose(sanitizePose(obj))
   }
 
+  /** Cambia solo las partes indicadas del estado facial ({ pose, emotionId, intensity, speaking }), sin parar nada. */
+  const setFace = (f) => {
+    if ('pose' in f) setPose(f.pose)
+    if ('emotionId' in f) setEmotionId(f.emotionId)
+    if ('intensity' in f) setIntensity(f.intensity)
+    if ('speaking' in f) setSpeaking(!!f.speaking)
+  }
+
   /** Pone el estado facial completo de otro avatar (al cambiar de avatar seleccionado). */
   const restore = ({ pose: p, emotionId: id, intensity: k, speaking: sp }) => {
     stopReaction(); setPose(p ?? NEUTRAL); setEmotionId(id ?? null); setIntensity(k ?? 1); setSpeaking(!!sp)
@@ -102,6 +110,6 @@ export function useEmotions() {
   return {
     pose, emotionId, intensity, speaking, setSpeaking, running, library,
     stopReaction, applyEmotion, pickEmotion, changeIntensity, setParam, loadPose,
-    runReaction, saveCustom, deleteCustom, resetEmotion, setEmotionId, setIntensity, restore,
+    runReaction, saveCustom, deleteCustom, resetEmotion, setEmotionId, setIntensity, restore, setFace,
   }
 }
