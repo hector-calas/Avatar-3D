@@ -1,0 +1,743 @@
+{
+ "v": 1,
+ "type": "scene",
+ "name": "Patio de castillo",
+ "stage": "floor",
+ "floor": {
+  "type": "terrain",
+  "params": {
+   "color": "#8c8c8c",
+   "color2": "#6f6f6f",
+   "grain": 6,
+   "detail": 4,
+   "contrast": 0.3,
+   "scale": 8,
+   "seed": 9,
+   "size": 30,
+   "shape": "square",
+   "edge": "cut"
+  }
+ },
+ "light": {
+  "ambient": 0.8,
+  "skyColor": "#cfe4ff",
+  "groundColor": "#8a7f6a",
+  "keyInt": 2.2,
+  "keyColor": "#fff4e0",
+  "keyAz": 150,
+  "keyEl": 55,
+  "keyShadow": true,
+  "fillInt": 0.5,
+  "fillColor": "#bcd4ff",
+  "fillAz": 230,
+  "fillEl": 15
+ },
+ "backdrop": {
+  "id": "param",
+  "color": "#3a5a8c",
+  "background": {
+   "v": 1,
+   "type": "sky",
+   "params": {
+    "clouds": 0.5
+   }
+  }
+ },
+ "objects": [
+  {
+   "id": "o1",
+   "type": "wall",
+   "x": -12.5,
+   "y": 28,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 21,
+    "height": 14,
+    "thick": 1.6
+   },
+   "color": "#9a948a"
+  },
+  {
+   "id": "o2",
+   "type": "wall",
+   "x": 12.5,
+   "y": 28,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 21,
+    "height": 14,
+    "thick": 1.6
+   },
+   "color": "#9a948a"
+  },
+  {
+   "id": "o3",
+   "type": "wall",
+   "x": 0,
+   "y": 28,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 4,
+    "height": 14,
+    "thick": 1.6,
+    "hole": "door",
+    "holeW": 3.4,
+    "holeX": 0,
+    "doorH": 9
+   },
+   "color": "#9a948a"
+  },
+  {
+   "id": "o4",
+   "type": "wall",
+   "x": -29,
+   "y": 10,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 30,
+    "height": 14,
+    "thick": 1.6
+   },
+   "color": "#9a948a"
+  },
+  {
+   "id": "o5",
+   "type": "wall",
+   "x": 29,
+   "y": 10,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 30,
+    "height": 14,
+    "thick": 1.6
+   },
+   "color": "#9a948a"
+  },
+  {
+   "id": "o6",
+   "type": "block",
+   "x": -29,
+   "y": 28,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "cylinder",
+    "sx": 7,
+    "sy": 20,
+    "sz": 7
+   },
+   "color": "#7a756c"
+  },
+  {
+   "id": "o7",
+   "type": "block",
+   "x": -29,
+   "y": 28,
+   "lift": 20,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "cone",
+    "sx": 8.6,
+    "sy": 6.4,
+    "sz": 8.6
+   },
+   "color": "#7a3a30"
+  },
+  {
+   "id": "o8",
+   "type": "block",
+   "x": -29,
+   "y": -4,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "cylinder",
+    "sx": 7,
+    "sy": 20,
+    "sz": 7
+   },
+   "color": "#7a756c"
+  },
+  {
+   "id": "o9",
+   "type": "block",
+   "x": -29,
+   "y": -4,
+   "lift": 20,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "cone",
+    "sx": 8.6,
+    "sy": 6.4,
+    "sz": 8.6
+   },
+   "color": "#7a3a30"
+  },
+  {
+   "id": "o10",
+   "type": "block",
+   "x": 29,
+   "y": 28,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "cylinder",
+    "sx": 7,
+    "sy": 20,
+    "sz": 7
+   },
+   "color": "#7a756c"
+  },
+  {
+   "id": "o11",
+   "type": "block",
+   "x": 29,
+   "y": 28,
+   "lift": 20,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "cone",
+    "sx": 8.6,
+    "sy": 6.4,
+    "sz": 8.6
+   },
+   "color": "#7a3a30"
+  },
+  {
+   "id": "o12",
+   "type": "block",
+   "x": 29,
+   "y": -4,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "cylinder",
+    "sx": 7,
+    "sy": 20,
+    "sz": 7
+   },
+   "color": "#7a756c"
+  },
+  {
+   "id": "o13",
+   "type": "block",
+   "x": 29,
+   "y": -4,
+   "lift": 20,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "cone",
+    "sx": 8.6,
+    "sy": 6.4,
+    "sz": 8.6
+   },
+   "color": "#7a3a30"
+  },
+  {
+   "id": "o14",
+   "type": "stairs",
+   "x": 22,
+   "y": 16,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "steps": 10,
+    "rise": 0.7,
+    "run": 1.2,
+    "width": 3
+   },
+   "color": "#9a948a"
+  },
+  {
+   "id": "o15",
+   "type": "block",
+   "x": 27,
+   "y": 16,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 3,
+    "sy": 7,
+    "sz": 20
+   },
+   "color": "#7a756c"
+  },
+  {
+   "id": "o16",
+   "type": "lamp",
+   "x": -6,
+   "y": 25,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 5.5,
+    "shadeW": 1.0,
+    "shadeH": 0.9
+   },
+   "color": "#f2a040",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o17",
+   "type": "lamp",
+   "x": 6,
+   "y": 25,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 5.5,
+    "shadeW": 1.0,
+    "shadeH": 0.9
+   },
+   "color": "#f2a040",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o18",
+   "type": "lamp",
+   "x": -26,
+   "y": 12,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 5.5,
+    "shadeW": 1.0,
+    "shadeH": 0.9
+   },
+   "color": "#f2a040",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o19",
+   "type": "lamp",
+   "x": 26,
+   "y": -1,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 5.5,
+    "shadeW": 1.0,
+    "shadeH": 0.9
+   },
+   "color": "#f2a040",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o20",
+   "type": "column",
+   "x": -13,
+   "y": 24,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 11,
+    "radius": 0.3,
+    "shaft": "round",
+    "ends": false
+   },
+   "color": "#4a4a50",
+   "color2": "#4a4a50"
+  },
+  {
+   "id": "o21",
+   "type": "block",
+   "x": -13,
+   "y": 24.4,
+   "lift": 6.5,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 0.2,
+    "sy": 4.2,
+    "sz": 2.6
+   },
+   "color": "#b8352a"
+  },
+  {
+   "id": "o22",
+   "type": "column",
+   "x": 13,
+   "y": 24,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 11,
+    "radius": 0.3,
+    "shaft": "round",
+    "ends": false
+   },
+   "color": "#4a4a50",
+   "color2": "#4a4a50"
+  },
+  {
+   "id": "o23",
+   "type": "block",
+   "x": 13,
+   "y": 24.4,
+   "lift": 6.5,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 0.2,
+    "sy": 4.2,
+    "sz": 2.6
+   },
+   "color": "#2f4aa8"
+  },
+  {
+   "id": "o24",
+   "type": "block",
+   "x": -17,
+   "y": 10,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "cylinder",
+    "sx": 3.6,
+    "sy": 1.3,
+    "sz": 3.6
+   },
+   "color": "#8a8478"
+  },
+  {
+   "id": "o25",
+   "type": "column",
+   "x": -18.6,
+   "y": 10,
+   "lift": 1.3,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 3.6,
+    "radius": 0.3,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#6a4a2f",
+   "color2": "#6a4a2f"
+  },
+  {
+   "id": "o26",
+   "type": "column",
+   "x": -15.4,
+   "y": 10,
+   "lift": 1.3,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 3.6,
+    "radius": 0.3,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#6a4a2f",
+   "color2": "#6a4a2f"
+  },
+  {
+   "id": "o27",
+   "type": "block",
+   "x": -17,
+   "y": 10,
+   "lift": 4.9,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "cone",
+    "sx": 4.4,
+    "sy": 1.6,
+    "sz": 4.4
+   },
+   "color": "#6a3f30"
+  },
+  {
+   "id": "o28",
+   "type": "block",
+   "x": -24,
+   "y": -10,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "cylinder",
+    "sx": 1.8,
+    "sy": 2.2,
+    "sz": 1.8
+   },
+   "color": "#7a5232"
+  },
+  {
+   "id": "o29",
+   "type": "block",
+   "x": -21,
+   "y": -13,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "cylinder",
+    "sx": 1.8,
+    "sy": 2.2,
+    "sz": 1.8
+   },
+   "color": "#7a5232"
+  },
+  {
+   "id": "o30",
+   "type": "block",
+   "x": 22,
+   "y": 20,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "cylinder",
+    "sx": 1.8,
+    "sy": 2.2,
+    "sz": 1.8
+   },
+   "color": "#7a5232"
+  },
+  {
+   "id": "o31",
+   "type": "block",
+   "x": 24,
+   "y": 22,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "cylinder",
+    "sx": 1.8,
+    "sy": 2.2,
+    "sz": 1.8
+   },
+   "color": "#7a5232"
+  },
+  {
+   "id": "o32",
+   "type": "makiwara",
+   "x": -18,
+   "y": -14,
+   "lift": 0,
+   "yaw": 127.9,
+   "scale": 1,
+   "visible": true,
+   "params": {},
+   "color": "#8a6a3f"
+  },
+  {
+   "id": "o33",
+   "type": "makiwara",
+   "x": 18,
+   "y": -14,
+   "lift": 0,
+   "yaw": -127.9,
+   "scale": 1,
+   "visible": true,
+   "params": {},
+   "color": "#8a6a3f"
+  },
+  {
+   "id": "o34",
+   "type": "bench",
+   "x": 16,
+   "y": 6,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 5,
+    "back": false
+   },
+   "color": "#7a5232",
+   "color2": "#2b2b30"
+  },
+  {
+   "id": "o35",
+   "type": "block",
+   "x": -15,
+   "y": -20,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 5,
+    "sy": 2,
+    "sz": 3
+   },
+   "color": "#8a6a3f"
+  }
+ ],
+ "camera": {
+  "shots": [
+   {
+    "id": "c1",
+    "name": "Avatares",
+    "pos": [
+     0,
+     -22,
+     5.2
+    ],
+    "target": [
+     0,
+     0,
+     3.4
+    ],
+    "fov": 44
+   },
+   {
+    "id": "c2",
+    "name": "General",
+    "pos": [
+     0,
+     -46,
+     15
+    ],
+    "target": [
+     0,
+     10,
+     6
+    ],
+    "fov": 56
+   },
+   {
+    "id": "c3",
+    "name": "Esquina",
+    "pos": [
+     28,
+     -26,
+     10
+    ],
+    "target": [
+     0,
+     4,
+     3.6
+    ],
+    "fov": 50
+   },
+   {
+    "id": "c4",
+    "name": "Contrapicado",
+    "pos": [
+     0,
+     -15,
+     1.8
+    ],
+    "target": [
+     0,
+     0,
+     4.2
+    ],
+    "fov": 52
+   },
+   {
+    "id": "c5",
+    "name": "La puerta",
+    "pos": [
+     0,
+     -4,
+     4
+    ],
+    "target": [
+     0,
+     28,
+     5
+    ],
+    "fov": 58
+   }
+  ],
+  "track": [
+   {
+    "shot": "c1",
+    "move": 0,
+    "hold": 2500
+   },
+   {
+    "shot": "c3",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c2",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c4",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c1",
+    "move": 3500,
+    "hold": 2000
+   }
+  ],
+  "loop": false,
+  "move": 2000
+ }
+}

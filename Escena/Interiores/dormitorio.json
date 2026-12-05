@@ -1,0 +1,344 @@
+{
+ "v": 1,
+ "type": "scene",
+ "name": "Dormitorio",
+ "stage": "floor",
+ "floor": {
+  "type": "boards",
+  "params": {
+   "size": 20,
+   "shape": "square",
+   "edge": "cut"
+  }
+ },
+ "light": {
+  "ambient": 0.75,
+  "skyColor": "#ffffff",
+  "groundColor": "#8a7f78",
+  "keyInt": 1.9,
+  "keyColor": "#ffffff",
+  "keyAz": 149,
+  "keyEl": 34,
+  "keyShadow": true,
+  "fillInt": 0.55,
+  "fillColor": "#8fb0ff",
+  "fillAz": 233,
+  "fillEl": 11
+ },
+ "backdrop": {
+  "id": "param",
+  "color": "#3a5a8c",
+  "background": {
+   "v": 1,
+   "type": "room",
+   "params": {
+    "material": "plain",
+    "colorA": "#dfe3ea",
+    "colorB": "#8a8f9a",
+    "dado": 1.6,
+    "sides": "three",
+    "baseColor": "#8f8a80",
+    "distance": 20,
+    "height": 30
+   }
+  }
+ },
+ "objects": [
+  {
+   "id": "o1",
+   "type": "bed",
+   "x": -11,
+   "y": 15.8,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "width": 4.2,
+    "length": 7,
+    "height": 1.2,
+    "head": true,
+    "headH": 2.6
+   },
+   "color": "#e8e4dc",
+   "color2": "#6b4f33"
+  },
+  {
+   "id": "o2",
+   "type": "table",
+   "x": -6.6,
+   "y": 18.3,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 2,
+    "width": 1.8,
+    "height": 1.5,
+    "legs": "four"
+   },
+   "color": "#9a7a4a",
+   "color2": "#3b2f25"
+  },
+  {
+   "id": "o3",
+   "type": "lamp",
+   "x": -6.6,
+   "y": 18.3,
+   "lift": 1.5,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 2.4,
+    "shadeW": 1.1,
+    "shadeH": 0.8
+   },
+   "color": "#f6e7b0",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o4",
+   "type": "table",
+   "x": 15.5,
+   "y": 8,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 5,
+    "width": 2.4,
+    "height": 1.8,
+    "legs": "four"
+   },
+   "color": "#d8d0c0",
+   "color2": "#4a4a50"
+  },
+  {
+   "id": "o5",
+   "type": "computer",
+   "x": 15.8,
+   "y": 8,
+   "lift": 1.8,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "laptop",
+    "width": 2.4
+   }
+  },
+  {
+   "id": "o6",
+   "type": "chair",
+   "x": 12.4,
+   "y": 8,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.7,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#2f3a4a",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o7",
+   "type": "shelf",
+   "x": 18.7,
+   "y": -4,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 7,
+    "width": 5,
+    "depth": 1.2,
+    "boards": 5
+   },
+   "color": "#8a6a3f"
+  },
+  {
+   "id": "o8",
+   "type": "shelf",
+   "x": -18.7,
+   "y": -2,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 6,
+    "width": 4,
+    "depth": 1.2,
+    "boards": 4
+   },
+   "color": "#8a6a3f"
+  },
+  {
+   "id": "o9",
+   "type": "shelf",
+   "x": 3,
+   "y": 18.7,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.4,
+    "boards": 4
+   },
+   "color": "#6a4a2f"
+  },
+  {
+   "id": "o10",
+   "type": "lamp",
+   "x": 9,
+   "y": 17,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 7,
+    "shadeW": 1.5,
+    "shadeH": 1.0
+   },
+   "color": "#f6e7b0",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o11",
+   "type": "bush",
+   "x": -17.5,
+   "y": -8,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "width": 2.4,
+    "height": 2.0,
+    "masses": 5
+   },
+   "color": "#4f7a3a"
+  }
+ ],
+ "camera": {
+  "shots": [
+   {
+    "id": "c1",
+    "name": "Avatares",
+    "pos": [
+     0,
+     -22,
+     5.2
+    ],
+    "target": [
+     0,
+     0,
+     3.4
+    ],
+    "fov": 44
+   },
+   {
+    "id": "c2",
+    "name": "General",
+    "pos": [
+     0,
+     -31,
+     11
+    ],
+    "target": [
+     0,
+     6,
+     5
+    ],
+    "fov": 56
+   },
+   {
+    "id": "c3",
+    "name": "Esquina",
+    "pos": [
+     28,
+     -26,
+     10
+    ],
+    "target": [
+     0,
+     4,
+     3.6
+    ],
+    "fov": 50
+   },
+   {
+    "id": "c4",
+    "name": "Contrapicado",
+    "pos": [
+     0,
+     -15,
+     1.8
+    ],
+    "target": [
+     0,
+     0,
+     4.2
+    ],
+    "fov": 52
+   },
+   {
+    "id": "c5",
+    "name": "La cama",
+    "pos": [
+     4,
+     -2,
+     4
+    ],
+    "target": [
+     -11,
+     16,
+     2.5
+    ],
+    "fov": 56
+   }
+  ],
+  "track": [
+   {
+    "shot": "c1",
+    "move": 0,
+    "hold": 2500
+   },
+   {
+    "shot": "c3",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c2",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c4",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c1",
+    "move": 3500,
+    "hold": 2000
+   }
+  ],
+  "loop": false,
+  "move": 2000
+ }
+}

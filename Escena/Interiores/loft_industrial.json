@@ -1,0 +1,530 @@
+{
+ "v": 1,
+ "type": "scene",
+ "name": "Loft industrial",
+ "stage": "floor",
+ "floor": {
+  "type": "terrain",
+  "params": {
+   "color": "#8c8c8c",
+   "color2": "#6f6f6f",
+   "grain": 6,
+   "detail": 4,
+   "contrast": 0.3,
+   "scale": 8,
+   "seed": 9,
+   "size": 26,
+   "shape": "square",
+   "edge": "cut"
+  }
+ },
+ "light": {
+  "ambient": 0.5,
+  "skyColor": "#fff1dc",
+  "groundColor": "#7a6a5a",
+  "keyInt": 1.6,
+  "keyColor": "#ffe6c4",
+  "keyAz": 150,
+  "keyEl": 62,
+  "keyShadow": true,
+  "fillInt": 0.4,
+  "fillColor": "#ffd8b0",
+  "fillAz": 230,
+  "fillEl": 15
+ },
+ "backdrop": {
+  "id": "param",
+  "color": "#3a5a8c",
+  "background": {
+   "v": 1,
+   "type": "room",
+   "params": {
+    "material": "brick",
+    "colorA": "#a4573a",
+    "colorB": "#6d5a50",
+    "dado": 0,
+    "panel": 1.2,
+    "sides": "three",
+    "baseColor": "#2a2523",
+    "distance": 26,
+    "height": 30
+   }
+  }
+ },
+ "objects": [
+  {
+   "id": "o1",
+   "type": "column",
+   "x": -16,
+   "y": 9,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "radius": 0.9,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#8c8c8c",
+   "color2": "#6f6f6f"
+  },
+  {
+   "id": "o2",
+   "type": "column",
+   "x": 16,
+   "y": 9,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "radius": 0.9,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#8c8c8c",
+   "color2": "#6f6f6f"
+  },
+  {
+   "id": "o3",
+   "type": "column",
+   "x": -16,
+   "y": -10,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "radius": 0.9,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#8c8c8c",
+   "color2": "#6f6f6f"
+  },
+  {
+   "id": "o4",
+   "type": "column",
+   "x": 16,
+   "y": -10,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "radius": 0.9,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#8c8c8c",
+   "color2": "#6f6f6f"
+  },
+  {
+   "id": "o5",
+   "type": "block",
+   "x": -8.5,
+   "y": 9,
+   "lift": 16,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 17,
+    "sy": 1,
+    "sz": 1.4
+   },
+   "color": "#6f6f6f"
+  },
+  {
+   "id": "o6",
+   "type": "block",
+   "x": 8.5,
+   "y": 9,
+   "lift": 16,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 17,
+    "sy": 1,
+    "sz": 1.4
+   },
+   "color": "#6f6f6f"
+  },
+  {
+   "id": "o7",
+   "type": "block",
+   "x": -8.5,
+   "y": -10,
+   "lift": 16,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 17,
+    "sy": 1,
+    "sz": 1.4
+   },
+   "color": "#6f6f6f"
+  },
+  {
+   "id": "o8",
+   "type": "block",
+   "x": 8.5,
+   "y": -10,
+   "lift": 16,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 17,
+    "sy": 1,
+    "sz": 1.4
+   },
+   "color": "#6f6f6f"
+  },
+  {
+   "id": "o9",
+   "type": "sofa",
+   "x": -13,
+   "y": 20,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "seats": 3,
+    "height": 1.3,
+    "backH": 1.9,
+    "arms": true
+   },
+   "color": "#3d3d42",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o10",
+   "type": "table",
+   "x": -13,
+   "y": 15.5,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 5,
+    "width": 2.4,
+    "height": 1.6,
+    "legs": "pedestal"
+   },
+   "color": "#7a5a3a",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o11",
+   "type": "shelf",
+   "x": -6,
+   "y": 25,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.3,
+    "boards": 6
+   },
+   "color": "#2f3138"
+  },
+  {
+   "id": "o12",
+   "type": "shelf",
+   "x": 0,
+   "y": 25,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.3,
+    "boards": 6
+   },
+   "color": "#2f3138"
+  },
+  {
+   "id": "o13",
+   "type": "platform",
+   "x": 16,
+   "y": 20,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 12,
+    "width": 9,
+    "height": 4
+   },
+   "color": "#5a4a3a"
+  },
+  {
+   "id": "o14",
+   "type": "fence",
+   "x": 16,
+   "y": 15.7,
+   "lift": 4,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 12,
+    "height": 2,
+    "spacing": 1.8,
+    "rails": 2,
+    "postT": 0.2
+   },
+   "color": "#1e1e22"
+  },
+  {
+   "id": "o15",
+   "type": "stairs",
+   "x": 5.1,
+   "y": 20,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "steps": 8,
+    "rise": 0.5,
+    "run": 1.2,
+    "width": 3
+   },
+   "color": "#7a6a58"
+  },
+  {
+   "id": "o16",
+   "type": "shelf",
+   "x": 16,
+   "y": 24.5,
+   "lift": 4,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 6,
+    "width": 7,
+    "depth": 1.2,
+    "boards": 4
+   },
+   "color": "#2f3138"
+  },
+  {
+   "id": "o17",
+   "type": "lamp",
+   "x": -22,
+   "y": 19,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 2.2,
+    "shadeH": 1.4
+   },
+   "color": "#e8d9a0",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o18",
+   "type": "lamp",
+   "x": 23,
+   "y": -17,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 2.2,
+    "shadeH": 1.4
+   },
+   "color": "#e8d9a0",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o19",
+   "type": "table",
+   "x": -19,
+   "y": -13,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 5,
+    "width": 2.6,
+    "height": 1.7,
+    "legs": "four"
+   },
+   "color": "#7a5a3a",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o20",
+   "type": "chair",
+   "x": -20.6,
+   "y": -10.6,
+   "lift": 0,
+   "yaw": -180,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.5,
+    "backH": 2.0,
+    "legs": "four"
+   },
+   "color": "#c9a84a",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o21",
+   "type": "chair",
+   "x": -17.4,
+   "y": -10.6,
+   "lift": 0,
+   "yaw": -180,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.5,
+    "backH": 2.0,
+    "legs": "four"
+   },
+   "color": "#c9a84a",
+   "color2": "#1e1e22"
+  }
+ ],
+ "camera": {
+  "shots": [
+   {
+    "id": "c1",
+    "name": "Avatares",
+    "pos": [
+     0,
+     -22,
+     5.2
+    ],
+    "target": [
+     0,
+     0,
+     3.4
+    ],
+    "fov": 44
+   },
+   {
+    "id": "c2",
+    "name": "General",
+    "pos": [
+     0,
+     -38,
+     14
+    ],
+    "target": [
+     0,
+     8,
+     6
+    ],
+    "fov": 56
+   },
+   {
+    "id": "c3",
+    "name": "Esquina",
+    "pos": [
+     28,
+     -26,
+     10
+    ],
+    "target": [
+     0,
+     4,
+     3.6
+    ],
+    "fov": 50
+   },
+   {
+    "id": "c4",
+    "name": "Contrapicado",
+    "pos": [
+     0,
+     -15,
+     1.8
+    ],
+    "target": [
+     0,
+     0,
+     4.2
+    ],
+    "fov": 52
+   },
+   {
+    "id": "c5",
+    "name": "El altillo",
+    "pos": [
+     2,
+     -6,
+     5
+    ],
+    "target": [
+     16,
+     19,
+     5
+    ],
+    "fov": 58
+   }
+  ],
+  "track": [
+   {
+    "shot": "c1",
+    "move": 0,
+    "hold": 2500
+   },
+   {
+    "shot": "c3",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c2",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c4",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c1",
+    "move": 3500,
+    "hold": 2000
+   }
+  ],
+  "loop": false,
+  "move": 2000
+ }
+}

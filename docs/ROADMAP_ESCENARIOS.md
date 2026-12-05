@@ -1,0 +1,124 @@
+# Roadmap de escenarios
+
+> **Estado:** T0–T4 hechas (2026-12-05): las 32 escenas nuevas están generadas y revisadas, más las 2 anteriores, y todas pasan la comprobación del centro libre. Queda la revisión de conjunto (T5). Catálogo de escenas listas para usar con los avatares, hechas solo con lo que la aplicación ya tiene (pisos, cielos, salas, luces y los 30 tipos de objeto). El agua, la nieve, el fuego y los vehículos quedan fuera hasta que existan sus piezas.
+
+## 1. Reglas de todos los escenarios
+
+1. **Espacio central libre.** Los avatares aparecen en el centro (origen) y un círculo de 6 avatares ocupa unos 8 de radio. **Ningún objeto puede quedar a menos de 9 del origen**, salvo los marcados a propósito (`centro_ok`): una tarima, un ring o una pasarela donde los avatares van *encima*. El piso del centro es llano y despejado. `lib.py` lo comprueba al generar.
+2. **Dónde viven.** Todas en `Escena/<carpeta>/<nombre>.json`, agrupadas en subcarpetas por tipo (ver §3).
+3. **Sin avatares dentro.** La escena no trae `avatars`: al cargarla se **conservan los avatares que ya estén puestos**. Tampoco trae guion (una escena sin guion deja el guion vacío).
+4. **Cámaras.** Todas llevan al menos estos encuadres: **Avatares** (el plano para ver a los personajes en el centro), **General**, **Esquina** y **Contrapicado**, más los propios de la escena, y un recorrido que los enlaza.
+5. **Tope de 100 objetos** por escena (la aplicación descarta los que sobren) y todo dentro de ±60.
+6. **Luz y cielo coherentes**: cada escena elige su punto de partida de luz según su cielo o sala.
+7. **Sin sorpresas de rango:** la generación avisa si un parámetro se sale de su rango, que la aplicación recortaría en silencio.
+
+## 2. Cómo se generan
+
+Cada escena es un módulo en `tools/escenarios/escenas/<nombre>.py` con una función `crear()`.
+
+```
+node tools/escenarios/exportar_catalogos.mjs        # catálogos de la aplicación → catalogos.json (si cambian)
+python tools/escenarios/construir.py                # todas (o: construir.py bosque ring_combate)
+python tools/escenarios/vista_previa.py Interiores  # hoja de contactos de una carpeta (requiere la aplicación compilada)
+```
+
+`lib.py` ofrece `Escena` (piso, cielo, sala, degradado, luz, objetos y cámaras), `fila`, `anillo`, `disperso` (reparto aleatorio por coronas sin solapar y dejando libre el sector por donde mira la cámara de «Avatares»), `casa`, `meseta` y `mirar`, y valida rangos, el tope de objetos y el centro libre.
+
+Para una escena ya escrita (a mano o de otra herramienta): `python tools/escenarios/comprobar.py Escena/<carpeta>/<archivo>.json [--arreglar]` mide el centro libre con la huella real de cada objeto y, con `--arreglar`, aleja a los infractores (hay que revisar a mano lo que va apilado, como un busto sobre su pedestal).
+
+## 3. Catálogo
+
+**Calidad:** ★ se ve bien · ◐ aproximado (limitado por las piezas disponibles).
+
+### Ya hechas
+| Escenario | Archivo | |
+|---|---|---|
+| Dojo japonés con makiwaras y sacos | `Escena/escena4.json` (sin carpeta, con avatares tuyos) | ★ |
+| Antigua Grecia | `Escena/Ciudades_e_Historia/grecia.json` | ★ |
+| Parque europeo | `Escena/Ciudades_e_Historia/parque_europeo.json` | ★ |
+
+### `Interiores/` (10)
+| Escenario | Piezas clave | | Estado |
+|---|---|---|---|
+| `gimnasio_boxeo` | Sala blanca, sacos colgados, bancos, estanterías, cajones | ★ | **hecha** |
+| `salon_casa` | Sofá, mesa baja, butacas, lámparas, televisor, estantería | ★ | **hecha** |
+| `dormitorio` | Cama, escritorio con ordenador, estantería, lámparas | ★ | **hecha** |
+| `oficina` | Mesas con ordenadores y sillas, estanterías, pantallas | ★ | **hecha** |
+| `biblioteca` | Estanterías en tres paredes, mesas de lectura, lámparas | ★ | **hecha** |
+| `taberna` | Cabaña de madera, mesas largas con bancos, barriles, estantería | ★ | **hecha** |
+| `loft_industrial` | Ladrillo, columnas, sofá, altillo con escalera | ★ | **hecha** |
+| `plato_tv` | Estudio oscuro, mesa de presentador, pantallas, estrado | ★ | **hecha** |
+| `laboratorio` | Sala blanca, mesas con ordenadores, pantallas, estanterías | ◐ | **hecha** |
+| `galeria_arte` | Sala blanca, pedestales con esculturas de bloques, «cuadros» en las paredes | ◐ | **hecha** |
+
+### `Naturaleza/` (8)
+| Escenario | Piezas clave | | Estado |
+|---|---|---|---|
+| `bosque` | Cielo Bosque (amanecer), pinos y árboles, troncos, rocas, setos | ★ | **hecha** |
+| `pradera` | Colinas, césped, flores, arbustos, conejos, caballo | ★ | **hecha** |
+| `montana_valle` | Montañas, tierra, grandes rocas, pinos, una cabaña | ★ | **hecha** |
+| `granja` | Colinas, vallas, establo, pacas, caballo, perro, gato | ★ | **hecha** |
+| `jardin_zen` | Arena, rocas, cerezos de copa rosa, caminos de losas, faroles | ★ | **hecha** |
+| `campamento_noche` | Cielo de noche con estrellas, tiendas, troncos, círculo de piedras | ◐ | **hecha** |
+| `desierto` | Arena, mesetas de roca, atardecer | ◐ | **hecha** |
+| `selva` | Muchos árboles de copa oscura, flores vivas, aves | ◐ | **hecha** |
+
+### `Ciudades_e_Historia/` (9, de ellas 2 hechas)
+| Escenario | Piezas clave | | Estado |
+|---|---|---|---|
+| `grecia` | Templo, montañas, cipreses, olivos, ruinas | ★ | **hecha** |
+| `parque_europeo` | Alameda, fuente, bancos, farolas, templete | ★ | **hecha** |
+| `foro_romano` | Columnatas, escalinata de una basílica, estatuas, ruinas | ★ | **hecha** |
+| `aldea_medieval` | Casas de bloque con tejado, puestos de mercado, pozo, vallas | ◐ | **hecha** |
+| `patio_castillo` | Muros con puerta, torres, escaleras, pozo | ◐ | **hecha** |
+| `calle_noche` | Ciudad (noche), edificios altos, farolas, bancos | ◐ | **hecha** |
+| `plaza_skatepark` | Hormigón, rampas, escaleras, cajones, barandillas | ★ | **hecha** |
+| `anden_estacion` | Andén, cubierta sobre columnas, bancos, farolas | ◐ | **hecha** |
+| `templo_japones` | Torii, templo de columnas rojas, faroles, cerezos | ◐ | **hecha** |
+
+### `Deporte_y_Espectaculo/` (4)
+| Escenario | Piezas clave | | Estado |
+|---|---|---|---|
+| `ring_combate` | Ring central (los avatares van encima), cuerdas, gradas, focos | ◐ | **hecha** |
+| `pasarela_moda` | Pasarela central, filas de asientos, fondo oscuro | ★ | **hecha** |
+| `concierto` | Escenario central, pantallas, altavoces, columnas, fondo de color | ◐ | **hecha** |
+| `pista_deportiva` | Pista de madera con el contorno marcado, bancos, marcador | ◐ | **hecha** |
+
+### `Estilizados/` (3)
+| Escenario | Piezas clave | | Estado |
+|---|---|---|---|
+| `estudio_rejilla` | Piso de rejilla, fondo degradado, pilares de color | ★ | **hecha** |
+| `estudio_fotografico` | Fondo y piso lisos, focos, reflectores | ★ | **hecha** |
+| `plataforma_espacio` | Cielo de noche con estrellas, disco flotante, rocas y planeta | ◐ | **hecha** |
+
+## 4. Orden de desarrollo y resultado
+
+| Tanda | Contenido | Estado |
+|---|---|---|
+| T0 | Herramientas: `lib.py`, `construir.py`, `vista_previa.py`, catálogos | **hecha** |
+| T1 | Interiores (10) | **hecha** |
+| T2 | Naturaleza (8) | **hecha** |
+| T3 | Ciudades e historia (7) | **hecha** |
+| T4 | Deporte y espectáculo (4) y estilizados (3) | **hecha** |
+| T5 | Revisión de conjunto: un recorrido con todas, ajustes de cámara y luz | **hecha** |
+
+## 5. Lista de comprobación por escena
+
+- [ ] Se carga sin errores y los objetos caben (≤ 100, ningún parámetro recortado).
+- [ ] El centro (radio 9) está libre; el avatar por defecto se ve entero en el plano **Avatares**.
+- [ ] Ninguna cámara queda dentro de un objeto (árboles, columnas, farolas).
+- [ ] Nada flota (alturas máximas respetadas) ni atraviesa el suelo.
+- [ ] La luz y el cielo hacen que la escena se lea (no demasiado oscura ni plana).
+- [ ] Tiene su sitio en el roadmap y su estado actualizado.
+
+### Observaciones de la revisión (T0–T4)
+
+- Las 34 escenas se cargan sin errores, con 100 objetos como máximo (la que más, el parque europeo con 98) y con el centro (radio 9) libre.
+- Todas llevan las cámaras *Avatares*, *General*, *Esquina* y *Contrapicado* más una propia, y un recorrido.
+- Las escenas de exterior reparten la vegetación dejando despejado el sector por donde mira la cámara de *Avatares*, y sus planos generales quedan fuera del bosque; en la selva caben menos árboles de los pedidos (22 de 32) por su tamaño.
+- Mejorables en T5: `calle_noche` y `campamento_noche` son oscuras (la luz de las farolas y del fuego no ilumina); `plaza_skatepark` y `patio_castillo` quedan algo vacías; el ring tiene solo tres lados de cuerdas, a propósito, para no tapar a los avatares; las mesetas y los riscos son cajas apiladas.
+- Los interiores usan paredes de 30 de alto y no llevan techo: con techo, los planos generales mostraban una franja negra encima de las paredes.
+
+## 6. Límites conocidos
+
+Sin agua, nieve, fuego, lluvia o niebla. Los edificios son cajas con tejados inclinados, sin ventanas. Los árboles son masas redondas. Las salas no tienen ventanas ni puertas reales. Los caminos son losas rectas de 0,2 de altura (el avatar sube y baja un escalón al pisarlas). La luz de las lámparas no ilumina.

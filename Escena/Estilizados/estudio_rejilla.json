@@ -1,0 +1,503 @@
+{
+ "v": 1,
+ "type": "scene",
+ "name": "Estudio con rejilla",
+ "stage": "floor",
+ "floor": {
+  "type": "grid",
+  "params": {
+   "size": 34,
+   "shape": "disc",
+   "edge": "fade"
+  }
+ },
+ "light": {
+  "ambient": 0.75,
+  "skyColor": "#ffffff",
+  "groundColor": "#8a7f78",
+  "keyInt": 1.9,
+  "keyColor": "#ffffff",
+  "keyAz": 149,
+  "keyEl": 34,
+  "keyShadow": true,
+  "fillInt": 0.55,
+  "fillColor": "#8fb0ff",
+  "fillAz": 233,
+  "fillEl": 11
+ },
+ "backdrop": {
+  "id": "param",
+  "color": "#3a5a8c",
+  "background": {
+   "v": 1,
+   "type": "gradient",
+   "params": {
+    "colorA": "#3a1aff",
+    "colorB": "#04041a",
+    "scale": 0.9
+   }
+  }
+ },
+ "objects": [
+  {
+   "id": "o1",
+   "type": "column",
+   "x": 18.71,
+   "y": 3.3,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "radius": 0.45,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#00e5ff",
+   "color2": "#00e5ff"
+  },
+  {
+   "id": "o2",
+   "type": "column",
+   "x": 14.55,
+   "y": 12.21,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 11,
+    "radius": 0.45,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#ff2ad4",
+   "color2": "#ff2ad4"
+  },
+  {
+   "id": "o3",
+   "type": "column",
+   "x": 6.5,
+   "y": 17.85,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 13,
+    "radius": 0.45,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#ffe600",
+   "color2": "#ffe600"
+  },
+  {
+   "id": "o4",
+   "type": "column",
+   "x": -3.3,
+   "y": 18.71,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "radius": 0.45,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#7a2aff",
+   "color2": "#7a2aff"
+  },
+  {
+   "id": "o5",
+   "type": "column",
+   "x": -12.21,
+   "y": 14.55,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 11,
+    "radius": 0.45,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#00e5ff",
+   "color2": "#00e5ff"
+  },
+  {
+   "id": "o6",
+   "type": "column",
+   "x": -17.85,
+   "y": 6.5,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 13,
+    "radius": 0.45,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#ff2ad4",
+   "color2": "#ff2ad4"
+  },
+  {
+   "id": "o7",
+   "type": "column",
+   "x": -18.71,
+   "y": -3.3,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "radius": 0.45,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#ffe600",
+   "color2": "#ffe600"
+  },
+  {
+   "id": "o8",
+   "type": "column",
+   "x": -14.55,
+   "y": -12.21,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 11,
+    "radius": 0.45,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#7a2aff",
+   "color2": "#7a2aff"
+  },
+  {
+   "id": "o9",
+   "type": "column",
+   "x": -6.5,
+   "y": -17.85,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 13,
+    "radius": 0.45,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#00e5ff",
+   "color2": "#00e5ff"
+  },
+  {
+   "id": "o10",
+   "type": "column",
+   "x": 3.3,
+   "y": -18.71,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "radius": 0.45,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#ff2ad4",
+   "color2": "#ff2ad4"
+  },
+  {
+   "id": "o11",
+   "type": "column",
+   "x": 12.21,
+   "y": -14.55,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 11,
+    "radius": 0.45,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#ffe600",
+   "color2": "#ffe600"
+  },
+  {
+   "id": "o12",
+   "type": "column",
+   "x": 17.85,
+   "y": -6.5,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 13,
+    "radius": 0.45,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#7a2aff",
+   "color2": "#7a2aff"
+  },
+  {
+   "id": "o13",
+   "type": "block",
+   "x": 22.55,
+   "y": 8.21,
+   "lift": 5,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 2.6,
+    "sy": 2.6,
+    "sz": 2.6
+   },
+   "color": "#ff2ad4"
+  },
+  {
+   "id": "o14",
+   "type": "block",
+   "x": 11.41,
+   "y": 24.47,
+   "lift": 8,
+   "yaw": 25,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 2.6,
+    "sy": 2.6,
+    "sz": 2.6
+   },
+   "color": "#ffe600"
+  },
+  {
+   "id": "o15",
+   "type": "block",
+   "x": -8.21,
+   "y": 22.55,
+   "lift": 11,
+   "yaw": 50,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 2.6,
+    "sy": 2.6,
+    "sz": 2.6
+   },
+   "color": "#7a2aff"
+  },
+  {
+   "id": "o16",
+   "type": "block",
+   "x": -24.47,
+   "y": 11.41,
+   "lift": 5,
+   "yaw": 75,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 2.6,
+    "sy": 2.6,
+    "sz": 2.6
+   },
+   "color": "#00e5ff"
+  },
+  {
+   "id": "o17",
+   "type": "block",
+   "x": -22.55,
+   "y": -8.21,
+   "lift": 8,
+   "yaw": 100,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 2.6,
+    "sy": 2.6,
+    "sz": 2.6
+   },
+   "color": "#ff2ad4"
+  },
+  {
+   "id": "o18",
+   "type": "block",
+   "x": -11.41,
+   "y": -24.47,
+   "lift": 11,
+   "yaw": 125,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 2.6,
+    "sy": 2.6,
+    "sz": 2.6
+   },
+   "color": "#ffe600"
+  },
+  {
+   "id": "o19",
+   "type": "block",
+   "x": 8.21,
+   "y": -22.55,
+   "lift": 5,
+   "yaw": 150,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 2.6,
+    "sy": 2.6,
+    "sz": 2.6
+   },
+   "color": "#7a2aff"
+  },
+  {
+   "id": "o20",
+   "type": "block",
+   "x": 24.47,
+   "y": -11.41,
+   "lift": 8,
+   "yaw": 175,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 2.6,
+    "sy": 2.6,
+    "sz": 2.6
+   },
+   "color": "#00e5ff"
+  }
+ ],
+ "camera": {
+  "shots": [
+   {
+    "id": "c1",
+    "name": "Avatares",
+    "pos": [
+     0,
+     -22,
+     5.2
+    ],
+    "target": [
+     0,
+     0,
+     3.4
+    ],
+    "fov": 44
+   },
+   {
+    "id": "c2",
+    "name": "General",
+    "pos": [
+     0,
+     -44,
+     16
+    ],
+    "target": [
+     0,
+     6,
+     5
+    ],
+    "fov": 54
+   },
+   {
+    "id": "c3",
+    "name": "Esquina",
+    "pos": [
+     28,
+     -26,
+     10
+    ],
+    "target": [
+     0,
+     4,
+     3.6
+    ],
+    "fov": 50
+   },
+   {
+    "id": "c4",
+    "name": "Contrapicado",
+    "pos": [
+     0,
+     -15,
+     1.8
+    ],
+    "target": [
+     0,
+     0,
+     4.2
+    ],
+    "fov": 52
+   },
+   {
+    "id": "c5",
+    "name": "El anillo de neón",
+    "pos": [
+     0,
+     5,
+     4
+    ],
+    "target": [
+     0,
+     22,
+     7
+    ],
+    "fov": 60
+   }
+  ],
+  "track": [
+   {
+    "shot": "c1",
+    "move": 0,
+    "hold": 2500
+   },
+   {
+    "shot": "c3",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c2",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c4",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c1",
+    "move": 3500,
+    "hold": 2000
+   }
+  ],
+  "loop": false,
+  "move": 2000
+ }
+}

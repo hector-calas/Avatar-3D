@@ -1,0 +1,540 @@
+{
+ "v": 1,
+ "type": "scene",
+ "name": "Pista deportiva",
+ "stage": "floor",
+ "floor": {
+  "type": "boards",
+  "params": {
+   "size": 30,
+   "shape": "square",
+   "edge": "cut"
+  }
+ },
+ "light": {
+  "ambient": 0.75,
+  "skyColor": "#ffffff",
+  "groundColor": "#8a7f78",
+  "keyInt": 1.9,
+  "keyColor": "#ffffff",
+  "keyAz": 149,
+  "keyEl": 34,
+  "keyShadow": true,
+  "fillInt": 0.55,
+  "fillColor": "#8fb0ff",
+  "fillAz": 233,
+  "fillEl": 11
+ },
+ "backdrop": {
+  "id": "param",
+  "color": "#3a5a8c",
+  "background": {
+   "v": 1,
+   "type": "room",
+   "params": {
+    "material": "plain",
+    "colorA": "#d8dce2",
+    "colorB": "#6a727c",
+    "dado": 1.6,
+    "sides": "three",
+    "baseColor": "#8f8a80",
+    "distance": 30,
+    "height": 30
+   }
+  }
+ },
+ "objects": [
+  {
+   "id": "o1",
+   "type": "block",
+   "x": -18,
+   "y": -9,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 0.4,
+    "sy": 0.2,
+    "sz": 18
+   },
+   "color": "#f2f0ee"
+  },
+  {
+   "id": "o2",
+   "type": "block",
+   "x": -18,
+   "y": 9,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 0.4,
+    "sy": 0.2,
+    "sz": 18
+   },
+   "color": "#f2f0ee"
+  },
+  {
+   "id": "o3",
+   "type": "block",
+   "x": 18,
+   "y": -9,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 0.4,
+    "sy": 0.2,
+    "sz": 18
+   },
+   "color": "#f2f0ee"
+  },
+  {
+   "id": "o4",
+   "type": "block",
+   "x": 18,
+   "y": 9,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 0.4,
+    "sy": 0.2,
+    "sz": 18
+   },
+   "color": "#f2f0ee"
+  },
+  {
+   "id": "o5",
+   "type": "block",
+   "x": -9.5,
+   "y": -16,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 19,
+    "sy": 0.2,
+    "sz": 0.4
+   },
+   "color": "#f2f0ee"
+  },
+  {
+   "id": "o6",
+   "type": "block",
+   "x": 9.5,
+   "y": -16,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 19,
+    "sy": 0.2,
+    "sz": 0.4
+   },
+   "color": "#f2f0ee"
+  },
+  {
+   "id": "o7",
+   "type": "block",
+   "x": -9.5,
+   "y": 16,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 19,
+    "sy": 0.2,
+    "sz": 0.4
+   },
+   "color": "#f2f0ee"
+  },
+  {
+   "id": "o8",
+   "type": "block",
+   "x": 9.5,
+   "y": 16,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 19,
+    "sy": 0.2,
+    "sz": 0.4
+   },
+   "color": "#f2f0ee"
+  },
+  {
+   "id": "o9",
+   "type": "column",
+   "x": 0,
+   "y": 24,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "radius": 0.3,
+    "shaft": "round",
+    "ends": false
+   },
+   "color": "#4a4a50",
+   "color2": "#4a4a50"
+  },
+  {
+   "id": "o10",
+   "type": "block",
+   "x": 0,
+   "y": 23.4,
+   "lift": 8,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 4.4,
+    "sy": 3,
+    "sz": 0.2
+   },
+   "color": "#f2f0ee"
+  },
+  {
+   "id": "o11",
+   "type": "block",
+   "x": 0,
+   "y": 22.6,
+   "lift": 8.2,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "cylinder",
+    "sx": 1.8,
+    "sy": 0.2,
+    "sz": 1.8
+   },
+   "color": "#e5602c"
+  },
+  {
+   "id": "o12",
+   "type": "platform",
+   "x": -22,
+   "y": 2,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 20,
+    "width": 3,
+    "height": 0.8
+   },
+   "color": "#7a8088"
+  },
+  {
+   "id": "o13",
+   "type": "platform",
+   "x": -25,
+   "y": 2,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 20,
+    "width": 3,
+    "height": 1.6
+   },
+   "color": "#7a8088"
+  },
+  {
+   "id": "o14",
+   "type": "platform",
+   "x": -28,
+   "y": 2,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 20,
+    "width": 3,
+    "height": 2.4000000000000004
+   },
+   "color": "#7a8088"
+  },
+  {
+   "id": "o15",
+   "type": "platform",
+   "x": 22,
+   "y": 2,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 20,
+    "width": 3,
+    "height": 0.8
+   },
+   "color": "#7a8088"
+  },
+  {
+   "id": "o16",
+   "type": "platform",
+   "x": 25,
+   "y": 2,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 20,
+    "width": 3,
+    "height": 1.6
+   },
+   "color": "#7a8088"
+  },
+  {
+   "id": "o17",
+   "type": "platform",
+   "x": 28,
+   "y": 2,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 20,
+    "width": 3,
+    "height": 2.4000000000000004
+   },
+   "color": "#7a8088"
+  },
+  {
+   "id": "o18",
+   "type": "block",
+   "x": 0,
+   "y": 28,
+   "lift": 13,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 8,
+    "sy": 3,
+    "sz": 0.6
+   },
+   "color": "#1c1c20"
+  },
+  {
+   "id": "o19",
+   "type": "block",
+   "x": 0,
+   "y": 27.6,
+   "lift": 13.6,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 6,
+    "sy": 1.5,
+    "sz": 0.2
+   },
+   "color": "#3ae56a"
+  },
+  {
+   "id": "o20",
+   "type": "bench",
+   "x": -10,
+   "y": -20,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 6,
+    "back": false
+   },
+   "color": "#e5602c",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o21",
+   "type": "bench",
+   "x": 10,
+   "y": -20,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 6,
+    "back": false
+   },
+   "color": "#e5602c",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o22",
+   "type": "lamp",
+   "x": -26,
+   "y": -22,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 2,
+    "shadeH": 1.3
+   },
+   "color": "#ffffff",
+   "color2": "#3a3d45"
+  },
+  {
+   "id": "o23",
+   "type": "lamp",
+   "x": 26,
+   "y": -22,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 2,
+    "shadeH": 1.3
+   },
+   "color": "#ffffff",
+   "color2": "#3a3d45"
+  }
+ ],
+ "camera": {
+  "shots": [
+   {
+    "id": "c1",
+    "name": "Avatares",
+    "pos": [
+     0,
+     -22,
+     5.2
+    ],
+    "target": [
+     0,
+     0,
+     3.4
+    ],
+    "fov": 44
+   },
+   {
+    "id": "c2",
+    "name": "General",
+    "pos": [
+     0,
+     -44,
+     16
+    ],
+    "target": [
+     0,
+     6,
+     5
+    ],
+    "fov": 56
+   },
+   {
+    "id": "c3",
+    "name": "Esquina",
+    "pos": [
+     28,
+     -26,
+     10
+    ],
+    "target": [
+     0,
+     4,
+     3.6
+    ],
+    "fov": 50
+   },
+   {
+    "id": "c4",
+    "name": "Contrapicado",
+    "pos": [
+     0,
+     -15,
+     1.8
+    ],
+    "target": [
+     0,
+     0,
+     4.2
+    ],
+    "fov": 52
+   },
+   {
+    "id": "c5",
+    "name": "La canasta",
+    "pos": [
+     0,
+     -4,
+     5
+    ],
+    "target": [
+     0,
+     23,
+     7
+    ],
+    "fov": 58
+   }
+  ],
+  "track": [
+   {
+    "shot": "c1",
+    "move": 0,
+    "hold": 2500
+   },
+   {
+    "shot": "c3",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c2",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c4",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c1",
+    "move": 3500,
+    "hold": 2000
+   }
+  ],
+  "loop": false,
+  "move": 2000
+ }
+}

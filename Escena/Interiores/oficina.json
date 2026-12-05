@@ -1,0 +1,685 @@
+{
+ "v": 1,
+ "type": "scene",
+ "name": "Oficina",
+ "stage": "floor",
+ "floor": {
+  "type": "tiles",
+  "params": {
+   "size": 24,
+   "shape": "square",
+   "edge": "cut"
+  }
+ },
+ "light": {
+  "ambient": 0.75,
+  "skyColor": "#ffffff",
+  "groundColor": "#8a7f78",
+  "keyInt": 1.9,
+  "keyColor": "#ffffff",
+  "keyAz": 149,
+  "keyEl": 34,
+  "keyShadow": true,
+  "fillInt": 0.55,
+  "fillColor": "#8fb0ff",
+  "fillAz": 233,
+  "fillEl": 11
+ },
+ "backdrop": {
+  "id": "param",
+  "color": "#3a5a8c",
+  "background": {
+   "v": 1,
+   "type": "room",
+   "params": {
+    "material": "plain",
+    "colorA": "#dfe3e8",
+    "colorB": "#9aa0aa",
+    "dado": 1.6,
+    "sides": "three",
+    "baseColor": "#8f8a80",
+    "distance": 24,
+    "height": 30
+   }
+  }
+ },
+ "objects": [
+  {
+   "id": "o1",
+   "type": "table",
+   "x": -15,
+   "y": 17.5,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 4.2,
+    "width": 2.2,
+    "height": 1.8,
+    "legs": "four"
+   },
+   "color": "#c9b89a",
+   "color2": "#3a3d45"
+  },
+  {
+   "id": "o2",
+   "type": "computer",
+   "x": -15,
+   "y": 17.9,
+   "lift": 1.8,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "desktop",
+    "width": 2.0
+   }
+  },
+  {
+   "id": "o3",
+   "type": "chair",
+   "x": -15,
+   "y": 14.8,
+   "lift": 0,
+   "yaw": -180,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#2f3a4a",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o4",
+   "type": "table",
+   "x": -5,
+   "y": 17.5,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 4.2,
+    "width": 2.2,
+    "height": 1.8,
+    "legs": "four"
+   },
+   "color": "#c9b89a",
+   "color2": "#3a3d45"
+  },
+  {
+   "id": "o5",
+   "type": "computer",
+   "x": -5,
+   "y": 17.9,
+   "lift": 1.8,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "desktop",
+    "width": 2.0
+   }
+  },
+  {
+   "id": "o6",
+   "type": "chair",
+   "x": -5,
+   "y": 14.8,
+   "lift": 0,
+   "yaw": -180,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#2f3a4a",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o7",
+   "type": "table",
+   "x": 5,
+   "y": 17.5,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 4.2,
+    "width": 2.2,
+    "height": 1.8,
+    "legs": "four"
+   },
+   "color": "#c9b89a",
+   "color2": "#3a3d45"
+  },
+  {
+   "id": "o8",
+   "type": "computer",
+   "x": 5,
+   "y": 17.9,
+   "lift": 1.8,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "desktop",
+    "width": 2.0
+   }
+  },
+  {
+   "id": "o9",
+   "type": "chair",
+   "x": 5,
+   "y": 14.8,
+   "lift": 0,
+   "yaw": -180,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#2f3a4a",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o10",
+   "type": "table",
+   "x": 15,
+   "y": 17.5,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 4.2,
+    "width": 2.2,
+    "height": 1.8,
+    "legs": "four"
+   },
+   "color": "#c9b89a",
+   "color2": "#3a3d45"
+  },
+  {
+   "id": "o11",
+   "type": "computer",
+   "x": 15,
+   "y": 17.9,
+   "lift": 1.8,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "desktop",
+    "width": 2.0
+   }
+  },
+  {
+   "id": "o12",
+   "type": "chair",
+   "x": 15,
+   "y": 14.8,
+   "lift": 0,
+   "yaw": -180,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#2f3a4a",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o13",
+   "type": "table",
+   "x": -21,
+   "y": -4,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 4.2,
+    "width": 2.2,
+    "height": 1.8,
+    "legs": "four"
+   },
+   "color": "#c9b89a",
+   "color2": "#3a3d45"
+  },
+  {
+   "id": "o14",
+   "type": "computer",
+   "x": -21,
+   "y": -4,
+   "lift": 1.8,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "desktop",
+    "width": 2.0
+   }
+  },
+  {
+   "id": "o15",
+   "type": "chair",
+   "x": -18.2,
+   "y": -4,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#2f3a4a",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o16",
+   "type": "table",
+   "x": 21,
+   "y": -4,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 4.2,
+    "width": 2.2,
+    "height": 1.8,
+    "legs": "four"
+   },
+   "color": "#c9b89a",
+   "color2": "#3a3d45"
+  },
+  {
+   "id": "o17",
+   "type": "computer",
+   "x": 21,
+   "y": -4,
+   "lift": 1.8,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "desktop",
+    "width": 2.0
+   }
+  },
+  {
+   "id": "o18",
+   "type": "chair",
+   "x": 18.2,
+   "y": -4,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#2f3a4a",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o19",
+   "type": "table",
+   "x": -21,
+   "y": 6,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 4.2,
+    "width": 2.2,
+    "height": 1.8,
+    "legs": "four"
+   },
+   "color": "#c9b89a",
+   "color2": "#3a3d45"
+  },
+  {
+   "id": "o20",
+   "type": "computer",
+   "x": -21,
+   "y": 6,
+   "lift": 1.8,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "desktop",
+    "width": 2.0
+   }
+  },
+  {
+   "id": "o21",
+   "type": "chair",
+   "x": -18.2,
+   "y": 6,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#2f3a4a",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o22",
+   "type": "table",
+   "x": 21,
+   "y": 6,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 4.2,
+    "width": 2.2,
+    "height": 1.8,
+    "legs": "four"
+   },
+   "color": "#c9b89a",
+   "color2": "#3a3d45"
+  },
+  {
+   "id": "o23",
+   "type": "computer",
+   "x": 21,
+   "y": 6,
+   "lift": 1.8,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "desktop",
+    "width": 2.0
+   }
+  },
+  {
+   "id": "o24",
+   "type": "chair",
+   "x": 18.2,
+   "y": 6,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#2f3a4a",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o25",
+   "type": "tv",
+   "x": 0,
+   "y": 23.5,
+   "lift": 7.5,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "mount": "wall",
+    "width": 8
+   }
+  },
+  {
+   "id": "o26",
+   "type": "shelf",
+   "x": -10,
+   "y": 23.1,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "width": 5,
+    "depth": 1.2,
+    "boards": 5
+   },
+   "color": "#d8d8dc"
+  },
+  {
+   "id": "o27",
+   "type": "shelf",
+   "x": 10,
+   "y": 23.1,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "width": 5,
+    "depth": 1.2,
+    "boards": 5
+   },
+   "color": "#d8d8dc"
+  },
+  {
+   "id": "o28",
+   "type": "bush",
+   "x": -22,
+   "y": 19,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "width": 2.4,
+    "height": 2.2,
+    "masses": 5
+   },
+   "color": "#4f7a3a"
+  },
+  {
+   "id": "o29",
+   "type": "bush",
+   "x": 22,
+   "y": 19,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "width": 2.4,
+    "height": 2.2,
+    "masses": 5
+   },
+   "color": "#4f7a3a"
+  },
+  {
+   "id": "o30",
+   "type": "bush",
+   "x": -22,
+   "y": -14,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "width": 2.4,
+    "height": 2.2,
+    "masses": 5
+   },
+   "color": "#4f7a3a"
+  },
+  {
+   "id": "o31",
+   "type": "bush",
+   "x": 22,
+   "y": -14,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "width": 2.4,
+    "height": 2.2,
+    "masses": 5
+   },
+   "color": "#4f7a3a"
+  },
+  {
+   "id": "o32",
+   "type": "lamp",
+   "x": 11,
+   "y": 12,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 8,
+    "shadeW": 1.5,
+    "shadeH": 1.0
+   },
+   "color": "#f6e7b0",
+   "color2": "#2a2a2e"
+  }
+ ],
+ "camera": {
+  "shots": [
+   {
+    "id": "c1",
+    "name": "Avatares",
+    "pos": [
+     0,
+     -22,
+     5.2
+    ],
+    "target": [
+     0,
+     0,
+     3.4
+    ],
+    "fov": 44
+   },
+   {
+    "id": "c2",
+    "name": "General",
+    "pos": [
+     0,
+     -36,
+     13
+    ],
+    "target": [
+     0,
+     6,
+     5
+    ],
+    "fov": 56
+   },
+   {
+    "id": "c3",
+    "name": "Esquina",
+    "pos": [
+     28,
+     -26,
+     10
+    ],
+    "target": [
+     0,
+     4,
+     3.6
+    ],
+    "fov": 50
+   },
+   {
+    "id": "c4",
+    "name": "Contrapicado",
+    "pos": [
+     0,
+     -15,
+     1.8
+    ],
+    "target": [
+     0,
+     0,
+     4.2
+    ],
+    "fov": 52
+   },
+   {
+    "id": "c5",
+    "name": "Puestos",
+    "pos": [
+     0,
+     3,
+     5
+    ],
+    "target": [
+     0,
+     17,
+     3
+    ],
+    "fov": 60
+   }
+  ],
+  "track": [
+   {
+    "shot": "c1",
+    "move": 0,
+    "hold": 2500
+   },
+   {
+    "shot": "c3",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c2",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c4",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c1",
+    "move": 3500,
+    "hold": 2000
+   }
+  ],
+  "loop": false,
+  "move": 2000
+ }
+}

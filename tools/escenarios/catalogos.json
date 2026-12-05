@@ -1,0 +1,1424 @@
+{
+ "pisos": {
+  "Madera clara": {
+   "type": "boards",
+   "params": {}
+  },
+  "Madera oscura": {
+   "type": "boards",
+   "params": {
+    "color": "#6b4426",
+    "color2": "#46301b",
+    "boardW": 1.1,
+    "grain": 0.6,
+    "seed": 21
+   }
+  },
+  "Tatami": {
+   "type": "tatami",
+   "params": {}
+  },
+  "Césped": {
+   "type": "terrain",
+   "params": {}
+  },
+  "Arena": {
+   "type": "terrain",
+   "params": {
+    "color": "#d9c48f",
+    "color2": "#c2a96f",
+    "grain": 5,
+    "detail": 4,
+    "contrast": 0.35,
+    "seed": 4
+   }
+  },
+  "Tierra": {
+   "type": "terrain",
+   "params": {
+    "color": "#7a5a3c",
+    "color2": "#523a25",
+    "grain": 4,
+    "detail": 4,
+    "contrast": 0.8,
+    "seed": 17
+   }
+  },
+  "Hormigón": {
+   "type": "terrain",
+   "params": {
+    "color": "#8c8c8c",
+    "color2": "#6f6f6f",
+    "grain": 6,
+    "detail": 4,
+    "contrast": 0.3,
+    "scale": 8,
+    "seed": 9
+   }
+  },
+  "Baldosa blanca": {
+   "type": "tiles",
+   "params": {}
+  },
+  "Losas oscuras": {
+   "type": "tiles",
+   "params": {
+    "color": "#3b3f4a",
+    "grout": "#1c1e25",
+    "tile": 2.4,
+    "groutW": 0.07,
+    "variance": 0.18,
+    "bond": true
+   }
+  },
+  "Tablero": {
+   "type": "checker",
+   "params": {}
+  },
+  "Rejilla": {
+   "type": "grid",
+   "params": {}
+  },
+  "Liso azulado": {
+   "type": "plain",
+   "params": {}
+  }
+ },
+ "cielos": {
+  "Montañas (día)": {
+   "silhouette": "mountains",
+   "silColor": "#3d5573",
+   "silFog": 0.7,
+   "silHeight": 0.17,
+   "silDetail": 22,
+   "clouds": 0.4
+  },
+  "Montañas (atardecer)": {
+   "zenith": "#3b4a86",
+   "horizon": "#f2a65a",
+   "ground": "#5a4448",
+   "haze": 0.7,
+   "sunAz": 20,
+   "sunEl": 6,
+   "sunSize": 0.06,
+   "sunColor": "#ffb066",
+   "sunGlow": 0.9,
+   "clouds": 0.45,
+   "cloudColor": "#ffd2a6",
+   "silhouette": "mountains",
+   "silColor": "#2a2140",
+   "silFog": 0.75,
+   "silHeight": 0.2,
+   "silDetail": 22
+  },
+  "Colinas": {
+   "silhouette": "hills",
+   "silColor": "#4f7a4a",
+   "silFog": 0.55,
+   "silHeight": 0.09,
+   "silDetail": 8,
+   "ground": "#4a6b44"
+  },
+  "Ciudad (noche)": {
+   "zenith": "#05081a",
+   "horizon": "#2a3560",
+   "ground": "#0d1226",
+   "haze": 0.55,
+   "sunAz": 330,
+   "sunEl": 32,
+   "sunSize": 0.03,
+   "sunColor": "#dfe8ff",
+   "sunGlow": 0.3,
+   "clouds": 0.1,
+   "cloudColor": "#4a5a86",
+   "stars": 0.6,
+   "silhouette": "city",
+   "silColor": "#0b0f1e",
+   "silFog": 0.5,
+   "silHeight": 0.13,
+   "silDetail": 28,
+   "windows": 0.8
+  },
+  "Bosque (amanecer)": {
+   "zenith": "#5e7fb8",
+   "horizon": "#f6c9a8",
+   "ground": "#2e3a34",
+   "haze": 0.8,
+   "sunAz": 335,
+   "sunEl": 4,
+   "sunSize": 0.05,
+   "sunColor": "#ffd9a0",
+   "sunGlow": 0.5,
+   "clouds": 0.3,
+   "cloudColor": "#fff0e0",
+   "silhouette": "forest",
+   "silColor": "#1d2e2a",
+   "silFog": 0.65,
+   "silHeight": 0.07,
+   "silDetail": 150
+  },
+  "Día": {},
+  "Atardecer": {
+   "zenith": "#3b4a86",
+   "horizon": "#f2a65a",
+   "ground": "#7a5a4e",
+   "haze": 0.7,
+   "sunAz": 20,
+   "sunEl": 6,
+   "sunSize": 0.06,
+   "sunColor": "#ffb066",
+   "sunGlow": 0.9,
+   "clouds": 0.45,
+   "cloudColor": "#ffd2a6"
+  },
+  "Amanecer": {
+   "zenith": "#5e7fb8",
+   "horizon": "#f6c9a8",
+   "ground": "#8a8296",
+   "haze": 0.8,
+   "sunAz": 335,
+   "sunEl": 4,
+   "sunSize": 0.05,
+   "sunColor": "#ffd9a0",
+   "sunGlow": 0.5,
+   "clouds": 0.3,
+   "cloudColor": "#fff0e0"
+  },
+  "Noche": {
+   "zenith": "#05081a",
+   "horizon": "#1c2a52",
+   "ground": "#0d1226",
+   "haze": 0.5,
+   "sunAz": 330,
+   "sunEl": 32,
+   "sunSize": 0.035,
+   "sunColor": "#dfe8ff",
+   "sunGlow": 0.35,
+   "clouds": 0.12,
+   "cloudColor": "#4a5a86",
+   "stars": 0.8
+  },
+  "Nublado": {
+   "zenith": "#8c96a3",
+   "horizon": "#c9ced6",
+   "ground": "#7d8590",
+   "haze": 0.7,
+   "sunAz": 25,
+   "sunEl": 40,
+   "sunSize": 0.02,
+   "sunColor": "#ffffff",
+   "sunGlow": 0.1,
+   "clouds": 0.9,
+   "cloudColor": "#e6e9ee"
+  }
+ },
+ "salas": {
+  "Dojo": {
+   "material": "shoji",
+   "colorA": "#efe6cf",
+   "colorB": "#6b4a2b",
+   "dado": 2.2,
+   "panel": 1.5,
+   "sides": "three",
+   "baseColor": "#2a2420"
+  },
+  "Sala blanca": {
+   "material": "plain",
+   "colorA": "#e9e6df",
+   "colorB": "#8f8a80",
+   "dado": 1.6,
+   "sides": "three",
+   "baseColor": "#8f8a80"
+  },
+  "Estudio oscuro": {
+   "material": "plain",
+   "colorA": "#2b2f3a",
+   "colorB": "#14161c",
+   "dado": 0,
+   "sides": "back",
+   "baseColor": "#14161c"
+  },
+  "Ladrillo": {
+   "material": "brick",
+   "colorA": "#a4573a",
+   "colorB": "#6d5a50",
+   "dado": 0,
+   "panel": 1.2,
+   "sides": "three",
+   "baseColor": "#2a2523"
+  },
+  "Cabaña de madera": {
+   "material": "wood",
+   "colorA": "#b98a5a",
+   "colorB": "#6b4426",
+   "dado": 0,
+   "panel": 1.4,
+   "sides": "all",
+   "height": 14,
+   "distance": 24,
+   "ceiling": true,
+   "ceilColor": "#8b5e3c",
+   "baseColor": "#46301b"
+  }
+ },
+ "luces": {
+  "Estudio": {},
+  "Día": {
+   "ambient": 0.8,
+   "skyColor": "#cfe4ff",
+   "groundColor": "#8a7f6a",
+   "keyInt": 2.2,
+   "keyColor": "#fff4e0",
+   "keyAz": 150,
+   "keyEl": 55,
+   "fillInt": 0.5,
+   "fillColor": "#bcd4ff",
+   "fillAz": 230,
+   "fillEl": 15
+  },
+  "Atardecer": {
+   "ambient": 0.55,
+   "skyColor": "#ffc9a0",
+   "groundColor": "#5a4448",
+   "keyInt": 2,
+   "keyColor": "#ffa860",
+   "keyAz": 140,
+   "keyEl": 12,
+   "fillInt": 0.45,
+   "fillColor": "#6a7ad8",
+   "fillAz": 230,
+   "fillEl": 20
+  },
+  "Amanecer": {
+   "ambient": 0.6,
+   "skyColor": "#f6d8c8",
+   "groundColor": "#6a6478",
+   "keyInt": 1.6,
+   "keyColor": "#ffd0a8",
+   "keyAz": 215,
+   "keyEl": 10,
+   "fillInt": 0.4,
+   "fillColor": "#9ab0ff",
+   "fillAz": 130,
+   "fillEl": 20
+  },
+  "Noche": {
+   "ambient": 0.35,
+   "skyColor": "#2a3a6a",
+   "groundColor": "#10142a",
+   "keyInt": 0.8,
+   "keyColor": "#b8c8ff",
+   "keyAz": 150,
+   "keyEl": 40,
+   "fillInt": 0.25,
+   "fillColor": "#4a5a9a",
+   "fillAz": 230,
+   "fillEl": 10
+  },
+  "Nublado": {
+   "ambient": 1.1,
+   "skyColor": "#d8dde6",
+   "groundColor": "#8a909a",
+   "keyInt": 0.7,
+   "keyColor": "#ffffff",
+   "keyAz": 150,
+   "keyEl": 60,
+   "keyShadow": false,
+   "fillInt": 0.3,
+   "fillColor": "#ffffff",
+   "fillAz": 230,
+   "fillEl": 20
+  },
+  "Interior cálido": {
+   "ambient": 0.5,
+   "skyColor": "#fff1dc",
+   "groundColor": "#7a6a5a",
+   "keyInt": 1.6,
+   "keyColor": "#ffe6c4",
+   "keyAz": 150,
+   "keyEl": 62,
+   "fillInt": 0.4,
+   "fillColor": "#ffd8b0",
+   "fillAz": 230,
+   "fillEl": 15
+  }
+ },
+ "luzBase": {
+  "ambient": 0.75,
+  "skyColor": "#ffffff",
+  "groundColor": "#8a7f78",
+  "keyInt": 1.9,
+  "keyColor": "#ffffff",
+  "keyAz": 149,
+  "keyEl": 34,
+  "keyShadow": true,
+  "fillInt": 0.55,
+  "fillColor": "#8fb0ff",
+  "fillAz": 233,
+  "fillEl": 11
+ },
+ "luzPara": {
+  "Día": "Día",
+  "Atardecer": "Atardecer",
+  "Amanecer": "Amanecer",
+  "Noche": "Noche",
+  "Nublado": "Nublado",
+  "Montañas (día)": "Día",
+  "Montañas (atardecer)": "Atardecer",
+  "Colinas": "Día",
+  "Ciudad (noche)": "Noche",
+  "Bosque (amanecer)": "Amanecer",
+  "Dojo": "Interior cálido",
+  "Sala blanca": "Estudio",
+  "Estudio oscuro": "Estudio",
+  "Ladrillo": "Interior cálido",
+  "Cabaña de madera": "Interior cálido"
+ },
+ "objetos": {
+  "chair": {
+   "cat": "furniture",
+   "label": "Silla",
+   "colores": {
+    "color": "#8a6a3f",
+    "color2": "#3b2f25"
+   },
+   "params": {
+    "height": {
+     "tipo": "range",
+     "min": 0.8,
+     "max": 2.4,
+     "def": 1.4
+    },
+    "width": {
+     "tipo": "range",
+     "min": 1,
+     "max": 3,
+     "def": 1.7
+    },
+    "backH": {
+     "tipo": "range",
+     "min": 0.8,
+     "max": 3.5,
+     "def": 2
+    },
+    "legs": {
+     "tipo": "select",
+     "def": "four",
+     "opciones": [
+      "four",
+      "pedestal"
+     ]
+    }
+   }
+  },
+  "table": {
+   "cat": "furniture",
+   "label": "Mesa",
+   "colores": {
+    "color": "#9a7a4a",
+    "color2": "#3b2f25"
+   },
+   "params": {
+    "length": {
+     "tipo": "range",
+     "min": 2,
+     "max": 12,
+     "def": 5
+    },
+    "width": {
+     "tipo": "range",
+     "min": 1.5,
+     "max": 6,
+     "def": 3
+    },
+    "height": {
+     "tipo": "range",
+     "min": 1.5,
+     "max": 4,
+     "def": 2.9
+    },
+    "topT": {
+     "tipo": "range",
+     "min": 0.1,
+     "max": 0.6,
+     "def": 0.25
+    },
+    "legs": {
+     "tipo": "select",
+     "def": "four",
+     "opciones": [
+      "four",
+      "pedestal",
+      "block"
+     ]
+    }
+   }
+  },
+  "bench": {
+   "cat": "furniture",
+   "label": "Banco",
+   "colores": {
+    "color": "#8a6a3f",
+    "color2": "#3b2f25"
+   },
+   "params": {
+    "length": {
+     "tipo": "range",
+     "min": 2.5,
+     "max": 10,
+     "def": 5
+    },
+    "depth": {
+     "tipo": "range",
+     "min": 1,
+     "max": 3,
+     "def": 1.6
+    },
+    "height": {
+     "tipo": "range",
+     "min": 0.8,
+     "max": 2.4,
+     "def": 1.4
+    },
+    "back": {
+     "tipo": "bool",
+     "def": false
+    },
+    "backH": {
+     "tipo": "range",
+     "min": 0.8,
+     "max": 3,
+     "def": 1.8
+    }
+   }
+  },
+  "sofa": {
+   "cat": "furniture",
+   "label": "Sofá",
+   "colores": {
+    "color": "#6a7f9a",
+    "color2": "#4b5a70"
+   },
+   "params": {
+    "seats": {
+     "tipo": "range",
+     "min": 1,
+     "max": 3,
+     "def": 2
+    },
+    "height": {
+     "tipo": "range",
+     "min": 0.8,
+     "max": 2,
+     "def": 1.3
+    },
+    "backH": {
+     "tipo": "range",
+     "min": 1,
+     "max": 3,
+     "def": 1.9
+    },
+    "arms": {
+     "tipo": "bool",
+     "def": true
+    }
+   }
+  },
+  "bed": {
+   "cat": "furniture",
+   "label": "Cama",
+   "colores": {
+    "color": "#d9d4c8",
+    "color2": "#6b4f33"
+   },
+   "params": {
+    "width": {
+     "tipo": "range",
+     "min": 2,
+     "max": 6,
+     "def": 3.5
+    },
+    "length": {
+     "tipo": "range",
+     "min": 4,
+     "max": 10,
+     "def": 7
+    },
+    "height": {
+     "tipo": "range",
+     "min": 0.6,
+     "max": 2,
+     "def": 1.2
+    },
+    "head": {
+     "tipo": "bool",
+     "def": true
+    },
+    "headH": {
+     "tipo": "range",
+     "min": 1,
+     "max": 4,
+     "def": 2.5
+    }
+   }
+  },
+  "shelf": {
+   "cat": "furniture",
+   "label": "Estantería",
+   "colores": {
+    "color": "#8a6a3f"
+   },
+   "params": {
+    "height": {
+     "tipo": "range",
+     "min": 2,
+     "max": 10,
+     "def": 6
+    },
+    "width": {
+     "tipo": "range",
+     "min": 2,
+     "max": 8,
+     "def": 4
+    },
+    "depth": {
+     "tipo": "range",
+     "min": 0.6,
+     "max": 2,
+     "def": 1.2
+    },
+    "boards": {
+     "tipo": "range",
+     "min": 2,
+     "max": 8,
+     "def": 4
+    }
+   }
+  },
+  "block": {
+   "cat": "structures",
+   "label": "Bloque",
+   "colores": {
+    "color": "#9aa4b8"
+   },
+   "params": {
+    "shape": {
+     "tipo": "select",
+     "def": "box",
+     "opciones": [
+      "box",
+      "cylinder",
+      "cone",
+      "sphere",
+      "wedge"
+     ]
+    },
+    "sx": {
+     "tipo": "range",
+     "min": 0.2,
+     "max": 20,
+     "def": 3
+    },
+    "sy": {
+     "tipo": "range",
+     "min": 0.2,
+     "max": 20,
+     "def": 1.5
+    },
+    "sz": {
+     "tipo": "range",
+     "min": 0.2,
+     "max": 20,
+     "def": 3
+    }
+   }
+  },
+  "wall": {
+   "cat": "structures",
+   "label": "Pared",
+   "colores": {
+    "color": "#cfc8bb"
+   },
+   "params": {
+    "length": {
+     "tipo": "range",
+     "min": 3,
+     "max": 30,
+     "def": 12
+    },
+    "height": {
+     "tipo": "range",
+     "min": 2,
+     "max": 14,
+     "def": 8
+    },
+    "thick": {
+     "tipo": "range",
+     "min": 0.2,
+     "max": 2,
+     "def": 0.5
+    },
+    "hole": {
+     "tipo": "select",
+     "def": "none",
+     "opciones": [
+      "none",
+      "door",
+      "window"
+     ]
+    },
+    "holeW": {
+     "tipo": "range",
+     "min": 1,
+     "max": 8,
+     "def": 3.5
+    },
+    "holeX": {
+     "tipo": "range",
+     "min": -14,
+     "max": 14,
+     "def": 0
+    },
+    "doorH": {
+     "tipo": "range",
+     "min": 2,
+     "max": 12,
+     "def": 7.5
+    },
+    "sill": {
+     "tipo": "range",
+     "min": 0.5,
+     "max": 8,
+     "def": 3
+    },
+    "winH": {
+     "tipo": "range",
+     "min": 0.5,
+     "max": 8,
+     "def": 3
+    }
+   }
+  },
+  "column": {
+   "cat": "structures",
+   "label": "Columna",
+   "colores": {
+    "color": "#d8d2c6",
+    "color2": "#bdb5a5"
+   },
+   "params": {
+    "height": {
+     "tipo": "range",
+     "min": 2,
+     "max": 16,
+     "def": 8
+    },
+    "radius": {
+     "tipo": "range",
+     "min": 0.3,
+     "max": 2,
+     "def": 0.6
+    },
+    "shaft": {
+     "tipo": "select",
+     "def": "round",
+     "opciones": [
+      "round",
+      "square"
+     ]
+    },
+    "ends": {
+     "tipo": "bool",
+     "def": true
+    }
+   }
+  },
+  "platform": {
+   "cat": "structures",
+   "label": "Tarima",
+   "colores": {
+    "color": "#a3866a"
+   },
+   "params": {
+    "length": {
+     "tipo": "range",
+     "min": 1,
+     "max": 20,
+     "def": 6
+    },
+    "width": {
+     "tipo": "range",
+     "min": 1,
+     "max": 20,
+     "def": 4
+    },
+    "height": {
+     "tipo": "range",
+     "min": 0.2,
+     "max": 4,
+     "def": 0.7
+    }
+   }
+  },
+  "stairs": {
+   "cat": "structures",
+   "label": "Escalera",
+   "colores": {
+    "color": "#a09a90"
+   },
+   "params": {
+    "steps": {
+     "tipo": "range",
+     "min": 2,
+     "max": 16,
+     "def": 6
+    },
+    "rise": {
+     "tipo": "range",
+     "min": 0.3,
+     "max": 1.2,
+     "def": 0.7
+    },
+    "run": {
+     "tipo": "range",
+     "min": 0.6,
+     "max": 2.5,
+     "def": 1.2
+    },
+    "width": {
+     "tipo": "range",
+     "min": 1.5,
+     "max": 8,
+     "def": 3.5
+    }
+   }
+  },
+  "fence": {
+   "cat": "structures",
+   "label": "Valla",
+   "colores": {
+    "color": "#8a6a3f"
+   },
+   "params": {
+    "length": {
+     "tipo": "range",
+     "min": 2,
+     "max": 30,
+     "def": 10
+    },
+    "height": {
+     "tipo": "range",
+     "min": 1,
+     "max": 4,
+     "def": 2
+    },
+    "spacing": {
+     "tipo": "range",
+     "min": 1,
+     "max": 5,
+     "def": 2.5
+    },
+    "rails": {
+     "tipo": "range",
+     "min": 1,
+     "max": 3,
+     "def": 2
+    },
+    "postT": {
+     "tipo": "range",
+     "min": 0.1,
+     "max": 0.5,
+     "def": 0.25
+    }
+   }
+  },
+  "pine": {
+   "cat": "nature",
+   "label": "Pino",
+   "colores": {
+    "color": "#2f6b45",
+    "color2": "#5e4630"
+   },
+   "params": {
+    "height": {
+     "tipo": "range",
+     "min": 4,
+     "max": 24,
+     "def": 14
+    },
+    "width": {
+     "tipo": "range",
+     "min": 1,
+     "max": 6,
+     "def": 3
+    },
+    "layers": {
+     "tipo": "range",
+     "min": 2,
+     "max": 7,
+     "def": 4
+    }
+   }
+  },
+  "tree": {
+   "cat": "nature",
+   "label": "Árbol",
+   "colores": {
+    "color": "#4f8a3f",
+    "color2": "#6a4a2e"
+   },
+   "params": {
+    "height": {
+     "tipo": "range",
+     "min": 5,
+     "max": 24,
+     "def": 12
+    },
+    "crown": {
+     "tipo": "range",
+     "min": 1.5,
+     "max": 8,
+     "def": 4
+    },
+    "trunk": {
+     "tipo": "range",
+     "min": 0.2,
+     "max": 1.5,
+     "def": 0.5
+    },
+    "puffs": {
+     "tipo": "range",
+     "min": 1,
+     "max": 5,
+     "def": 3
+    }
+   }
+  },
+  "bush": {
+   "cat": "nature",
+   "label": "Arbusto",
+   "colores": {
+    "color": "#44803a"
+   },
+   "params": {
+    "width": {
+     "tipo": "range",
+     "min": 1,
+     "max": 6,
+     "def": 2.5
+    },
+    "height": {
+     "tipo": "range",
+     "min": 0.5,
+     "max": 4,
+     "def": 1.5
+    },
+    "masses": {
+     "tipo": "range",
+     "min": 1,
+     "max": 7,
+     "def": 4
+    }
+   }
+  },
+  "rock": {
+   "cat": "nature",
+   "label": "Roca",
+   "colores": {
+    "color": "#8c8b88"
+   },
+   "params": {
+    "size": {
+     "tipo": "range",
+     "min": 0.5,
+     "max": 8,
+     "def": 2
+    },
+    "squash": {
+     "tipo": "range",
+     "min": 0.3,
+     "max": 1,
+     "def": 0.65
+    },
+    "irreg": {
+     "tipo": "range",
+     "min": 0,
+     "max": 1,
+     "def": 0.5
+    },
+    "seed": {
+     "tipo": "range",
+     "min": 1,
+     "max": 50,
+     "def": 7
+    }
+   }
+  },
+  "log": {
+   "cat": "nature",
+   "label": "Tronco",
+   "colores": {
+    "color": "#6e5033",
+    "color2": "#c9a56a"
+   },
+   "params": {
+    "length": {
+     "tipo": "range",
+     "min": 0.5,
+     "max": 12,
+     "def": 5
+    },
+    "radius": {
+     "tipo": "range",
+     "min": 0.2,
+     "max": 1.5,
+     "def": 0.5
+    },
+    "pose": {
+     "tipo": "select",
+     "def": "lying",
+     "opciones": [
+      "lying",
+      "upright"
+     ]
+    }
+   }
+  },
+  "flower": {
+   "cat": "nature",
+   "label": "Flor",
+   "colores": {
+    "color": "#e85a8a",
+    "color2": "#4f8a3f",
+    "color3": "#f2c230"
+   },
+   "params": {
+    "height": {
+     "tipo": "range",
+     "min": 0.3,
+     "max": 3,
+     "def": 1.6
+    },
+    "head": {
+     "tipo": "range",
+     "min": 0.15,
+     "max": 0.8,
+     "def": 0.45
+    },
+    "petals": {
+     "tipo": "range",
+     "min": 4,
+     "max": 10,
+     "def": 6
+    }
+   }
+  },
+  "tv": {
+   "cat": "devices",
+   "label": "Televisor",
+   "colores": {
+    "color": "#14181f",
+    "color2": "#202024",
+    "color3": "#5f9fe8"
+   },
+   "params": {
+    "width": {
+     "tipo": "range",
+     "min": 2,
+     "max": 8,
+     "def": 4
+    },
+    "mount": {
+     "tipo": "select",
+     "def": "stand",
+     "opciones": [
+      "stand",
+      "wall"
+     ]
+    },
+    "on": {
+     "tipo": "bool",
+     "def": true
+    }
+   }
+  },
+  "computer": {
+   "cat": "devices",
+   "label": "Ordenador",
+   "colores": {
+    "color": "#b9bdc6",
+    "color2": "#14181f",
+    "color3": "#7ab4f0"
+   },
+   "params": {
+    "kind": {
+     "tipo": "select",
+     "def": "desktop",
+     "opciones": [
+      "desktop",
+      "laptop"
+     ]
+    },
+    "width": {
+     "tipo": "range",
+     "min": 1.2,
+     "max": 4,
+     "def": 2.2
+    },
+    "on": {
+     "tipo": "bool",
+     "def": true
+    }
+   }
+  },
+  "lamp": {
+   "cat": "devices",
+   "label": "Lámpara",
+   "colores": {
+    "color": "#f3e3b5",
+    "color2": "#2a2a2d"
+   },
+   "params": {
+    "height": {
+     "tipo": "range",
+     "min": 1,
+     "max": 9,
+     "def": 6
+    },
+    "shadeW": {
+     "tipo": "range",
+     "min": 0.6,
+     "max": 3,
+     "def": 1.8
+    },
+    "shadeH": {
+     "tipo": "range",
+     "min": 0.4,
+     "max": 2,
+     "def": 1.1
+    }
+   }
+  },
+  "radio": {
+   "cat": "devices",
+   "label": "Radio",
+   "colores": {
+    "color": "#7a4b2a",
+    "color2": "#2b2724",
+    "color3": "#d8c690"
+   },
+   "params": {
+    "width": {
+     "tipo": "range",
+     "min": 0.8,
+     "max": 3.5,
+     "def": 1.8
+    },
+    "antenna": {
+     "tipo": "bool",
+     "def": true
+    }
+   }
+  },
+  "makiwara": {
+   "cat": "devices",
+   "label": "Makiwara",
+   "colores": {
+    "color": "#8a6a3f",
+    "color2": "#c8b27a",
+    "color3": "#6f6f6f"
+   },
+   "params": {
+    "height": {
+     "tipo": "range",
+     "min": 3,
+     "max": 8,
+     "def": 5.5
+    },
+    "width": {
+     "tipo": "range",
+     "min": 0.4,
+     "max": 1.2,
+     "def": 0.7
+    }
+   }
+  },
+  "bag": {
+   "cat": "devices",
+   "label": "Saco de boxeo",
+   "colores": {
+    "color": "#a02f2f",
+    "color2": "#3a3a3d"
+   },
+   "params": {
+    "mount": {
+     "tipo": "select",
+     "def": "hung",
+     "opciones": [
+      "hung",
+      "stand"
+     ]
+    },
+    "height": {
+     "tipo": "range",
+     "min": 5,
+     "max": 9,
+     "def": 7
+    },
+    "bagH": {
+     "tipo": "range",
+     "min": 2,
+     "max": 4.5,
+     "def": 3
+    },
+    "radius": {
+     "tipo": "range",
+     "min": 0.4,
+     "max": 1.1,
+     "def": 0.6
+    }
+   }
+  },
+  "dog": {
+   "cat": "animals",
+   "label": "Perro",
+   "colores": {
+    "color": "#b9854f",
+    "color2": "#7a5530",
+    "color3": "#1d1d1f"
+   },
+   "params": {
+    "size": {
+     "tipo": "range",
+     "min": 0.4,
+     "max": 2.5,
+     "def": 1.4
+    },
+    "pose": {
+     "tipo": "select",
+     "def": "stand",
+     "opciones": [
+      "stand",
+      "sit"
+     ]
+    },
+    "snout": {
+     "tipo": "range",
+     "min": 0.5,
+     "max": 2,
+     "def": 1
+    },
+    "ears": {
+     "tipo": "select",
+     "def": "drop",
+     "opciones": [
+      "drop",
+      "erect"
+     ]
+    },
+    "tail": {
+     "tipo": "bool",
+     "def": true
+    }
+   }
+  },
+  "cat": {
+   "cat": "animals",
+   "label": "Gato",
+   "colores": {
+    "color": "#8a8a8f",
+    "color2": "#5d5d62",
+    "color3": "#3aa65a"
+   },
+   "params": {
+    "size": {
+     "tipo": "range",
+     "min": 0.4,
+     "max": 2.5,
+     "def": 1
+    },
+    "pose": {
+     "tipo": "select",
+     "def": "sit",
+     "opciones": [
+      "sit",
+      "stand"
+     ]
+    },
+    "tail": {
+     "tipo": "range",
+     "min": 0.4,
+     "max": 1.6,
+     "def": 1
+    }
+   }
+  },
+  "bird": {
+   "cat": "animals",
+   "label": "Pájaro",
+   "colores": {
+    "color": "#4a7fc4",
+    "color2": "#26406f",
+    "color3": "#e0a53a"
+   },
+   "params": {
+    "size": {
+     "tipo": "range",
+     "min": 0.4,
+     "max": 2.5,
+     "def": 1
+    },
+    "beak": {
+     "tipo": "range",
+     "min": 0.5,
+     "max": 2,
+     "def": 1
+    },
+    "tail": {
+     "tipo": "range",
+     "min": 0.5,
+     "max": 2.5,
+     "def": 1
+    }
+   }
+  },
+  "rabbit": {
+   "cat": "animals",
+   "label": "Conejo",
+   "colores": {
+    "color": "#cfc3b2",
+    "color2": "#f5f1ea",
+    "color3": "#2a1f1f"
+   },
+   "params": {
+    "size": {
+     "tipo": "range",
+     "min": 0.4,
+     "max": 2.5,
+     "def": 1
+    },
+    "ears": {
+     "tipo": "range",
+     "min": 0.4,
+     "max": 1.4,
+     "def": 0.8
+    }
+   }
+  },
+  "horse": {
+   "cat": "animals",
+   "label": "Caballo",
+   "colores": {
+    "color": "#8a5a34",
+    "color2": "#2a1a10",
+    "color3": "#161616"
+   },
+   "params": {
+    "size": {
+     "tipo": "range",
+     "min": 0.4,
+     "max": 2,
+     "def": 1
+    },
+    "mane": {
+     "tipo": "bool",
+     "def": true
+    }
+   }
+  },
+  "turtle": {
+   "cat": "animals",
+   "label": "Tortuga",
+   "colores": {
+    "color": "#5f7d3a",
+    "color2": "#b0a064",
+    "color3": "#161616"
+   },
+   "params": {
+    "size": {
+     "tipo": "range",
+     "min": 0.4,
+     "max": 2.5,
+     "def": 1
+    },
+    "shell": {
+     "tipo": "range",
+     "min": 0.4,
+     "max": 1.4,
+     "def": 0.7
+    }
+   }
+  }
+ },
+ "conjuntos": {
+  "Karategi": {
+   "topWear": "gi",
+   "bottomWear": "gipants",
+   "shoes": "none",
+   "beltOn": true,
+   "clothColor": "#f2f2ee",
+   "pantsColor": "#f2f2ee",
+   "beltColor": "#141414"
+  },
+  "Deporte": {
+   "topWear": "tshirt",
+   "bottomWear": "shorts",
+   "shoes": "sneakers",
+   "beltOn": false,
+   "clothColor": "#3a7bd5",
+   "pantsColor": "#222831",
+   "shoeColor": "#f2f2ee"
+  },
+  "Casual": {
+   "topWear": "longsleeve",
+   "bottomWear": "long",
+   "shoes": "boots",
+   "beltOn": false,
+   "clothColor": "#b04a3a",
+   "pantsColor": "#2f4a6b",
+   "shoeColor": "#3b2a1e"
+  },
+  "Quitón": {
+   "topWear": "tunic",
+   "bottomWear": "none",
+   "shoes": "sandals",
+   "beltOn": true,
+   "clothColor": "#f4efe2",
+   "shoeColor": "#8a6a3a",
+   "beltColor": "#8b6b3d"
+  },
+  "Peplo": {
+   "topWear": "peplos",
+   "bottomWear": "none",
+   "shoes": "sandals",
+   "beltOn": true,
+   "clothColor": "#e9dec3",
+   "shoeColor": "#8a6a3a",
+   "beltColor": "#7a5c34"
+  },
+  "Túnica corta": {
+   "topWear": "tunicShort",
+   "bottomWear": "none",
+   "shoes": "sandals",
+   "beltOn": true,
+   "clothColor": "#ece3cc",
+   "beltColor": "#8a3b2e",
+   "shoeColor": "#8a6a3a"
+  },
+  "Túnica larga": {
+   "topWear": "tunicLong",
+   "bottomWear": "none",
+   "shoes": "sandals",
+   "beltOn": true,
+   "clothColor": "#e4d8bd",
+   "beltColor": "#2f4a7a",
+   "shoeColor": "#8a6a3a"
+  },
+  "Desnudo": {
+   "topWear": "none",
+   "bottomWear": "none",
+   "shoes": "none",
+   "beltOn": false
+  }
+ }
+}
