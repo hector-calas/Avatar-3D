@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { Accordion } from './ui/Section.jsx'
 import Stage, { VIEW_ORDER, VIEW_LABEL } from './Stage.jsx'
 import { STAGES, DEFAULT_STAGE } from './SceneBackground.jsx'
@@ -86,6 +86,8 @@ export default function App() {
   const [showRing, setShowRing] = useState(true)
   const [castError, setCastError] = useState('')
   const [leftTab, setLeftTab] = useState('rostro')
+  const pickObject = useCallback((id) => { setSelObj(id); if (id) setLeftTab('objects') }, [])   // clic en el lienzo
+  const moveObject = useCallback((id, x, y) => setObjects((l) => l.map((o) => (o.id === id ? { ...o, x, y } : o))), [])
   const [rightTab, setRightTab] = useState('emociones')
   const [leftOpen, setLeftOpen] = useState(true)
   const [rightOpen, setRightOpen] = useState(true)
@@ -348,7 +350,7 @@ export default function App() {
 
       {/* ── Canvas central ── */}
       <Stage cast={cast} selectedId={selId} onPatch={patchAvatar} rigRef={rigRef} showHelpers={helpers} showRing={showRing && leftTab !== 'objects'} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
-        objects={objects} selectedObject={leftTab === 'objects' ? selObj : null} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
+        objects={objects} selectedObject={leftTab === 'objects' ? selObj : null} onSelectObject={pickObject} onMoveObject={moveObject} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
         <FileMenu avatarName={avatarName} setAvatarName={setAvatarName} onSaveAvatar={saveAvatar}
           onLoadAvatar={onLoadFile} loadError={loadError} emo={emo}
           a={a} patch={patch} stopSequences={stopSequences}

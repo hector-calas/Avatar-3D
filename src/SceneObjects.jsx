@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { OBJECT_TYPES } from './objects.js'
+import { OBJECT_TYPES, POS_MAX } from './objects.js'
 import { LIGHT_DEFAULT } from './lights.js'
 
 // Dibujo de los objetos del escenario (spec: docs/specs/OBJETOS.md §6 y §11). Va dentro del <Canvas>.
@@ -12,6 +12,7 @@ import { LIGHT_DEFAULT } from './lights.js'
 // reales a la escena, hasta MAX_EMISORES (los más cercanos al centro y más potentes).
 
 const MAX_EMISORES = 8
+const NO_RAY = () => null   // llamas y humo no reciben clics
 
 const wedge = (() => {
   // triángulo en el plano (profundidad, altura), extruido a lo ancho; alto por detrás (−z)
@@ -62,7 +63,7 @@ function Flame({ p, color }) {
     m.scale.set(p.s[0] * (1 + (1 - k) * 0.5), p.s[1] * k, p.s[2] * (1 + (1 - k) * 0.5))
     m.position.set(p.c[0] + Math.sin(t * 0.7) * 0.04 * p.s[0], p.c[1] - p.s[1] / 2 + (p.s[1] * k) / 2, p.c[2])
   })
-  return <mesh ref={ref} geometry={geoOf(p)} material={basicFor(color)} position={p.c} scale={p.s} />
+  return <mesh ref={ref} geometry={geoOf(p)} material={basicFor(color)} position={p.c} scale={p.s} raycast={NO_RAY} />
 }
 
 /** Humo: unas bolas grises que suben, crecen y se desvanecen, en bucle. */
@@ -77,7 +78,7 @@ function Smoke({ p, color }) {
       m.scale.setScalar(p.s[0] * (0.35 + 0.9 * u)); mats[i].opacity = 0.32 * (1 - u) * Math.min(1, u * 6)
     }
   })
-  return mats.map((mat, i) => <mesh key={i} ref={(el) => { refs.current[i] = el }} geometry={GEO.sphere} material={mat} />)
+  return mats.map((mat, i) => <mesh key={i} ref={(el) => { refs.current[i] = el }} geometry={GEO.sphere} material={mat} raycast={NO_RAY} />)
 }
 
 /**
@@ -112,13 +113,57 @@ function Water({ p, color }) {
   return <mesh geometry={waterGeo} material={mat} position={p.c} scale={[p.s[0], 1, p.s[2]]} receiveShadow />
 }
 
-function SceneObject({ o, selected }) {
+/**
+ * Selección y arrastre con el ratón: pulsar sobre un objeto lo elige y, si se mueve el ratón más de unos
+ * píxeles, lo arrastra por un plano horizontal a la altura del punto agarrado (la cámara se bloquea mientras).
+ */
+function useObjectDrag(o, interact) {
+  const { camera, gl, raycaster, controls } = useThree()
+  return useMemo(() => {
+    if (!interact) return {}
+    return {
+      onPointerOver: (e) => { e.stopPropagation(); gl.domElement.style.cursor = 'grab' },
+      onPointerOut: () => { gl.domElement.style.cursor = '' },
+      onPointerDown: (e) => {
+        if (e.button !== 0) return
+        e.stopPropagation()
+        interact.onSelect(o.id)
+        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -e.point.y)
+        const hit = new THREE.Vector3()
+        const ray = (ev) => {
+          const r = gl.domElement.getBoundingClientRect()
+          raycaster.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), camera)
+          return raycaster.ray.intersectPlane(plane, hit)
+        }
+        const start = { x: e.clientX, y: e.clientY }
+        const off = { x: o.x - e.point.x, y: o.y + e.point.z }   // objeto − punto agarrado, en coordenadas del escenario
+        let moving = false
+        const move = (ev) => {
+          if (!moving && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 4) return
+          if (!moving) { moving = true; if (controls) controls.enabled = false; gl.domElement.style.cursor = 'grabbing' }
+          if (!ray(ev)) return
+          const c = (v) => Math.min(POS_MAX, Math.max(-POS_MAX, Math.round(v * 20) / 20))
+          interact.onMove(o.id, c(hit.x + off.x), c(-hit.z + off.y))
+        }
+        const up = () => {
+          window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up)
+          if (controls) controls.enabled = true
+          gl.domElement.style.cursor = ''
+        }
+        window.addEventListener('pointermove', move); window.addEventListener('pointerup', up)
+      },
+    }
+  }, [interact, o.id, o.x, o.y, camera, gl, raycaster, controls])   // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+function SceneObject({ o, selected, interact }) {
   const t = OBJECT_TYPES[o.type]
   const pj = JSON.stringify(o.params)
   const parts = useMemo(() => t.build(o.params), [t, pj])   // eslint-disable-line react-hooks/exhaustive-deps
+  const drag = useObjectDrag(o, interact)
   return (
     // X → x, Y (hacia dentro) → −z, Z (arriba) → y
-    <group position={[o.x, o.lift, -o.y]} rotation={[0, (o.yaw * Math.PI) / 180, 0]} scale={o.scale}>
+    <group position={[o.x, o.lift, -o.y]} rotation={[0, (o.yaw * Math.PI) / 180, 0]} scale={o.scale} {...drag}>
       {parts.map((p, i) => {
         const color = p.r && p.r[0] === '#' ? p.r : o[p.r ?? 'color']
         if (p.k === 'water') return <Water key={i} p={p} color={color} />
@@ -173,10 +218,10 @@ function Emitters({ objects, light }) {
 }
 
 /** Todos los objetos visibles de la escena y sus luces; el seleccionado se tiñe de azul. */
-export default function SceneObjects({ objects = [], selected = null, light = LIGHT_DEFAULT }) {
+export default function SceneObjects({ objects = [], selected = null, light = LIGHT_DEFAULT, interact = null }) {
   return (
     <>
-      {objects.filter((o) => o.visible && o.type in OBJECT_TYPES).map((o) => <SceneObject key={o.id} o={o} selected={o.id === selected} />)}
+      {objects.filter((o) => o.visible && o.type in OBJECT_TYPES).map((o) => <SceneObject key={o.id} o={o} selected={o.id === selected} interact={interact} />)}
       <Emitters objects={objects} light={light} />
     </>
   )

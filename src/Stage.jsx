@@ -142,9 +142,10 @@ function SelectionRing({ x, y }) {
  * `onPatch(id, cambios)` cambia el estado de un avatar (p. ej. al terminar un saludo).
  */
 export default function Stage({
-  cast, selectedId, onPatch, rigRef, showRing = true, showHelpers = true, backdrop, stage, bgColor, background, floor, light, objects, selectedObject, viewMode, grounded, onHeadZ, children,
+  cast, selectedId, onPatch, rigRef, showRing = true, showHelpers = true, backdrop, stage, bgColor, background, floor, light, objects, selectedObject, onSelectObject, onMoveObject, viewMode, grounded, onHeadZ, children,
 }) {
   const orbitRef = useRef()
+  const interact = useMemo(() => (onSelectObject && onMoveObject ? { onSelect: onSelectObject, onMove: onMoveObject } : null), [onSelectObject, onMoveObject])
   const yOff = grounded ? REST_HEAD_HEIGHT : 0
   const supportFn = useMemo(() => makeSupportFn(objects), [objects])   // dónde puede apoyarse el avatar
   const orbitTarget = useMemo(() => {
@@ -155,9 +156,10 @@ export default function Stage({
   return (
     <div className="stage" style={stageStyle(backdrop, { color: bgColor })}>
       <Canvas camera={{ position: [0, -0.1, 6.6], fov: 34 }} dpr={[1, 2]} shadows
-        gl={{ antialias: true, preserveDrawingBuffer: true }}>
+        gl={{ antialias: true, preserveDrawingBuffer: true }}
+        onPointerMissed={() => onSelectObject && onSelectObject(null)}>
         <SceneBackground backdrop={backdrop} stage={stage} background={background} floor={floor} light={light} />
-        <SceneObjects objects={objects} selected={selectedObject} light={light} />
+        <SceneObjects objects={objects} selected={selectedObject} light={light} interact={interact} />
         <CameraController viewMode={viewMode} orbitRef={orbitRef} yOff={yOff} />
         {rigRef && <CameraRig rigRef={rigRef} orbitRef={orbitRef} />}
         {cast.map((e) => (
