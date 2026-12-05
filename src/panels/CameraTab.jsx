@@ -19,7 +19,7 @@ function Ms({ value, onChange, title }) {
  * planos. `cam` es { shots, track, loop, move }; `rigRef` es la cámara del lienzo; `track` es
  * useCameraTrack; `onView(id)` pone una vista de fábrica; `scene` reproduce o para avatares y cámara a la vez.
  */
-export default function CameraTab({ cam, setCam, rigRef, onView, track, scene }) {
+export default function CameraTab({ cam, setCam, helpers, setHelpers, rigRef, onView, track, scene }) {
   const [sel, setSel] = useState(null)
   const [fov, setFov] = useState(() => Math.round((rigRef.current?.get().fov ?? 44) * 10) / 10)
   const cur = cam.shots.find((s) => s.id === sel)
@@ -80,6 +80,10 @@ export default function CameraTab({ cam, setCam, rigRef, onView, track, scene })
         <div className="chips">
           {VIEW_ORDER.map((id) => <button key={id} className="chip" onClick={() => { track.stop(); onView(id); setTimeout(() => setFov(Math.round((rig()?.get().fov ?? fov) * 10) / 10), 60) }}>{VIEW_LABEL[id]}</button>)}
         </div>
+        <label className="check" style={{ marginTop: 6 }}>
+          <input type="checkbox" checked={helpers} onChange={(e) => setHelpers(e.target.checked)} />
+          Mostrar ayudas de edición (ejes y aro de selección)
+        </label>
         <div className="fine-title">Un campo de visión pequeño acerca (teleobjetivo); uno grande abre el plano. Las vistas de fábrica lo reajustan.</div>
       </Section>
 

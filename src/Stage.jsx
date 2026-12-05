@@ -39,11 +39,18 @@ const ease = (t) => t * t * (3 - 2 * t)   // arranque y llegada suaves
  * La cámara para quien está fuera del lienzo (spec: docs/specs/CAMARAS.md). Rellena `rigRef.current`:
  *  get()            { pos, target, fov } actuales (coordenadas del mundo: Y arriba)
  *  set(vista)       coloca la cámara de golpe          flyTo(vista, ms)  la lleva con un movimiento suave
- *  setFov(grados)   cambia el campo de visión           stop()  detiene un movimiento en curso
+ *  setFov(grados)   cambia el campo de visión           stop()  detiene un movimiento o una órbita en curso
+ *  orbit(p)         la cámara gira alrededor de un punto (spec: docs/specs/GUION.md): p = { center, radius,
+ *                   height (de la cámara sobre el suelo), speed (rad/s), fov, phase?, arc? }. Con `arc` (rad) no da la vuelta: oscila ±arc
+ *                   alrededor de `phase` (0 = delante), a una velocidad máxima `speed`. Llamarla otra vez cambia los valores con suavidad;
+ *                   orbit(null) la suelta.
+ *  punch(dFov, ms)  un golpe de zoom que vuelve solo al campo de visión de antes
  */
 function CameraRig({ rigRef, orbitRef }) {
   const { camera } = useThree()
   const tween = useRef(null)
+  const orb = useRef(null)      // órbita activa: { c: valores actuales, to: valores pedidos }
+  const punchRef = useRef(null) // { amp, t, ms, base }
   useEffect(() => {
     const orbit = () => orbitRef.current
     const apply = (v) => {
@@ -51,27 +58,69 @@ function CameraRig({ rigRef, orbitRef }) {
       if (orbit()) { orbit().target.set(...v.target); orbit().update() }
     }
     rigRef.current = {
-      get: () => ({ pos: camera.position.toArray(), target: orbit() ? orbit().target.toArray() : [0, 0, 0], fov: camera.fov }),
-      set: (v) => { tween.current = null; apply(v) },
-      setFov: (f) => { camera.fov = f; camera.updateProjectionMatrix() },
-      stop: () => { tween.current = null },
+      get: () => ({ pos: camera.position.toArray(), target: orbit() ? orbit().target.toArray() : [0, 0, 0], fov: punchRef.current ? punchRef.current.base : camera.fov }),
+      set: (v) => { tween.current = null; orb.current = null; punchRef.current = null; apply(v) },
+      setFov: (f) => { punchRef.current = null; camera.fov = f; camera.updateProjectionMatrix() },
+      stop: () => { tween.current = null; orb.current = null },
       flyTo: (v, ms) => {
+        orb.current = null
         if (!(ms > 0)) { tween.current = null; apply(v); return }
         tween.current = { from: rigRef.current.get(), to: v, t: 0, ms }
       },
+      orbit: (p) => {
+        tween.current = null
+        if (!p) { orb.current = null; return }
+        const to = { center: p.center, radius: p.radius, height: p.height, speed: p.speed, fov: p.fov, arc: p.arc ?? 0, base: p.arc ? (p.phase ?? 0) : 0 }
+        if (!orb.current) {   // empieza desde donde esté la cámara, así no hay salto
+          const cp = camera.position, cx = p.center[0], cz = p.center[2]
+          orb.current = {
+            c: { center: [...p.center], radius: Math.hypot(cp.x - cx, cp.z - cz), height: cp.y, speed: p.speed, fov: camera.fov, arc: 0 },
+            phase: p.phase != null && !p.arc ? p.phase : Math.atan2(cp.x - cx, cp.z - cz), t: 0, to,
+          }
+        } else {
+          orb.current.to = to
+          if (p.phase != null) orb.current.phase = p.phase
+        }
+      },
+      punch: (dFov, ms) => { punchRef.current = { amp: dFov, t: 0, ms: Math.max(50, ms), base: punchRef.current ? punchRef.current.base : camera.fov } },
     }
     return () => { rigRef.current = null }
   }, [camera, orbitRef, rigRef])
   useFrame((_, dt) => {
-    const tw = tween.current
-    if (!tw) return
-    tw.t += Math.min(dt, 0.05) * 1000
-    const k = ease(Math.min(1, tw.t / tw.ms)), mix = (a, b) => a + (b - a) * k
-    camera.position.set(mix(tw.from.pos[0], tw.to.pos[0]), mix(tw.from.pos[1], tw.to.pos[1]), mix(tw.from.pos[2], tw.to.pos[2]))
-    camera.fov = mix(tw.from.fov, tw.to.fov); camera.updateProjectionMatrix()
+    const d = Math.min(dt, 0.05)
     const o = orbitRef.current
-    if (o) { o.target.set(mix(tw.from.target[0], tw.to.target[0]), mix(tw.from.target[1], tw.to.target[1]), mix(tw.from.target[2], tw.to.target[2])); o.update() }
-    if (tw.t >= tw.ms) tween.current = null
+    const tw = tween.current
+    if (tw) {
+      tw.t += d * 1000
+      const k = ease(Math.min(1, tw.t / tw.ms)), mix = (a, b) => a + (b - a) * k
+      camera.position.set(mix(tw.from.pos[0], tw.to.pos[0]), mix(tw.from.pos[1], tw.to.pos[1]), mix(tw.from.pos[2], tw.to.pos[2]))
+      camera.fov = mix(tw.from.fov, tw.to.fov)
+      if (o) o.target.set(mix(tw.from.target[0], tw.to.target[0]), mix(tw.from.target[1], tw.to.target[1]), mix(tw.from.target[2], tw.to.target[2]))
+      if (tw.t >= tw.ms) tween.current = null
+    }
+    const ob = orb.current
+    if (ob) {   // los valores actuales se acercan a los pedidos y la cámara avanza por la circunferencia
+      const k = 1 - Math.exp(-d * 4), c = ob.c, to = ob.to
+      c.radius += (to.radius - c.radius) * k; c.height += (to.height - c.height) * k
+      c.speed += (to.speed - c.speed) * k; c.fov += (to.fov - c.fov) * k; c.arc += (to.arc - c.arc) * k
+      for (let i = 0; i < 3; i++) c.center[i] += (to.center[i] - c.center[i]) * k
+      if (c.arc > 0.02) {   // vaivén: la cámara oscila delante del avatar y se acerca suavemente a esa trayectoria
+        ob.t += d
+        const tgt = to.base + c.arc * Math.sin(ob.t * (Math.abs(c.speed) / c.arc))
+        ob.phase += ((((tgt - ob.phase + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * (1 - Math.exp(-d * 6))
+      } else ob.phase += c.speed * d
+      camera.position.set(c.center[0] + Math.sin(ob.phase) * c.radius, c.height, c.center[2] + Math.cos(ob.phase) * c.radius)
+      camera.fov = c.fov
+      if (o) o.target.set(...c.center)
+    }
+    const pu = punchRef.current
+    if (pu) {   // el golpe de zoom: arranca fuerte y se relaja hasta el campo de visión de antes
+      pu.t += d * 1000
+      const u = Math.min(1, pu.t / pu.ms)
+      camera.fov = (ob ? camera.fov : pu.base) + pu.amp * (1 - u) * (1 - u)
+      if (u >= 1) { if (!ob) camera.fov = pu.base; punchRef.current = null }
+    }
+    if (tw || ob || pu) { camera.updateProjectionMatrix(); if (o) o.update() }
   })
   return null
 }
@@ -93,7 +142,7 @@ function SelectionRing({ x, y }) {
  * `onPatch(id, cambios)` cambia el estado de un avatar (p. ej. al terminar un saludo).
  */
 export default function Stage({
-  cast, selectedId, onPatch, rigRef, showRing = true, backdrop, stage, bgColor, background, floor, light, objects, selectedObject, viewMode, grounded, onHeadZ, children,
+  cast, selectedId, onPatch, rigRef, showRing = true, showHelpers = true, backdrop, stage, bgColor, background, floor, light, objects, selectedObject, viewMode, grounded, onHeadZ, children,
 }) {
   const orbitRef = useRef()
   const yOff = grounded ? REST_HEAD_HEIGHT : 0
@@ -116,13 +165,15 @@ export default function Stage({
             grounded={grounded} supportFn={supportFn} onHeadZ={e.id === selectedId ? onHeadZ : undefined}
             onWaveDone={() => onPatch(e.id, { waving: false })} onWaveLeftDone={() => onPatch(e.id, { wavingLeft: false })} />
         ))}
-        {showRing && cast.length > 1 && grounded && (() => {
+        {showHelpers && showRing && cast.length > 1 && grounded && (() => {
           const sel = cast.find((e) => e.id === selectedId)
           return sel ? <SelectionRing x={sel.a.avatarX} y={sel.a.avatarY} /> : null
         })()}
-        <GizmoHelper alignment="top-right" margin={[70, 70]}>
-          <AxesGizmo />
-        </GizmoHelper>
+        {showHelpers && (
+          <GizmoHelper alignment="top-right" margin={[70, 70]}>
+            <AxesGizmo />
+          </GizmoHelper>
+        )}
         <OrbitControls ref={orbitRef} makeDefault enablePan zoomToCursor target={orbitTarget}
           minDistance={3.6} maxDistance={45}
           minPolarAngle={Math.PI * 0.25} maxPolarAngle={Math.PI * 0.75} />

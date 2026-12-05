@@ -2,9 +2,9 @@ import { useMemo, useRef, useState } from 'react'
 import { Accordion } from './ui/Section.jsx'
 import Stage, { VIEW_ORDER, VIEW_LABEL } from './Stage.jsx'
 import { STAGES, DEFAULT_STAGE } from './SceneBackground.jsx'
-import { defaultBackground } from './backgrounds.js'
-import { defaultFloor } from './floors.js'
-import { LIGHT_DEFAULT } from './lights.js'
+import { defaultBackground, defaultParams, SKY_PRESETS, ROOM_PRESETS } from './backgrounds.js'
+import { defaultFloor, FLOOR_PRESETS, sanitizeFloor } from './floors.js'
+import { LIGHT_DEFAULT, LIGHT_PRESETS, LIGHT_FOR } from './lights.js'
 import FileMenu from './panels/FileMenu.jsx'
 import FaceTab from './panels/FaceTab.jsx'
 import BodyTab from './panels/BodyTab.jsx'
@@ -15,21 +15,29 @@ import AvatarsTab from './panels/AvatarsTab.jsx'
 import CameraTab from './panels/CameraTab.jsx'
 import { emptyCamera } from './cameras.js'
 import { useCameraTrack } from './state/useCameraTrack.js'
+import { useScriptPlayer } from './state/useScriptPlayer.js'
+import { emptyScript } from './script.js'
+import { randomOutfit, randomBody, ringSlots, ringObjects } from './scriptActions.js'
+import ScriptTab from './panels/ScriptTab.jsx'
+import { toWorld } from './cameras.js'
 import { MAX_AVATARS, newActor, slotX, parseActor, emptySeq } from './state/castFile.js'
 import EmotionsPanel from './panels/EmotionsPanel.jsx'
 import PosturesPanel from './panels/PosturesPanel.jsx'
 import PositionPanel from './panels/PositionPanel.jsx'
-import { useAvatar, serializeAvatar, parseAvatar } from './state/avatarState.js'
+import { useAvatar, serializeAvatar, parseAvatar, makeDefaults } from './state/avatarState.js'
 import { useEmotions, roundPose } from './state/useEmotions.js'
 import { useCastPlayer } from './state/useCastPlayer.js'
 import { useReactionPlayer } from './state/useReactionPlayer.js'
 import { randomAvatar } from './state/randomize.js'
+import { OUTFIT_PRESETS } from './clothes.js'
+import { emotionPose } from './emotions.js'
+import { sanitizeObjects } from './objects.js'
 import { useSequence, placeSteps } from './state/sequenceState.js'
 import { postureToPatch } from './state/postureFile.js'
 import SequencePanel from './panels/SequencePanel.jsx'
 import { downloadJson, readJsonFile } from './state/storage.js'
 
-const LEFT_TABS = [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['clothes', 'Ropa'], ['avatars', 'Avatares'], ['scene', 'Escena'], ['objects', 'Objetos'], ['camera', 'Cámara']]
+const LEFT_TABS = [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['clothes', 'Ropa'], ['avatars', 'Avatares'], ['scene', 'Escena'], ['objects', 'Objetos'], ['camera', 'Cámara'], ['script', 'Guion']]
 const RIGHT_TABS = [['emociones', 'Emociones'], ['posturas', 'Posturas'], ['posicion', 'Posición'], ['secuencias', 'Secuencias']]
 
 function Tabs({ tabs, value, onPick }) {
@@ -59,6 +67,10 @@ export default function App() {
 
   const [viewMode, setViewMode] = useState('full')
   const rigRef = useRef(null)                                   // la cámara del lienzo (Stage.jsx)
+  const [helpers, setHelpers] = useState(true)               // ayudas de edición en el lienzo: ejes y aro de selección
+  const [script, setScript] = useState(emptyScript)             // el guion: eventos con tiempo (script.js)
+  const scriptRef = useRef(null)                                // ejecuta un evento (siempre el de este render)
+  const scriptPlayer = useScriptPlayer((cue) => scriptRef.current(cue))
   const [cam, setCam] = useState(emptyCamera)                    // encuadres y recorrido de la cámara (cameras.js)
   const camTrack = useCameraTrack(rigRef)
   const [stage, setStage] = useState(DEFAULT_STAGE)       // escenario: lo que hay en el espacio 3D
@@ -167,6 +179,70 @@ export default function App() {
     applyCurrent: () => applyToAll({ name: sequence.name, loop: sequence.loop, relative: sequence.relative, steps: sequence.steps }),
   }
 
+
+  // ── Guion: ejecuta un evento (script.js) sobre la aplicación ─────────────────
+  const runCue = (c) => {
+    const ids = (t = 0) => (t === 'all' ? cast.map((e) => e.id) : t === 'others' ? cast.slice(1).map((e) => e.id) : cast[t] ? [cast[t].id] : [])
+    const rnd = (arr) => arr[Math.floor(Math.random() * arr.length)]
+    switch (c.do) {
+      case 'avatar.random': ids(c.target).forEach((id) => {
+        const r = randomAvatar(c.mode ?? 3)
+        patchAvatar(id, c.body ? { ...r.patch, ...randomBody() } : r.patch)
+        if (c.emotion !== false) applyFace(id, { pose: emotionPose(emo.library[r.emotionId] ?? emo.library.neutral, r.intensity), emotionId: r.emotionId, intensity: r.intensity })
+      }); break
+      case 'avatar.outfit': ids(c.target).forEach((id) => patchAvatar(id, c.preset in OUTFIT_PRESETS ? { garmentP: {}, ...OUTFIT_PRESETS[c.preset] } : randomOutfit())); break
+      case 'avatar.set': { const { avatarX, avatarY, avatarYaw, ...p } = parseAvatar({ v: 2, ...c.patch }); ids(c.target).forEach((id) => patchAvatar(id, p)); break }
+      case 'avatar.face': { const e = emo.library[c.emotion]; if (e) ids(c.target).forEach((id) => applyFace(id, { pose: emotionPose(e, c.intensity ?? 1), emotionId: c.emotion, intensity: c.intensity ?? 1 })); break }
+      case 'avatar.play': ids(c.target).forEach((id) => { const e = cast.find((q) => q.id === id); if (e?.seq.steps.length) castPlayer.play(id, { id: 'sequence', steps: stepsFor(e, e.seq, 0), loop: e.seq.loop, from: 0, intervalMs: (st) => st.hold }) }); break
+      case 'avatar.stop': ids(c.target).forEach((id) => castPlayer.stop(id)); break
+      case 'world.set': {
+        if (c.floor in FLOOR_PRESETS) setFloor(sanitizeFloor({ type: FLOOR_PRESETS[c.floor].type, params: { ...FLOOR_PRESETS[c.floor].params } }))
+        const withLight = (name) => { const l = LIGHT_FOR[name]; if (l) setLight({ ...LIGHT_DEFAULT, ...LIGHT_PRESETS[l] }) }
+        if (c.sky in SKY_PRESETS) { setBackdrop('param'); setBackground({ v: 1, type: 'sky', params: { ...defaultParams('sky'), ...SKY_PRESETS[c.sky] } }); withLight(c.sky) }
+        if (c.room in ROOM_PRESETS) { setBackdrop('param'); setBackground({ v: 1, type: 'room', params: { ...defaultParams('room'), ...ROOM_PRESETS[c.room] } }); withLight(c.room) }
+        if (c.light in LIGHT_PRESETS) setLight({ ...LIGHT_DEFAULT, ...LIGHT_PRESETS[c.light] })
+        if (c.gradient && typeof c.gradient === 'object') { setBackdrop('param'); setBackground({ v: 1, type: 'gradient', params: { ...defaultParams('gradient'), ...c.gradient } }) }
+        if (typeof c.backdrop === 'string') setBackdrop(c.backdrop)
+        break
+      }
+      case 'objects.set': setObjects(sanitizeObjects(c.list)); break
+      case 'objects.ring': { const m = cast[0]?.a; setObjects(ringObjects({ ...c, cx: m?.avatarX ?? 0, cy: m?.avatarY ?? 0 })); break }
+      case 'objects.clear': setObjects([]); break
+      case 'cast.ring': {
+        const main = cast[0], n = Math.max(0, Math.min(MAX_AVATARS - 1, c.n ?? 5))
+        castPlayer.stopAll(); if (selId !== main.id) selectAvatar(main.id)
+        const slots = ringSlots(n, c.radius ?? 6, main.a.avatarX, main.a.avatarY, c.phase ?? 0)
+        const made = slots.map((sl, k) => {
+          const r = randomAvatar(c.mode ?? 3)
+          return { id: 'a' + (k + 2), name: '', a: { ...makeDefaults(), ...r.patch, ...randomOutfit(), avatarX: sl.x, avatarY: sl.y, avatarYaw: ((sl.deg + 90 + 540) % 360) - 180 },
+            emo: { pose: emotionPose(emo.library[r.emotionId] ?? emo.library.neutral, r.intensity), emotionId: r.emotionId, intensity: r.intensity, speaking: false }, seq: { ...main.seq } }
+        })
+        setAvatars([main, ...made])
+        made.forEach((e) => castPlayer.play(e.id, { id: 'sequence', steps: e.seq.steps, loop: e.seq.loop, from: 0, intervalMs: (st) => st.hold }))
+        if (main.seq.steps.length) castPlayer.play(main.id, { id: 'sequence', steps: main.seq.steps, loop: main.seq.loop, from: 0, intervalMs: (st) => st.hold })
+        break
+      }
+      case 'cast.clear': { const main = cast[0]; if (cast.length > 1) { castPlayer.stopAll(); if (selId !== main.id) selectAvatar(main.id); setAvatars([main]) } break }
+      case 'camera.orbit': {
+        const rig = rigRef.current; if (!rig) break
+        if (c.off) { rig.orbit(null); break }
+        const center = toWorld(c.center ?? [0, 0, 3.2])
+        rig.orbit({ center, radius: c.radius ?? 14, height: c.height ?? 4, speed: ((c.speed ?? 20) * Math.PI) / 180, fov: c.fov ?? 40, phase: c.phase != null ? (c.phase * Math.PI) / 180 : null, arc: c.arc ? (c.arc * Math.PI) / 180 : 0 })
+        break
+      }
+      case 'camera.shot': {
+        const shot = typeof c.shot === 'number' ? cam.shots[c.shot] : cam.shots.find((q) => q.id === c.shot)
+        if (shot) rigRef.current?.flyTo({ pos: toWorld(shot.pos), target: toWorld(shot.target), fov: shot.fov }, c.move ?? cam.move)
+        break
+      }
+      case 'camera.punch': rigRef.current?.punch(c.fov ?? -6, c.ms ?? 300); break
+      default: break
+    }
+  }
+  scriptRef.current = runCue
+  /** Reproduce el guion desde el principio; el primer avatar queda seleccionado. */
+  const playScript = () => { if (cast[0] && selId !== cast[0].id) selectAvatar(cast[0].id); scriptPlayer.play(script) }
+
   // una toma: las secuencias de los avatares y el recorrido de la cámara a la vez
   const sceneShot = {
     canPlay: ensemble.items.some((x) => x.steps) || cam.track.length > 0,
@@ -176,10 +252,10 @@ export default function App() {
 
   const grounded = STAGES[stage]?.type === 'floor'
   // la escena (piso, fondo…) como un objeto, para guardarla y cargarla de una vez
-  const scene = { stage, floor, backdrop, bgColor, background, light, objects, avatars: cast, camera: cam }
+  const scene = { stage, floor, backdrop, bgColor, background, light, objects, avatars: cast, camera: cam, script }
   const loadScene = (s) => {
-    castPlayer.stopAll(); reactionPlayer.stopAll(); camTrack.stop()
-    setCam(s.camera ?? emptyCamera())
+    castPlayer.stopAll(); reactionPlayer.stopAll(); camTrack.stop(); scriptPlayer.stop(); rigRef.current?.orbit(null)
+    setCam(s.camera ?? emptyCamera()); setScript(s.script ?? emptyScript())
     setStage(s.stage); setFloor(s.floor); setBackdrop(s.backdrop); setBgColor(s.bgColor); setBackground(s.background); setLight(s.light)
     setObjects(s.objects ?? []); setSelObj(null)
     if (s.avatars) {   // la escena trae su reparto: sustituye al actual; sin él se conservan los avatares
@@ -189,7 +265,7 @@ export default function App() {
   }
 
   const resetToBase = () => {
-    castPlayer.stopAll(); reactionPlayer.stopAll(); camTrack.stop(); setCam(emptyCamera()); setViewMode('full')
+    castPlayer.stopAll(); reactionPlayer.stopAll(); camTrack.stop(); scriptPlayer.stop(); rigRef.current?.orbit(null); setCam(emptyCamera()); setScript(emptyScript()); setViewMode('full')
     emo.resetEmotion()
     reset()
     setAvatars([{ id: 'a1', ...newActor() }]); setSelId('a1'); setAvatarName(''); sequence.load(emptySeq())
@@ -248,8 +324,10 @@ export default function App() {
             <SceneTab stage={stage} setStage={setStage} backdrop={backdrop} setBackdrop={setBackdrop}
               bgColor={bgColor} setBgColor={setBgColor} background={background} setBackground={setBackground}
               floor={floor} setFloor={setFloor} scene={scene} loadScene={loadScene} light={light} setLight={setLight} />
+          ) : leftTab === 'script' ? (
+            <ScriptTab script={script} setScript={setScript} player={scriptPlayer} onPlay={playScript} />
           ) : leftTab === 'camera' ? (
-            <CameraTab cam={cam} setCam={setCam} rigRef={rigRef} onView={setViewMode} track={camTrack} scene={sceneShot} />
+            <CameraTab cam={cam} setCam={setCam} helpers={helpers} setHelpers={setHelpers} rigRef={rigRef} onView={setViewMode} track={camTrack} scene={sceneShot} />
           ) : leftTab === 'avatars' ? (
             <AvatarsTab cast={cast} selId={selId} onSelect={selectAvatar} onAdd={addAvatar} onDuplicate={duplicateAvatar}
               onDelete={deleteAvatar} onLoadNew={loadNewAvatar} runningIds={ensemble.items.filter((x) => x.running).map((x) => x.id)} name={avatarName} setName={setAvatarName}
@@ -268,7 +346,7 @@ export default function App() {
       </aside>
 
       {/* ── Canvas central ── */}
-      <Stage cast={cast} selectedId={selId} onPatch={patchAvatar} rigRef={rigRef} showRing={showRing && leftTab !== 'objects'} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
+      <Stage cast={cast} selectedId={selId} onPatch={patchAvatar} rigRef={rigRef} showHelpers={helpers} showRing={showRing && leftTab !== 'objects'} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
         objects={objects} selectedObject={leftTab === 'objects' ? selObj : null} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
         <FileMenu avatarName={avatarName} setAvatarName={setAvatarName} onSaveAvatar={saveAvatar}
           onLoadAvatar={onLoadFile} loadError={loadError} emo={emo}
