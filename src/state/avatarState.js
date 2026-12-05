@@ -18,7 +18,8 @@ export const makeDefaults = () => ({
   skin: SKIN_DEFAULT,
   hair: 'short', hairColor: HAIR_DEFAULT,
   topWear: 'none', bottomWear: 'none', shoes: 'none', beltOn: false,   // ropa (ver clothes.js)
-  clothColor: '#f2f2ee', pantsColor: '#f2f2ee', shoeColor: '#2a2a2e', beltColor: '#141414',
+  garmentP: {},   // sastrería: ajustes por prenda, { [id]: { parámetro: valor } }
+  clothColor: '#f2f2ee', pantsColor: '#f2f2ee', shoeColor: '#2a2a2e', beltColor: '#141414', buttonColor: '#2b2b2b',
   noseP: { ...NOSE_PARAMS_DEFAULT },   // ajustes de la nariz
   hairP: { ...HAIR_PARAMS_DEFAULT },   // peluquería: parámetros del peinado «Personalizado»
   eyes: 'normal', eyeColor: '#607d54',

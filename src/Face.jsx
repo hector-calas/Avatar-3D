@@ -659,11 +659,13 @@ export default function Face({
   topWear = 'none',
   bottomWear = 'none',
   shoes = 'none',
+  garmentP = null,
   beltOn = false,
   clothColor = '#f2f2ee',
   pantsColor = '#f2f2ee',
   shoeColor = '#2a2a2e',
   beltColor = '#141414',
+  buttonColor = '#2b2b2b',
   noseP = null,   // ajustes de la nariz (NOSE_PARAMS_DEFAULT)
   hairP = null,   // parámetros de la peluquería (peinado «Personalizado»)
   nose = 'normal',
@@ -841,11 +843,13 @@ export default function Face({
           topWear={topWear}
           bottomWear={bottomWear}
           shoes={shoes}
+          garmentP={garmentP}
           beltOn={beltOn}
           clothColor={clothColor}
           pantsColor={pantsColor}
           shoeColor={shoeColor}
           beltColor={beltColor}
+          buttonColor={buttonColor}
           shoulderW={shoulderW}
           shoulderD={shoulderD}
           chestD={chestD}

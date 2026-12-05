@@ -1,24 +1,35 @@
-// Catálogo de ropa. Cada prenda es una tabla de parámetros: Body2.jsx construye copias infladas
-// de las piezas del cuerpo (en los mismos grupos articulados) con estos números.
+// Catálogo de ropa. Cada prenda es una tabla de parámetros de sastrería; Body2.jsx construye
+// copias infladas de las piezas del cuerpo (en los mismos grupos articulados) con esos números.
+// El usuario puede ajustar cualquier prenda: sus cambios se guardan aparte en `garmentP[id]`.
 
-/** Parte de arriba. k: inflado del torso; neck: radio del cuello; hem: cuánto baja bajo la cintura;
- *  sleeve: [fracción del brazo, fracción del antebrazo]; sk: inflado de la manga [arriba, abajo];
- *  top: si es 'tube', el borde superior queda bajo el hombro (sin mangas ni tirantes). */
+/** Valores neutros de una prenda de arriba: sin abertura, sin botones y sin cuello. */
+export const TOP_BASE = { openDepth: 0, openWidth: 0.35, buttons: 0, collarH: 0, collarFold: 0 }
+const top = (label, p) => ({ label, p: { ...TOP_BASE, ...p } })
+
+/** Prendas de la parte de arriba. `p`: valores de fábrica (claves de TOP_CTRL). */
 export const TOPS = {
-  none: { label: 'Sin camiseta' },
-  gi: { label: 'Chaqueta karategi', k: 1.07, neck: 1.45, hem: 0.22, sleeve: [1, 0.68], sk: [1.28, 1.40], fk: [1.40, 2.10] },
-  tshirt: { label: 'Camiseta', k: 1.035, neck: 1.28, hem: 0.12, sleeve: [0.42, 0], sk: [1.12, 1.16], fk: [1, 1] },
-  longsleeve: { label: 'Manga larga', k: 1.035, neck: 1.28, hem: 0.12, sleeve: [1, 1], sk: [1.10, 1.06], fk: [1.10, 1.06] },
-  tank: { label: 'Sin mangas', k: 1.035, neck: 1, hem: 0.12, sleeve: [0, 0], sk: [1, 1], fk: [1, 1], tube: true },
+  none: { label: 'Sin prenda' },
+  tshirt: top('Camiseta', { loose: 1.035, cinch: 0, hem: 0.12, collar: 1.28, bare: 0, sleeveL: 0.42, sleeveLoose: 1.12, cuff: 1.16 }),
+  tank: top('Sin mangas', { loose: 1.035, cinch: 0, hem: 0.12, collar: 1.0, bare: 1, sleeveL: 0, sleeveLoose: 1.0, cuff: 1.0 }),
+  longsleeve: top('Manga larga', { loose: 1.035, cinch: 0, hem: 0.12, collar: 1.28, bare: 0, sleeveL: 2, sleeveLoose: 1.10, cuff: 1.06 }),
+  shirt: top('Camisa', { openDepth: 0.16, openWidth: 0.3, buttons: 6, collarH: 0.11, collarFold: 1, loose: 1.07, cinch: 0.04, hem: 0.2, collar: 1.28, bare: 0, sleeveL: 2, sleeveLoose: 1.12, cuff: 1.05 }),
+  vest: top('Chaleco', { openDepth: 0.55, openWidth: 0.35, buttons: 4, loose: 1.05, cinch: 0.06, hem: 0.1, collar: 1.2, bare: 1, sleeveL: 0, sleeveLoose: 1.0, cuff: 1.0 }),
+  jacket: top('Saco', { openDepth: 0.5, openWidth: 0.4, buttons: 2, collarH: 0.11, collarFold: 1, loose: 1.12, cinch: 0.05, hem: 0.3, collar: 1.35, bare: 0, sleeveL: 2, sleeveLoose: 1.2, cuff: 1.1 }),
+  openjacket: top('Saco abierto', { loose: 1.1, cinch: 0.03, hem: 0.3, collar: 1.35, bare: 0, sleeveL: 2, sleeveLoose: 1.2, cuff: 1.1, openDepth: 1, openWidth: 0.4, buttons: 0, collarH: 0.08, collarFold: 1 }),
+  coat: top('Abrigo', { openDepth: 0.65, openWidth: 0.4, buttons: 4, collarH: 0.1, collarFold: 1, loose: 1.2, cinch: 0, hem: 0.45, collar: 1.45, bare: 0, sleeveL: 2, sleeveLoose: 1.25, cuff: 1.25 }),
+  gi: top('Chaqueta karategi', { openDepth: 0.55, openWidth: 0.5, loose: 1.07, cinch: 0, hem: 0.22, collar: 1.45, bare: 0, sleeveL: 1.68, sleeveLoose: 1.28, cuff: 2.0 }),
 }
 
-/** Parte de abajo. pk: inflado de la pelvis; tk: [arriba, abajo] del muslo; thEnd: fracción del muslo;
- *  sk: [arriba, abajo] de la pierna; shEnd: fracción de la pierna (0 = no llega a la rodilla). */
+/** Prendas de la parte de abajo (claves de BOTTOM_CTRL). */
 export const BOTTOMS = {
-  none: { label: 'Sin pantalón' },
-  gipants: { label: 'Pantalón karategi', pk: 1.07, tk: [1.16, 1.30], thEnd: 1, sk: [1.30, 1.75], shEnd: 0.86 },
-  shorts: { label: 'Pantalón corto', pk: 1.05, tk: [1.08, 1.12], thEnd: 0.5, sk: [1, 1], shEnd: 0 },
-  long: { label: 'Pantalón ajustado', pk: 1.05, tk: [1.07, 1.06], thEnd: 1, sk: [1.06, 1.06], shEnd: 0.97 },
+  none: { label: 'Sin prenda' },
+  pants: { label: 'Pantalón', p: { hipLoose: 1.07, legL: 1.97, legLoose: 1.12, hemLoose: 1.1 } },
+  long: { label: 'Pantalón ajustado', p: { hipLoose: 1.05, legL: 1.97, legLoose: 1.07, hemLoose: 1.06 } },
+  flare: { label: 'Campana', p: { hipLoose: 1.05, legL: 2, legLoose: 1.04, hemLoose: 2.0 } },
+  baggy: { label: 'Bombacho', p: { hipLoose: 1.15, legL: 2, legLoose: 1.5, hemLoose: 1.1 } },
+  capri: { label: 'Pirata', p: { hipLoose: 1.05, legL: 1.5, legLoose: 1.06, hemLoose: 1.06 } },
+  shorts: { label: 'Pantalón corto', p: { hipLoose: 1.05, legL: 0.5, legLoose: 1.08, hemLoose: 1.12 } },
+  gipants: { label: 'Pantalón karategi', p: { hipLoose: 1.07, legL: 1.86, legLoose: 1.16, hemLoose: 1.75 } },
 }
 
 /** Calzado. h: fracción de la pierna que cubre (botas). */
@@ -36,4 +47,66 @@ export const OUTFIT_PRESETS = {
   Deporte: { topWear: 'tshirt', bottomWear: 'shorts', shoes: 'sneakers', beltOn: false, clothColor: '#3a7bd5', pantsColor: '#222831', shoeColor: '#f2f2ee' },
   Casual: { topWear: 'longsleeve', bottomWear: 'long', shoes: 'boots', beltOn: false, clothColor: '#b04a3a', pantsColor: '#2f4a6b', shoeColor: '#3b2a1e' },
   Desnudo: { topWear: 'none', bottomWear: 'none', shoes: 'none', beltOn: false },
+}
+
+
+// ── Sastrería: parámetros de las prendas ────────────────────────────────────
+/** Holgura que varía linealmente de `loose` (arranque) a `cuff` (final) a lo largo de una longitud L
+ *  que cubre dos segmentos (0–1 el primero, 1–2 el segundo: brazo + antebrazo, muslo + pierna). */
+function span(L, loose, cuff) {
+  const f = (u) => loose + (cuff - loose) * (L > 0 ? u / L : 0)
+  const a = Math.min(1, L), b = Math.max(0, L - 1)
+  return { fr: [a, b], k1: [f(0), f(a)], k2: [f(1), f(1 + b)] }
+}
+
+/** [grupo, [[clave, etiqueta, mín, máx, paso], …]] */
+export const TOP_CTRL = [
+  ['Cuerpo', [
+    ['loose', 'Holgura del torso', 1.0, 1.35, 0.005],
+    ['cinch', 'Entallado de la cintura', 0, 0.2, 0.005],
+    ['hem', 'Largo (bajo la cintura)', 0, 0.45, 0.01],
+    ['collar', 'Contorno del cuello', 0.9, 2.0, 0.01],
+    ['bare', 'Hombros al aire (0 = cubiertos)', 0, 1, 1],
+  ]],
+  ['Cuello', [
+    ['collarH', 'Altura del cuello (0 = sin)', 0, 0.2, 0.005],
+    ['collarFold', 'Cuello doblado (0 = alto; 1 = de camisa)', 0, 1, 0.01],
+  ]],
+  ['Abertura y botones', [
+    ['openDepth', 'Abertura delantera (profundidad)', 0, 1, 0.01],
+    ['openWidth', 'Abertura: anchura', 0.1, 1, 0.01],
+    ['buttons', 'Botones', 0, 9, 1],
+  ]],
+  ['Mangas', [
+    ['sleeveL', 'Largo (0 sin; 1 codo; 2 muñeca)', 0, 2, 0.01],
+    ['sleeveLoose', 'Holgura en el hombro', 1.0, 1.6, 0.01],
+    ['cuff', 'Holgura en el puño', 1.0, 2.2, 0.01],
+  ]],
+]
+export const BOTTOM_CTRL = [
+  ['Pierna', [
+    ['hipLoose', 'Holgura de la cadera', 1.0, 1.3, 0.005],
+    ['legL', 'Largo (1 rodilla; 2 tobillo)', 0.2, 2, 0.01],
+    ['legLoose', 'Holgura en el muslo', 1.0, 1.6, 0.01],
+    ['hemLoose', 'Boca de la pernera', 1.0, 2.2, 0.01],
+  ]],
+]
+
+/** Datos de una prenda puesta: valores de fábrica + ajustes del usuario (`garmentP[id]`), o null si no hay. */
+export const garment = (catalog, id, garmentP) => {
+  const g = catalog[id]
+  return g && g.p ? { ...g.p, ...(garmentP && garmentP[id]) } : null
+}
+
+/** Convierte los parámetros de una prenda de arriba en lo que consume Body2. */
+export function resolveTop(q) {
+  const s = span(q.sleeveL, q.sleeveLoose, q.cuff)
+  return { k: q.loose, cinch: q.cinch, neck: q.collar, hem: q.hem, tube: q.bare > 0.5,
+    openDepth: q.openDepth, openWidth: q.openWidth, buttons: q.buttons, collarH: q.collarH, collarFold: q.collarFold,
+    sleeve: s.fr, sk: [s.k1[0], s.k1[1]], fk: [s.k2[0], s.k2[1]] }
+}
+/** Ídem para el pantalón. */
+export function resolveBottom(q) {
+  const s = span(q.legL, q.legLoose, q.hemLoose)
+  return { pk: q.hipLoose, thEnd: s.fr[0], shEnd: s.fr[1], tk: s.k1, sk: s.k2 }
 }

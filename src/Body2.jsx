@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
-import { TOPS, BOTTOMS, SHOES } from './clothes.js'
+import { TOPS, BOTTOMS, SHOES, garment, resolveTop, resolveBottom } from './clothes.js'
 
 // Puntos de la suela en el sistema local del pie, [y, z] en unidades del radio del tobillo
 // (talón, bola, dedos, punta). Sirven para hallar el punto más bajo del pie.
@@ -44,7 +44,18 @@ const footYaw = (foot) => {
 }
 
 // ── loft: secciones elípticas independientes por nivel ────────────────────────
-function loft(levels, segs = 36) {
+function loft(levels, segs = 36, opts = null) {
+  if (opts && opts.sub > 1) {   // subdivide cada tramo entre niveles (interpolación lineal)
+    const fine = []
+    for (let i = 0; i < levels.length - 1; i++) {
+      for (let s = 0; s < opts.sub; s++) {
+        const t = s / opts.sub, A = levels[i], B2 = levels[i + 1]
+        fine.push({ y: A.y + (B2.y - A.y) * t, rx: A.rx + (B2.rx - A.rx) * t, rz: A.rz + (B2.rz - A.rz) * t })
+      }
+    }
+    fine.push(levels[levels.length - 1])
+    levels = fine
+  }
   const nL  = levels.length
   const pos = new Float32Array(nL * (segs + 1) * 3)
   const uv  = new Float32Array(nL * (segs + 1) * 2)
@@ -64,6 +75,7 @@ function loft(levels, segs = 36) {
   }
   for (let i = 0; i < nL - 1; i++) {
     for (let j = 0; j < segs; j++) {
+      if (opts && opts.skip && opts.skip((levels[i].y + levels[i + 1].y) / 2, ((j + 0.5) / segs) * Math.PI * 2)) continue
       const a = i * (segs + 1) + j
       const b = a + 1
       const c = (i + 1) * (segs + 1) + j
@@ -91,11 +103,13 @@ export default function Body2({
   topWear       = 'none',      // ver clothes.js
   bottomWear    = 'none',
   shoes         = 'none',
+  garmentP      = null,        // ajustes de sastrería por prenda: { [id]: {…} }
   beltOn        = false,
   clothColor    = '#f2f2ee',
   pantsColor    = '#f2f2ee',
   shoeColor     = '#2a2a2e',
   beltColor     = '#141414',
+  buttonColor   = '#2b2b2b',
 
   // ── torso ─────────────────────────────────────────────────────────────────
   shoulderW     = 0.75,
@@ -260,52 +274,92 @@ export default function Body2({
 
 
   // ── ropa: copias infladas de las piezas del cuerpo, en los mismos grupos articulados ──
-  const T = TOPS[topWear], B = BOTTOMS[bottomWear], SH_ = SHOES[shoes]
+  const gT = garment(TOPS, topWear, garmentP), gB = garment(BOTTOMS, bottomWear, garmentP)
+  const T = gT && resolveTop(gT)
+  const B = gB && resolveBottom(gB)
+  const SH_ = SHOES[shoes]
+  const Tkey = JSON.stringify(T), Bkey = JSON.stringify(B)
   const hasTop = !!(T && T.k), hasBot = !!(B && B.pk), hasShoe = !!(SH_ && SH_.h !== undefined)
   // tubo de revolución: radios r0,r1(en t1),r2 a lo largo de `len`; usa la fracción `frac` inicial, inflado kA→kB
   const tube = (r0, r1, r2, t1, len, frac, [kA, kB]) => {
     const rAt = (t) => (t < t1 ? r0 + (r1 - r0) * (t / t1) : r1 + (r2 - r1) * ((t - t1) / (1 - t1)))
     return lathe(Array.from({ length: 7 }, (_, n) => { const s = n / 6; const t = s * frac; return [rAt(t) * (kA + (kB - kA) * s), -len * t] }))
   }
-  const topKey = hasTop ? [topWear, neckRadius, shoulderW, shoulderD, chestW, chestD, waistW, waistD, hipW, hipD, torsoLen].join() : ''
-  const jacketGeo = useMemo(() => {
-    if (!hasTop) return null
-    const k = T.k
+  const topKey = hasTop ? [Tkey, neckRadius, shoulderW, shoulderD, chestW, chestD, waistW, waistD, hipW, hipD, torsoLen].join() : ''
+  const jacketLv = hasTop ? (() => {
+    const k = T.k, ci = T.cinch ?? 0
     const lv = [
       { y: 0,                rx: neckRadius * T.neck, rz: neckRadius * (T.neck - 0.05) },
       { y: -0.08,            rx: shoulderW * k,       rz: shoulderD * (k + 0.07) },
       { y: -0.20,            rx: shoulderW * k,       rz: shoulderD * (k + 0.07) },
       { y: -0.32,            rx: chestW * k,          rz: chestD * (k + 0.05) },
-      { y: -torsoLen * 0.55, rx: chestW * 0.88 * (k + 0.03), rz: (chestD + waistD) * 0.52 * (k + 0.09) },
-      { y: -torsoLen,        rx: waistW * (k + 0.05), rz: waistD * (k + 0.15) },
+      { y: -torsoLen * 0.55, rx: chestW * 0.88 * (k + 0.03 - ci * 0.5), rz: (chestD + waistD) * 0.52 * (k + 0.09 - ci * 0.5) },
+      { y: -torsoLen,        rx: waistW * (k + 0.05 - ci), rz: waistD * (k + 0.15 - ci) },
       { y: -torsoLen - T.hem, rx: (waistW + (hipW - waistW) * Math.min(1, T.hem / 0.22)) * k, rz: (waistD + (hipD - waistD) * Math.min(1, T.hem / 0.22)) * (k + 0.05) },
     ]
-    return loft(T.tube ? lv.slice(2) : lv)
+    return T.tube ? lv.slice(2) : lv
+  })() : null
+  // largo total de la prenda y profundidad de la abertura delantera (en unidades)
+  const jLen = torsoLen + (T ? T.hem : 0)
+  const openY = hasTop && T.openDepth > 0 ? T.openDepth * jLen * (T.openDepth >= 0.99 ? 1.4 : 1) : 0
+  const openA0 = hasTop ? 0.15 + T.openWidth * 0.9 : 0   // semiángulo de la abertura en su parte más ancha (rad)
+  const jacketGeo = useMemo(() => {
+    if (!hasTop) return null
+    const skip = openY > 0 ? (y, a) => {
+      const u = -y / openY
+      return u < 1 && Math.abs(a - Math.PI / 2) < openA0 * (1 - u)
+    } : null
+    return loft(jacketLv, openY > 0 ? 160 : 36, openY > 0 ? { sub: 12, skip } : null)
   }, [topKey])   // eslint-disable-line react-hooks/exhaustive-deps
+  // cuello: tronco de cono que se abre hacia fuera; con `fold` = 1 queda doblado sobre la prenda (cuello de camisa)
+  const collarGeo = useMemo(() => {
+    if (!hasTop || T.tube || !(T.collarH > 0)) return null
+    const rB = neckRadius * T.neck, h = T.collarH, f = T.collarFold
+    const gap = openY > 0 ? 0.2 + openA0 * 0.6 : 0.1
+    // perfil: base en la prenda → borde alto (cuello erguido) → punta doblada hacia fuera y abajo
+    const pts = [[rB, -0.01], [rB * 1.01, h], [rB * 1.01 + h * 0.8 * f, h * (1 - 0.8 * f)]]
+    return new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 40, gap / 2, Math.PI * 2 - gap)
+  }, [topKey])   // eslint-disable-line react-hooks/exhaustive-deps
+  // botones: a lo largo de la línea central, bajo la abertura (o desde el cuello si la prenda va cerrada)
+  const rzAtY = (y) => {
+    const lv = jacketLv
+    for (let n = 0; n < lv.length - 1; n++) {
+      if (y <= lv[n].y && y >= lv[n + 1].y) { const t = (lv[n].y - y) / (lv[n].y - lv[n + 1].y); return lv[n].rz + (lv[n + 1].rz - lv[n].rz) * t }
+    }
+    return lv[lv.length - 1].rz
+  }
+  const buttonPts = !hasTop || !(T.buttons >= 1) ? [] : (() => {
+    const y0 = openY > 0 ? -openY - 0.05 : -0.14, y1 = -(jLen - 0.06 - Math.min(0.1, T.hem * 0.3))
+    const n = Math.round(T.buttons)
+    if (y1 >= y0) return []
+    return Array.from({ length: n }, (_, q) => { const y = n === 1 ? (y0 + y1) / 2 : y0 + ((y1 - y0) * q) / (n - 1); return [y, rzAtY(y)] })
+  })()
+
   const pantsTopGeo = useMemo(() => !hasBot ? null : loft([
     { y: 0,     rx: waistW * (B.pk + 0.03), rz: waistD * (B.pk + 0.13) },
     { y: -0.22, rx: hipW * B.pk,            rz: hipD * (B.pk + 0.05) },
     { y: -0.44, rx: hipW * 0.88 * (B.pk + 0.01), rz: hipD * 0.85 * (B.pk + 0.05) },
     { y: -0.64, rx: hipW * 0.38 * 1.25,     rz: hipD * 0.35 * 1.3 },
-  ]), [bottomWear, waistW, waistD, hipW, hipD])   // eslint-disable-line react-hooks/exhaustive-deps
+  ]), [Bkey, waistW, waistD, hipW, hipD])   // eslint-disable-line react-hooks/exhaustive-deps
   const beltK = (hasTop ? T.k + 0.09 : 1.0) + 0.02
   const beltGeo = useMemo(() => !beltOn ? null : loft([
     { y: 0.05,  rx: waistW * beltK, rz: waistD * (beltK + 0.12) },
     { y: -0.05, rx: waistW * beltK, rz: waistD * (beltK + 0.12) },
   ]), [beltOn, beltK, waistW, waistD])
-  const sleeveUGeo = useMemo(() => !(hasTop && T.sleeve[0] > 0) ? null : tube(uaR0, uaR1, uaR2, 0.35, UA, T.sleeve[0], T.sk), [topWear, uaR0, uaR1, uaR2, UA])   // eslint-disable-line react-hooks/exhaustive-deps
-  const sleeveFGeo = useMemo(() => !(hasTop && T.sleeve[1] > 0) ? null : tube(faR0, faR1, faR2, 0.30, FA, T.sleeve[1], T.fk), [topWear, faR0, faR1, faR2, FA])   // eslint-disable-line react-hooks/exhaustive-deps
-  const pantThighGeo = useMemo(() => !hasBot ? null : tube(thR0, thR1, thR2, 0.30, TH, B.thEnd, B.tk), [bottomWear, thR0, thR1, thR2, TH])   // eslint-disable-line react-hooks/exhaustive-deps
-  const pantShinGeo = useMemo(() => !(hasBot && B.shEnd > 0) ? null : tube(shR0, shR1, shR2, 0.25, SH, B.shEnd, B.sk), [bottomWear, shR0, shR1, shR2, SH])   // eslint-disable-line react-hooks/exhaustive-deps
+  const sleeveUGeo = useMemo(() => !(hasTop && T.sleeve[0] > 0) ? null : tube(uaR0, uaR1, uaR2, 0.35, UA, T.sleeve[0], T.sk), [Tkey, uaR0, uaR1, uaR2, UA])   // eslint-disable-line react-hooks/exhaustive-deps
+  const sleeveFGeo = useMemo(() => !(hasTop && T.sleeve[1] > 0) ? null : tube(faR0, faR1, faR2, 0.30, FA, T.sleeve[1], T.fk), [Tkey, faR0, faR1, faR2, FA])   // eslint-disable-line react-hooks/exhaustive-deps
+  const pantThighGeo = useMemo(() => !hasBot ? null : tube(thR0, thR1, thR2, 0.30, TH, B.thEnd, B.tk), [Bkey, thR0, thR1, thR2, TH])   // eslint-disable-line react-hooks/exhaustive-deps
+  const pantShinGeo = useMemo(() => !(hasBot && B.shEnd > 0) ? null : tube(shR0, shR1, shR2, 0.25, SH, B.shEnd, B.sk), [Bkey, shR0, shR1, shR2, SH])   // eslint-disable-line react-hooks/exhaustive-deps
   const bootGeo = useMemo(() => !(hasShoe && SH_.h > 0) ? null : tube(shR0, shR1, shR2, 0.25, SH, 1, [1.22, 1.22]), [shoes, shR0, shR1, shR2, SH])   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => [jacketGeo, pantsTopGeo, beltGeo, sleeveUGeo, sleeveFGeo, pantThighGeo, pantShinGeo, bootGeo].forEach((g) => g && g.dispose()),
-    [jacketGeo, pantsTopGeo, beltGeo, sleeveUGeo, sleeveFGeo, pantThighGeo, pantShinGeo, bootGeo])
+  useEffect(() => () => [jacketGeo, collarGeo, pantsTopGeo, beltGeo, sleeveUGeo, sleeveFGeo, pantThighGeo, pantShinGeo, bootGeo].forEach((g) => g && g.dispose()),
+    [jacketGeo, collarGeo, pantsTopGeo, beltGeo, sleeveUGeo, sleeveFGeo, pantThighGeo, pantShinGeo, bootGeo])
   const mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.92, side: THREE.DoubleSide })
   const clothMat = useMemo(() => mat(clothColor), [clothColor])
   const pantsMat = useMemo(() => mat(pantsColor), [pantsColor])
   const shoeMat = useMemo(() => mat(shoeColor), [shoeColor])
   const beltMat = useMemo(() => mat(beltColor), [beltColor])
-  useEffect(() => () => { clothMat.dispose(); pantsMat.dispose(); shoeMat.dispose(); beltMat.dispose() }, [clothMat, pantsMat, shoeMat, beltMat])
+  const buttonMat = useMemo(() => mat(buttonColor), [buttonColor])
+  useEffect(() => () => { clothMat.dispose(); pantsMat.dispose(); shoeMat.dispose(); beltMat.dispose(); buttonMat.dispose() }, [clothMat, pantsMat, shoeMat, beltMat, buttonMat])
 
   // ── rasgos de volumen ────────────────────────────────────────────────────────
   const bustR     = bustSize * 0.24
@@ -705,6 +759,12 @@ export default function Body2({
       ))}
 
       {hasTop && <mesh position={[0, torsoY, 0]} geometry={jacketGeo} material={clothMat} />}
+      {collarGeo && <mesh position={[0, torsoY, 0]} geometry={collarGeo} material={clothMat} scale={[1, 1, 0.93]} />}
+      {buttonPts.map(([y, rz], q) => (
+        <mesh key={q} position={[0, torsoY + y, rz + 0.006]} scale={[1, 1, 0.45]} material={buttonMat}>
+          <sphereGeometry args={[0.026, 14, 10]} />
+        </mesh>
+      ))}
       {beltOn && (
         <>
           <mesh position={[0, waistY, 0]} geometry={beltGeo} material={beltMat} />
@@ -778,7 +838,7 @@ export default function Body2({
             <mesh geometry={shinGeo}>{mD()}</mesh>
             {pantShinGeo && <mesh geometry={pantShinGeo} material={pantsMat} />}
             {bootGeo && <mesh geometry={bootGeo} material={shoeMat} />}
-            {hasBot && B.shEnd > 0 && <mesh material={pantsMat}><sphereGeometry args={[Math.max(thR2 * B.tk[1], shR0 * B.sk[0]) * 1.02, 20, 16]} /></mesh>}
+            {hasBot && B.shEnd > 0 && <mesh material={pantsMat}><sphereGeometry args={[Math.max(thR2 * B.tk[1], shR0 * B.sk[0]) * 1.10, 20, 16]} /></mesh>}
             {/* tobillo + pie */}
             <group ref={(el) => { footRefs.current[i] = el }}
               position={[0, -SH, 0]}>
