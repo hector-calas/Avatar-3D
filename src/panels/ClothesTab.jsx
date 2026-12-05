@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Section from '../ui/Section.jsx'
 import Slider from '../ui/Slider.jsx'
 import CatalogChips, { ColorRow } from '../ui/Chips.jsx'
+import OutfitFile from './OutfitFile.jsx'
 import { TOPS, BOTTOMS, SHOES, OUTFIT_PRESETS, TOP_CTRL, BOTTOM_CTRL } from '../clothes.js'
 
 /** Pestaña «Ropa»: conjuntos, sastrería (diseño de cada prenda por parámetros), calzado y cinturón. */
@@ -25,6 +26,11 @@ export default function ClothesTab({ a, S, patch }) {
 
   return (
     <>
+      <Section title="Guardar / cargar ropa">
+        <OutfitFile a={a} patch={patch} />
+        <div className="fine-title">Archivo .json aparte del avatar: prendas, ajustes de sastrería, calzado, cinturón y colores. Se puede cargar en otro avatar.</div>
+      </Section>
+
       <Section title="Conjuntos">
         <div className="chips">
           {Object.entries(OUTFIT_PRESETS).map(([name, over]) => (

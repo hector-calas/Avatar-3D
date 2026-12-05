@@ -27,6 +27,7 @@ Avatar 3D paramétrico cuya expresión controla una IA. Principio rector: **el b
 - ✅ Prototipo de cara paramétrica funcionando (10 formas, 7 peinados, catálogos de rasgos, 10 emociones, 6 reacciones, aleatorio, emociones propias).
 - ✅ Escenarios de fondo (A1) implementados y publicados; pestañas **Avatar** y **Escenario** al mismo nivel. Falta la revisión visual en el navegador.
 - 📝 Fondos paramétricos (A3–A6): spec ampliada con escenas procedurales (ciudad, bosque, paisaje) en 3 niveles de detalle; sin código. Cuerpo, backend y FLAME: spec o plan, sin código.
+- 📝 Escenario compuesto (2026-12-05): spec en [ESCENARIO.md](specs/ESCENARIO.md) con fases E0–E7 (archivo de escena, luz, piso, objetos, anclaje a objetos, cámara, horizonte, varios avatares); sin código.
 - Entorno: Node 26 + npm instalados, `npm install` hecho, el build pasa. **Python no comprobado** (necesario para B0).
 
 ---

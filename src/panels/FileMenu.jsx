@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import PostureFile from './PostureFile.jsx'
 import EmotionFile from './EmotionFile.jsx'
+import OutfitFile from './OutfitFile.jsx'
 import SequenceFile from './SequenceFile.jsx'
 
 /** Fila «↓ Guardar / ↑ Cargar» de un tipo de archivo. */
@@ -55,6 +56,10 @@ export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLo
           <div className="file-group">
             <div className="fine-title">Secuencia de posturas</div>
             <SequenceFile sequence={sequence} stopPlayer={stopSeq} />
+          </div>
+          <div className="file-group">
+            <div className="fine-title">Ropa</div>
+            <OutfitFile a={a} patch={patch} />
           </div>
           <div className="file-group">
             <div className="fine-title">Emoción (expresión actual)</div>
