@@ -64,7 +64,7 @@ function sanitizeTypeParams(id, p) {
 }
 
 /** Siguiente identificador libre: o1, o2… */
-function nextId(list) {
+export function nextId(list) {
   let n = 0
   for (const o of list) { const m = /^o(\d+)$/.exec(o.id); if (m) n = Math.max(n, +m[1]) }
   return 'o' + (n + 1)
@@ -87,14 +87,68 @@ export function cloneObject(o, list) {
   return { ...o, id: nextId(list), x: clamp(o.x + 2, -POS_MAX, POS_MAX), params: { ...o.params } }
 }
 
+// ── Piezas (grupos guardables) ───────────────────────────────────────────────
+// Una pieza es un objeto del escenario (tipo 'piece') que contiene otros objetos con coordenadas
+// relativas a ella: cuenta como 1 en el tope, se mueve, gira y escala como un todo y se guarda en un
+// .json para usarla en otras escenas. No se anidan (una pieza dentro de otra se aplana al agrupar).
+
+export const PIECE = 'piece'
+export const MAX_PIECE_ITEMS = 300
+export const isPiece = (o) => !!o && o.type === PIECE && !!o.piece
+
+/** Un objeto `c` (en el sistema de la pieza `p`) puesto en el sistema del escenario. */
+const placeIn = (p, c) => {
+  const th = (p.yaw * Math.PI) / 180, cs = Math.cos(th), sn = Math.sin(th), s = p.scale
+  return {
+    ...c, x: p.x + s * (c.x * cs - c.y * sn), y: p.y + s * (c.x * sn + c.y * cs), lift: p.lift + s * c.lift,
+    yaw: c.yaw + p.yaw, scale: c.scale * s, visible: p.visible && c.visible,
+  }
+}
+
+/** La lista con cada pieza sustituida por sus objetos, ya en coordenadas del escenario (para luces y apoyo). */
+export function expandObjects(list) {
+  const out = []
+  for (const o of list ?? []) {
+    if (isPiece(o)) for (const c of o.piece.items) out.push(placeIn(o, c))
+    else out.push(o)
+  }
+  return out
+}
+
+/** Pieza nueva con los objetos de `list` cuyos ids están en `ids` (centrada en ellos y apoyada en su base). */
+export function makePiece(list, ids, name) {
+  const src = expandObjects(list.filter((o) => ids.includes(o.id)))
+  if (!src.length) return null
+  const xs = src.map((o) => o.x), ys = src.map((o) => o.y)
+  const ox = Math.round(((Math.min(...xs) + Math.max(...xs)) / 2) * 10) / 10, oy = Math.round(((Math.min(...ys) + Math.max(...ys)) / 2) * 10) / 10
+  const base = Math.min(...src.map((o) => o.lift))
+  const items = src.slice(0, MAX_PIECE_ITEMS).map((o, k) => ({
+    id: 'o' + (k + 1), type: o.type, visible: o.visible, x: o.x - ox, y: o.y - oy, lift: o.lift - base, yaw: o.yaw, scale: o.scale,
+    color: o.color, color2: o.color2, color3: o.color3, params: { ...o.params },
+  }))
+  return {
+    id: nextId(list), type: PIECE, visible: true, x: ox, y: oy, lift: base, yaw: 0, scale: 1,
+    color: '#ffffff', color2: '#ffffff', color3: '#ffffff', params: {}, piece: { name: (name || 'Pieza').slice(0, 40), items },
+  }
+}
+
+/** Los objetos sueltos de una pieza, con ids nuevos y en coordenadas del escenario. */
+export function ungroupPiece(list, piece) {
+  const taken = list.filter((o) => o.id !== piece.id)
+  return expandObjects([piece]).map((o) => { const c = { ...o, id: nextId(taken) }; taken.push(c); return c })
+}
+
 /** Valida una lista de objetos de un archivo: lo desconocido se descarta o se corrige, nunca rompe la escena. */
-export function sanitizeObjects(list) {
+export function sanitizeObjects(list, max = MAX_OBJECTS, allowPieces = true) {
   if (!Array.isArray(list)) return []
   const out = []
-  for (const o of list.slice(0, MAX_OBJECTS)) {
-    if (!o || typeof o !== 'object' || !(o.type in OBJECT_TYPES)) continue
-    const t = OBJECT_TYPES[o.type], num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d)
+  for (const o of list.slice(0, max)) {
+    const piece = allowPieces && o && o.type === PIECE && o.piece && Array.isArray(o.piece.items)
+    if (!o || typeof o !== 'object' || (!piece && !(o.type in OBJECT_TYPES))) continue
+    const t = piece ? { colors: { color: ['', '#ffffff'] }, params: {} } : OBJECT_TYPES[o.type], num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d)
     const id = typeof o.id === 'string' && /^o\d+$/.test(o.id) && !out.some((q) => q.id === o.id) ? o.id : nextId(out)
+    const items = piece ? sanitizeObjects(o.piece.items, MAX_PIECE_ITEMS, false) : null
+    if (piece && !items.length) continue
     out.push({
       id, type: o.type, visible: o.visible !== false,
       x: clamp(num(o.x, 0), -POS_MAX, POS_MAX), y: clamp(num(o.y, 0), -POS_MAX, POS_MAX),
@@ -104,7 +158,8 @@ export function sanitizeObjects(list) {
       color: typeof o.color === 'string' && HEX.test(o.color) ? o.color : t.colors.color[1],
       color2: typeof o.color2 === 'string' && HEX.test(o.color2) ? o.color2 : (t.colors.color2?.[1] ?? '#ffffff'),
       color3: typeof o.color3 === 'string' && HEX.test(o.color3) ? o.color3 : (t.colors.color3?.[1] ?? '#ffffff'),
-      params: sanitizeTypeParams(o.type, o.params),
+      params: piece ? {} : sanitizeTypeParams(o.type, o.params),
+      ...(piece ? { piece: { name: typeof o.piece.name === 'string' ? o.piece.name.slice(0, 40) : 'Pieza', items } } : {}),
     })
   }
   return out

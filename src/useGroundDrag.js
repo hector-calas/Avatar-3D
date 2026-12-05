@@ -22,7 +22,7 @@ export function useMoveKey() {
 
 /**
  * Manejadores de ratón para un objeto o avatar (`id`, posición del escenario `x`, `y`):
- *  · un clic lo elige (`interact.onSelect(id)`);
+ *  · un clic lo elige (`interact.onSelect(id, añadir)`; con Mayús se suma a los marcados para agrupar);
  *  · con la tecla de mover pulsada (`interact.keyRef`), pulsar y arrastrar lo mueve por un plano horizontal
  *    a la altura del punto agarrado (`interact.onMove(id, x, y)`), y la cámara se bloquea mientras.
  * Sin `interact` no devuelve nada (el elemento no reacciona al ratón).
@@ -34,7 +34,7 @@ export function useGroundDrag(id, x, y, interact, posMax = 60) {
     return {
       onPointerOver: (e) => { e.stopPropagation(); gl.domElement.style.cursor = interact.keyRef.current ? 'grab' : 'pointer' },
       onPointerOut: () => { gl.domElement.style.cursor = '' },
-      onClick: (e) => { e.stopPropagation(); interact.onSelect(id) },
+      onClick: (e) => { e.stopPropagation(); interact.onSelect(id, !!e.nativeEvent?.shiftKey) },
       onPointerDown: (e) => {
         if (e.button !== 0 || !interact.keyRef.current) return
         e.stopPropagation()

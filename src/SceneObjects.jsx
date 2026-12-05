@@ -1,7 +1,8 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { OBJECT_TYPES, POS_MAX } from './objects.js'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { OBJECT_TYPES, POS_MAX, isPiece, expandObjects } from './objects.js'
 import { LIGHT_DEFAULT } from './lights.js'
 import { useGroundDrag } from './useGroundDrag.js'
 
@@ -114,7 +115,50 @@ function Water({ p, color }) {
   return <mesh geometry={waterGeo} material={mat} position={p.c} scale={[p.s[0], 1, p.s[2]]} receiveShadow />
 }
 
+/** ¿Tiene piezas animadas o luminosas? Esos objetos no se funden: se dibujan sueltos. */
+const isDynamic = (parts) => parts.some((p) => p.k === 'water' || p.k === 'smoke' || p.fl || p.u || p.g)
+const roleColor = (o, p) => (p.r && p.r[0] === '#' ? p.r : o[p.r ?? 'color'])
+const _m = new THREE.Matrix4(), _mp = new THREE.Matrix4(), _q = new THREE.Quaternion(), _qy = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3()
+const Y_UP = new THREE.Vector3(0, 1, 0)
+
+/**
+ * Pieza (grupo guardado): los objetos estáticos de dentro se funden en una malla por color (un solo dibujo
+ * por color en vez de uno por bloque); los animados o luminosos (fuego, agua, lámparas) van sueltos.
+ */
+function ScenePiece({ o, selected, interact }) {
+  const drag = useGroundDrag(o.id, o.x, o.y, interact, POS_MAX)
+  const { merged, loose } = useMemo(() => {
+    const byColor = new Map(), loose = []
+    for (const it of o.piece.items) {
+      if (!it.visible || !(it.type in OBJECT_TYPES)) continue
+      const parts = OBJECT_TYPES[it.type].build(it.params)
+      if (isDynamic(parts)) { loose.push(it); continue }
+      _m.compose(_v.set(it.x, it.lift, -it.y), _qy.setFromAxisAngle(Y_UP, (it.yaw * Math.PI) / 180), _s.setScalar(it.scale))
+      const mo = _m.clone()
+      for (const p of parts) {
+        _mp.compose(_v.set(...p.c), _q.setFromEuler(_e.set(...(p.rot ?? [0, 0, 0]))), _s.set(...p.s))
+        const g = geoOf(p).clone(); g.clearGroups(); g.applyMatrix4(_m.multiplyMatrices(mo, _mp))
+        const color = roleColor(it, p)
+        if (!byColor.has(color)) byColor.set(color, [])
+        byColor.get(color).push(g.index ? g.toNonIndexed() : g)
+      }
+    }
+    return { merged: [...byColor].map(([color, gs]) => [color, mergeGeometries(gs)]), loose }
+  }, [o.piece])
+  return (
+    <group position={[o.x, o.lift, -o.y]} rotation={[0, (o.yaw * Math.PI) / 180, 0]} scale={o.scale} {...drag}>
+      {merged.map(([color, geo]) => <mesh key={color} geometry={geo} material={matFor(color, selected)} castShadow receiveShadow />)}
+      {loose.map((it) => <SceneObject key={it.id} o={it} selected={selected} interact={null} />)}
+    </group>
+  )
+}
+
 function SceneObject({ o, selected, interact }) {
+  if (isPiece(o)) return <ScenePiece o={o} selected={selected} interact={interact} />
+  return <PlainObject o={o} selected={selected} interact={interact} />
+}
+
+function PlainObject({ o, selected, interact }) {
   const t = OBJECT_TYPES[o.type]
   const pj = JSON.stringify(o.params)
   const parts = useMemo(() => t.build(o.params), [t, pj])   // eslint-disable-line react-hooks/exhaustive-deps
@@ -139,7 +183,7 @@ function SceneObject({ o, selected, interact }) {
 /** Emisores de luz de los objetos visibles, en coordenadas del mundo: [{ pos, color, i, d, fl, ph }]. */
 function collectEmitters(objects) {
   const out = []
-  for (const o of objects) {
+  for (const o of expandObjects(objects)) {
     const t = OBJECT_TYPES[o.type]
     if (!o.visible || !t || !t.emit) continue
     const th = (o.yaw * Math.PI) / 180, cs = Math.cos(th), sn = Math.sin(th)
@@ -179,7 +223,7 @@ function Emitters({ objects, light }) {
 export default function SceneObjects({ objects = [], selected = null, light = LIGHT_DEFAULT, interact = null }) {
   return (
     <>
-      {objects.filter((o) => o.visible && o.type in OBJECT_TYPES).map((o) => <SceneObject key={o.id} o={o} selected={o.id === selected} interact={interact} />)}
+      {objects.filter((o) => o.visible && (isPiece(o) || o.type in OBJECT_TYPES)).map((o) => <SceneObject key={o.id} o={o} selected={Array.isArray(selected) ? selected.includes(o.id) : o.id === selected} interact={interact} />)}
       <Emitters objects={objects} light={light} />
     </>
   )

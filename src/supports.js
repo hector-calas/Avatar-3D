@@ -1,4 +1,4 @@
-import { OBJECT_TYPES } from './objects.js'
+import { OBJECT_TYPES, expandObjects } from './objects.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Apoyo del avatar en los objetos (spec: docs/specs/OBJETOS.md §5, fase E4).
@@ -13,7 +13,7 @@ import { OBJECT_TYPES } from './objects.js'
 /** Superficies de todos los objetos visibles, ya en coordenadas del mundo. */
 export function worldSurfaces(objects) {
   const out = []
-  for (const o of objects ?? []) {
+  for (const o of expandObjects(objects)) {
     const t = OBJECT_TYPES[o.type]
     if (!o.visible || !t) continue
     const yaw = (o.yaw * Math.PI) / 180, cos = Math.cos(yaw), sin = Math.sin(yaw), s = o.scale

@@ -86,7 +86,11 @@ export default function App() {
   const [showRing, setShowRing] = useState(true)
   const [castError, setCastError] = useState('')
   const [leftTab, setLeftTab] = useState('rostro')
-  const pickObject = useCallback((id) => { setSelObj(id); if (id) setLeftTab('objects') }, [])   // clic en el lienzo
+  const [marked, setMarked] = useState([])                   // objetos marcados con Mayús+clic para agruparlos
+  const pickObject = useCallback((id, add = false) => {      // clic en el lienzo
+    setSelObj(id); if (id) setLeftTab('objects')
+    setMarked((m) => (add && id ? (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]) : []))
+  }, [])
   const moveObject = useCallback((id, x, y) => setObjects((l) => l.map((o) => (o.id === id ? { ...o, x, y } : o))), [])
   const [rightTab, setRightTab] = useState('emociones')
   const [leftOpen, setLeftOpen] = useState(true)
@@ -336,7 +340,7 @@ export default function App() {
               onDelete={deleteAvatar} onLoadNew={loadNewAvatar} runningIds={ensemble.items.filter((x) => x.running).map((x) => x.id)} name={avatarName} setName={setAvatarName}
               showRing={showRing} setShowRing={setShowRing} error={castError} />
           ) : leftTab === 'objects' ? (
-            <ObjectsTab objects={objects} setObjects={setObjects} sel={selObj} setSel={setSelObj} floorSize={floor.params.size} />
+            <ObjectsTab objects={objects} setObjects={setObjects} sel={selObj} setSel={setSelObj} marked={marked} setMarked={setMarked} floorSize={floor.params.size} />
           ) : leftTab === 'body2' ? (
             <BodyTab a={a} S={S} />
           ) : leftTab === 'clothes' ? (
@@ -350,7 +354,7 @@ export default function App() {
 
       {/* ── Canvas central ── */}
       <Stage cast={cast} selectedId={selId} onPatch={patchAvatar} rigRef={rigRef} showHelpers={helpers} showRing={showRing && leftTab !== 'objects'} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
-        objects={objects} selectedObject={leftTab === 'objects' ? selObj : null} onSelectObject={pickObject} onMoveObject={moveObject} onSelectAvatar={selectAvatar} onMoveAvatar={(id, x, y) => patchAvatar(id, { avatarX: x, avatarY: y })} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
+        objects={objects} selectedObject={leftTab === 'objects' ? [...new Set([selObj, ...marked])].filter(Boolean) : null} onSelectObject={pickObject} onMoveObject={moveObject} onSelectAvatar={selectAvatar} onMoveAvatar={(id, x, y) => patchAvatar(id, { avatarX: x, avatarY: y })} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
         <FileMenu avatarName={avatarName} setAvatarName={setAvatarName} onSaveAvatar={saveAvatar}
           onLoadAvatar={onLoadFile} loadError={loadError} emo={emo}
           a={a} patch={patch} stopSequences={stopSequences}
