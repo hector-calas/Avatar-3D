@@ -185,6 +185,7 @@ export default function Body2({
   // ── anclaje al suelo (null = desactivado) ─────────────────────────────────
   anchorRef     = null,   // grupo que se desplaza en Y (lo posee Face)
   groundY       = null,
+  supportFn     = null,   // (x, z, groundY) → altura del soporte bajo ese punto (objetos del escenario); null = solo el suelo
 }) {
   // ── posiciones Y ────────────────────────────────────────────────────────────
   const neckCY    = bottom - neckLen / 2
@@ -648,23 +649,28 @@ export default function Body2({
     if (groundY == null) armPush.current[0] = armPush.current[1] = 0
     if (lift && groundY != null) {
       lift.updateMatrixWorld(true)            // poses ya actualizadas arriba
-      let minY = Infinity
+      // Cada punto de contacto exige subir lo necesario para quedar sobre SU soporte (el suelo o la
+      // cara superior de un objeto): `need` es el mayor de esos desplazamientos. Sin objetos, el
+      // soporte es siempre groundY y esto equivale a «la suela más baja toca el suelo».
+      const supportAt = (x, z) => (supportFn ? supportFn(x, z, groundY) : groundY)
+      let need = -Infinity
+      const consider = (r) => { const n = supportAt(_sole.x, _sole.z) - (_sole.y - r); if (n > need) need = n }
       for (let i = 0; i < 2; i++) {
         const foot = footRefs.current[i]
         if (!foot) continue
         for (const [py, pz] of SOLE_PTS) {
           _sole.set(0, py * shR2, pz * shR2)
           foot.localToWorld(_sole)
-          if (_sole.y < minY) minY = _sole.y
+          consider(0)
         }
       }
-      // resto del cuerpo: esferas de contacto (pelvis, muslos, rodillas, codos, manos).
-      // Si alguna queda por debajo del suelo, todo el avatar sube hasta apoyarla.
+      // resto del cuerpo: esferas de contacto (pelvis, muslos, rodillas, hombros).
+      // Si alguna queda por debajo de su soporte, todo el avatar sube hasta apoyarla.
       const touch = (obj, x, y, z, r) => {
         if (!obj) return
         _sole.set(x, y, z)
         obj.localToWorld(_sole)
-        if (_sole.y - r < minY) minY = _sole.y - r
+        consider(r)
       }
       touch(bodyRef.current, 0, waistY - 0.58, -hipD * 0.45, 0.12)               // pelvis / glúteos
       for (let i = 0; i < 2; i++) {
@@ -674,19 +680,18 @@ export default function Body2({
         touch(shoulderRefs.current[i], 0, 0, 0, uaR0)                              // hombro
       }
       let delta = 0
-      if (Number.isFinite(minY)) { delta = groundY - minY; lift.position.y += delta }
+      if (Number.isFinite(need)) { delta = need; lift.position.y += delta }
       // brazos: no sostienen el cuerpo; si codo o mano atraviesan el suelo, el hombro los
       // separa lateralmente (como apoyar la mano junto a la cadera al sentarse)
       for (let i = 0; i < 2; i++) {
-        let low = Infinity
+        let pen = -Infinity
         const lowest = (obj, x, y, z, r) => {
           if (!obj) return
           _sole.set(x, y, z); obj.localToWorld(_sole)
-          low = Math.min(low, _sole.y + delta - r)
+          pen = Math.max(pen, supportAt(_sole.x, _sole.z) - (_sole.y + delta - r))
         }
         lowest(elbowRefs.current[i], 0, 0, 0, uaR2)
         lowest(elbowRefs.current[i], 0, -FA, 0, faR2 * 1.8)
-        const pen = groundY - low
         if (pen > 0) armPush.current[i] = Math.min(1.5, armPush.current[i] + Math.min(0.15, pen * 0.6))
         else if (pen < -0.08) armPush.current[i] = Math.max(0, armPush.current[i] - 0.03)
       }

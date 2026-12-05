@@ -5,6 +5,7 @@ import Face from './Face.jsx'
 import AxesGizmo from './AxesGizmo.jsx'
 import SceneBackground, { stageStyle } from './SceneBackground.jsx'
 import SceneObjects from './SceneObjects.jsx'
+import { makeSupportFn } from './supports.js'
 import { REST_HEAD_HEIGHT } from './ground.js'
 
 export const VIEWS = {
@@ -41,6 +42,7 @@ export default function Stage({
 }) {
   const orbitRef = useRef()
   const yOff = grounded ? REST_HEAD_HEIGHT : 0
+  const supportFn = useMemo(() => makeSupportFn(objects), [objects])   // dónde puede apoyarse el avatar
   const orbitTarget = useMemo(() => {
     const t = VIEWS[viewMode].target
     return [t[0], t[1] + yOff, t[2]]
@@ -54,7 +56,7 @@ export default function Stage({
         <SceneObjects objects={objects} selected={selectedObject} />
         <CameraController viewMode={viewMode} orbitRef={orbitRef} yOff={yOff} />
         <Face {...a} widthProfile={a.wAdj} pose={pose} speaking={speaking}
-          grounded={grounded} onHeadZ={onHeadZ}
+          grounded={grounded} supportFn={supportFn} onHeadZ={onHeadZ}
           onWaveDone={() => S.waving(false)} onWaveLeftDone={() => S.wavingLeft(false)} />
         <GizmoHelper alignment="top-right" margin={[70, 70]}>
           <AxesGizmo />
