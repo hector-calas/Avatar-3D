@@ -10,7 +10,8 @@ def crear():
     e.obj('boat', 14.6, 22, 0.2, yaw=170, color='#a8441f', color2='#f2ead0', color3='#5a3a20', kind='row', length=13)   # barca amarrada
     e.obj('boat', -10, 34, 0.2, yaw=-30, color='#2c6fb7', color2='#f2ead0', color3='#5a3a20', kind='sail', length=22)
     for x in (-14, -9, -3, 3): e.obj('bush', x, 16 + (x % 3), color='#4a7a3a', width=2.2, height=2.2, masses=4)   # juncos y matorral de la orilla
-    e.disperso('pine', 14, 26, 42, sector=(10, 170), escala=(0.9, 1.35), colores=['#2a5a3a', '#35683f'], color2='#4a3a2a', height=16, width=3.2, layers=5, evitar=(10, 170, 52))
+    e.disperso('pine', 7, 26, 42, sector=(165, 215), escala=(0.9, 1.35), colores=['#2a5a3a', '#35683f'], color2='#4a3a2a', height=16, width=3.2, layers=5)
+    e.disperso('pine', 7, 26, 42, sector=(-35, 15), escala=(0.9, 1.35), colores=['#2a5a3a', '#35683f'], color2='#4a3a2a', height=16, width=3.2, layers=5)
     e.disperso('rock', 8, 12, 34, escala=(0.7, 1.4), color='#7a766a', size=2.4, squash=0.6, irreg=0.6, seed=8, evitar=(10, 170, 52))
     e.obj('log', -13, 4, yaw=20, color='#6e5035', color2='#c9a56a', length=5, radius=0.6, pose='lying')
     e.obj('campfire', -15, -5, color='#6a6a64', color2='#5a3a22', color3='#ff9a2e', size=1.0)

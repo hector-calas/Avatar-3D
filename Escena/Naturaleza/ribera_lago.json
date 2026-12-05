@@ -279,131 +279,250 @@
   },
   {
    "id": "o14",
-   "type": "rock",
-   "x": -10.63,
-   "y": -20.72,
+   "type": "pine",
+   "x": -29.17,
+   "y": -3.21,
    "lift": 0,
-   "yaw": -28.3,
-   "scale": 1.125745738147421,
+   "yaw": 138.3,
+   "scale": 1.0140486814394558,
    "visible": true,
    "params": {
-    "size": 2.4,
-    "squash": 0.6,
-    "irreg": 0.6,
-    "seed": 8
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
    },
-   "color": "#7a766a"
+   "color": "#35683f",
+   "color2": "#4a3a2a"
   },
   {
    "id": "o15",
-   "type": "rock",
-   "x": 3.61,
-   "y": -14.8,
+   "type": "pine",
+   "x": -35.52,
+   "y": -4.41,
    "lift": 0,
-   "yaw": -164.2,
-   "scale": 0.752545677315121,
+   "yaw": -9.2,
+   "scale": 1.100795926437174,
    "visible": true,
    "params": {
-    "size": 2.4,
-    "squash": 0.6,
-    "irreg": 0.6,
-    "seed": 8
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
    },
-   "color": "#7a766a"
+   "color": "#35683f",
+   "color2": "#4a3a2a"
   },
   {
    "id": "o16",
-   "type": "rock",
-   "x": 19.46,
-   "y": -23.37,
+   "type": "pine",
+   "x": -31.72,
+   "y": -12.36,
    "lift": 0,
-   "yaw": 175.1,
-   "scale": 1.020447897352117,
+   "yaw": -86.9,
+   "scale": 1.3482918186973436,
    "visible": true,
    "params": {
-    "size": 2.4,
-    "squash": 0.6,
-    "irreg": 0.6,
-    "seed": 8
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
    },
-   "color": "#7a766a"
+   "color": "#2a5a3a",
+   "color2": "#4a3a2a"
   },
   {
    "id": "o17",
-   "type": "rock",
-   "x": 16.56,
-   "y": -21.69,
+   "type": "pine",
+   "x": -39.47,
+   "y": 3.57,
    "lift": 0,
-   "yaw": 158.9,
-   "scale": 1.0507832689152674,
+   "yaw": 69.8,
+   "scale": 1.2882141555723048,
    "visible": true,
    "params": {
-    "size": 2.4,
-    "squash": 0.6,
-    "irreg": 0.6,
-    "seed": 8
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
    },
-   "color": "#7a766a"
+   "color": "#2a5a3a",
+   "color2": "#4a3a2a"
   },
   {
    "id": "o18",
-   "type": "rock",
-   "x": 18.8,
-   "y": -16.7,
+   "type": "pine",
+   "x": -28.8,
+   "y": -18.84,
    "lift": 0,
-   "yaw": -140.7,
-   "scale": 1.0080809475582713,
+   "yaw": 128.9,
+   "scale": 1.2371420127475943,
    "visible": true,
    "params": {
-    "size": 2.4,
-    "squash": 0.6,
-    "irreg": 0.6,
-    "seed": 8
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
    },
-   "color": "#7a766a"
+   "color": "#35683f",
+   "color2": "#4a3a2a"
   },
   {
    "id": "o19",
-   "type": "rock",
-   "x": -23.84,
-   "y": -18.05,
+   "type": "pine",
+   "x": -29.27,
+   "y": 6.99,
    "lift": 0,
-   "yaw": 34.8,
-   "scale": 0.7059629719110981,
+   "yaw": 23.1,
+   "scale": 1.024172653371896,
    "visible": true,
    "params": {
-    "size": 2.4,
-    "squash": 0.6,
-    "irreg": 0.6,
-    "seed": 8
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
    },
-   "color": "#7a766a"
+   "color": "#2a5a3a",
+   "color2": "#4a3a2a"
   },
   {
    "id": "o20",
-   "type": "rock",
-   "x": 25.02,
-   "y": -10.84,
+   "type": "pine",
+   "x": -22.32,
+   "y": -14.03,
    "lift": 0,
-   "yaw": -49.9,
-   "scale": 1.2279316710339954,
+   "yaw": -19.5,
+   "scale": 1.2904734164261527,
    "visible": true,
    "params": {
-    "size": 2.4,
-    "squash": 0.6,
-    "irreg": 0.6,
-    "seed": 8
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
    },
-   "color": "#7a766a"
+   "color": "#35683f",
+   "color2": "#4a3a2a"
   },
   {
    "id": "o21",
-   "type": "rock",
-   "x": 14.59,
-   "y": 2.26,
+   "type": "pine",
+   "x": 29.93,
+   "y": 2.95,
    "lift": 0,
-   "yaw": 26.9,
-   "scale": 1.149390899108015,
+   "yaw": 6.2,
+   "scale": 1.1802511734643084,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#2a5a3a",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o22",
+   "type": "pine",
+   "x": 28.18,
+   "y": -16.88,
+   "lift": 0,
+   "yaw": 1.3,
+   "scale": 0.9322368118236168,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#35683f",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o23",
+   "type": "pine",
+   "x": 35.68,
+   "y": -21.68,
+   "lift": 0,
+   "yaw": 11.2,
+   "scale": 1.1832614896676064,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#35683f",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o24",
+   "type": "pine",
+   "x": 39.58,
+   "y": 2.85,
+   "lift": 0,
+   "yaw": 111.7,
+   "scale": 1.3464647919317887,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#35683f",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o25",
+   "type": "pine",
+   "x": 39.37,
+   "y": -9.31,
+   "lift": 0,
+   "yaw": -147.6,
+   "scale": 0.9273379144216969,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#35683f",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o26",
+   "type": "pine",
+   "x": 36.8,
+   "y": 8.93,
+   "lift": 0,
+   "yaw": -68.4,
+   "scale": 0.9351772864439492,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#2a5a3a",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o27",
+   "type": "pine",
+   "x": 31.07,
+   "y": -11.3,
+   "lift": 0,
+   "yaw": -140.7,
+   "scale": 1.3065920790388343,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#35683f",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o28",
+   "type": "rock",
+   "x": 23.44,
+   "y": -16.96,
+   "lift": 0,
+   "yaw": -31.0,
+   "scale": 0.8526178344260503,
    "visible": true,
    "params": {
     "size": 2.4,
@@ -414,7 +533,126 @@
    "color": "#7a766a"
   },
   {
-   "id": "o22",
+   "id": "o29",
+   "type": "rock",
+   "x": 15.11,
+   "y": -9.39,
+   "lift": 0,
+   "yaw": -167.6,
+   "scale": 1.2173229697314711,
+   "visible": true,
+   "params": {
+    "size": 2.4,
+    "squash": 0.6,
+    "irreg": 0.6,
+    "seed": 8
+   },
+   "color": "#7a766a"
+  },
+  {
+   "id": "o30",
+   "type": "rock",
+   "x": 9.85,
+   "y": -10.82,
+   "lift": 0,
+   "yaw": -102.7,
+   "scale": 0.9582836460953668,
+   "visible": true,
+   "params": {
+    "size": 2.4,
+    "squash": 0.6,
+    "irreg": 0.6,
+    "seed": 8
+   },
+   "color": "#7a766a"
+  },
+  {
+   "id": "o31",
+   "type": "rock",
+   "x": 7.18,
+   "y": -21.51,
+   "lift": 0,
+   "yaw": 171.8,
+   "scale": 1.2989782979257822,
+   "visible": true,
+   "params": {
+    "size": 2.4,
+    "squash": 0.6,
+    "irreg": 0.6,
+    "seed": 8
+   },
+   "color": "#7a766a"
+  },
+  {
+   "id": "o32",
+   "type": "rock",
+   "x": -15.79,
+   "y": -19.76,
+   "lift": 0,
+   "yaw": 26.5,
+   "scale": 0.8101126565642767,
+   "visible": true,
+   "params": {
+    "size": 2.4,
+    "squash": 0.6,
+    "irreg": 0.6,
+    "seed": 8
+   },
+   "color": "#7a766a"
+  },
+  {
+   "id": "o33",
+   "type": "rock",
+   "x": -4.85,
+   "y": -15.84,
+   "lift": 0,
+   "yaw": 109.6,
+   "scale": 1.0738928848435152,
+   "visible": true,
+   "params": {
+    "size": 2.4,
+    "squash": 0.6,
+    "irreg": 0.6,
+    "seed": 8
+   },
+   "color": "#7a766a"
+  },
+  {
+   "id": "o34",
+   "type": "rock",
+   "x": -4.02,
+   "y": -18.93,
+   "lift": 0,
+   "yaw": 171.9,
+   "scale": 0.7518761234401361,
+   "visible": true,
+   "params": {
+    "size": 2.4,
+    "squash": 0.6,
+    "irreg": 0.6,
+    "seed": 8
+   },
+   "color": "#7a766a"
+  },
+  {
+   "id": "o35",
+   "type": "rock",
+   "x": -13.14,
+   "y": -26.19,
+   "lift": 0,
+   "yaw": 59.3,
+   "scale": 1.2942232285553206,
+   "visible": true,
+   "params": {
+    "size": 2.4,
+    "squash": 0.6,
+    "irreg": 0.6,
+    "seed": 8
+   },
+   "color": "#7a766a"
+  },
+  {
+   "id": "o36",
    "type": "log",
    "x": -13,
    "y": 4,
@@ -431,7 +669,7 @@
    "color2": "#c9a56a"
   },
   {
-   "id": "o23",
+   "id": "o37",
    "type": "campfire",
    "x": -15,
    "y": -5,
@@ -447,7 +685,7 @@
    "color3": "#ff9a2e"
   },
   {
-   "id": "o24",
+   "id": "o38",
    "type": "log",
    "x": -12,
    "y": -9,
