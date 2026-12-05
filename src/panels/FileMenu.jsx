@@ -26,7 +26,7 @@ function FileRow({ title, saveLabel = '↓ Guardar', loadLabel = '↑ Cargar', o
  * Menú «Archivo»: todo lo que se guarda en disco o se carga de él, en un solo sitio.
  * (La postura también se puede guardar y cargar desde su pestaña «Posturas».)
  */
-export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLoadAvatar, loadError, emo, a, patch, stopSequences, sequence, stopSeq, scene, loadScene }) {
+export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLoadAvatar, loadError, emo, a, patch, stopSequences, sequence, stopSeq, onSequenceAll, scene, loadScene }) {
   const [open, setOpen] = useState(false)
   const box = useRef(null)
 
@@ -56,10 +56,10 @@ export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLo
           </div>
           <div className="file-group">
             <div className="fine-title">Secuencia de posturas</div>
-            <SequenceFile sequence={sequence} stopPlayer={stopSeq} />
+            <SequenceFile sequence={sequence} stopPlayer={stopSeq} onLoadAll={onSequenceAll} />
           </div>
           <div className="file-group">
-            <div className="fine-title">Escena (piso y fondo)</div>
+            <div className="fine-title">Escena (piso, fondo, luz, objetos y avatares con sus secuencias)</div>
             <SceneFile scene={scene} onLoad={loadScene} />
           </div>
           <div className="file-group">

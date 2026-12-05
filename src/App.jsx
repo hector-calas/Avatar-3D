@@ -127,9 +127,15 @@ export default function App() {
   const playAll = () => cast.forEach((e) => {
     if (e.seq.steps.length) castPlayer.play(e.id, { id: 'sequence', steps: stepsFor(e, e.seq, 0), loop: e.seq.loop, from: 0, intervalMs: (s) => s.hold })
   })
+  /** Pone la misma secuencia a todos los avatares (el seleccionado ya la tiene en su editor). */
+  const applyToAll = (seq) => {
+    castPlayer.stopAll()
+    setAvatars((l) => l.map((e) => (e.id === selId ? e : { ...e, seq: { ...seq, steps: [...seq.steps] } })))
+  }
   const ensemble = {
     items: cast.map((e, i) => ({ id: e.id, name: e.name?.trim() || `Avatar ${i + 1}`, steps: e.seq.steps.length, running: castPlayer.get(e.id).activeId !== null })),
-    playAll, stopAll: castPlayer.stopAll,
+    playAll, stopAll: castPlayer.stopAll, loadAll: applyToAll,
+    applyCurrent: () => applyToAll({ name: sequence.name, loop: sequence.loop, relative: sequence.relative, steps: sequence.steps }),
   }
 
   const grounded = STAGES[stage]?.type === 'floor'
@@ -228,7 +234,7 @@ export default function App() {
         <FileMenu avatarName={avatarName} setAvatarName={setAvatarName} onSaveAvatar={saveAvatar}
           onLoadAvatar={onLoadFile} loadError={loadError} emo={emo}
           a={a} patch={patch} stopSequences={stopSequences}
-          sequence={sequence} stopSeq={seqPlayer.stop} scene={scene} loadScene={loadScene} />
+          sequence={sequence} stopSeq={seqPlayer.stop} onSequenceAll={cast.length > 1 ? applyToAll : undefined} scene={scene} loadScene={loadScene} />
         <div className="badge">
           {emo.emotionId ? emo.library[emo.emotionId]?.label : 'Pose manual'}
           {emo.running && <span className="dot" />}

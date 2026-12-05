@@ -84,6 +84,12 @@ export default function SequencePanel({ a, sequence, player, ensemble }) {
             <button className="chip on" disabled={!ensemble.items.some((x) => x.steps)} onClick={ensemble.playAll}>▶ Reproducir todas</button>
             <button className="chip" disabled={!ensemble.items.some((x) => x.running)} onClick={ensemble.stopAll}>⏹ Parar todas</button>
           </div>
+          <div className="chips" style={{ marginTop: 4 }}>
+            <button className="chip" disabled={!steps.length} onClick={ensemble.applyCurrent}
+              title="Copia la secuencia que se edita (pasos, tiempos, bucle y posiciones relativas) a los demás avatares">
+              ⎘ Dar esta secuencia a todos
+            </button>
+          </div>
           <div className="fine-title">Cada avatar reproduce su secuencia por su cuenta; empiezan a la vez, pero no quedan sincronizadas si duran distinto. La de abajo es la del avatar seleccionado.</div>
         </Section>
       )}
@@ -170,7 +176,7 @@ export default function SequencePanel({ a, sequence, player, ensemble }) {
       </Section>
 
       <Section title="Archivo" defaultOpen={false}>
-        <SequenceFile sequence={sequence} stopPlayer={player.stop} />
+        <SequenceFile sequence={sequence} stopPlayer={player.stop} onLoadAll={ensemble && ensemble.items.length > 1 ? ensemble.loadAll : undefined} />
       </Section>
     </>
   )
