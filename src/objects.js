@@ -2,6 +2,7 @@ import { isVisible } from './backgrounds.js'
 import { FURNITURE } from './objectTypes/furniture.js'
 import { STRUCTURES } from './objectTypes/structures.js'
 import { NATURE } from './objectTypes/nature.js'
+import { DEVICES } from './objectTypes/devices.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Objetos del escenario (spec: docs/specs/OBJETOS.md). Cada tipo es una receta paramétrica de un
@@ -35,7 +36,7 @@ export const SCALE_MAX = 3
 export const LIFT_MAX = 30
 
 // Catálogo completo (O1, O2). El orden de las claves es el de los botones.
-export const OBJECT_TYPES = { ...FURNITURE, ...STRUCTURES, ...NATURE }
+export const OBJECT_TYPES = { ...FURNITURE, ...STRUCTURES, ...NATURE, ...DEVICES }
 
 // ── Parámetros ───────────────────────────────────────────────────────────────
 
