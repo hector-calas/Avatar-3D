@@ -82,6 +82,8 @@ class Escena:
         self._luz_fijada = False
         self._shots, self._track = [], []
         self._pts = []                 # (x, y, radio) de lo colocado, para repartir sin solapar
+        self.registro = False          # True: construir.py escribe también Registros/<nombre>.json (ver guardar_registro)
+        self._etapas = []              # (índice del primer objeto, nombre) de cada etapa de la construcción
         self.rng = random.Random(zlib_crc(nombre))
 
     # ── piso, fondo y luz ────────────────────────────────────────────────────────
@@ -198,6 +200,10 @@ class Escena:
             self.obj(t, math.cos(a) * r, math.sin(a) * r, yaw=math.degrees(a) + 90 if mirar_fuera else self.rng.uniform(-180, 180),
                      scale=self.rng.uniform(*escala), color=c, **extra)
 
+    def etapa(self, nombre):
+        """Marca el comienzo de una etapa de la construcción (para el registro: una pausa y su nombre en cada paso)."""
+        self._etapas.append((len(self.objetos), nombre))
+
     # ── cámaras ────────────────────────────────────────────────────────────────────
     def camara(self, nombre, pos, target, fov=46):
         self._shots.append({'name': nombre, 'pos': list(pos), 'target': list(target), 'fov': fov})
@@ -220,6 +226,12 @@ class Escena:
         return {'v': 1, 'type': 'scene', 'name': self.titulo, 'stage': 'floor', 'floor': self._floor, 'light': self._light, 'backdrop': self._backdrop,
                 'objects': self.objetos, 'camera': {'shots': shots, 'track': track, 'loop': False, 'move': 2000}}
 
+    def guardar_registro(self, raiz=RAIZ, paso=260, pausa=1100):
+        """Escribe Registros/<nombre>.json: un registro de construcción (spec docs/specs/OBJETOS.md) que pone los objetos
+        de la escena uno a uno, en el orden en que se crearon. `paso` = ms entre objetos; `pausa` = ms extra al empezar
+        cada etapa (`etapa()`). Se carga en Objetos → Registro de construcción → «Cargar registro…»."""
+        return escribir_registro(self.nombre, self.a_dict()['objects'], dict(self._etapas), raiz, paso, pausa)
+
     def validar(self):
         if len(self.objetos) > MAX_OBJETOS: self.errores.append(f'{len(self.objetos)} objetos (máximo {MAX_OBJETOS})')
         if not self._shots: self.errores.append('sin cámaras')
@@ -230,6 +242,25 @@ class Escena:
         out = d / f'{self.nombre}.json'
         out.write_text(json.dumps(self.a_dict(), indent=1, ensure_ascii=False), encoding='utf8')
         return out
+
+
+def escribir_registro(nombre, objs, etapas=None, raiz=RAIZ, paso=260, pausa=1100):
+    """Registro de construcción de una lista de objetos (los de una escena, en su orden): un paso por objeto o pieza.
+    `etapas` = {índice del primer objeto: nombre}; sin etapas, hay una pausa corta cada vez que cambia el tipo."""
+    etapas = etapas or {}
+    nom = lambda o: ('pieza ' + str(o.get('piece', {}).get('name', '')).lower()).strip() if o['type'] == 'piece' else CAT['objetos'].get(o['type'], {}).get('label', o['type']).lower()
+    entries, ms, etapa, previo = [], 600, '', None
+    for i, o in enumerate(objs):
+        if i in etapas: etapa = etapas[i]; ms += pausa
+        elif not etapas and previo is not None and o['type'] != previo: ms += pausa // 3
+        previo = o['type']
+        entries.append({'ms': ms, 'label': f'{etapa}: {nom(o)}' if etapa else f'Añadir {nom(o)}', 'ops': [{'op': 'add', 'obj': o}]})
+        ms += paso
+    d = pathlib.Path(raiz) / 'Registros'; d.mkdir(parents=True, exist_ok=True)
+    out = d / f'{nombre}.json'
+    out.write_text(json.dumps({'v': 1, 'type': 'build-log', 'name': nombre, 'start': [], 'entries': entries,
+                               'durationMs': entries[-1]['ms'] if entries else 0}, ensure_ascii=False), encoding='utf8')
+    return out
 
 
 def zlib_crc(s):
