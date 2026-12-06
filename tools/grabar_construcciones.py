@@ -133,7 +133,7 @@ def grabar(nombre, idx, fase0=0.0):
             pg.get_by_role('tab', name='Objetos', exact=True).click()   # al volver, los bloques plegables y la velocidad se reinician
             pg.locator('aside.sidebar-right .section-head', has_text='Registro de construcción').first.click()
             pg.get_by_role('button', name=f'{a.velocidad}×', exact=True).click()
-        for btn in pg.locator('.toggle-btn').all(): btn.click()    # pliega las barras: el lienzo ocupa la ventana
+        pg.add_style_tag(content='.sidebar { display: none !important }')   # oculta las barras (con los iconos): el lienzo ocupa la ventana
         pg.wait_for_timeout(300); pg.clock.run_for(300)
         t0, previo, lanzado = time.time(), 0, a.vista
         for i in range(n):

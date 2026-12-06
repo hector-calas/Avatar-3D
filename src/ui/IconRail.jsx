@@ -4,14 +4,14 @@ import Icon from './Icons.jsx'
 /**
  * Barra de iconos de un lado: un icono por pestaña, agrupados con separadores, y el botón de plegar la barra entera.
  * `groups` = [[nombre del grupo, [[id, etiqueta, icono], …]], …]. Cada botón es un `role="tab"` con el nombre de la pestaña
- * como nombre accesible (y como aviso al pasar el ratón: «Grupo · Pestaña»). Plegada, solo queda el botón de plegar.
+ * como nombre accesible (y como aviso al pasar el ratón: «Grupo · Pestaña»). Plegada, los iconos siguen visibles y elegir uno despliega el panel.
  */
 export default function IconRail({ side, groups, value, onPick, open, onToggle }) {
   const arrow = side === 'left' ? (open ? '◀' : '▶') : (open ? '▶' : '◀')
   return (
     <div className={`rail rail-${side}`} role="tablist" aria-orientation="vertical">
       <button className="toggle-btn" onClick={onToggle} title={open ? 'Plegar la barra' : 'Desplegar la barra'} aria-label={open ? 'Plegar la barra' : 'Desplegar la barra'}>{arrow}</button>
-      {open && groups.map(([group, tabs], gi) => (
+      {groups.map(([group, tabs], gi) => (
         <Fragment key={group}>
           {gi > 0 && <div className="rail-sep" role="presentation" />}
           {tabs.map(([id, label, icon]) => (

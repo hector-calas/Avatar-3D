@@ -344,7 +344,7 @@ export default function App() {
 
       {/* ── Barra izquierda: los personajes (Elenco y Avatar) ── */}
       <aside className={`sidebar sidebar-left${leftOpen ? '' : ' sidebar-closed'}`}>
-        <IconRail side="left" groups={LEFT_TABS} value={leftTab} onPick={setLeftTab} open={leftOpen} onToggle={() => setLeftOpen((v) => !v)} />
+        <IconRail side="left" groups={LEFT_TABS} value={leftTab} onPick={(id) => { setLeftTab(id); setLeftOpen(true) }} open={leftOpen} onToggle={() => setLeftOpen((v) => !v)} />
         <div className="panel">
         <PanelHead groups={LEFT_TABS} value={leftTab} />
         <div className="sidebar-body">
@@ -426,7 +426,7 @@ export default function App() {
           </Accordion>
         </div>
         </div>
-        <IconRail side="right" groups={RIGHT_TABS} value={rightTab} onPick={setRightTab} open={rightOpen} onToggle={() => setRightOpen((v) => !v)} />
+        <IconRail side="right" groups={RIGHT_TABS} value={rightTab} onPick={(id) => { setRightTab(id); setRightOpen(true) }} open={rightOpen} onToggle={() => setRightOpen((v) => !v)} />
       </aside>
 
     </div>

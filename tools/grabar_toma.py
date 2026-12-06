@@ -61,7 +61,7 @@ with sync_playwright() as p:
         boton = 'Reproducir escena'
     ahora = pg.evaluate('Date.now()'); pg.clock.pause_at(ahora + 50); pg.wait_for_timeout(300)   # a partir de aquí el tiempo solo avanza con run_for
     pg.get_by_role('button', name=boton).click()
-    for btn in pg.locator('.toggle-btn').all(): btn.click()   # pliega las barras: el lienzo ocupa la ventana
+    pg.add_style_tag(content='.sidebar { display: none !important }')   # oculta las barras (con los iconos): el lienzo ocupa la ventana
     pg.wait_for_timeout(300); pg.clock.run_for(300)
     print('lienzo:', pg.evaluate('() => { const c = document.querySelector("canvas"); return [c.width, c.height] }'), flush=True)
     t0 = time.time(); previo = 0
