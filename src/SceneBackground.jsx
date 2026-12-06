@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import ParametricBackground from './ParametricBackground.jsx'
 import { GROUND_Y } from './ground.js'
@@ -97,13 +97,21 @@ function Floor({ floor }) {
 function Lights({ light, reach }) {
   const key = lightDir(light.keyAz, light.keyEl), fill = lightDir(light.fillAz, light.fillEl)
   const at = (v, r) => v.map((c) => c * r)
+  // La cámara de sombras es ortográfica y mira al origen desde `dist`. Tiene que quedar fuera de todo lo que
+  // proyecta (objetos hasta ±60 y 30 de alto) y su fondo (`far`) llegar al otro extremo del piso; con valores
+  // fijos (16 y 45) las sombras se cortaban en un piso grande.
+  const dist = Math.max(16, reach * 1.5 + 30), far = dist + reach * 1.8 + 40
+  // three no recalcula la proyección de la cámara de sombras al cambiar sus límites: sin esto se quedaba con los del
+  // piso con que arrancó la aplicación y las sombras se cortaban al cargar un piso más grande
+  const keyRef = useRef()
+  useLayoutEffect(() => { keyRef.current?.shadow.camera.updateProjectionMatrix() }, [reach, far])
   return (
     <>
       <hemisphereLight args={[light.skyColor, light.groundColor, light.ambient]} />
-      <directionalLight position={at(key, 16)} intensity={light.keyInt} color={light.keyColor} castShadow={light.keyShadow}
-        shadow-mapSize={[4096, 4096]} shadow-bias={-0.0004} shadow-normalBias={0.02}
+      <directionalLight ref={keyRef} position={at(key, dist)} intensity={light.keyInt} color={light.keyColor} castShadow={light.keyShadow}
+        shadow-mapSize={[4096, 4096]} shadow-bias={-0.018 / far} shadow-normalBias={0.02}
         shadow-camera-left={-reach} shadow-camera-right={reach} shadow-camera-top={reach} shadow-camera-bottom={-reach}
-        shadow-camera-near={1} shadow-camera-far={45} />
+        shadow-camera-near={1} shadow-camera-far={far} />
       <directionalLight position={at(fill, 6)} intensity={light.fillInt} color={light.fillColor} />
     </>
   )
