@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Accordion } from './ui/Section.jsx'
 import Stage, { VIEW_ORDER, VIEW_LABEL } from './Stage.jsx'
 import { STAGES, DEFAULT_STAGE } from './SceneBackground.jsx'
@@ -23,6 +23,7 @@ import { toWorld } from './cameras.js'
 import { MAX_AVATARS, newActor, slotX, parseActor, emptySeq } from './state/castFile.js'
 import EmotionsPanel from './panels/EmotionsPanel.jsx'
 import PosturesPanel from './panels/PosturesPanel.jsx'
+import { useBuildLog } from './state/useBuildLog.js'
 import { useAvatar, serializeAvatar, parseAvatar, makeDefaults } from './state/avatarState.js'
 import { useEmotions, roundPose } from './state/useEmotions.js'
 import { useCastPlayer } from './state/useCastPlayer.js'
@@ -78,7 +79,8 @@ export default function App() {
   const [background, setBackground] = useState(() => defaultBackground())
   const [floor, setFloor] = useState(() => defaultFloor())   // piso: tipo + parámetros (floors.js)
   const [light, setLight] = useState(() => ({ ...LIGHT_DEFAULT }))   // iluminación (lights.js)
-  const [objects, setObjects] = useState([])                // objetos del escenario (objects.js)
+  const build = useBuildLog()                                // objetos del escenario (objects.js) con deshacer y registro de construcción
+  const { objects, setObjects } = build
   const [selObj, setSelObj] = useState(null)                 // id del objeto seleccionado
   const [avatars, setAvatars] = useState([{ id: 'a1', ...newActor() }])   // el reparto (state/castFile.js)
   const [selId, setSelId] = useState('a1')                   // avatar seleccionado: el que editan los paneles
@@ -92,6 +94,22 @@ export default function App() {
   }, [])
   const liftObject = useCallback((id, lift) => setObjects((l) => l.map((o) => (o.id === id ? { ...o, lift } : o))), [])
   const moveObject = useCallback((id, x, y) => setObjects((l) => l.map((o) => (o.id === id ? { ...o, x, y } : o))), [])
+  // Ctrl+Z / Ctrl+Y (o Ctrl+Mayús+Z): deshacer y rehacer los cambios de objetos, en la pestaña Objetos.
+  // Se ignora al escribir en un campo de texto (ahí Ctrl+Z es del propio campo); con un deslizador enfocado sí vale.
+  const { undo, redo } = build
+  useEffect(() => {
+    if (leftTab !== 'objects') return undefined
+    const onKey = (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return
+      const t = e.target
+      if (t?.tagName === 'TEXTAREA' || t?.isContentEditable || (t?.tagName === 'INPUT' && /^(text|number|search|email|url|password|tel)$/.test(t.type))) return
+      const k = e.key.toLowerCase()
+      if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo() }
+      else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo() }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [leftTab, undo, redo])
   const [rightTab, setRightTab] = useState('emociones')
   const [leftOpen, setLeftOpen] = useState(true)
   const [rightOpen, setRightOpen] = useState(true)
@@ -263,7 +281,7 @@ export default function App() {
     castPlayer.stopAll(); reactionPlayer.stopAll(); camTrack.stop(); scriptPlayer.stop(); rigRef.current?.orbit(null)
     setCam(s.camera ?? emptyCamera()); setScript(s.script ?? emptyScript())
     setStage(s.stage); setFloor(s.floor); setBackdrop(s.backdrop); setBgColor(s.bgColor); setBackground(s.background); setLight(s.light)
-    setObjects(s.objects ?? []); setSelObj(null)
+    build.loadObjects(s.objects ?? []); setSelObj(null)
     if (s.avatars) {   // la escena trae su reparto: sustituye al actual; sin él se conservan los avatares
       const list = s.avatars.map((actor, i) => ({ id: 'a' + (i + 1), ...actor }))
       enter(list, list[0])
@@ -283,7 +301,7 @@ export default function App() {
     setFloor(defaultFloor())
     setLight({ ...LIGHT_DEFAULT })
     setBackdrop('dark')
-    setObjects([]); setSelObj(null)
+    build.loadObjects([]); setSelObj(null)
   }
 
   const randomize = (mode) => {
@@ -345,7 +363,7 @@ export default function App() {
               showRing={showRing} setShowRing={setShowRing} error={castError}
               a={a} S={S} patch={patch} grounded={grounded} headZ={headZ} floorSize={floor.params.size} />
           ) : leftTab === 'objects' ? (
-            <ObjectsTab objects={objects} setObjects={setObjects} sel={selObj} setSel={setSelObj} marked={marked} setMarked={setMarked} floorSize={floor.params.size} />
+            <ObjectsTab build={build} objects={objects} setObjects={setObjects} sel={selObj} setSel={setSelObj} marked={marked} setMarked={setMarked} floorSize={floor.params.size} />
           ) : leftTab === 'body2' ? (
             <BodyTab a={a} S={S} />
           ) : leftTab === 'clothes' ? (
@@ -368,6 +386,12 @@ export default function App() {
           {emo.emotionId ? emo.library[emo.emotionId]?.label : 'Pose manual'}
           {emoView.running && <span className="dot" />}
         </div>
+        {(build.recording || build.replaying) && (
+          <button className="rec-badge" onClick={() => (build.recording ? build.stopRec('') : build.stopPlay())}
+            title={build.recording ? 'Parar la grabación' : 'Parar la reproducción'}>
+            {build.recording ? `● Grabando · ${build.recCount} pasos · parar` : `▶ Reproduciendo · ${build.progress.index}/${build.progress.total} · parar`}
+          </button>
+        )}
         <div className="stage-btns">
           <button className="base-btn" onClick={resetToBase} title="Restaurar avatar por defecto">↺ Base</button>
           <button className="base-btn" title="Cambiar vista"

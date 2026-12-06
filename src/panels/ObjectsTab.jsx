@@ -1,3 +1,4 @@
+import BuildLogSection from './BuildLogSection.jsx'
 import { useRef, useState } from 'react'
 import Section from '../ui/Section.jsx'
 import Slider from '../ui/Slider.jsx'
@@ -16,10 +17,13 @@ const nameOf = (list, o) => {
 }
 
 /** Pestaña «Objetos»: lo que hay en el espacio 3D además del piso (spec: docs/specs/OBJETOS.md §7). */
-export default function ObjectsTab({ objects, setObjects, sel, setSel, marked = [], setMarked = () => {}, floorSize }) {
+export default function ObjectsTab({ build, objects, setObjects, sel, setSel, marked = [], setMarked = () => {}, floorSize }) {
   const [cat, setCat] = useState('structures')
   const [pieceName, setPieceName] = useState('Mi edificio')
   const [pieceMsg, setPieceMsg] = useState('')
+  const [speed, setSpeed] = useState(1)           // registro de construcción (BuildLogSection)
+  const [logName, setLogName] = useState('construccion')
+  const [logMsg, setLogMsg] = useState('')
   const fileRef = useRef(null)
   const types = Object.entries(OBJECT_TYPES).filter(([, t]) => t.cat === cat)
   const cur = objects.find((o) => o.id === sel)
@@ -108,6 +112,8 @@ export default function ObjectsTab({ objects, setObjects, sel, setSel, marked = 
           <button className="chip" style={{ marginTop: 8 }} onClick={() => { setObjects([]); setSel(null) }}>Quitar todos</button>
         )}
       </Section>
+
+      <BuildLogSection build={build} ui={{ speed, setSpeed, name: logName, setName: setLogName, msg: logMsg, setMsg: setLogMsg }} />
 
       <Section title="Piezas">
         <div className="fine-title">Agrupa varios objetos en una pieza: cuenta como 1, se mueve y gira entera y se guarda en un archivo para otras escenas.</div>

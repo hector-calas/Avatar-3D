@@ -149,6 +149,23 @@ html, body, #root {
 
 .section-body { padding: 4px 14px 14px; }
 
+/* ── Grabación del registro de construcción ─────────────────── */
+
+.rec-badge {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 50px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(120, 20, 28, 0.8);
+  border: 1px solid #ff6b6b;
+  color: #ffd6d6;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 /* ── Badge ───────────────────────────────────────────────────── */
 
 .badge {
