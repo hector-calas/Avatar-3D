@@ -1,3 +1,4 @@
+import { gaitAt, stanceWeight, stanceTravel, hopAt, jumpAt, GAITS, GAIT_BLEND_S, JUMP } from './gait.js'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
@@ -8,6 +9,8 @@ import { TOPS, BOTTOMS, SHOES, garment, resolveTop, resolveBottom } from './clot
 const SOLE_PTS = [[-1.3, -0.5], [-1.52, 1.5], [-1.4, 3.0], [-1.15, 4.0]]
 const _sole = new THREE.Vector3()
 const _fwd = new THREE.Vector3()
+const _wp = new THREE.Vector3(), _q = new THREE.Quaternion()
+const GROUND_SOFT = 0.08   // «dureza» del punto de apoyo: cuánto cuenta un punto de la suela según su cercanía al suelo (unidades)
 
 /** Resuelve (JᵀJ + λI)·x = b por eliminación gaussiana (n pequeño). */
 function solveSmall(M, b, n) {
@@ -173,6 +176,8 @@ export default function Body2({
   // ── movimiento ────────────────────────────────────────────────────────────
   walking       = false,
   walkSpeed     = 1.0,
+  jump          = 0,        // marca de tiempo del último salto pedido (cada valor nuevo dispara un salto)
+  gait          = 'walk',   // 'walk' | 'run': qué marcha hace mientras `walking`
   waving        = false,
   waveMode      = 'continuo',
   waveCycles    = 3,
@@ -185,6 +190,7 @@ export default function Body2({
   // ── anclaje al suelo (null = desactivado) ─────────────────────────────────
   anchorRef     = null,   // grupo que se desplaza en Y (lo posee Face)
   groundY       = null,
+  onAdvance     = null,   // (dx, dz): cuánto avanza el avatar en el mundo este fotograma al caminar (lo recibe Face)
   supportFn     = null,   // (x, z, groundY) → altura del soporte bajo ese punto (objetos del escenario); null = solo el suelo
 }) {
   // ── posiciones Y ────────────────────────────────────────────────────────────
@@ -438,6 +444,14 @@ export default function Body2({
   // ── refs de animación ───────────────────────────────────────────────────────
   // i=0 → lado izquierdo (s=-1), i=1 → lado derecho (s=1)
   const walkPhase      = useRef(0)
+  const gaitW          = useRef(0)         // mezcla 0–1 entre la postura y la marcha (sube al empezar a caminar, baja al parar)
+  // marcha con los pies fijos al suelo: velocidad suavizada del cuerpo, qué pies están plantados y dónde (z en el cuerpo)
+  const stepLens       = useMemo(() => ({ walk: stanceTravel(thighLen, shinLen, SOLE_PTS, shR2, GAITS.walk), run: stanceTravel(thighLen, shinLen, SOLE_PTS, shR2, GAITS.run) }), [thighLen, shinLen, shR2])   // largo del paso (lo que retrocede el pie de apoyo en el cuerpo)
+  const runW           = useRef(0)         // mezcla 0–1 entre caminar y correr (cambia suave al pasar de una a otra)
+  const jumpSt         = useRef({ t: Infinity, last: jump })   // salto en curso: segundos desde que empezó (Infinity = ninguno)
+  const hopPrev        = useRef(0)         // lo que el salto de la carrera subió el avatar el fotograma anterior
+  const walkLock       = useRef({ v: 0, planted: [false, false], zt: [0, 0] })
+  const poseSt         = useRef([{}, {}])  // ángulos de la POSTURA (sin la marcha) de cada lado: la marcha se mezcla encima
   const wavePhase      = useRef(0)
   const waveCountRef   = useRef(0)
   const waveDoneRef    = useRef(false)
@@ -459,6 +473,12 @@ export default function Body2({
   const ikSaved        = useRef([null, null])   // ángulos de la pierna antes de la IK (para suavizar sin contaminarlos)
   const torsoCur       = useRef({ bend: 0, twist: 0, lean: 0, hipYaw: 0, px: 0, pz: 0 })   // valores suavizados (rad)
   const armPush        = useRef([0, 0])   // abducción extra (rad) para que los brazos no atraviesen el suelo
+
+  useEffect(() => {   // un valor nuevo de `jump` lanza un salto (si no hay otro en curso); en marcha se salta casi sin agacharse
+    const J = jumpSt.current
+    if (jump && jump !== J.last && J.t >= JUMP.total) J.t = walking ? JUMP.crouchS - JUMP.startMovingS : 0
+    J.last = jump
+  }, [jump])
 
   useEffect(() => {
     if (waving) {
@@ -557,7 +577,19 @@ export default function Body2({
   }
 
   useFrame((_, dt) => {
-    if (walking) walkPhase.current = (walkPhase.current + dt * walkSpeed * 5.5) % (Math.PI * 2)
+    // caminar o correr: `runW` pasa suavemente de uno a otro (y salta de golpe si no se está moviendo)
+    runW.current += ((gait === 'run' ? 1 : 0) - runW.current) * (walking || gaitW.current > 0.001 ? 1 - Math.exp(-dt * 6) : 1)
+    const J = jumpSt.current
+    if (J.t < JUMP.total) J.t += Math.min(dt, 0.05)
+    const jp = J.t < JUMP.total ? jumpAt(J.t) : null
+    const rw = runW.current > 0.995 ? 1 : runW.current < 0.005 ? 0 : runW.current
+    const G = rw > 0.5 ? GAITS.run : GAITS.walk                  // los parámetros del apoyo son los del modo más cercano
+    const rate = GAITS.walk.rate + (GAITS.run.rate - GAITS.walk.rate) * rw
+    if (walking) walkPhase.current = (walkPhase.current + dt * walkSpeed * rate) % (Math.PI * 2)
+    // la marcha es una capa sobre la postura (src/gait.js): su peso sube al empezar y baja al parar (suavizado con smoothstep)
+    gaitW.current = Math.max(0, Math.min(1, gaitW.current + (dt * (walking ? 1 : -1)) / GAIT_BLEND_S))
+    const gwl = gaitW.current, gw = gwl * gwl * (3 - 2 * gwl)
+    const gt = gw > 0.001 ? gaitAt(walkPhase.current / (Math.PI * 2), rw) : null
 
     const isWavingActive = waving && !waveDoneRef.current
     if (isWavingActive) {
@@ -593,8 +625,8 @@ export default function Body2({
 
     for (let i = 0; i < 2; i++) {
       const isRight  = i === 1
-      const legPhase = p + i * Math.PI
-      const armPhase = p + (1 - i) * Math.PI
+      const gl = gt ? (isRight ? gt.R : gt.L) : null   // la marcha de este lado
+      const ps = poseSt.current[i]
 
       const hip      = hipRefs.current[i]
       const knee     = kneeRefs.current[i]
@@ -612,25 +644,29 @@ export default function Body2({
       }
 
       // ── piernas ───────────────────────────────────────────────────────────
-      if (walking) {
-        const hipT  = 0.42 * Math.sin(legPhase)
-        const kneeT = 0.40 * Math.max(0, Math.sin(legPhase + 0.55))
-        if (hip)  hip.rotation.x  = hipT
-        if (knee) knee.rotation.x = kneeT
-        if (foot) foot.rotation.x = -(hipT + kneeT) * 0.52
-      } else {
+      // La postura se suaviza sola (su estado se guarda en `ps`); encima se mezcla la marcha con el peso `gw`.
+      {
+        if (ps.legOk !== true) { ps.hip = hip ? hip.rotation.x : 0; ps.knee = knee ? knee.rotation.x : 0; ps.foot = foot ? foot.rotation.x : 0; ps.legOk = true }
         const pLeg  = -(isRight ? poseLegFwdR : poseLegFwdL) * Math.PI / 180
         const pKnee = -(isRight ? poseKneeR : poseKneeL) * Math.PI / 180
-        if (hip)  hip.rotation.x  += (pLeg  - hip.rotation.x)  * k
-        if (knee) knee.rotation.x += (pKnee - knee.rotation.x) * k
-        if (foot) foot.rotation.x *= decay
+        ps.hip  += (pLeg  - ps.hip)  * k
+        ps.knee += (pKnee - ps.knee) * k
+        ps.foot *= decay
+        if (hip)  hip.rotation.x  = gl ? ps.hip  * (1 - gw) + gl.hip  * gw : ps.hip
+        if (knee) knee.rotation.x = gl ? ps.knee * (1 - gw) + gl.knee * gw : ps.knee
+        if (foot) foot.rotation.x = gl ? ps.foot * (1 - gw) + gl.foot * gw : ps.foot
+        if (jp) {   // el salto manda sobre la postura y la marcha
+          if (hip)  hip.rotation.x  += (jp.hip  - hip.rotation.x)  * jp.w
+          if (knee) knee.rotation.x += (jp.knee - knee.rotation.x) * jp.w
+          if (foot) foot.rotation.x += (-(jp.hip + jp.knee) * 0.8 - foot.rotation.x) * jp.w
+        }
       }
 
       // giro de cadera (la pierna sobre su eje). + = hacia fuera: con la rodilla doblada el
       // gemelo se va hacia fuera. El pie +x gira a −y y el −x a +y (el gemelo sale hacia atrás).
       const legTw = legTwistRefs.current[i]
       if (legTw) {
-        const tgt = walking ? 0 : (isRight ? -poseLegTwistR : poseLegTwistL) * Math.PI / 180
+        const tgt = (isRight ? -poseLegTwistR : poseLegTwistL) * Math.PI / 180
         legTw.rotation.y += (tgt - legTw.rotation.y) * k
       }
 
@@ -641,10 +677,12 @@ export default function Body2({
       // ── hombros: saludo tiene prioridad sobre marcha y postura ───────────
       if (shoulder) {
         if (isRight && isWavingActive) {
+          ps.armOk = false
           shoulder.rotation.x += (-0.40 - shoulder.rotation.x) * k
           shoulder.rotation.z += ( 1.48 - shoulder.rotation.z) * k
           if (elbow) elbow.rotation.z += ( 1.57 + Math.sin(wp)  * 0.42 - elbow.rotation.z) * k
         } else if (!isRight && isWavingLeftActive) {
+          ps.armOk = false
           shoulder.rotation.x += (-0.40 - shoulder.rotation.x) * k
           shoulder.rotation.z += (-1.48 - shoulder.rotation.z) * k
           if (elbow) elbow.rotation.z += (-1.57 - Math.sin(wlp) * 0.42 - elbow.rotation.z) * k
@@ -653,21 +691,29 @@ export default function Body2({
           const pRaiseZ = isRight ?  poseArmRaiseR * Math.PI / 180 + pushZ : -poseArmRaiseL * Math.PI / 180 - pushZ
           const pFwdX   = isRight ? -poseArmFwdR * Math.PI / 180 : -poseArmFwdL  * Math.PI / 180
           const pElbX   = isRight ? -poseElbowR  * Math.PI / 180 : -poseElbowL  * Math.PI / 180
-          if (walking) {
-            shoulder.rotation.x  = 0.28 * Math.sin(armPhase)      // swing normal
-            shoulder.rotation.z += (pRaiseZ - shoulder.rotation.z) * k  // mantener postura lateral
-          } else {
-            shoulder.rotation.x += (pFwdX   - shoulder.rotation.x) * k
-            shoulder.rotation.z += (pRaiseZ - shoulder.rotation.z) * k
-          }
+          if (ps.armOk !== true) { ps.sh = shoulder.rotation.x; ps.el = elbow ? elbow.rotation.x : 0; ps.armOk = true }   // viene de un saludo o del arranque
+          shoulder.rotation.x = ps.sh
+          shoulder.rotation.x += (pFwdX   - shoulder.rotation.x) * k
+          shoulder.rotation.z += (pRaiseZ - shoulder.rotation.z) * k
+          ps.sh = shoulder.rotation.x
           const tw = twistRefs.current[i]
           if (tw) {   // + = hacia fuera: el brazo +x gira a +y, el brazo −x a −y
             const target = (isRight ? poseArmTwistR : -poseArmTwistL) * Math.PI / 180
             tw.rotation.y += (target - tw.rotation.y) * k
           }
           if (elbow) {
+            elbow.rotation.x = ps.el
             elbow.rotation.x += (pElbX - elbow.rotation.x) * k
+            ps.el = elbow.rotation.x
             elbow.rotation.z *= decay  // resetear z (podría venir de un saludo previo)
+          }
+          if (gl) {   // la marcha mezclada con la postura del brazo
+            shoulder.rotation.x = ps.sh * (1 - gw) + gl.shoulder * gw
+            if (elbow) elbow.rotation.x = ps.el * (1 - gw) + gl.elbow * gw
+          }
+          if (jp) {
+            shoulder.rotation.x += (jp.shoulder - shoulder.rotation.x) * jp.w
+            if (elbow) elbow.rotation.x += (jp.elbow - elbow.rotation.x) * jp.w
           }
         }
       }
@@ -681,9 +727,64 @@ export default function Body2({
     T.lean   += (-poseTorsoLean * d2r - T.lean)   * k   // rotation.z positivo lleva la cabeza a −x: se niega para que + sea el lado R
     T.hipYaw += (poseHipYaw     * d2r - T.hipYaw) * k
     // orden Y→X→Z: primero el giro, luego la inclinación hacia delante en el cuerpo ya girado, y la lateral
-    if (upperRef.current) upperRef.current.rotation.set(T.bend, T.twist, T.lean, 'YXZ')
+    if (upperRef.current) upperRef.current.rotation.set(T.bend + (T.gl = (gt ? gt.lean * gw : 0) + (jp ? jp.bend * jp.w : 0)), T.twist + (gt ? gt.twist * gw : 0), T.lean, 'YXZ')   // + el contragiro de la marcha
     applyHipYaw(T)
     if (bendRef) bendRef.current = T
+
+    // ── marcha con los pies fijos al suelo ─────────────────────────────────────────────────────────────────────────────
+    // El cuerpo avanza a una velocidad SUAVIZADA (la media de lo que retrocede el pie de apoyo, no el vaivén de un solo pie) y
+    // cada pie, mientras apoya (su fase de apoyo sale del ciclo: stanceWeight), se mantiene quieto en el mundo: su punto de
+    // apoyo (la media de la suela ponderada por la cercanía al suelo) se planta donde toca y, como el cuerpo avanza, en el
+    // cuerpo retrocede lo mismo; una IK analítica de dos huesos en el plano sagital (ley de cosenos) lleva el tobillo hasta ahí
+    // cambiando cadera y rodilla (la altura del tobillo no se toca: de ella se ocupa el anclaje al suelo).
+    const L = walkLock.current
+    if (onAdvance && gw > 0.001 && footRefs.current[0] && footRefs.current[1] && hipRefs.current[0] && hipRefs.current[1] && kneeRefs.current[0] && kneeRefs.current[1] && bodyRef.current) {
+      const body = bodyRef.current
+      body.updateMatrixWorld(true)
+      const phase = walkPhase.current / (Math.PI * 2)
+      const info = [0, 1].map((i) => {
+        const f = footRefs.current[i]
+        f.getWorldPosition(_wp); body.worldToLocal(_wp); const ankle = { y: _wp.y, z: _wp.z }
+        hipRefs.current[i].getWorldPosition(_wp); body.worldToLocal(_wp); const hipP = { y: _wp.y, z: _wp.z }
+        const ys = [], zs = []
+        for (const [py, pz] of SOLE_PTS) { _wp.set(0, py * shR2, pz * shR2); f.localToWorld(_wp); ys.push(_wp.y); body.worldToLocal(_wp); zs.push(_wp.z) }
+        const ym = Math.min(...ys)
+        let sw = 0, z = 0
+        ys.forEach((y, j) => { const w = Math.exp(-(y - ym) / GROUND_SOFT); sw += w; z += w * zs[j] })
+        return { ankle, hipP, cz: z / sw, s: stanceWeight(phase + (i === 1 ? 0 : 0.5), G) }
+      })
+      // pies que se plantan o se levantan (en el salto, ninguno: el cuerpo sigue avanzando por el aire)
+      info.forEach((q, i) => {
+        if (jp) L.planted[i] = false
+        else if (q.s > 0.5 && !L.planted[i]) { L.planted[i] = true; L.zt[i] = q.cz }
+        else if (q.s < 0.02) L.planted[i] = false
+      })
+      // velocidad del cuerpo: constante, recorrido del pie en el apoyo / duración del apoyo (`stanceCycles` ciclos; un ciclo dura 2π / (rate · walkSpeed) s), con el peso de la mezcla
+      L.v = gw * walkSpeed * rate / (2 * Math.PI) * (stepLens.walk / GAITS.walk.stanceCycles * (1 - rw) + stepLens.run / GAITS.run.stanceCycles * rw)
+      const dz = L.v * Math.min(dt, 0.05)
+      // IK de los pies plantados
+      info.forEach((q, i) => {
+        if (!L.planted[i]) return
+        L.zt[i] -= dz                                               // el cuerpo avanzó dz: el punto fijo del suelo retrocede dz en el cuerpo
+        const w = Math.min(1, q.s * gw)
+        if (w < 0.01) return
+        const ty = q.ankle.y - q.hipP.y, tz = q.ankle.z + (L.zt[i] - q.cz) - q.hipP.z   // el tobillo desplazado lo que falta al punto de apoyo
+        const dMax = (TH + SH) * 0.999, dMin = Math.abs(TH - SH) + 0.02
+        const D = Math.max(dMin, Math.min(dMax, Math.hypot(ty, tz)))
+        const ck = Math.max(-1, Math.min(1, (D * D - TH * TH - SH * SH) / (2 * TH * SH)))
+        const thK = Math.acos(ck)                                   // flexión de la rodilla (positiva: la pierna se dobla hacia atrás)
+        const alpha = Math.atan2(-tz, -ty)                          // hacia dónde está el tobillo respecto a la vertical (positivo: detrás)
+        const beta = Math.acos(Math.max(-1, Math.min(1, (TH * TH + D * D - SH * SH) / (2 * TH * D))))
+        const thH = alpha - beta                                    // el muslo apunta algo más adelante que la línea al tobillo
+        const hip = hipRefs.current[i], knee = kneeRefs.current[i], foot = footRefs.current[i]
+        hip.rotation.x += (thH - hip.rotation.x) * w
+        knee.rotation.x += (thK - knee.rotation.x) * w
+        foot.rotation.x += (-(thH + thK) * G.style.footLevel - foot.rotation.x) * w
+      })
+      body.getWorldQuaternion(_q)
+      _fwd.set(0, 0, 1).applyQuaternion(_q)                         // hacia dónde mira el cuerpo, en el mundo
+      onAdvance(_fwd.x * dz, _fwd.z * dz)
+    } else { L.v = 0; L.planted = [false, false] }
 
     // bob vertical leve: dos pulsos por ciclo de paso
     if (bodyRef.current) {
@@ -694,8 +795,9 @@ export default function Body2({
 
     // ── anclaje al suelo: sube/baja el avatar para que la suela más baja toque groundY ──
     const lift = anchorRef?.current
-    if (groundY == null) armPush.current[0] = armPush.current[1] = 0
+    if (groundY == null) { armPush.current[0] = armPush.current[1] = 0; hopPrev.current = 0 }
     if (lift && groundY != null) {
+      lift.position.y -= hopPrev.current      // se quita el salto del fotograma anterior: el anclaje se calcula sin él
       lift.updateMatrixWorld(true)            // poses ya actualizadas arriba
       // Cada punto de contacto exige subir lo necesario para quedar sobre SU soporte (el suelo o la
       // cara superior de un objeto): `need` es el mayor de esos desplazamientos. Sin objetos, el
@@ -729,6 +831,9 @@ export default function Body2({
       }
       let delta = 0
       if (Number.isFinite(need)) { delta = need; lift.position.y += delta }
+      // vuelo de la carrera: entre el despegue de un pie y el aterrizaje del otro el avatar se eleva en arco sobre el anclaje
+      hopPrev.current = (gw > 0.001 && rw > 0.5 && !jp ? hopAt(walkPhase.current / (Math.PI * 2), GAITS.run) * gw * (rw - 0.5) * 2 : 0) + (jp ? jp.h : 0)
+      lift.position.y += hopPrev.current
       // brazos: no sostienen el cuerpo; si codo o mano atraviesan el suelo, el hombro los
       // separa lateralmente (como apoyar la mano junto a la cadera al sentarse)
       for (let i = 0; i < 2; i++) {

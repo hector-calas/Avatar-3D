@@ -149,7 +149,7 @@ function FaceDraggable({ id, x, y, interact, ...props }) {
  * `onPatch(id, cambios)` cambia el estado de un avatar (p. ej. al terminar un saludo).
  */
 export default function Stage({
-  cast, selectedId, onPatch, rigRef, showRing = true, showHelpers = true, backdrop, stage, bgColor, background, floor, light, objects, selectedObject, onSelectObject, onMoveObject, onLiftObject, onSelectAvatar, onMoveAvatar, viewMode, grounded, onHeadZ, children,
+  cast, selectedId, onPatch, rigRef, showRing = true, showHelpers = true, backdrop, stage, bgColor, background, floor, light, objects, selectedObject, onSelectObject, onMoveObject, onLiftObject, onSelectAvatar, onMoveAvatar, walkControl, viewMode, grounded, onHeadZ, children,
 }) {
   const orbitRef = useRef()
   const [keyHeld, keyRef] = useMoveKey()
@@ -174,7 +174,7 @@ export default function Stage({
         {cast.filter((e) => e.a.visible !== false).map((e) => (
           <FaceDraggable key={e.id} id={e.id} x={e.a.avatarX} y={e.a.avatarY} interact={interactAv} {...e.a} widthProfile={e.a.wAdj} pose={e.emo.pose} speaking={e.emo.speaking}
             grounded={grounded} supportFn={supportFn} onHeadZ={e.id === selectedId ? onHeadZ : undefined}
-            onWaveDone={() => onPatch(e.id, { waving: false })} onWaveLeftDone={() => onPatch(e.id, { wavingLeft: false })} />
+            onWalkMove={(x, y, yaw) => onPatch(e.id, yaw === undefined ? { avatarX: x, avatarY: y } : { avatarX: x, avatarY: y, avatarYaw: yaw })} control={e.id === selectedId ? walkControl : null} onWaveDone={() => onPatch(e.id, { waving: false })} onWaveLeftDone={() => onPatch(e.id, { wavingLeft: false })} />
         ))}
         {showHelpers && showRing && cast.length > 1 && grounded && (() => {
           const sel = cast.find((e) => e.id === selectedId)

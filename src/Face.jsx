@@ -643,6 +643,8 @@ function Beard({ data, kind, color, surface }) {
   )
 }
 
+const TURN_DEG_S = 100   // velocidad de giro con el teclado (grados por segundo)
+
 export default function Face({
   pose,
   speaking,
@@ -709,6 +711,8 @@ export default function Face({
   bellyLow      = 0.0,
   walking       = false,
   walkSpeed     = 1.0,
+  gait          = 'walk',
+  jump          = 0,
   waving        = false,
   waveMode      = 'continuo',
   waveCycles    = 3,
@@ -717,6 +721,8 @@ export default function Face({
   waveLeftMode  = 'continuo',
   waveLeftCycles = 3,
   onWaveLeftDone,
+  onWalkMove = null,  // (x, y, yaw?): la posición del avatar al caminar (y su giro si lo giran con el teclado), unas 4 veces por segundo y al parar (para que el estado la siga)
+  control = null,     // ref { turn: −1 | 0 | 1 }: giro continuo por teclado (state/useWalkKeys.js); solo lo recibe el avatar seleccionado
   poseArmRaiseR = 0,
   poseArmRaiseL = 0,
   poseArmFwdR   = 0,
@@ -765,6 +771,7 @@ export default function Face({
   const headBend = useRef()
   const place = useRef()   // grupo exterior: posición y giro en el escenario
   const placeCur = useRef({ x: avatarX, y: avatarY, yaw: avatarYaw })
+  const walkAdv = useRef({ x: 0, z: 0, wasDriven: false, turned: false, tReport: 0, settle: 0 })   // avance al caminar (lo escribe Body2) y su informe al estado
   const lift = useRef() // grupo exterior: Body2 lo sube/baja para apoyar los pies en el suelo
 
   // cabeza nueva → superficie nueva (se fija antes de que los hijos coloquen sus rasgos)
@@ -814,15 +821,34 @@ export default function Face({
     // posición en el escenario: se acerca suavemente a la pedida (el giro por el camino corto)
     const kp = 1 - Math.exp(-Math.min(dt, 0.05) * 5)
     const c = placeCur.current
-    c.x += (avatarX - c.x) * kp
-    c.y += (avatarY - c.y) * kp
-    c.yaw += (((avatarYaw - c.yaw + 540) % 360) - 180) * kp
+    const wa = walkAdv.current
+    const wrap = (v) => ((v + 540) % 360) - 180
+    const turning = !!control && control.current.turn !== 0
+    const driven = walking || turning   // el avatar se mueve por sí mismo (camina o lo giran con el teclado): el estado lo sigue
+    const round2 = (v) => Math.round(v * 100) / 100
+    if (driven) {
+      // al caminar el avatar avanza lo que le pide el pie de apoyo (Body2) y no se acerca a la posición del estado: es el estado quien lo sigue
+      if (walking) { c.x = Math.max(-60, Math.min(60, c.x + wa.x)); c.y = Math.max(-60, Math.min(60, c.y - wa.z)) }
+      if (turning) { c.yaw = wrap(c.yaw + control.current.turn * TURN_DEG_S * Math.min(dt, 0.05)); wa.turned = true }
+      else c.yaw += wrap(avatarYaw - c.yaw) * kp   // caminando y girando con el deslizador: el giro sigue al estado
+      if (onWalkMove && state.clock.elapsedTime - wa.tReport > 0.25) { wa.tReport = state.clock.elapsedTime; onWalkMove(round2(c.x), round2(c.y), wa.turned ? round2(c.yaw) : undefined) }
+      wa.wasDriven = true; wa.settle = state.clock.elapsedTime + 1
+    } else {
+      if (wa.wasDriven) { wa.wasDriven = false; onWalkMove?.(round2(c.x), round2(c.y), wa.turned ? round2(c.yaw) : undefined) }   // al parar, el estado recibe la posición final
+      // hasta que el estado la alcance no se tira de ella hacia la posición vieja
+      const caught = Math.abs(avatarX - c.x) < 0.03 && Math.abs(avatarY - c.y) < 0.03 && Math.abs(wrap(avatarYaw - c.yaw)) < 0.5
+      if (!onWalkMove || caught || state.clock.elapsedTime > wa.settle) {
+        c.x += (avatarX - c.x) * kp; c.y += (avatarY - c.y) * kp; c.yaw += wrap(avatarYaw - c.yaw) * kp
+        wa.settle = 0; wa.turned = false
+      }
+    }
+    wa.x = 0; wa.z = 0
     place.current.position.set(c.x, 0, -c.y)
     place.current.rotation.y = (c.yaw * Math.PI) / 180
     if (!grounded) lift.current.position.y = 0
     const T = bendRef.current
     headHip.current.position.set(T.px || 0, 0, T.pz || 0)   // la cabeza acompaña la cintura, sin heredar el giro de la cadera
-    headBend.current.rotation.set(T.bend, T.twist, T.lean, 'YXZ')
+    headBend.current.rotation.set(T.bend + (T.gl || 0), T.twist, T.lean, 'YXZ')
     // altura Z de la cabeza sobre el suelo (salida del anclaje); se informa ~5 veces por segundo
     if (onHeadZ && state.clock.elapsedTime - lastZ.current.t > 0.2) {
       const z = Math.round(lift.current.position.y * 100) / 100
@@ -884,6 +910,9 @@ export default function Face({
           shinThick={shinThick}
           walking={walking}
           walkSpeed={walkSpeed}
+          gait={gait}
+          jump={jump}
+          onAdvance={(dx, dz) => { walkAdv.current.x += dx; walkAdv.current.z += dz }}
           waving={waving}
           waveMode={waveMode}
           waveCycles={waveCycles}

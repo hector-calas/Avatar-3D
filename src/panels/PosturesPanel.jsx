@@ -85,7 +85,7 @@ export default function PosturesPanel({ a, S, patch, applyPose, stopSequences })
         {group('Giro de cadera (pierna sobre su eje, + hacia fuera)', LEG_TWIST)}
       </Section>
 
-      <Section title="Acciones" defaultOpen={false}>
+      <Section title="Posturas hechas" defaultOpen={false}>
         <div className="fine-title">Genéricas</div>
         <div className="chips">
           {GENERIC_POSES.map((s) => (

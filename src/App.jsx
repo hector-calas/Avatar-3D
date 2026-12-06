@@ -23,7 +23,9 @@ import { toWorld } from './cameras.js'
 import { MAX_AVATARS, newActor, slotX, parseActor, emptySeq } from './state/castFile.js'
 import EmotionsPanel from './panels/EmotionsPanel.jsx'
 import PosturesPanel from './panels/PosturesPanel.jsx'
+import ActionsPanel from './panels/ActionsPanel.jsx'
 import { useBuildLog } from './state/useBuildLog.js'
+import { useWalkKeys } from './state/useWalkKeys.js'
 import { useAvatar, serializeAvatar, parseAvatar, makeDefaults } from './state/avatarState.js'
 import { useEmotions, roundPose } from './state/useEmotions.js'
 import { useCastPlayer } from './state/useCastPlayer.js'
@@ -38,7 +40,7 @@ import SequencePanel from './panels/SequencePanel.jsx'
 import { downloadJson, readJsonFile } from './state/storage.js'
 
 const LEFT_TABS = [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['clothes', 'Ropa'], ['avatars', 'Avatares'], ['scene', 'Escena'], ['objects', 'Objetos'], ['camera', 'Cámara'], ['script', 'Guion']]
-const RIGHT_TABS = [['emociones', 'Emociones'], ['posturas', 'Posturas'], ['secuencias', 'Secuencias']]
+const RIGHT_TABS = [['emociones', 'Emociones'], ['posturas', 'Posturas'], ['acciones', 'Acciones'], ['secuencias', 'Secuencias']]
 
 function Tabs({ tabs, value, onPick }) {
   return (
@@ -110,6 +112,12 @@ export default function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [leftTab, undo, redo])
+  // Teclado para caminar y girar el avatar seleccionado (W/↑ camina, A/D o ←/→ giran); ver state/useWalkKeys.js
+  const [walkKeys, setWalkKeys] = useState(true)
+  const walkCtl = useRef({ turn: 0 })
+  const setWalkingSel = useCallback((v, run = false) => patch(v ? { walking: true, gait: run ? 'run' : 'walk' } : { walking: false }), [patch])
+  const jumpSel = useCallback(() => patch({ jump: Date.now() }), [patch])
+  useWalkKeys({ enabled: walkKeys, avatarId: selId, setWalking: setWalkingSel, control: walkCtl, onJump: jumpSel })
   const [rightTab, setRightTab] = useState('emociones')
   const [leftOpen, setLeftOpen] = useState(true)
   const [rightOpen, setRightOpen] = useState(true)
@@ -377,7 +385,7 @@ export default function App() {
 
       {/* ── Canvas central ── */}
       <Stage cast={cast} selectedId={selId} onPatch={patchAvatar} rigRef={rigRef} showHelpers={helpers} showRing={showRing && leftTab !== 'objects'} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
-        objects={objects} selectedObject={leftTab === 'objects' ? [...new Set([selObj, ...marked])].filter(Boolean) : null} onSelectObject={pickObject} onMoveObject={moveObject} onLiftObject={liftObject} onSelectAvatar={selectAvatar} onMoveAvatar={(id, x, y) => patchAvatar(id, { avatarX: x, avatarY: y })} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
+        objects={objects} selectedObject={leftTab === 'objects' ? [...new Set([selObj, ...marked])].filter(Boolean) : null} onSelectObject={pickObject} onMoveObject={moveObject} onLiftObject={liftObject} onSelectAvatar={selectAvatar} onMoveAvatar={(id, x, y) => patchAvatar(id, { avatarX: x, avatarY: y })} walkControl={walkCtl} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
         <FileMenu avatarName={avatarName} setAvatarName={setAvatarName} onSaveAvatar={saveAvatar}
           onLoadAvatar={onLoadFile} loadError={loadError} emo={emo}
           a={a} patch={patch} stopSequences={stopSequences}
@@ -418,6 +426,8 @@ export default function App() {
           <Accordion key={rightTab}>
           {rightTab === 'posturas' ? (
             <PosturesPanel a={a} S={S} patch={patch} applyPose={applyPose} stopSequences={stopSequences} />
+          ) : rightTab === 'acciones' ? (
+            <ActionsPanel a={a} S={S} walkKeys={walkKeys} setWalkKeys={setWalkKeys} />
           ) : rightTab === 'secuencias' ? (
             <SequencePanel a={a} face={face} sequence={sequence} player={seqPlayer} ensemble={ensemble} />
           ) : (

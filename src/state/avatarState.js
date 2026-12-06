@@ -57,7 +57,7 @@ export const makeDefaults = () => ({
   visible: true,   // false: el avatar sigue en el reparto pero no se dibuja
 
   // acciones en curso (no se guardan en el archivo del avatar)
-  walking: false, walkSpeed: 1,
+  walking: false, walkSpeed: 1, gait: 'walk', jump: 0,   // jump: marca de tiempo del último salto pedido (Espacio); // gait: 'walk' | 'run' (qué marcha hace mientras walking)
   waving: false, waveMode: 'continuo', waveCycles: 3,
   wavingLeft: false, waveLeftMode: 'continuo', waveLeftCycles: 3,
 })
@@ -67,7 +67,7 @@ export const FILE_VERSION = 2
 
 const DEFAULTS = makeDefaults()
 const ACTION_KEYS = new Set([
-  'walking', 'walkSpeed', 'waving', 'waveMode', 'waveCycles',
+  'walking', 'walkSpeed', 'gait', 'jump', 'waving', 'waveMode', 'waveCycles',
   'wavingLeft', 'waveLeftMode', 'waveLeftCycles',
 ])
 /** Claves que se guardan en el archivo del avatar. */
