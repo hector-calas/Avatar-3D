@@ -1,6 +1,6 @@
 # Spec — Organización de la interfaz (barras laterales y pestañas)
 
-> **Estado: propuesta (2026-12-06), sin código.** Recoge el análisis de la interfaz actual y la reorganización acordada en la conversación: **la barra izquierda es para los personajes y la derecha para todo lo demás**. No cambia ninguna función; solo dónde está cada cosa y cómo se agrupa. Los nombres de pestaña y grupo son una propuesta y se pueden cambiar (§5).
+> **Estado: I1–I3 hechas (2026-12-06, rama `feature/interfaz`); falta la sección Voz (con P1) y decidir los nombres definitivos.** Recoge el análisis de la interfaz actual y la reorganización acordada en la conversación: **la barra izquierda es para los personajes y la derecha para todo lo demás**. No cambia ninguna función; solo dónde está cada cosa y cómo se agrupa. Los nombres de pestaña y grupo son una propuesta y se pueden cambiar (§5).
 
 **Criterio de aceptación:** cualquier control de la aplicación se encuentra con un camino corto y predecible (grupo → pestaña → sección), cada pestaña pertenece a un solo lado según una regla simple, y la estructura aguanta que la derecha crezca con las funciones de producción (diálogos, música, línea de tiempo) sin tocar la izquierda.
 
@@ -74,15 +74,16 @@ No hay nada imposible; el coste es pequeño.
 - Los paneles no se tocan; las barras se pueden plegar como hoy.
 - Ancho: la izquierda tiene ~290 px y 4 pestañas por fila; con rótulos de grupo hay que probar que no desborda.
 - Hay que actualizar README (Interfaz), roadmap, capturas y las instrucciones de verificación visual.
+- **Las herramientas de Python dependen de los nombres de pestaña y de la barra** (`tools/grabar_toma.py`, `tools/grabar_construcciones.py`, `tools/escenarios/vista_previa.py` buscan `role=tab` por nombre y `aside.sidebar-left` / `aside.sidebar-right`): se actualizaron con I1 (Escena → Entorno; Cámara, Objetos, Guion y Entorno ahora en `sidebar-right`). Cualquier cambio futuro de nombres o de lado obliga a revisarlas.
 
 ## 7. Fases
 
 | Fase | Contenido | Criterio |
 |---|---|---|
-| **I0** | Documentar (esta spec) y acordar nombres | Nombres confirmados |
-| **I1** | Mover pestañas entre barras y renombrar, sin rótulos de grupo | Todo sigue funcionando; el teclado y los atajos no cambian |
-| **I2** | Rótulos de grupo en la barra de pestañas | Las dos barras se leen con el criterio de §2 |
-| **I3** | Unir Posición y Coordenadas; sección Voz cuando exista (P1) | Una sola sección para colocar al avatar |
+| **I0** | Documentar (esta spec) y acordar nombres | Hecho (nombres provisionales, §5) |
+| **I1** | Mover pestañas entre barras y renombrar, sin rótulos de grupo | **Hecho.** Todo sigue funcionando; Ctrl+Z, G y Z siguen activos en la pestaña Objetos y el teclado de caminar no cambia |
+| **I2** | Rótulos de grupo en la barra de pestañas | **Hecho** (`tab-group` en `App.jsx` y `styles.css`; 3 pestañas por fila, sin desbordar) |
+| **I3** | Unir Posición y Coordenadas; sección Voz cuando exista (P1) | **Hecho lo primero:** una sola sección «Posición y coordenadas» (los controles de X, Y y giro, Centrar, y la lectura de Z de la cabeza y del suelo; se quitó la lectura repetida de X e Y). Voz queda para P1 |
 
 ## 8. Preguntas abiertas
 

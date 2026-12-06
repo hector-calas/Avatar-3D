@@ -45,19 +45,19 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.clock.install(time=0)                                   # reloj falso (de momento corre solo, para cargar)
     pg.goto((RAIZ / 'dist' / 'index.html').as_uri()); pg.wait_for_timeout(2000)
-    pg.get_by_role('tab', name='Escena').click(); pg.locator('.section-head', has_text='Guardar').first.click()
+    pg.get_by_role('tab', name='Entorno').click(); pg.locator('.section-head', has_text='Guardar').first.click()
     pg.locator('input[type=file]').first.set_input_files(str(escena)); pg.wait_for_timeout(4500)
     # sin ayudas de edición (ejes y aro) en el vídeo
     pg.get_by_role('tab', name='Cámara').click()
-    pg.locator('aside.sidebar-left .section-head').nth(1).click()
+    pg.locator('aside.sidebar-right .section-head').nth(1).click()
     pg.get_by_label('Mostrar ayudas de edición').uncheck()
     if a.accion == 'guion':
         pg.get_by_role('tab', name='Guion').click()
-        pg.locator('aside.sidebar-left .section-head', has_text='Guion').first.click()
+        pg.locator('aside.sidebar-right .section-head', has_text='Guion').first.click()
         boton = 'Reproducir guion'
     else:
         pg.get_by_role('tab', name='Cámara').click()
-        pg.locator('aside.sidebar-left .section-head', has_text='Escena completa').first.click()
+        pg.locator('aside.sidebar-right .section-head', has_text='Escena completa').first.click()
         boton = 'Reproducir escena'
     ahora = pg.evaluate('Date.now()'); pg.clock.pause_at(ahora + 50); pg.wait_for_timeout(300)   # a partir de aquí el tiempo solo avanza con run_for
     pg.get_by_role('button', name=boton).click()

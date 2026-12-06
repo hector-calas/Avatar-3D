@@ -116,22 +116,22 @@ def grabar(nombre, idx, fase0=0.0):
         pg.locator('.file-group:has-text("Escena (piso") input[type=file]').first.set_input_files(str(cargar)); pg.wait_for_timeout(4500)
         pg.mouse.click(343, 28); pg.wait_for_timeout(300)
         pg.get_by_role('tab', name='Cámara', exact=True).click(); pg.wait_for_timeout(300)   # pestaña Cámara
-        pg.locator('aside.sidebar-left .section-head', has_text='Encuadres').first.click(); pg.wait_for_timeout(200)
-        if shot: pg.locator('aside.sidebar-left button', has_text=shot).first.click(); pg.wait_for_timeout(3200)
-        pg.locator('aside.sidebar-left .section-head', has_text='Cámara').nth(0).click(); pg.wait_for_timeout(200)
+        pg.locator('aside.sidebar-right .section-head', has_text='Encuadres').first.click(); pg.wait_for_timeout(200)
+        if shot: pg.locator('aside.sidebar-right button', has_text=shot).first.click(); pg.wait_for_timeout(3200)
+        pg.locator('aside.sidebar-right .section-head', has_text='Cámara').nth(0).click(); pg.wait_for_timeout(200)
         try: pg.get_by_label('Mostrar ayudas de edición').uncheck()   # sin ejes ni aro en el vídeo
         except Exception: pass
         pg.get_by_role('tab', name='Objetos', exact=True).click(); pg.wait_for_timeout(300)
-        pg.locator('aside.sidebar-left .section-head', has_text='Registro de construcción').first.click(); pg.wait_for_timeout(200)
-        pg.locator('aside.sidebar-left input[type=file]').last.set_input_files(str(r)); pg.wait_for_timeout(700)
+        pg.locator('aside.sidebar-right .section-head', has_text='Registro de construcción').first.click(); pg.wait_for_timeout(200)
+        pg.locator('aside.sidebar-right input[type=file]').last.set_input_files(str(r)); pg.wait_for_timeout(700)
         pg.get_by_role('button', name=f'{a.velocidad}×', exact=True).click()
         ahora = pg.evaluate('Date.now()'); pg.clock.pause_at(ahora + 50); pg.wait_for_timeout(300)   # desde aquí el tiempo solo avanza con run_for
         if a.vel_camara and shot:   # arranca el guion (la órbita) con el reloj parado: empieza con el primer fotograma
             pg.get_by_role('tab', name='Guion', exact=True).click()
-            pg.locator('aside.sidebar-left .section-head', has_text='Guion').first.click()
+            pg.locator('aside.sidebar-right .section-head', has_text='Guion').first.click()
             pg.evaluate("() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Reproducir guion'))?.click()")
             pg.get_by_role('tab', name='Objetos', exact=True).click()   # al volver, los bloques plegables y la velocidad se reinician
-            pg.locator('aside.sidebar-left .section-head', has_text='Registro de construcción').first.click()
+            pg.locator('aside.sidebar-right .section-head', has_text='Registro de construcción').first.click()
             pg.get_by_role('button', name=f'{a.velocidad}×', exact=True).click()
         for btn in pg.locator('.toggle-btn').all(): btn.click()    # pliega las barras: el lienzo ocupa la ventana
         pg.wait_for_timeout(300); pg.clock.run_for(300)

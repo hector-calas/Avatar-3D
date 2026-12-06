@@ -6,7 +6,7 @@ Estados: ✅ hecho · 🔶 en curso · 📝 propuesta o diseño (sin código) ·
 
 ## Specs por pestaña de la interfaz
 
-Hoy las pestañas son las de [INTERFAZ.md](specs/INTERFAZ.md) §1; esa spec propone reagruparlas (izquierda = personajes, derecha = todo lo demás).
+Tras la reorganización (2026-12-06, [INTERFAZ.md](specs/INTERFAZ.md)): **izquierda = personajes** (Elenco: Avatares; Avatar: Rostro, Cuerpo, Ropa, Emociones, Posturas) y **derecha = todo lo demás** (Mundo: Entorno, Objetos, Cámara; Producción: Acciones, Secuencias, Guion).
 
 | Pestaña (hoy) | Spec | Estado |
 |---|---|---|
@@ -14,7 +14,7 @@ Hoy las pestañas son las de [INTERFAZ.md](specs/INTERFAZ.md) §1; esa spec prop
 | Cuerpo | [CUERPO_PARAMETRICO.md](specs/CUERPO_PARAMETRICO.md) | ✅ |
 | Ropa | — | **sin spec** (solo README) |
 | Avatares | [AVATARES.md](specs/AVATARES.md), [COORDENADAS.md](COORDENADAS.md) | ✅ |
-| Escena | [ESCENARIO.md](specs/ESCENARIO.md), [FONDOS_PARAMETRICOS.md](specs/FONDOS_PARAMETRICOS.md) | ✅ salvo E6 |
+| Entorno (antes Escena) | [ESCENARIO.md](specs/ESCENARIO.md), [FONDOS_PARAMETRICOS.md](specs/FONDOS_PARAMETRICOS.md) | ✅ salvo E6 |
 | Objetos | [OBJETOS.md](specs/OBJETOS.md) | ✅ |
 | Cámara | [CAMARAS.md](specs/CAMARAS.md) | ✅ |
 | Guion | [GUION.md](specs/GUION.md) | ✅ G1–G2; falta G3 |
@@ -28,7 +28,7 @@ Hoy las pestañas son las de [INTERFAZ.md](specs/INTERFAZ.md) §1; esa spec prop
 | Tema | Documento | Estado |
 |---|---|---|
 | Despliegue en un VPS y biblioteca de la nube | [DESPLIEGUE.md](specs/DESPLIEGUE.md) | ✅ D0; 📝 D1 |
-| Organización de la interfaz | [INTERFAZ.md](specs/INTERFAZ.md) | 📝 |
+| Organización de la interfaz | [INTERFAZ.md](specs/INTERFAZ.md) | ✅ I1–I3 |
 | Producción: varios actores, diálogos con voz, música | [PRODUCCION.md](specs/PRODUCCION.md) | 📝 |
 | Multijugador | [MULTIJUGADOR.md](specs/MULTIJUGADOR.md) | 📝 |
 | Combate | [COMBATE.md](specs/COMBATE.md) | 📝 |

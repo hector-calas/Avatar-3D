@@ -21,7 +21,7 @@ Un avatar 3D paramétrico (cara y cuerpo) dentro de un escenario compuesto, que 
 | Línea | Qué es | Estado |
 |---|---|---|
 | **R · Retablo** (frontend) | Avatares, escenario, objetos, cámara, guion, acciones | 🔶 casi todo hecho; ver abajo |
-| **I · Interfaz** | Reorganizar las barras: izquierda = personajes, derecha = todo lo demás ([INTERFAZ.md](specs/INTERFAZ.md)) | 📝 propuesta |
+| **I · Interfaz** | Reorganizar las barras: izquierda = personajes, derecha = todo lo demás ([INTERFAZ.md](specs/INTERFAZ.md)) | ✅ I1–I3 hechas (rama `feature/interfaz`); falta Voz |
 | **P · Producción** | Vídeos con varios actores, diálogos con voz y música ([PRODUCCION.md](specs/PRODUCCION.md)) | 📝 propuesta |
 | **D · Despliegue** | La aplicación en un VPS, biblioteca de la nube ([DESPLIEGUE.md](specs/DESPLIEGUE.md)) | ✅ prueba hecha; producción pendiente |
 | **M · Multijugador** | Sala compartida, un avatar por jugador | 📝 diseño pendiente |
@@ -59,10 +59,10 @@ Un avatar 3D paramétrico (cara y cuerpo) dentro de un escenario compuesto, que 
 
 ---
 
-## Línea I · Interfaz (📝 propuesta)
+## Línea I · Interfaz (✅ I1–I3 hechas, 2026-12-06)
 
 Diseño en [INTERFAZ.md](specs/INTERFAZ.md). Regla: **la barra izquierda es para los personajes y la derecha para todo lo demás**. Grupos como rótulos (no un nivel nuevo): Elenco (Avatares), Avatar (Rostro, Cuerpo, Ropa, Emociones, Posturas, Voz) a la izquierda; Mundo (Entorno, Objetos, Cámara) y Producción (Acciones, Secuencias, Guion y, más adelante, Diálogo, Música, Exportar) a la derecha; la línea de tiempo, como panel inferior.
-- [ ] **I0** Acordar nombres · [ ] **I1** Mover pestañas entre barras y renombrar · [ ] **I2** Rótulos de grupo · [ ] **I3** Unir Posición y Coordenadas.
+- [x] **I0** Nombres provisionales · [x] **I1** Pestañas movidas entre barras y renombradas (Escena → Entorno) · [x] **I2** Rótulos de grupo · [x] **I3** «Posición y coordenadas» en una sola sección · [ ] Sección **Voz** (con P1) y nombres definitivos.
 
 ---
 

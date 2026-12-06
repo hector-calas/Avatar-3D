@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Accordion } from './ui/Section.jsx'
 import Stage, { VIEW_ORDER, VIEW_LABEL } from './Stage.jsx'
 import { STAGES, DEFAULT_STAGE } from './SceneBackground.jsx'
@@ -39,17 +39,30 @@ import { postureToPatch } from './state/postureFile.js'
 import SequencePanel from './panels/SequencePanel.jsx'
 import { downloadJson, readJsonFile } from './state/storage.js'
 
-const LEFT_TABS = [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['clothes', 'Ropa'], ['avatars', 'Avatares'], ['scene', 'Escena'], ['objects', 'Objetos'], ['camera', 'Cámara'], ['script', 'Guion']]
-const RIGHT_TABS = [['emociones', 'Emociones'], ['posturas', 'Posturas'], ['acciones', 'Acciones'], ['secuencias', 'Secuencias']]
+// Pestañas por grupos (docs/specs/INTERFAZ.md): la izquierda es para los personajes y la derecha para todo lo demás.
+// Los grupos son solo rótulos en la barra; la jerarquía sigue siendo pestaña → sección.
+const LEFT_TABS = [
+  ['Elenco', [['avatars', 'Avatares']]],
+  ['Avatar', [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['clothes', 'Ropa'], ['emociones', 'Emociones'], ['posturas', 'Posturas']]],
+]
+const RIGHT_TABS = [
+  ['Mundo', [['scene', 'Entorno'], ['objects', 'Objetos'], ['camera', 'Cámara']]],
+  ['Producción', [['acciones', 'Acciones'], ['secuencias', 'Secuencias'], ['script', 'Guion']]],
+]
 
-function Tabs({ tabs, value, onPick }) {
+function Tabs({ groups, value, onPick }) {
   return (
     <div className="tabs" role="tablist">
-      {tabs.map(([id, label]) => (
-        <button key={id} role="tab" aria-selected={value === id}
-          className={'tab' + (value === id ? ' on' : '')} onClick={() => onPick(id)}>
-          {label}
-        </button>
+      {groups.map(([group, tabs]) => (
+        <Fragment key={group}>
+          <div className="tab-group" role="presentation">{group}</div>
+          {tabs.map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={value === id}
+              className={'tab' + (value === id ? ' on' : '')} onClick={() => onPick(id)}>
+              {label}
+            </button>
+          ))}
+        </Fragment>
       ))}
     </div>
   )
@@ -89,6 +102,7 @@ export default function App() {
   const [showRing, setShowRing] = useState(true)
   const [castError, setCastError] = useState('')
   const [leftTab, setLeftTab] = useState('rostro')
+  const [rightTab, setRightTab] = useState('scene')
   const [marked, setMarked] = useState([])                   // objetos marcados con Mayús+clic para agruparlos
   const pickObject = useCallback((id, add = false) => {      // clic en el lienzo
     setSelObj(id); if (id) setLeftTab('objects')
@@ -100,7 +114,7 @@ export default function App() {
   // Se ignora al escribir en un campo de texto (ahí Ctrl+Z es del propio campo); con un deslizador enfocado sí vale.
   const { undo, redo } = build
   useEffect(() => {
-    if (leftTab !== 'objects') return undefined
+    if (rightTab !== 'objects') return undefined
     const onKey = (e) => {
       if (!(e.ctrlKey || e.metaKey)) return
       const t = e.target
@@ -111,14 +125,13 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [leftTab, undo, redo])
+  }, [rightTab, undo, redo])
   // Teclado para caminar y girar el avatar seleccionado (W/↑ camina, A/D o ←/→ giran); ver state/useWalkKeys.js
   const [walkKeys, setWalkKeys] = useState(true)
   const walkCtl = useRef({ turn: 0 })
   const setWalkingSel = useCallback((v, run = false) => patch(v ? { walking: true, gait: run ? 'run' : 'walk' } : { walking: false }), [patch])
   const jumpSel = useCallback(() => patch({ jump: Date.now() }), [patch])
   useWalkKeys({ enabled: walkKeys, avatarId: selId, setWalking: setWalkingSel, control: walkCtl, onJump: jumpSel })
-  const [rightTab, setRightTab] = useState('emociones')
   const [leftOpen, setLeftOpen] = useState(true)
   const [rightOpen, setRightOpen] = useState(true)
   const [avatarName, setAvatarName] = useState('')
@@ -346,36 +359,29 @@ export default function App() {
   return (
     <div className="app">
 
-      {/* ── Barra izquierda: definición del avatar ── */}
+      {/* ── Barra izquierda: los personajes (Elenco y Avatar) ── */}
       <aside className={`sidebar sidebar-left${leftOpen ? '' : ' sidebar-closed'}`}>
         <div className="sidebar-head">
-          {leftOpen && <Tabs tabs={LEFT_TABS} value={leftTab} onPick={setLeftTab} />}
+          {leftOpen && <Tabs groups={LEFT_TABS} value={leftTab} onPick={setLeftTab} />}
           <button className="toggle-btn" onClick={() => setLeftOpen((v) => !v)} title={leftOpen ? 'Colapsar' : 'Expandir'}>
             {leftOpen ? '◀' : '▶'}
           </button>
         </div>
         <div className="sidebar-body">
           <Accordion key={leftTab}>
-          {leftTab === 'scene' ? (
-            <SceneTab stage={stage} setStage={setStage} backdrop={backdrop} setBackdrop={setBackdrop}
-              bgColor={bgColor} setBgColor={setBgColor} background={background} setBackground={setBackground}
-              floor={floor} setFloor={setFloor} scene={scene} loadScene={loadScene} light={light} setLight={setLight} />
-          ) : leftTab === 'script' ? (
-            <ScriptTab script={script} setScript={setScript} player={scriptPlayer} onPlay={playScript} onTest={(c) => scriptRef.current(c)}
-              ctx={{ shots: cam.shots.map((s) => [s.id, s.name]), emotions: Object.entries(emo.library).map(([id, e]) => [id, e.label]) }} face={face} rigRef={rigRef} />
-          ) : leftTab === 'camera' ? (
-            <CameraTab cam={cam} setCam={setCam} helpers={helpers} setHelpers={setHelpers} rigRef={rigRef} onView={setViewMode} track={camTrack} scene={sceneShot} />
-          ) : leftTab === 'avatars' ? (
+          {leftTab === 'avatars' ? (
             <AvatarsTab cast={cast} selId={selId} onSelect={selectAvatar} onAdd={addAvatar} onDuplicate={duplicateAvatar}
               onDelete={deleteAvatar} onLoadNew={loadNewAvatar} runningIds={ensemble.items.filter((x) => x.running).map((x) => x.id)} name={avatarName} setName={setAvatarName}
               showRing={showRing} setShowRing={setShowRing} error={castError}
               a={a} S={S} patch={patch} grounded={grounded} headZ={headZ} floorSize={floor.params.size} />
-          ) : leftTab === 'objects' ? (
-            <ObjectsTab build={build} objects={objects} setObjects={setObjects} sel={selObj} setSel={setSelObj} marked={marked} setMarked={setMarked} floorSize={floor.params.size} />
           ) : leftTab === 'body2' ? (
             <BodyTab a={a} S={S} />
           ) : leftTab === 'clothes' ? (
             <ClothesTab a={a} S={S} patch={patch} />
+          ) : leftTab === 'emociones' ? (
+            <EmotionsPanel emo={emoView} />
+          ) : leftTab === 'posturas' ? (
+            <PosturesPanel a={a} S={S} patch={patch} applyPose={applyPose} stopSequences={stopSequences} />
           ) : (
             <FaceTab a={a} S={S} patch={patch} />
           )}
@@ -384,8 +390,8 @@ export default function App() {
       </aside>
 
       {/* ── Canvas central ── */}
-      <Stage cast={cast} selectedId={selId} onPatch={patchAvatar} rigRef={rigRef} showHelpers={helpers} showRing={showRing && leftTab !== 'objects'} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
-        objects={objects} selectedObject={leftTab === 'objects' ? [...new Set([selObj, ...marked])].filter(Boolean) : null} onSelectObject={pickObject} onMoveObject={moveObject} onLiftObject={liftObject} onSelectAvatar={selectAvatar} onMoveAvatar={(id, x, y) => patchAvatar(id, { avatarX: x, avatarY: y })} walkControl={walkCtl} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
+      <Stage cast={cast} selectedId={selId} onPatch={patchAvatar} rigRef={rigRef} showHelpers={helpers} showRing={showRing && rightTab !== 'objects'} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
+        objects={objects} selectedObject={rightTab === 'objects' ? [...new Set([selObj, ...marked])].filter(Boolean) : null} onSelectObject={pickObject} onMoveObject={moveObject} onLiftObject={liftObject} onSelectAvatar={selectAvatar} onMoveAvatar={(id, x, y) => patchAvatar(id, { avatarX: x, avatarY: y })} walkControl={walkCtl} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
         <FileMenu avatarName={avatarName} setAvatarName={setAvatarName} onSaveAvatar={saveAvatar}
           onLoadAvatar={onLoadFile} loadError={loadError} emo={emo}
           a={a} patch={patch} stopSequences={stopSequences}
@@ -414,24 +420,31 @@ export default function App() {
         </div>
       </Stage>
 
-      {/* ── Barra derecha: emociones, movimientos, posturas, posición ── */}
+      {/* ── Barra derecha: todo lo que no es un personaje (Mundo y Producción) ── */}
       <aside className={`sidebar sidebar-right${rightOpen ? '' : ' sidebar-closed'}`}>
         <div className="sidebar-head">
           <button className="toggle-btn" onClick={() => setRightOpen((v) => !v)} title={rightOpen ? 'Colapsar' : 'Expandir'}>
             {rightOpen ? '▶' : '◀'}
           </button>
-          {rightOpen && <Tabs tabs={RIGHT_TABS} value={rightTab} onPick={setRightTab} />}
+          {rightOpen && <Tabs groups={RIGHT_TABS} value={rightTab} onPick={setRightTab} />}
         </div>
         <div className="sidebar-body">
           <Accordion key={rightTab}>
-          {rightTab === 'posturas' ? (
-            <PosturesPanel a={a} S={S} patch={patch} applyPose={applyPose} stopSequences={stopSequences} />
+          {rightTab === 'objects' ? (
+            <ObjectsTab build={build} objects={objects} setObjects={setObjects} sel={selObj} setSel={setSelObj} marked={marked} setMarked={setMarked} floorSize={floor.params.size} />
+          ) : rightTab === 'camera' ? (
+            <CameraTab cam={cam} setCam={setCam} helpers={helpers} setHelpers={setHelpers} rigRef={rigRef} onView={setViewMode} track={camTrack} scene={sceneShot} />
           ) : rightTab === 'acciones' ? (
             <ActionsPanel a={a} S={S} walkKeys={walkKeys} setWalkKeys={setWalkKeys} />
           ) : rightTab === 'secuencias' ? (
             <SequencePanel a={a} face={face} sequence={sequence} player={seqPlayer} ensemble={ensemble} />
+          ) : rightTab === 'script' ? (
+            <ScriptTab script={script} setScript={setScript} player={scriptPlayer} onPlay={playScript} onTest={(c) => scriptRef.current(c)}
+              ctx={{ shots: cam.shots.map((s) => [s.id, s.name]), emotions: Object.entries(emo.library).map(([id, e]) => [id, e.label]) }} face={face} rigRef={rigRef} />
           ) : (
-            <EmotionsPanel emo={emoView} />
+            <SceneTab stage={stage} setStage={setStage} backdrop={backdrop} setBackdrop={setBackdrop}
+              bgColor={bgColor} setBgColor={setBgColor} background={background} setBackground={setBackground}
+              floor={floor} setFloor={setFloor} scene={scene} loadScene={loadScene} light={light} setLight={setLight} />
           )}
           </Accordion>
         </div>

@@ -8,6 +8,7 @@ const base = () => new URL('datos/', document.baseURI).href
 
 /** Entrega el índice (o [] si no existe). Se pide una sola vez. */
 export function loadLibrary() {
+  if (!cache && location.protocol === 'file:') cache = Promise.resolve([])   // abierta como archivo local: no hay servidor que dé el índice
   if (!cache) {
     cache = fetch(base() + 'indice.json', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : []))

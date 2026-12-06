@@ -33,16 +33,16 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.goto((RAIZ / 'dist' / 'index.html').as_uri()); pg.wait_for_timeout(1500)
     for f in archivos:
-        pg.get_by_role('tab', name='Escena').click()
+        pg.get_by_role('tab', name='Entorno').click()
         h = pg.locator('.section-head', has_text='Guardar').first
         if '▸' in h.inner_text(): h.click()
         pg.locator('input[type=file]').first.set_input_files(str(f)); pg.wait_for_timeout(3000)
         pg.get_by_role('tab', name='Cámara').click()
-        h = pg.locator('aside.sidebar-left .section-head').nth(0)
+        h = pg.locator('aside.sidebar-right .section-head').nth(0)
         if '▸' in h.inner_text(): h.click()
         fila = []
         for t in tomas:
-            chip = pg.locator('aside.sidebar-left .section-body .chip', has_text=t)
+            chip = pg.locator('aside.sidebar-right .section-body .chip', has_text=t)
             if not chip.count(): continue
             chip.first.click(); pg.wait_for_timeout(a.espera)
             img = salida / f'{f.stem}_{t}.png'; pg.locator('canvas').first.screenshot(path=str(img)); fila.append(Image.open(img).convert('RGB'))
