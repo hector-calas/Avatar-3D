@@ -1,6 +1,6 @@
 # Roadmap de escenarios
 
-> **Estado:** T0–T4 hechas (2026-12-05): las 32 escenas nuevas están generadas y revisadas, más las 2 anteriores, y todas pasan la comprobación del centro libre. Queda la revisión de conjunto (T5). Catálogo de escenas listas para usar con los avatares, hechas solo con lo que la aplicación ya tiene (pisos, cielos, salas, luces y los 30 tipos de objeto). El agua, la nieve, el fuego y los vehículos quedan fuera hasta que existan sus piezas.
+> **Estado (2026-12-06):** hoy hay **47 escenas** en las subcarpetas de `Escena/` (Interiores 10, Naturaleza 12, Ciudades e historia 11, Deporte y espectáculo 4, Estilizados 4, Vehículos 6), más las bases de `Escena/Construccion/` y 7 sueltas; todas dejan libre el centro. Desde la primera tanda (T0–T4, 2026-12-05, 34 escenas) se añadieron agua (río, lago y costa), vehículos, Egipto, el campamento romano y la escalera en espiral, así que **los recuentos por carpeta de las secciones 3 y 4 son los de la primera tanda y están desactualizados**. La tabla da T5 por hecha, pero las observaciones de §5 siguen listando mejoras pendientes (p. ej. `calle_noche` oscura). Catálogo de escenas listas para usar con los avatares, hechas con los pisos, cielos, salas, luces y objetos de la aplicación (hoy 43 tipos, con fuego, agua animada y vehículos). La nieve sigue fuera.
 
 ## 1. Reglas de todos los escenarios
 

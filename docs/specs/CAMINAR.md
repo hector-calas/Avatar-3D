@@ -1,4 +1,6 @@
-# Caminar: procedimiento por fase
+# Caminar, correr y saltar: acciones por procedimiento
+
+> **Estado (2026-12-06):** caminar, fases 1–2 de 6 y teclado; **correr** y **saltar** hechos (secciones propias más abajo). Pestaña **Acciones**. El archivo conserva el nombre «Caminar» porque nació como spec del caminar; el motor es común.
 
 Spec del caminar del avatar. Sustituye al ciclo senoidal antiguo de `Body2.jsx` (que no tenía interfaz) y a las secuencias de posturas «Camina» (`Postura y posicion/Camina*.json`), que quedan como **datos de partida** de las curvas.
 
@@ -9,7 +11,7 @@ El caminar es una función de una **fase continua** φ (0–1 por ciclo completo
 1. **Motor del ciclo, en el sitio** — **hecho** (descrito abajo).
 2. **Avance real con los pies fijos al suelo** — **hecho** (IK de dos huesos y velocidad calculada; descrito abajo).
 3. Giros y destino `(x, y)`. — **giro por teclado hecho** (descrito abajo); falta el destino `(x, y)` y los giros suaves durante la marcha.
-4. Suelo, objetos y escaleras (el anclaje `supportFn` da la altura; los pies se colocan en cada peldaño). — pendiente.
+4. Suelo, objetos y escaleras (el anclaje `supportFn` da la altura; los pies se colocan en cada peldaño). — **parcial:** el anclaje ya hace subir al avatar por una escalera (la altura la da `supportFn`), pero los pies no se adaptan a cada peldaño ni se ajusta el paso; el resto, pendiente.
 5. Interfaz y guion (`avatar.walk`, `avatar.stop`, un paso de secuencia «caminar hasta aquí»). — pendiente.
 6. Estilos (paseo, marcha, sigilo, cansado…) como conjuntos de parámetros. — pendiente.
 
@@ -25,9 +27,9 @@ El caminar es una función de una **fase continua** φ (0–1 por ciclo completo
 ## Fase 2: el avance con los pies fijos al suelo (lo implementado)
 La primera versión hacía avanzar al cuerpo lo que retrocedía el pie de apoyo medido fotograma a fotograma, y **patinaba**: con las posturas originales, el punto de contacto del pie se movía de media 0,02 u por fotograma (≈ 1,2 u/s) hacia delante y hacia atrás mientras tocaba el suelo, y el avance era de 2,6 u/s cuando el paso real pedía unas 3,2. Se rehízo así:
 
-- **Velocidad constante, calculada analíticamente.** `v = recorrido del punto de apoyo en el apoyo / duración del apoyo` (`stanceTravel` y `STANCE_CYCLES` en `gait.js`): con la cinemática plana de la pierna (muslo, pierna y suela del avatar) se calcula una vez cuánto retrocede el punto de apoyo en el cuerpo del aterrizaje al despegue, y se divide por lo que dura el apoyo (≈ 0,59 ciclos, no medio ciclo: hay doble apoyo). Un error de mi primera fórmula fue usar medio ciclo, que hacía el cuerpo un 19 % demasiado rápido. Se adapta sola a cada avatar (`thighLen`, `shinLen`, tamaño del pie) y escala con `walkSpeed`. A `walkSpeed` 1: **3,2 u/s** (0,50 alturas por segundo) y paso de unas 1,8 u.
+- **Velocidad constante, calculada analíticamente.** `v = recorrido del punto de apoyo en el apoyo / duración del apoyo` (`stanceTravel` y `GAITS.walk.stanceCycles` en `gait.js`): con la cinemática plana de la pierna (muslo, pierna y suela del avatar) se calcula una vez cuánto retrocede el punto de apoyo en el cuerpo del aterrizaje al despegue, y se divide por lo que dura el apoyo (≈ 0,59 ciclos, no medio ciclo: hay doble apoyo). Un error de mi primera fórmula fue usar medio ciclo, que hacía el cuerpo un 19 % demasiado rápido. Se adapta sola a cada avatar (`thighLen`, `shinLen`, tamaño del pie) y escala con `walkSpeed`. A `walkSpeed` 1: **3,2 u/s** (0,50 alturas por segundo) y paso de unas 1,8 u.
 - **Cada pie, fijo al suelo mientras apoya** (`Body2.jsx`, bloque «marcha con los pies fijos al suelo»). La fase de apoyo de cada pierna sale del ciclo (`stanceWeight`: aterriza en φ ≈ 0,92 y se suelta hacia 0,52–0,56 del ciclo siguiente). Al aterrizar, el punto de apoyo del pie (media de los puntos de la suela ponderada por lo cerca que están del suelo, `exp(−Δy/0,08)`) queda como **objetivo fijo en el mundo**; como el cuerpo avanza `dz` por fotograma, el objetivo retrocede `dz` en el cuerpo. Una **IK analítica de dos huesos en el plano sagital** (ley de cosenos; cadera y rodilla; `thH`, `thK`) lleva el tobillo hasta ahí manteniendo su altura (de la altura se ocupa el anclaje al suelo). Se mezcla con el peso `apoyo × mezcla` para que el arranque y la parada sean suaves.
-- **Ajuste de las posturas de partida** (`KEYS` en `gait.js`). En las posturas originales de «Camina» el pie delantero aterrizaba en φ ≈ 0,85 y seguía avanzando respecto al cuerpo (0,5 u) antes de retroceder, algo incompatible con fijarlo al suelo. Se cambiaron las claves de apoyo (cadera 0–3 de `25, 15, 0, −15` a `16, 14, 0, −10`; rodilla 0–2 de `−5, −25, −8` a `−5, −28, −14`; el resto igual). Con ellas el pie aterriza en φ ≈ 0,92 y retrocede desde ese instante (simulado: avance estando apoyado 0,000 u y desviación de un movimiento uniforme de 0,09 u). Los archivos `Camina*.json` no se tocan.
+- **Ajuste de las posturas de partida** (`GAITS.walk.keys` en `gait.js`). En las posturas originales de «Camina» el pie delantero aterrizaba en φ ≈ 0,85 y seguía avanzando respecto al cuerpo (0,5 u) antes de retroceder, algo incompatible con fijarlo al suelo. Se cambiaron las claves de apoyo (cadera 0–3 de `25, 15, 0, −15` a `16, 14, 0, −10`; rodilla 0–2 de `−5, −25, −8` a `−5, −28, −14`; el resto igual). Con ellas el pie aterriza en φ ≈ 0,92 y retrocede desde ese instante (simulado: avance estando apoyado 0,000 u y desviación de un movimiento uniforme de 0,09 u). Los archivos `Camina*.json` no se tocan.
 - **Dónde está.** `Body2.jsx` calcula y comunica el avance con `onAdvance(dx, dz)` (en el mundo, según hacia dónde mira el cuerpo). `Face.jsx` lo suma a la posición que muestra (`placeCur`, tope ±60) y **mientras camina no se acerca a la posición del estado**: el estado la sigue (`onWalkMove(x, y, yaw?)` unas 4 veces por segundo y al parar; `Stage.jsx` lo traduce en `avatarX`/`avatarY`).
 - **Medido** (escena de prueba, cámara lateral, reloj controlado, registrando el punto más bajo de cada pie fotograma a fotograma): en marcha plena el deslizamiento medio de un pie que toca el suelo baja de **0,032 a 0,003 u por fotograma** (de ≈ 1,9 a ≈ 0,2 u/s, un 6 % de la velocidad del cuerpo); el pie más bajo (el que fija el suelo) no se mueve (0,000–0,001 u por fotograma) salvo un fotograma al cambiar de pie. Al parar, la posición no salta (0,003 de diferencia) y el estado coincide con ella.
 
@@ -38,6 +40,7 @@ La primera versión hacía avanzar al cuerpo lo que retrocedía el pie de apoyo 
 - **Solo hacia delante** y en línea recta: el rumbo es el del avatar. Si se cambia el giro mientras camina, el rumbo cambia con el suavizado del giro.
 - **Sin altura:** sobre objetos o escaleras el anclaje sube el cuerpo, pero los pies no se adaptan al peldaño (fase 4).
 - **Sin colisiones:** el tope es ±60; no se tiene en cuenta el borde del piso ni los objetos (se atraviesan).
+- **El paso es corto.** Unas 1,8 unidades por paso son 0,28 de la altura del avatar (un paso humano ronda 0,4) y a velocidad 1 da unas 3,2 u/s (0,5 alturas por segundo; un paseo normal, unas 0,8). Sale de la amplitud de cadera y rodilla de las posturas de «Camina»; alargarlo es un ajuste de estilo (`legSwing`, fase 6).
 - **Ritmo, no amplitud:** `walkSpeed` acelera el ciclo (y el avance, a lo que pida el paso), pero la amplitud del paso es la misma; a 2× son unos 6,4 u/s con 210 pasos por minuto.
 
 ## Fase 3 (parte 1): teclado para caminar y girar (lo implementado)
@@ -68,15 +71,19 @@ Acción de un solo disparo: **Espacio** o el botón ▶ Saltar de Acciones (`jum
 - **Solo el avatar seleccionado** se controla con el teclado.
 - **Girar sin caminar** no gira con pasos.
 
-## Límites de la fase 2
-- **El paso es corto.** 1,5 unidades por paso son 0,23 de la altura del avatar, frente a unos 0,4 de un paso humano: da 2,6 u/s (0,41 alturas por segundo) cuando un paseo normal es de unas 0,8. Sale del propio ciclo de «Camina» (amplitud de cadera y rodilla); alargar el paso es un ajuste de estilo (`legSwing`, fase 6). Subir `walkSpeed` acelera el ritmo (a 2×, 5,3 u/s, pero a 210 pasos por minuto).
-- **Patinaje residual** del 8 % del paso: viene de ponderar los dos pies y del desfase de un fotograma entre medir y aplicar.
-- **Solo hacia delante** y en línea recta: el rumbo es el del avatar; los giros y el destino son la fase 3. Si se cambia el giro mientras camina, el rumbo cambia con el suavizado del giro.
-- **Sin altura:** sobre objetos o escaleras el anclaje sube el cuerpo, pero los pies no se adaptan al peldaño (fase 4).
-- **Fuera del escenario:** el tope es ±60; no se tiene en cuenta el borde del piso ni los objetos (se atraviesan).
-
 ## Límites de la fase 1
 - **Sin pelvis.** No hay giro ni inclinación de la pelvis (necesitan la IK del pie apoyado, fase 2); el giro de cadera de la postura se anula mientras camina.
 - **Sin botes ni balanceo lateral** propios: en el escenario «Suelo» el anclaje de los pies produce un vaivén vertical natural.
-- **Misma amplitud a cualquier velocidad:** `walkSpeed` solo cambia el ritmo, no el largo del paso (no hay carrera).
-- **Un solo estilo** (el de «Camina»).
+- **Misma amplitud a cualquier velocidad:** `walkSpeed` solo cambia el ritmo, no el largo del paso (la carrera es otro modo, ver «Correr»).
+- **Un solo estilo por modo** (caminar, el de «Camina»; correr, hecho a mano): los estilos con nombre llegan en la fase 6.
+
+## Otras acciones previstas (catálogo, sin código)
+Lista hablada el 2026-12-06 de acciones que cabrían en la pestaña Acciones; cada una tiene su ciclo o trayectoria propia y reutiliza el motor de fase de `gait.js`. Ordenadas por lo que cuestan:
+
+- **Desplazamiento:** ir a un punto o a un avatar (destino (x, y), fase 3); caminar hacia atrás y de lado; trotar, andar sigiloso y marcha militar (estilos de la fase 6); subir y bajar escaleras con los pies adaptados (fase 4); gatear y nadar (más lejos; nadar encaja con las escenas de río y lago).
+- **Cambios de altura:** agacharse y levantarse; sentarse y levantarse (se apoya en los objetos, E4); tumbarse, caerse y levantarse del suelo; trepar (cuando existan escaleras de mano).
+- **Gestos con principio y fin** (hoy se hacen a mano con secuencias): saludar con la mano (la rama de saludo ya existe en `Body2.jsx`), reverencia, asentir y negar, encogerse de hombros, señalar; aplaudir y levantar los brazos; **girarse hacia alguien**, muy útil con varios avatares.
+- **Combate:** golpes, bloqueo y esquiva; ver [COMBATE.md](COMBATE.md).
+- **Con objetos:** sentarse en una silla, apoyarse en una pared, calentarse en la hoguera, subir a un caballo o un vehículo; coger y soltar (el avatar no tiene manos: solo llevar un objeto pegado al cuerpo).
+
+**Recomendación de orden:** el destino (x, y); los estilos de marcha (casi gratis una vez hecho); saltar y sentarse (hecho el primero); girarse hacia alguien. Todas deben poder lanzarse también como eventos del guion con un `target` ([PRODUCCION.md](PRODUCCION.md)).

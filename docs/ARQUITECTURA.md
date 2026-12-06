@@ -1,6 +1,6 @@
 # Guía de arquitectura v2 — avatar 3D paramétrico con backend desde el inicio
 
-> **Estado actual del repositorio:** solo existe el frontend (`src/`, prototipo `Face.jsx`). Backend (`server/`), `contracts/`, `pipeline/`, `public/bundles/`, `data/`, `docker-compose.yml`, `Avatar.jsx`, `FlameFace.jsx` y `useAvatarSocket.js` son **diseño, no código**. Las fases B0–B3 y F0–F5 están todas pendientes. El estado manual (`App.jsx`) ya expone los puntos que consumirían los eventos: `applyEmotion`, `setPose`, `runReaction`, `setSpeaking`.
+> **Estado actual del repositorio (revisado 2026-12-06):** solo existe el frontend (`src/`: `Face.jsx`, `Body2.jsx`, escenario, objetos, guion…), que se puede **desplegar como sitio estático** (`deploy/`, ver el README y el roadmap, línea D). El backend sigue sin existir y, por el orden acordado (retablo primero), se construye después. Línea M del roadmap (multijugador) reutilizaría el servidor de B0. Backend (`server/`), `contracts/`, `pipeline/`, `public/bundles/`, `data/`, `docker-compose.yml`, `Avatar.jsx`, `FlameFace.jsx` y `useAvatarSocket.js` son **diseño, no código**. Las fases B0–B3 y F0–F5 están todas pendientes. El estado manual (`App.jsx`) ya expone los puntos que consumirían los eventos: `applyEmotion`, `setPose`, `runReaction`, `setSpeaking`.
 
 Complementa a `PROYECTO_FLAME.md` (qué se construye y en qué fases). Define **cómo se organiza**. Cambio respecto a la v1: el backend existe desde el primer día y es el plano de control del sistema; el primer caso de uso es el **control del avatar por IA**.
 

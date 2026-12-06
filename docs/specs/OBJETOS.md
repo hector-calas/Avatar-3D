@@ -1,6 +1,6 @@
 # Spec — Objetos del escenario
 
-> **Estado: propuesta (2026-12-05). O0 hecho el mismo día** (ver la nota al final); el resto, sin código. Desarrolla la fase **E3** (y prepara la **E4**) de [ESCENARIO.md](ESCENARIO.md); sustituye su §3.4. Los objetos son **estáticos** y de **cinco categorías**: Muebles, Animales, Aparatos, Naturaleza y Estructuras. «Vehículos» queda reservada. Los varios avatares (E7) se tratan después de cerrar el escenario.
+> **Estado (2026-12-06): hecho.** O0–O5 y E4 (apoyo del avatar), luz y fuego, agua animada y vehículos (43 tipos en seis categorías: Muebles, Estructuras, Naturaleza, Aparatos, Animales y Vehículos), selección con clic y movimiento con G y Z, piezas, registro de construcción (deshacer, rehacer, grabar) y registros de las escenas; ver las notas «hecho» al final. Las secciones 1–9 son el diseño original (el catálogo de §4 se quedó corto: hay más tipos). Desarrolla la fase **E3** (y prepara la **E4**) de [ESCENARIO.md](ESCENARIO.md); sustituye su §3.4. Los objetos son **estáticos** y de **cinco categorías**: Muebles, Animales, Aparatos, Naturaleza y Estructuras. «Vehículos» se añadió después. Los varios avatares (E7) se tratan después de cerrar el escenario.
 
 **Criterio de aceptación general:** el usuario coloca en la escena un banco, un pino y un perro, los mueve, gira, escala y recolorea, guarda la escena en un `.json`, la carga en otra sesión y obtiene lo mismo, con sombras sobre el piso.
 
@@ -67,6 +67,9 @@ El avatar por defecto mide unos 6.4 (COORDENADAS.md §2): rodilla ≈ 1.4, cader
 | Pino / árbol | 14 / 12 de alto |
 
 ## 4. Primer catálogo propuesto
+
+> **Catálogo real (2026-12-06): 43 tipos** en seis categorías (animals 6, devices 6, furniture 6, nature 8, structures 8, vehicles 9). Las tablas de abajo son la **propuesta original**; los tipos y parámetros que valen son los del código (`src/objectTypes/*.js`, exportados a `tools/escenarios/catalogos.json` por `exportar_catalogos.mjs`) y los de las notas «hecho» del final de esta spec.
+
 
 Seis tipos por categoría. Cada uno con sus parámetros principales.
 
@@ -180,15 +183,15 @@ La **selección con clic en el lienzo** y arrastrar en el suelo son deseables, p
 
 ## 9. Fases
 
-| Fase | Contenido | Criterio de aceptación |
-|---|---|---|
-| **O0** | Formato del catálogo, caché de materiales y geometrías, `sanitizeObjects`, pestaña «Objetos» con añadir, lista y ficha; tipos de prueba: **Bloque** y **Banco**; guardar en la escena. | Un banco y un bloque se colocan, se giran y se guardan; sombra sobre el piso. |
-| **O1** | **Estructuras** y **Muebles** completos. | Una mesa con cuatro sillas se compone y se guarda. |
-| **O2** | **Naturaleza**. | Un bosquecillo de pinos, rocas y arbustos sobre el terreno. |
-| **O3** | **Aparatos**. | Un makiwara y un saco al lado del avatar. |
-| **O4** | **Animales**. | Un perro sentado junto al avatar, reconocible de perfil. |
-| **O5** | Selección con clic y arrastre en el suelo. | Seleccionar un objeto y moverlo sin que la cámara se mueva. |
-| **E4** | `supportHeight` en `Body2.jsx` con las superficies de §5. | El avatar se sienta en un banco y sus nalgas y pies no atraviesan el objeto. |
+| Fase | Contenido | Criterio de aceptación | Estado |
+|---|---|---|---|
+| **O0** | Formato del catálogo, caché de materiales y geometrías, `sanitizeObjects`, pestaña «Objetos» con añadir, lista y ficha; tipos de prueba: **Bloque** y **Banco**; guardar en la escena. | Un banco y un bloque se colocan, se giran y se guardan; sombra sobre el piso. | Hecho |
+| **O1** | **Estructuras** y **Muebles** completos. | Una mesa con cuatro sillas se compone y se guarda. | Hecho |
+| **O2** | **Naturaleza**. | Un bosquecillo de pinos, rocas y arbustos sobre el terreno. | Hecho |
+| **O3** | **Aparatos**. | Un makiwara y un saco al lado del avatar. | Hecho |
+| **O4** | **Animales**. | Un perro sentado junto al avatar, reconocible de perfil. | Hecho |
+| **O5** | Selección con clic y arrastre en el suelo. | Seleccionar un objeto y moverlo sin que la cámara se mueva. | Hecho (también selección de avatares, A4) |
+| **E4** | `supportHeight` en `Body2.jsx` con las superficies de §5. | El avatar se sienta en un banco y sus nalgas y pies no atraviesan el objeto. | Hecho (`supports.js`) |
 
 Orden recomendado: O0 primero (todo cuelga de ahí), después **Estructuras y Muebles** (los que más necesita el avatar, y los más sencillos: son cajas y cilindros), luego Naturaleza. Los **animales** al final, por ser la categoría que más depende del ojo.
 

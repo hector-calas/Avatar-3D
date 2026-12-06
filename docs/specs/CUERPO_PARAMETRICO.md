@@ -1,125 +1,85 @@
-# Spec — Cuerpo Paramétrico (MVP)
+# Spec — Cuerpo paramétrico y articulado
 
-> **Estado: pendiente (no implementado).** No existe `src/Body.jsx`. Hoy `Face.jsx` dibuja un cuello provisional (`cylinderGeometry` de radio `features.neckRadius`, 1.2 de alto, en y = −1.5, color de piel ×0.88) y unos hombros/camisa provisionales (esfera escalada `[1.35, 0.55, 0.65]` en y = −2.35, color fijo `#3a4a70`) sin parámetros. `Body.jsx` los sustituiría. La cámara es fija (`position [0, −0.1, 6.6]`, fov 34, target `[0, −0.45, 0]`) y no hay vista «Busto».
+> **Estado: hecho (revisada el 2026-12-06).** Sustituye a la spec original del MVP (un busto de revolución de seis parámetros con cuello, hombros y camisa de color), que quedó superada: el cuerpo es hoy un maniquí articulado completo en `src/Body2.jsx`. `Body.jsx` y `Body1.jsx` son versiones anteriores que ningún archivo importa. Los valores de esta spec son los del código (`state/avatarState.js` → `makeDefaults`, `panels/BodyTab.jsx`, `panels/PosturesPanel.jsx`).
 
-**Criterio de aceptación:** el avatar muestra cuello + hombros + torso (vista busto), con ropa de color sólido opcional, coherente visualmente con la cabeza paramétrica existente en las 10 formas de cabeza (`neckRadius` es 0.2 en todas y `bottom = −b`).
+El cuerpo cuelga de la cabeza (`head.bottom`, el punto de la barbilla de `makeHead`) y se compone de piezas paramétricas; la ropa es una copia inflada de esas mismas piezas. Todo se mide en las unidades de la cabeza (esfera de radio ≈ 1). La spec de movimiento está en [CAMINAR.md](CAMINAR.md) (caminar, correr, saltar) y la del suelo y los ejes en [COORDENADAS.md](../COORDENADAS.md).
 
 ---
 
 ## 1. Geometría
 
-### 1.1 Cuello
+- **Tronco, cuello, pelvis y volúmenes:** `loft` de secciones elípticas independientes por nivel (cada nivel tiene altura `y` y semiejes `rx`, `rz`; se subdivide con interpolación lineal). Se usa para el torso superior, el torso inferior y la cadera.
+- **Extremidades:** tubos de revolución (`lathe`) de radios por tramo; las uniones (hombro, codo, cadera, rodilla, tobillo) se tapan con esferas. **No hay huesos ni piel continua.**
+- **Volúmenes opcionales:** busto (dos esferas), pectoral (dos), glúteos (dos), abdomen (una); cada uno con sus parámetros (§2).
+- **Pie:** cuatro puntos de suela (talón, bola, dedos y punta; `SOLE_PTS`) sirven para hallar el punto más bajo; el calzado (`SHOES`) y las botas son tubos y copias infladas.
+- **Ropa** (`clothes.js`: `TOPS`, `BOTTOMS`, `SHOES`): copias infladas de las piezas del cuerpo, dentro de los mismos grupos articulados, de modo que siguen todo movimiento. La sastrería (`garmentP`) ajusta cada prenda.
 
-`CylinderGeometry` que conecta el `bottom` de la cabeza con la cima de los hombros.
+## 2. Parámetros de forma (pestaña Cuerpo)
 
-| Campo | Valor |
-|---|---|
-| `radiusTop` | `features.neckRadius` (0.2 por defecto) |
-| `radiusBottom` | `neckRadius × 1.15` |
-| `height` | `neckLen` |
-| `radialSegments` | 32 |
-| Posición Y (centro) | `bottom − neckLen / 2` |
-| Color | `skin` |
+Estado del avatar; se guardan en el archivo de avatar.
 
-### 1.2 Hombros y torso
+| Grupo | Clave | Rango | Defecto | Qué hace |
+|---|---|---|---|---|
+| Torso | `shoulderW` / `shoulderD` | 0,45–1,10 / 0,15–0,60 | 0,75 / 0,38 | ancho y profundidad de hombros |
+| | `chestD` | 0,20–0,65 | 0,42 | profundidad del pecho |
+| | `waistW` / `waistD` | 0,30–0,80 / 0,12–0,50 | 0,44 / 0,26 | cintura |
+| | `hipW` / `hipD` | 0,40–0,90 / 0,15–0,60 | 0,65 / 0,38 | caderas |
+| | `torsoLen` | 0,50–1,30 | 0,85 | largo del torso |
+| | `neckLen` | 0,10–0,35 | 0,22 | largo del cuello |
+| | `bodyType` | 0–1 | 0,40 | volumen de las extremidades (delgado → ancho) |
+| Busto | `bustSize`, `bustSag`, `bustSep`, `bustHeight` | 0–1 | 0, 0, 0,5, 0,5 | tamaño, caída, separación, posición |
+| Pectoral | `pectSize` | 0–1 | 0 | tamaño |
+| Glúteos | `glutSize`, `glutRound`, `glutSep`, `glutHeight` | 0–1 | 0, 0,5, 0,5, 0,5 | tamaño, forma, separación, posición |
+| Abdomen | `bellySize`, `bellyLow` | 0–1 | 0 | tamaño y caída |
+| Brazos | `upperArmLen` / `upperArmThick` | 0,40–1,40 / 0,40–2,00 | 0,90 / 1 | brazo superior |
+| | `forearmLen` / `forearmThick` | 0,30–1,20 / 0,40–2,00 | 0,80 / 1 | antebrazo |
+| Piernas | `thighLen` / `thighThick` | 0,80–2,50 / 0,40–2,00 | 1,50 / 1 | muslo |
+| | `shinLen` / `shinThick` | 0,60–2,00 / 0,40–2,00 | 1,30 / 1 | tibia |
 
-`LatheGeometry` — superficie de revolución alrededor del eje Y generada desde 6 puntos de perfil.
+El **sexo del rostro** (`sex`, −1 a 1) pertenece a la cabeza (`sexMorph.js`) y no al cuerpo; los volúmenes se eligen a mano.
 
-Origen del perfil: base del cuello (`y = bottom − neckLen`).
+## 3. Articulaciones y postura (pestaña Posturas)
 
-| Punto | radio X | Δy desde origen | Descripción |
+Ángulos en grados; `+` es hacia el lado R (+x) salvo que se diga otra cosa. Se guardan en posturas y secuencias en formato corto (`state/avatarState.js` → `POSE_KEYS`).
+
+| Articulación | Claves (corto) | Rango | Nota |
 |---|---|---|---|
-| 0 | `neckR × 1.15` | 0 | unión con cuello |
-| 1 | `shoulderW` | −0.08 | inicio hombro |
-| 2 | `shoulderW` | −0.20 | cima hombro |
-| 3 | `shoulderW × 0.93` | −0.32 | caída hombro |
-| 4 | `torsoW` | `−torsoLen × 0.5` | pecho |
-| 5 | `torsoW × 0.88` | `−torsoLen` | cintura (corte inferior) |
+| Brazo: levantar (lateral) | `poseArmRaiseR/L` (`arR`, `arL`) | 0–160 | |
+| Brazo: adelantar / atrasar | `poseArmFwdR/L` (`afR`, `afL`) | −50–130 | |
+| Codo | `poseElbowR/L` (`eR`, `eL`) | 0–170 | v2 en grados; v1 era 0–1 |
+| Giro del brazo sobre su eje | `poseArmTwistR/L` (`twR`, `twL`) | ±90 | + = hacia fuera |
+| Pierna: adelantar / atrasar | `poseLegFwdR/L` (`lfR`, `lfL`) | −50–160 | |
+| Pierna: apertura lateral | `poseLegAbdR/L` (`abdR`, `abdL`) | 0–90 | |
+| Rodilla | `poseKneeR/L` (`kR`, `kL`) | −150–0 | negativo = flexionada |
+| Giro de la pierna sobre su eje | `poseLegTwistR/L` (`hrR`, `hrL`) | ±90 | + = hacia fuera |
+| Tronco: inclinación | `poseTorsoBend` (`tb`) | −30–60 | + = adelante |
+| Tronco: lateral | `poseTorsoLean` (`tl`) | ±45 | |
+| Tronco: giro | `poseTorsoTwist` (`tt`) | ±90 | cuello, torso, pecho, brazos y cabeza giran juntos sobre la cintura |
+| Cadera: giro de la pelvis | `poseHipYaw` (`hy`) | ±90 | gira pelvis y piernas sobre el pie de apoyo; los pies apoyados se corrigen con IK numérica |
+| Cabeza | `poseHeadTurn`, `poseHeadNod`, `poseHeadTilt` (`hh`, `hp`, `hl`) | ±90, ±45, ±45 | giran sobre el cuello y se suman a las emociones |
+| Giro del cuerpo | `poseBodyYaw` | ±180 | rota cabeza y cuerpo juntos |
+| Velocidad de transición | `poseSpeed` (`sp`) | 0,5–6 | 1 = suave; 3–5 casi de golpe |
 
-`torsoW` = `neckRadius × 1.4 + bodyType × 0.38`
+Las articulaciones se suavizan con un muelle (`1 − e^(−k·dt)`, `k` = 8 × `poseSpeed`); una capa de marcha, de salto o de saludo se mezcla encima de la postura (ver CAMINAR.md). La cabeza lee los giros suavizados que `Body2` publica en `bendRef`.
 
-Segments: 32 azimutales, 1 por segmento de perfil (5 segmentos).
+## 4. Anclaje al suelo y a los objetos
 
-### 1.3 Ropa (capa exterior)
+Cinemático, sin motor de física. Cada fotograma se calcula cuánto hay que subir o bajar al avatar (el grupo `anchorRef` que posee `Face`) para que ningún punto de contacto quede por debajo de su soporte:
+- puntos de las suelas de los dos pies (`SOLE_PTS`);
+- esferas de contacto de pelvis, muslos, rodillas, pantorrillas y hombros;
+- el soporte de cada punto es el suelo (`groundY`) o la cara superior de un objeto (`supportFn`, de `supports.js`).
+Los brazos no sostienen el cuerpo: si codo o antebrazo atraviesan el soporte, el hombro los separa lateralmente. Con esto el avatar se sienta, se sube a un objeto o sube una escalera sin animación especial (la altura la da el soporte).
 
-Mismo perfil que el torso pero:
-- Radio × 1.02 (offset de superficie, evita z-fighting)
-- Solo puntos 2–5 (cubre torso desde la cima del hombro hacia abajo; el cuello queda al descubierto)
-- Color: `clothingColor`
-- Visible solo cuando `clothingType !== 'none'`
+## 5. Límites
 
----
-
-## 2. Parámetros
-
-| Parámetro | Rango | Default | Descripción |
-|---|---|---|---|
-| `shoulderW` | 0.45–1.10 | 0.75 | anchura máxima de hombros |
-| `torsoLen` | 0.50–1.30 | 0.85 | longitud visible desde hombros |
-| `bodyType` | 0.0–1.0 | 0.40 | delgado → ancho (afecta `torsoW`) |
-| `neckLen` | 0.10–0.35 | 0.22 | longitud del cuello |
-| `clothingType` | enum | `'shirt'` | `none` / `shirt` |
-| `clothingColor` | color | `'#2a4a7f'` | color sólido de la ropa |
-
----
-
-## 3. Archivos
-
-### Nuevos
-```
-src/Body.jsx     ← componente <Body> (cuello + torso + ropa)
-```
-
-### Modificados
-
-| Archivo | Cambio |
-|---|---|
-| `Face.jsx` | añadir `<Body>` debajo de la cabeza; recibe `bottom`, `features.neckRadius`, props de body |
-| `App.jsx` | estado para los 6 parámetros; sección "Cuerpo" en sidebar izquierda con sliders y chip de ropa |
-| `headShapes.js` | sin cambios (`bottom` y `features.neckRadius` ya existen) |
-| `styles.css` | sin cambios |
-
-### Interfaz del componente
-
-```jsx
-<Body
-  bottom={bottom}           // número: y de la barbilla (de makeHead)
-  neckRadius={0.2}          // de features.neckRadius
-  skin="#e8b494"
-  shoulderW={0.75}
-  torsoLen={0.85}
-  bodyType={0.4}
-  neckLen={0.22}
-  clothingType="shirt"
-  clothingColor="#2a4a7f"
-/>
-```
-
----
-
-## 4. Cámara
-
-| Vista | position | fov | target |
-|---|---|---|---|
-| Cara (actual) | `[0, −0.1, 6.6]` | 34 | `[0, −0.45, 0]` |
-| Busto (con cuerpo) | `[0, −0.5, 8.5]` | 36 | `[0, −1.1, 0]` |
-
-Toggle automático: si `clothingType !== 'none'` o si el usuario activa el cuerpo → vista Busto. El usuario puede volver a "Cara" manualmente.
-
----
-
-## 5. Integración con emociones
-
-Sin cambios en esta fase. Los 15 parámetros de pose controlan únicamente la cabeza. El cuerpo es estático.
-
-Parámetro futuro (fuera de MVP): `shoulderTilt` como parte del vector de pose para encogerse de hombros, inclinarse, etc.
-
----
+- Sin huesos ni piel continua: las uniones se tapan con esferas y las deformaciones extremas (flexiones cerradas, torsiones máximas) se ven como piezas que se solapan.
+- El avatar **no tiene manos ni dedos**: de ahí que los golpes de mano abierta no se incluyan (ver [GOLPES_DE_PUNO.md](../GOLPES_DE_PUNO.md)).
+- La cabeza y los rasgos son independientes del cuerpo (otra spec: [TIPOS_DE_CABEZA.md](../TIPOS_DE_CABEZA.md)); no hay más tipos de cuerpo que los que salen de los parámetros.
+- Las extremidades no se estiran por proporciones (solo largo y grosor por tramo).
 
 ## 6. Criterios de aceptación visual
 
 1. El cuello conecta sin hueco ni intersección con la barbilla de las 10 formas de cabeza.
-2. Los hombros se ven proporcionados en vista busto.
-3. `bodyType` 0 → 1 produce diferencia perceptible de anchura.
-4. La ropa no produce z-fighting con el torso.
-5. `clothingType = 'none'` muestra el torso en color piel sin capa adicional.
+2. Cada parámetro de §2 cambia visiblemente la forma y ninguno rompe la malla en su rango.
+3. Con la ropa puesta, ninguna prenda atraviesa el cuerpo en las posturas de §3.
+4. Los pies tocan el suelo en reposo, en neko-ashi, en mae-geri y con piernas largas (skill `verificar-visual`).

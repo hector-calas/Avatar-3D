@@ -1,6 +1,6 @@
 # Spec — Varios avatares en la escena (reparto)
 
-> **Estado: A0–A3, A5 y A6 hechos (2026-12-05); A4 pendiente.** Desarrolla la fase **E7** de [ESCENARIO.md](ESCENARIO.md) y el §6 de [COORDENADAS.md](../COORDENADAS.md).
+> **Estado: A0–A6 hechos (2026-12-06).** Desarrolla la fase **E7** de [ESCENARIO.md](ESCENARIO.md) y el §6 de [COORDENADAS.md](../COORDENADAS.md).
 
 **Criterio de aceptación:** el usuario añade varios avatares a la escena, los selecciona, edita cada uno con los paneles de siempre, y guarda y carga el reparto completo en el archivo de escena, o un avatar suelto en su propio archivo.
 
@@ -36,7 +36,7 @@
 | **A1** | Pestaña Avatares y dibujo de varios. | Hecho |
 | **A2** | Emoción y pose por avatar (por el cambio de selección). | Hecho |
 | **A3** | Reparto en el archivo de escena y «cargar como nuevo». | Hecho |
-| **A4** | Selección con clic en el lienzo, compartida con los objetos (O5). | Pendiente |
+| **A4** | Selección con clic en el lienzo, compartida con los objetos (O5). | Hecho |
 | **A5** | Una secuencia por avatar y reproductores independientes. | Hecho |
 | **A6** | Emoción en los pasos de la secuencia y reacciones por avatar. | Hecho |
 

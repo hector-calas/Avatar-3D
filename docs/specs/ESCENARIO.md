@@ -1,6 +1,6 @@
 # Spec — Escenario compuesto (piso, fondo, luz, objetos y cámara)
 
-> **Estado: propuesta (2026-12-05), sin código.** Supone que la cuarta parte que faltaba en el planteamiento («piso, fondo y objetos») es la **iluminación**; la cámara se añade como quinta pieza porque ya existe y también se guarda con la escena. Si la cuarta parte era otra cosa, solo cambia §3.3.
+> **Estado (2026-12-06): implementado salvo E6.** E0–E5 y E7 están hechos (archivo de escena, luz, piso, objetos, apoyo en objetos, cámara y varios avatares); falta la unión piso–fondo (E6). La propuesta original queda como diseño de referencia; el estado de cada fase está en la tabla de fases (§9) y en las notas «hecho» de esta spec y de [OBJETOS.md](OBJETOS.md), [CAMARAS.md](CAMARAS.md) y [AVATARES.md](AVATARES.md). Supone que la cuarta parte que faltaba en el planteamiento («piso, fondo y objetos») es la **iluminación**; la cámara se añade como quinta pieza porque ya existe y también se guarda con la escena. Si la cuarta parte era otra cosa, solo cambia §3.3.
 >
 > Sustituye en lo que toca a la composición a [ESCENARIOS_FONDO.md](ESCENARIOS_FONDO.md) (histórica) y amplía [FONDOS_PARAMETRICOS.md](FONDOS_PARAMETRICOS.md) y [COORDENADAS.md](../COORDENADAS.md) (§3 y §5).
 
@@ -140,22 +140,22 @@ Pestaña **Escena** de la barra izquierda, con secciones cerradas al abrir (acor
 
 > **Fondo: cielo implementado (2026-12-05).** Tipo `sky` en `backgrounds.js` (cúpula con degradado, sol, nubes y estrellas) y cinco puntos de partida. Las **siluetas de horizonte** (montañas, colinas, ciudad, bosque) también están hechas, como parámetros del mismo tipo `sky`. El **interior** (tipo `room`: paredes lisa, shoji, madera y ladrillo, zócalo, techo, cinco puntos de partida) también está hecho. Siguen pendientes los huecos (ventanas y puertas) y los fondos abstractos de FONDOS_PARAMETRICOS.md. La niebla automática del piso hacia el horizonte (E6) no está hecha: hoy el borde difuminado del piso deja ver el color «más allá del piso» del cielo.
 
-> **E0 hecho en parte (2026-12-05):** `state/sceneFile.js` y `panels/SceneFile.jsx`; el archivo guarda `stage`, `floor` y `backdrop` (id, color y fondo paramétrico), validados al cargar. Faltan `light`, `objects` y `camera`, que se añadirán a medida que existan. La escena aún no es un único estado en `App.jsx`: son cuatro estados sueltos (`stage`, `floor`, `backdrop`/`bgColor`, `background`) que se juntan en un objeto al guardar.
+> **E0 hecho (revisado 2026-12-06):** `state/sceneFile.js` y `panels/SceneFile.jsx`. El archivo `{ v: 1, type: 'scene', … }` guarda `stage`, `floor`, `light`, `objects`, `avatars` (el reparto), `camera`, `script` y `backdrop` (id, color y fondo paramétrico), todo validado al cargar; `objects`, `avatars`, `camera` y `script` son opcionales (una escena sin `avatars` deja los que haya). **Difiere de §6:** la escena no es un único estado: son varios estados de `App.jsx` (`backdrop`, `floor`, `light`, `objects`, reparto, `camera`, guion) que se juntan en un objeto `scene` solo al guardar. Cargar una escena sin historial de construcción usa `loadObjects` (ver [OBJETOS.md](OBJETOS.md)).
 
 > **E1 hecho (2026-12-05):** `src/lights.js` con parámetros planos (`ambient`, `skyColor`, `groundColor`, `keyInt`, `keyColor`, `keyAz`, `keyEl`, `keyShadow`, `fillInt`, `fillColor`, `fillAz`, `fillEl`), siete puntos de partida y la luz principal proyectando la sombra real; el archivo de escena guarda `light`. Difiere de §3.3 en que los parámetros son planos y no anidados (`ambient`/`key`/`fill`). Los fondos ya no escalan las luces.
 
 ## 7. Fases
 
-| Fase | Contenido | Criterio de aceptación |
-|---|---|---|
-| **E0** | Estructura `scene` (estado único), `sceneFile.js` y botón de guardar/cargar. Sin cambio visual. | Guardar, recargar y cargar da exactamente la escena de hoy. |
-| **E1** | Luz propia con presets y deslizadores; la luz principal proyecta sombra real. | Cambiar de `day` a `night` cambia color y sombras; con el preset `studio` el aspecto es el de hoy. |
-| **E2** | Piso con material, forma, tamaño y borde. | Los seis materiales se ven sin costuras; el avatar sigue apoyado en Z = 0. |
-| **E3** | Objetos primitivos con colocación, giro, tamaño, color y sombra; guardados en la escena. | Una mesa de cuatro patas y un tablero se compone y se guarda. |
-| **E4** | Anclaje a superficies de objetos (§4). | El avatar se sienta en un cubo a altura de rodilla y sus nalgas y pies no atraviesan el objeto. |
-| **E5** | Cámara: encuadres guardados. | Guardar un encuadre y volver a él da la misma vista. |
-| **E6** | Unión piso–fondo (`horizon`). | No se ve costura entre el borde del piso y el fondo en la vista «Escenario». |
-| **E7** | Varios avatares (COORDENADAS.md §6). | Dos avatares en una escena, cada uno con su suelo derivado. |
+| Fase | Contenido | Criterio de aceptación | Estado |
+|---|---|---|---|
+| **E0** | Estructura `scene` (estado único), `sceneFile.js` y botón de guardar/cargar. Sin cambio visual. | Guardar, recargar y cargar da exactamente la escena de hoy. | Hecho |
+| **E1** | Luz propia con presets y deslizadores; la luz principal proyecta sombra real. | Cambiar de `day` a `night` cambia color y sombras; con el preset `studio` el aspecto es el de hoy. | Hecho |
+| **E2** | Piso con material, forma, tamaño y borde. | Los seis materiales se ven sin costuras; el avatar sigue apoyado en Z = 0. | Hecho (7 tipos de piso) |
+| **E3** | Objetos primitivos con colocación, giro, tamaño, color y sombra; guardados en la escena. | Una mesa de cuatro patas y un tablero se compone y se guarda. | Hecho (43 tipos, ver OBJETOS.md) |
+| **E4** | Anclaje a superficies de objetos (§4). | El avatar se sienta en un cubo a altura de rodilla y sus nalgas y pies no atraviesan el objeto. | Hecho |
+| **E5** | Cámara: encuadres guardados. | Guardar un encuadre y volver a él da la misma vista. | Hecho (CAMARAS.md) |
+| **E6** | Unión piso–fondo (`horizon`). | No se ve costura entre el borde del piso y el fondo en la vista «Escenario». | **Pendiente** |
+| **E7** | Varios avatares (COORDENADAS.md §6). | Dos avatares en una escena, cada uno con su suelo derivado. | Hecho (AVATARES.md) |
 
 Orden: E0 primero (todo lo demás se guarda en ella); E1 y E2 después, porque cuestan poco y cambian mucho; E3 y E4 son lo más grande.
 
@@ -173,6 +173,6 @@ Orden: E0 primero (todo lo demás se guarda en ella); E1 y E2 después, porque c
 - Rendimiento de las sombras con varios objetos: el mapa actual es de 4096²; se medirá en E1.
 - ¿Los objetos se pueden animar (una puerta que se abre)? Fuera de este alcance.
 
-> **E7 hecho en parte (2026-12-05):** varios avatares con uno seleccionado, pestaña Avatares y reparto en el archivo de escena; ver [AVATARES.md](AVATARES.md). Falta la selección con clic (A4) y que varios avatares actúen a la vez.
+> **E7 hecho (revisado 2026-12-06):** varios avatares (hasta 6) con uno seleccionado, pestaña Avatares, reparto en el archivo de escena, selección con clic (A4), una secuencia por avatar que se reproduce por su cuenta (A5) y emoción y reacciones por avatar (A6); ver [AVATARES.md](AVATARES.md).
 
 > **E5 hecho (2026-12-05):** encuadres guardados, recorrido de planos y «Reproducir escena»; ver [CAMARAS.md](CAMARAS.md). La cámara va en el archivo de escena (`camera`). Difiere de §3.5 en que los encuadres son una lista con `id` y el recorrido es aparte (`track`), y en que se guardan en coordenadas del escenario.

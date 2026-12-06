@@ -46,7 +46,7 @@ La cámara sigue siendo libre con el ratón (órbita, zoom, desplazamiento); los
 - El movimiento entre planos es **recto** (posición, objetivo y campo de visión se interpolan linealmente con suavizado): no hay trayectorias curvas, travelling ni seguimiento.
 - Si el usuario mueve la cámara con el ratón mientras vuela, pelea con el movimiento.
 - Los encuadres guardan la cámara en coordenadas del mundo: si se cambia el tamaño del piso o la escena, siguen apuntando a donde apuntaban.
-- No hay **grabación a vídeo**: se mira en pantalla (o se graba la pantalla con otra herramienta).
+- No hay **grabación a vídeo dentro de la aplicación**: se graba fuera, con `tools/grabar_toma.py` (reloj falso, fotograma a fotograma; ver [GUION.md](GUION.md) §5), o con otra herramienta de captura.
 - Las vistas de fábrica dependen de la altura del avatar y se reajustan con el suelo; los encuadres guardados, no.
 
 ## 5. Decisiones

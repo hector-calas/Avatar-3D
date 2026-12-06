@@ -1,6 +1,6 @@
 # Face3D · avatar 3D paramétrico
 
-Avatar 3D con cara y cuerpo paramétricos (React 18 + Vite + three.js / react-three-fiber). Todo el aspecto —cabeza, pelo, rasgos, barba, cuerpo, colores— y su postura se definen con parámetros; se editan en vivo, se generan al azar y se guardan como archivos `.json`. Se puede colocar sobre un suelo con sombra, moverlo por el escenario y encadenar posturas en secuencias. Es el **prototipo / renderizador**; el backend y el avatar FLAME están planificados en `docs/` pero **todavía no existen**.
+Avatar 3D con cara y cuerpo paramétricos (React 18 + Vite + three.js / react-three-fiber), pensado como un **retablo**: un teatro o plató que un humano maneja a mano, incluso para hacer escenas o películas tipo *machinima*. Hasta 6 avatares que se editan en vivo, se visten, se generan al azar, se guardan como archivos `.json`, caminan, corren y saltan por un escenario compuesto (piso, fondo, luz, objetos y cámara), con posturas, secuencias y un guion de eventos con tiempo. Es el **frontend / renderizador** y se puede desplegar como sitio estático (`deploy/`); el backend con control por IA, el multijugador y el avatar FLAME están planificados en `docs/` pero **todavía no existen**.
 
 ## Arrancar
 
@@ -20,10 +20,11 @@ npm run build            # build normal (dist/)
 
 | Zona | Contenido |
 |---|---|
-| **Barra izquierda** | Pestañas **Rostro** (Cabeza, Pelo, Ojos, Cejas, Boca, Nariz, Orejas, Barba / Bigote), **Cuerpo** (Torso, Volumen, Brazos, Piernas), **Ropa** (Conjuntos, Arriba, Abajo, Calzado, Cinturón) y **Escena** (Escenario y Fondo). |
+| **Barra izquierda** | Pestañas **Rostro** (Sexo, Cabeza, Pelo, Peluquería, Ojos, Cejas, Boca, Nariz, Orejas, Barba / Bigote), **Cuerpo** (Torso, Volumen, Brazos, Piernas), **Ropa** (Conjuntos, Sastrería, Calzado, Cinturón), **Avatares** (reparto de hasta 6, nombre, posición, cargar uno nuevo), **Escena** (Piso, Luz, Fondo, guardar y cargar escena), **Objetos** (catálogo, ficha, piezas, registro de construcción), **Cámara** (encuadres y recorrido) y **Guion** (eventos con tiempo). |
 | **Centro** | Lienzo 3D con órbita (sin desplazamiento lateral, distancia 3.6–45). Insignia con la emoción actual. Ejes de referencia arriba a la derecha. Botón **☰ Archivo** arriba a la izquierda. |
 | **Botones del lienzo** | `↺ Base` restaura el avatar, la expresión y el fondo por defecto (y detiene la secuencia). Vista `Cara / Busto / Completo / Escenario` (esta última abarca todo el suelo, para varios avatares). `Típico`, `Variado` y `Libre` generan un avatar aleatorio. |
-| **Barra derecha** | Pestañas (3 por fila) **Emociones**, **Posturas**, **Posición** y **Secuencias**. |
+| **Barra derecha** | Pestañas **Emociones**, **Posturas**, **Acciones** (caminar, correr, saltar) y **Secuencias**. |
+| **Teclado** | Con «Controlar con el teclado» (pestaña Acciones, activa por defecto): **W** / **↑** camina, **Mayús + W** corre, **Espacio** salta, **A** **D** / **←** **→** giran al avatar seleccionado; Ctrl+Z / Ctrl+Y deshacen y rehacen los cambios de objetos; **G** mueve y **Z** eleva el objeto o avatar seleccionado. No actúa al escribir en un campo. |
 
 ### Aleatorio
 - **Típico:** distribución normal alrededor de cada forma, picks ponderados, nunca falta ningún rasgo.
@@ -49,31 +50,42 @@ Todo lo que se guarda en disco está en **☰ Archivo** (y, para posturas y secu
 ```
 src/
 ├─ main.jsx, App.jsx        composición: hooks, barras laterales, botones del lienzo
-├─ Stage.jsx                lienzo 3D: avatar, escenario, cámara, ejes
-├─ Face.jsx                 cabeza y rasgos, simulación facial, posición en el escenario
-├─ Body2.jsx                cuerpo articulado y anclaje al suelo
-├─ SceneBackground.jsx      escenarios (STAGES) y fondos (BACKDROPS), luces, suelo y sombra
-├─ ParametricBackground.jsx, BackgroundPanel.jsx, backgrounds.js   fondos paramétricos
-├─ AxesGizmo.jsx            ejes de referencia (diestros, Z arriba)
-├─ ground.js                altura del suelo y encuadre de cámara
-├─ headShapes.js, hair.js, parts.js, emotions.js, reactions.js     catálogos y geometría
-├─ stances.js               posturas de partida del karate
-├─ ananku.js, salsa.js      datos del kata Ananku y de la salsa (sin interfaz por ahora)
+├─ Stage.jsx                lienzo 3D: avatares, escenario, objetos, cámara, ejes
+├─ Face.jsx                 cabeza y rasgos, simulación facial, posición en el escenario, avance al caminar
+├─ Body2.jsx                cuerpo articulado, marcha, salto y anclaje al suelo y a los objetos
+├─ gait.js                  caminar, correr y saltar por fase (curvas, apoyo, salto)
+├─ SceneBackground.jsx, floors.js, lights.js, walls.js, backgrounds.js, ParametricBackground.jsx, BackgroundPanel.jsx
+│                           escenario, piso, luz, fondo (cielo, sala, degradados) y sombra
+├─ objects.js, objectTypes/ catálogo de objetos (muebles, estructuras, naturaleza, aparatos, animales, vehículos)
+├─ SceneObjects.jsx, supports.js, useGroundDrag.js   dibujo de objetos, apoyo del avatar en ellos, mover (G) y elevar (Z)
+├─ cameras.js               encuadres y recorrido de cámara
+├─ script.js, scriptActions.js, scriptArgs.js   guion: eventos con tiempo que dirigen la aplicación
+├─ buildLog.js              registro de construcción (operaciones, deshacer/rehacer, grabar y reproducir)
+├─ baseScenes.js            escenas base de «Escena nueva»
+├─ ground.js, AxesGizmo.jsx altura del suelo, encuadre de cámara y ejes (diestros, Z arriba)
+├─ headShapes.js, hair.js, parts.js, sexMorph.js, clothes.js   cabeza, pelo, rasgos, rostro por sexo y ropa
+├─ emotions.js, reactions.js, stances.js     emociones, reacciones y posturas de partida del karate
+├─ ananku.js, salsa.js      datos del kata Ananku y de la salsa (sin interfaz)
 ├─ state/
 │  ├─ avatarState.js        useAvatar(): estado de UN avatar como un único objeto
-│  ├─ useEmotions.js        pose facial, emociones propias, reacciones
-│  ├─ useStepPlayer.js      reproductor de pasos (secuencias)
-│  ├─ sequenceState.js      useSequence() y formato de secuencia
-│  ├─ postureFile.js, emotionFile.js   formato de los archivos
+│  ├─ useEmotions.js, useReactionPlayer.js   pose facial, emociones propias, reacciones por avatar
+│  ├─ sequenceState.js, useCastPlayer.js     secuencias y su reproductor (un temporizador por avatar)
+│  ├─ useScriptPlayer.js, useCameraTrack.js  reproductores del guion y del recorrido de cámara
+│  ├─ useBuildLog.js        historial de objetos (todo cambio pasa por `setObjects`)
+│  ├─ useWalkKeys.js        teclado: caminar, correr, saltar y girar
+│  ├─ sceneFile.js, castFile.js, postureFile.js, emotionFile.js, outfitFile.js   formatos de archivo
+│  ├─ library.js            biblioteca de la nube (índice y descarga de los ejemplos)
 │  ├─ randomize.js          aleatorización
 │  └─ storage.js            localStorage y descarga/lectura de archivos
-├─ panels/                  un componente por panel (FaceTab, BodyTab, SceneTab,
-│                           EmotionsPanel,
-│                           PosturesPanel, PositionPanel, SequencePanel,
-│                           FileMenu, PostureFile, SequenceFile, EmotionFile)
-├─ ui/                      Section, Slider / AvatarSliders, CatalogChips / ColorRow
+├─ panels/                  un componente por panel (FaceTab, BodyTab, ClothesTab, AvatarsTab, SceneTab, ObjectsTab,
+│                           CameraTab, ScriptTab, EmotionsPanel, PosturesPanel, ActionsPanel, SequencePanel, PositionPanel,
+│                           BuildLogSection, FileMenu y los lectores/escritores de archivo)
+├─ ui/                      Section, Slider / AvatarSliders, Chips (CatalogChips / ColorRow), Library
 └─ Body.jsx, Body1.jsx      versiones anteriores del cuerpo; ningún archivo las importa
-docs/                       ROADMAP, arquitectura, coordenadas, plan FLAME, tipos de cabeza y specs
+deploy/                     despliegue de prueba: compose, nginx, preparar.ps1 y subir.ps1 (ver «Despliegue»)
+tools/                      Python fuera de la aplicación: generador de escenarios y piezas, grabador de vídeo y spot
+Avatars/, Escena/, Piezas/, Postura y posicion/, Registros/, ropa/   archivos de ejemplo (la «biblioteca»)
+docs/                       índice (docs/README.md), ROADMAP (estado), arquitectura, coordenadas, plan FLAME, tipos de cabeza y specs (incluye las propuestas de interfaz, producción, multijugador y combate)
 ```
 
 ## Cómo funciona
@@ -121,7 +133,7 @@ Cada catálogo es una tabla de parámetros: añadir un tipo es añadir una entra
 ### Cuerpo (`Body2.jsx`)
 Cuerpo articulado por secciones elípticas (`loft`) y tubos de revolución (`lathe`), colgado de `head.bottom`. Parámetros (pestaña Cuerpo): anchura y profundidad de hombros, pecho, cintura y caderas; largo de torso y cuello; volumen de extremidades; busto, pectoral, glúteos y abdomen; largo y grosor de brazo, antebrazo, muslo y tibia.
 - **Articulaciones:** hombro (levantar, adelantar, y **giro del brazo sobre su eje hombro–codo**, −90…90°, positivo hacia fuera; en los archivos `twR` y `twL`), codo, cadera (adelantar, apertura lateral y **giro de cadera**, la pierna sobre su eje cadera–rodilla, −90…90°, positivo hacia fuera; `hrR` y `hrL` en los archivos) y rodilla; el pie sigue a la pierna. **Tronco** (cuello, torso, pecho, brazos y cabeza giran juntos alrededor de la cintura): inclinación adelante/atrás `poseTorsoBend` (−30…60°, `tb`), inclinación lateral `poseTorsoLean` (−45…45°, `tl`) y giro `poseTorsoTwist` (−90…90°, `tt`); **giro de cadera** `poseHipYaw` (−90…90°, `hy`): gira la pelvis con las dos piernas y el tronco. En todos, + = hacia el lado R (+x). La cabeza sigue los valores suavizados que `Body2` publica en `bendRef`. Los brazos cuelgan rectos en una reverencia si «adelantar» = inclinación. La postura se da en grados (pestaña Posturas); el giro del cuerpo es `poseBodyYaw` (rota la cabeza y el cuerpo juntos, suavizado `1 − e^(−6·dt)`).
-- **Acciones:** `Body2` sabe caminar (velocidad 0,3–2,5) y saludar con cada mano (continuo o N ciclos), pero ya no hay controles en la interfaz: la marcha se hace con una secuencia de posturas.
+- **Acciones:** `Body2` camina, corre y salta por procedimiento (`gait.js`; pestaña **Acciones** y teclado, ver «Caminar» y la spec `docs/specs/CAMINAR.md`) y sabe saludar con cada mano (continuo o N ciclos), aunque saludar no tiene controles en la interfaz.
 - Límite: no hay huesos ni piel continua; las uniones se tapan con esferas.
 
 ### Escenario y fondo (`SceneBackground.jsx`)
@@ -138,7 +150,7 @@ Son dos cosas separadas (pestaña **Escena**):
 - **Registro de construcción** (pestaña Objetos → «Registro de construcción»; `src/buildLog.js`, `src/state/useBuildLog.js`, `panels/BuildLogSection.jsx`; spec en `docs/specs/OBJETOS.md`): **deshacer y rehacer** (Ctrl+Z / Ctrl+Y) los cambios de objetos, y **grabar el proceso** de construcción como una lista de operaciones con tiempo (`add`, `del`, `set`) que se reproduce paso a paso, se guarda y se carga como `.json`. Todo cambio de objetos pasa por un único punto de entrada y las operaciones se calculan por diferencia, así que vale para cualquier botón o arrastre. `Registros/` trae el registro de construcción de cada escena (52) y de las piezas guardadas (3): se carga con «↑ Cargar registro…» y se reproduce para ver cómo se levanta la escena (`tools/grabar_construcciones.py` graba varias construcciones seguidas a vídeo; se generan con `tools/escenarios/construir.py --registros` y `registros_de_escenas.py`). Límites: solo objetos (no avatares, luz, piso ni cámara), la historia se pierde al cerrar y el registro no va dentro del archivo de escena.
 - **Guion** (pestaña **Guion**, `src/script.js`, `state/useScriptPlayer.js`, `scriptActions.js`; spec en `docs/specs/GUION.md`): una lista de eventos con tiempo (en pulsos o ms) que dirige la aplicación: aspecto aleatorio de los avatares (cara y cuerpo), ropa, emociones, secuencias, cambios de piso, cielo, sala, luz y fondo por nombre, anillos de objetos y de avatares, y la cámara (órbita continua o en vaivén, encuadres y golpes de zoom). Es JSON de solo datos, va dentro del archivo de escena y se guarda y se carga suelto; es el contrato de eventos para el control por IA. Se **edita en la propia pestaña** (`panels/ScriptTab.jsx`, `panels/CueForm.jsx`, `scriptArgs.js`): añadir eventos con un formulario generado para cada acción, cambiar su pulso, probar uno suelto, capturar la cámara o la emoción actuales, repetir un evento en un rango de pulsos, ritmo (BPM), «desde el pulso», y guardar o cargar el guion. Límites: el editor es una lista (la línea de tiempo visual queda para después), no deshace, el azar no tiene semilla y no hay texto, transiciones ni audio.
 - **Herramientas de vídeo** (`tools/`, fuera de la aplicación): `tools/grabar_toma.py` graba una escena a mp4 **fotograma a fotograma** con un reloj falso (fluido aunque el equipo dibuje lento; requiere Playwright y ffmpeg) y `tools/spot/generar_spot.py` genera el spot de presentación de 50 s (`Escena/spot.json`). Ejemplo: `python tools/spot/generar_spot.py && python tools/grabar_toma.py Escena/spot.json --segundos 50 --salida Videos/spot.mp4` (compilar antes con `npx cross-env SINGLE=1 vite build`). Cámara: casilla «Mostrar ayudas de edición» para ocultar los ejes y el aro de selección.
-- **Escenarios listos** (`Escena/<carpeta>/*.json`; roadmap en `docs/ROADMAP_ESCENARIOS.md`; generador en `tools/escenarios/`): 45 escenas para cargar en Escena → «↑ Cargar», agrupadas en `Interiores/` (gimnasio, salón, dormitorio, oficina, biblioteca, taberna, loft, plató de televisión, laboratorio, galería), `Naturaleza/` (río con puente, ribera de lago, costa, bosque, pradera, montaña, granja, jardín zen, templo budista con fuentes, campamento nocturno, desierto, selva), `Ciudades_e_Historia/` (Egipto con templo, Nilo y pirámides, Grecia, foro romano, campamento militar romano, parque europeo, aldea medieval, patio de castillo, calle de noche, skatepark, andén, templo japonés), `Deporte_y_Espectaculo/` (ring, pasarela, concierto, pista) `Vehiculos/` (gasolinera de noche, pista de aterrizaje, puerto deportivo, persecución de noche, autocine) y `Estilizados/` (estudio con rejilla, estudio fotográfico, plataforma en el espacio, escalera en espiral). Todas dejan **libre el centro** (radio 9) para los avatares, no traen avatares (se conservan los tuyos), llevan cuatro encuadres comunes (*Avatares*, *General*, *Esquina*, *Contrapicado*) y un recorrido de cámara. Se generan con Python (`python tools/escenarios/construir.py`), que valida rangos, el tope de 100 objetos y el centro libre; `vista_previa.py` saca una hoja de contactos y `comprobar.py` revisa una escena ya escrita. Límites: agua solo rectangular y sin reflejos, sin nieve; edificios de cajas sin ventanas reales; solo ocho luces de objeto a la vez; una escena sin guion vacía el guion del editor.
+- **Escenarios listos** (`Escena/<carpeta>/*.json`; roadmap en `docs/ROADMAP_ESCENARIOS.md`; generador en `tools/escenarios/`): 47 escenas para cargar en Escena → «↑ Cargar» (o desde «☁ Biblioteca» en la aplicación desplegada), agrupadas en `Interiores/` (gimnasio, salón, dormitorio, oficina, biblioteca, taberna, loft, plató de televisión, laboratorio, galería), `Naturaleza/` (río con puente, ribera de lago, costa, bosque, pradera, montaña, granja, jardín zen, templo budista con fuentes, campamento nocturno, desierto, selva), `Ciudades_e_Historia/` (Egipto con templo, Nilo y pirámides, Grecia, foro romano, campamento militar romano, parque europeo, aldea medieval, patio de castillo, calle de noche, skatepark, andén, templo japonés), `Deporte_y_Espectaculo/` (ring, pasarela, concierto, pista) `Vehiculos/` (gasolinera de noche, pista de aterrizaje, puerto deportivo, persecución de noche, autocine) y `Estilizados/` (estudio con rejilla, estudio fotográfico, plataforma en el espacio, escalera en espiral); `Construccion/` guarda las bases de partida de «Escena nueva». Todas dejan **libre el centro** (radio 9) para los avatares, no traen avatares (se conservan los tuyos), llevan cuatro encuadres comunes (*Avatares*, *General*, *Esquina*, *Contrapicado*) y un recorrido de cámara. Se generan con Python (`python tools/escenarios/construir.py`), que valida rangos, el tope de 100 objetos y el centro libre; `vista_previa.py` saca una hoja de contactos y `comprobar.py` revisa una escena ya escrita. Límites: agua solo rectangular y sin reflejos, sin nieve; edificios de cajas sin ventanas reales; solo ocho luces de objeto a la vez; una escena sin guion vacía el guion del editor.
 - **Guardar la escena** (pestaña Escena → «Guardar / cargar escena» y menú Archivo; `state/sceneFile.js`, `panels/SceneFile.jsx`): archivo `{ v: 1, type: 'scene', name, stage, floor, light, objects, avatars, camera, script, backdrop: { id, color, background } }`, independiente del avatar. Se valida contra los catálogos al cargar: un tipo de piso, un fondo, un objeto o un parámetro desconocido o fuera de rango se sustituye por su valor por defecto o se descarta (`sanitizeObjects`); un archivo sin `objects` carga una escena sin objetos. Hoy guarda piso, luz, fondo, objetos, avatares (con sus secuencias), la cámara (encuadres y recorrido) y el guion.
 - **Piso** (pestaña Escena → «Piso»; `src/floors.js`; estado `floor` en `App.jsx`, aún no se guarda en archivo): catálogo de tipos con tabla de parámetros, como los fondos paramétricos: Liso, Tablero, Tablas de madera, Baldosas, Tatami, Terreno (ruido) y Rejilla, más 12 puntos de partida (madera clara y oscura, tatami, césped, arena, tierra, hormigón, baldosa blanca, losas oscuras, tablero, rejilla, liso). Parámetros comunes: tamaño (radio 8–40), forma (disco o cuadrado), borde (difuminado o cortado), aspereza y sombra. Las texturas son canvas procedurales que encajan al repetirse (sin archivos). Un tipo nuevo = una entrada con `params`, `period` y `draw`. Límites: sin relieve (todo es plano a Z = 0), el borde cortado deja un horizonte duro hasta que se haga la unión con el fondo (fase E6), la sombra se calcula para un solo avatar.
 - **Fondo (`BACKDROPS`):** Oscuro (por defecto), Estudio, Gris suave, Color libre, Transparente y Paramétrico. Los CSS se pintan en `.stage` y escalan las luces; el paramétrico es un shader a pantalla completa (ver [FONDOS_PARAMETRICOS.md](docs/specs/FONDOS_PARAMETRICOS.md); hoy solo el tipo `gradient`). Cambiar de fondo no afecta a las coordenadas. **Cielo** (fondo paramétrico, tipo `sky` de `backgrounds.js`; `SkyDome` en `ParametricBackground.jsx`): cúpula de radio 500 que acompaña a la cámara, así que el horizonte queda a la altura del ojo y no hay paralaje. Parámetros: color del cenit, del horizonte y «más allá del piso», bruma, sol (dirección, altura, tamaño, color, resplandor), nubes (cantidad y color) y estrellas; cinco puntos de partida (Día, Atardecer, Amanecer, Noche, Nublado). Límites: no cambia la luz del avatar (la iluminación propia es la fase E1), el borde del piso se difumina hacia el color «más allá del piso» (hay que igualarlo a mano con el color del piso), sin luna con fases ni nubes volumétricas. **Siluetas de horizonte** (parámetro `silhouette` del mismo tipo): Montañas, Colinas, Ciudad (con ventanas encendidas) y Bosque (pinos), de 1 a 4 capas que se velan hacia el color del horizonte cuanto más lejos, con altura, detalle (3–200 accidentes), color, velo y variación; cinco puntos de partida más (Montañas de día y atardecer, Colinas, Ciudad de noche, Bosque al amanecer). Se dibujan en el mismo shader, así que el sol y las nubes quedan detrás. Límites: sin paralaje real (la cúpula acompaña a la cámara), sin iluminación ni reflejo en el piso, los edificios son bloques de ancho fijo y los pinos de una sola forma. **Sala** (fondo paramétrico, tipo `room`; `Room` en `ParametricBackground.jsx` y `walls.js`): paredes de geometría real alrededor del piso, con paralaje al orbitar. Pared lisa, shoji (papel y bastidores), madera o ladrillo; colores de pared y de marco o zócalo, zócalo con moldura (altura 0–6), tamaño de panel, cuántas paredes (solo el fondo, fondo e izquierda, fondo y lados, las cuatro), distancia (14–60), altura (6–60), techo opcional y color del «piso de la sala» que queda bajo el piso. Cinco puntos de partida: Dojo, Sala blanca, Estudio oscuro, Ladrillo y Cabaña de madera. Límites: sin ventanas ni puertas (la pared es una textura plana), sin sombras sobre las paredes, sin iluminación propia de la sala, sobre las paredes se ve el color de fondo oscuro si son más bajas que la vista, y la cámara puede salir de la sala si se acerca a más distancia que las paredes.
@@ -172,7 +184,16 @@ Lista de pasos; cada paso es una postura (con posición opcional) y un tiempo `h
 - Edición: duración, subir, bajar, quitar, **⟳ Actualizar paso**, **Vaciar**. Editar detiene la reproducción.
 - Reproducción: Play desde el paso seleccionado, Pausa, ⏮, y opción de bucle. Sin bucle se detiene tras el último paso.
 - Las poses se suavizan solas al pasar de un paso a otro (el muelle de `Body2`), así que `holdMs` incluye el tiempo de la transición.
-- Límites: los pasos no incluyen la expresión facial ni acciones (caminar, saludar); no hay interpolación lineal ni curvas de tiempo; la secuencia no se guarda sola (hay que guardarla en archivo).
+- Límites: los pasos llevan la expresión facial (opcional) pero no acciones (caminar, saltar, saludar); no hay interpolación lineal ni curvas de tiempo; la secuencia no se guarda sola (hay que guardarla en archivo).
+
+## Despliegue
+
+La aplicación compilada es un sitio **estático** (un solo `index.html` con `SINGLE=1`): no necesita servidor propio. `deploy/` lo empaqueta para una prueba en un VPS con Docker (sin dominio ni HTTPS, no es producción):
+
+- `deploy/preparar.ps1` compila y deja en `deploy/web/` el `index.html` y los archivos de ejemplo (`datos/`, con su `indice.json`); **no** copia vídeos, documentación, código ni herramientas.
+- `deploy/subir.ps1` pregunta IP, usuario, puerto y si queda público; sube `web/`, `docker-compose.yml` y `nginx.conf` en una sola conexión SSH (una petición de clave) y arranca el contenedor nginx. Por defecto el puerto queda enlazado a `127.0.0.1` (túnel SSH). Los datos del servidor no se guardan en el repositorio (`docs/SSH/` está en `.gitignore`).
+- La aplicación desplegada ofrece los ejemplos con **«☁ Biblioteca»** junto a cada «Cargar» (`state/library.js`, `ui/Library.jsx`): solo lectura; sin índice (archivo local o desarrollo) no aparece.
+- Verificado en un Docker local con nginx (índice de `/datos/`, rutas con espacios, 404). Pasos y límites en `deploy/LEEME.txt`.
 
 ## Añadir cosas
 - **Forma de cabeza:** entrada en `SHAPES` y en `DIM` (`a, b, d`, `w[5]`, `eRange` opcional) en `headShapes.js`; si interviene en el aleatorio, añadir su peso en `W.shape` de `state/randomize.js`.
@@ -185,19 +206,26 @@ Lista de pasos; cada paso es una postura (con posición opcional) y un tiempo `h
 
 ## Estado del proyecto
 
+Última revisión: 2026-12-06. El detalle y el orden de trabajo están en [docs/ROADMAP.md](docs/ROADMAP.md).
+
 | Pieza | Estado |
 |---|---|
-| Cara paramétrica, pelo, rasgos, barba y bigote | ✅ implementado |
-| Cuerpo articulado (torso, volúmenes, extremidades) | ✅ implementado |
-| Suelo, sombra y anclaje al suelo | ✅ implementado |
-| Coordenadas y posición del avatar | ✅ un avatar; ver [COORDENADAS.md](docs/COORDENADAS.md) |
-| Posturas y secuencias | ✅ implementado |
+| Cara paramétrica, pelo, rasgos, barba y bigote, sexo del rostro | ✅ implementado |
+| Cuerpo articulado, ropa y sastrería | ✅ implementado |
+| Suelo, sombra y anclaje al suelo y a los objetos | ✅ implementado |
+| Varios avatares (hasta 6), selección con clic, secuencia y reacciones por avatar | ✅ A0–A6; ver [AVATARES.md](docs/specs/AVATARES.md) |
+| Posturas y secuencias (con emoción por paso) | ✅ implementado |
+| Escenario compuesto (piso, fondo, luz, objetos, cámara) | ✅ E0–E5 y E7; falta la unión piso–fondo (E6) ([ESCENARIO.md](docs/specs/ESCENARIO.md)) |
+| Objetos (43 tipos, luz, fuego, agua animada), piezas, registro de construcción | ✅ ([OBJETOS.md](docs/specs/OBJETOS.md)) |
+| Cámara (encuadres y recorrido) | ✅ ([CAMARAS.md](docs/specs/CAMARAS.md)) |
+| Guion de eventos con tiempo y vídeo fotograma a fotograma | ✅ editor por lista; falta la línea de tiempo visual (G3) ([GUION.md](docs/specs/GUION.md)) |
+| Escenarios listos (47) | ✅ generados; falta la revisión de conjunto (T5) ([ROADMAP_ESCENARIOS.md](docs/ROADMAP_ESCENARIOS.md)) |
+| Caminar, correr y saltar, con teclado | 🔶 fases 1–2 de 6 de caminar; correr y saltar hechos; faltan destino (x, y), escaleras, guion y estilos ([CAMINAR.md](docs/specs/CAMINAR.md)) |
+| Despliegue de prueba en VPS y biblioteca de la nube | ✅ sin dominio ni HTTPS; ver «Despliegue» |
 | Kata y salsa | 🔶 solo datos (`ananku.js`, `salsa.js`); sin interfaz |
-| Guardar y cargar (avatar, postura, secuencia, emoción) | ✅ implementado |
-| Varios avatares en el escenario | 🔶 preparado (superficie por contexto, estado como objeto); falta una lista de avatares con selección |
 | Pivote del giro (p. ej. sobre un pie) | 📝 pendiente |
-| Escenarios distintos del suelo | 📝 pendiente (solo existe «Suelo») |
-| Escenario compuesto (piso, fondo, luz, objetos, cámara) | 📝 solo spec, sin código ([ESCENARIO.md](docs/specs/ESCENARIO.md)), fases E0–E7 |
-| Fondos paramétricos y geométricos | 🔶 A3.1 y A3.2 hechos (infraestructura 2d y tipo `gradient`); resto en spec ([FONDOS_PARAMETRICOS.md](docs/specs/FONDOS_PARAMETRICOS.md)) |
-| Backend FastAPI + puente WebSocket (B0–B3) | 📝 solo spec / plan |
+| Fondos paramétricos 2d/3d y escenas de videojuego | 🔶 hecho el cielo, la sala y los degradados; el resto en spec ([FONDOS_PARAMETRICOS.md](docs/specs/FONDOS_PARAMETRICOS.md)) |
+| Combate (golpes con impacto, reacción, defensa) | 📝 diseño pendiente |
+| Multijugador (un avatar por jugador) | 📝 diseño pendiente |
+| Backend FastAPI + puente WebSocket (B0–B3), control por IA | 📝 solo spec / plan (después del retablo) |
 | Avatar FLAME ajustado a fotos (F0–F5) | 📝 solo plan |
