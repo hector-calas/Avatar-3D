@@ -23,7 +23,7 @@ npm run build            # build normal (dist/)
 | **Barra izquierda** (los personajes) | Grupo **Elenco**: **Avatares** (Reparto, Posición y coordenadas, Cargar avatar nuevo). Grupo **Avatar**: **Rostro** (Sexo, Cabeza, Pelo, Peluquería, Ojos, Cejas, Boca, Nariz, Orejas, Barba / Bigote), **Cuerpo** (Torso, Volumen, Brazos, Piernas), **Ropa** (Conjuntos, Sastrería, Calzado, Cinturón), **Emociones** (Emociones, Reacciones, Control directo) y **Posturas**. |
 | **Centro** | Lienzo 3D con órbita (sin desplazamiento lateral, distancia 3.6–45). Insignia con la emoción actual. Ejes de referencia arriba a la derecha. Botón **☰ Archivo** arriba a la izquierda. |
 | **Botones del lienzo** | `↺ Base` restaura el avatar, la expresión y el fondo por defecto (y detiene la secuencia). Vista `Cara / Busto / Completo / Escenario` (esta última abarca todo el suelo, para varios avatares). `Típico`, `Variado` y `Libre` generan un avatar aleatorio. |
-| **Barra derecha** (todo lo que no es un personaje) | Grupo **Mundo**: **Entorno** (Piso, Luz, Fondo, guardar y cargar escena), **Objetos** (catálogo, ficha, piezas, registro de construcción) y **Cámara** (encuadres y recorrido). Grupo **Producción**: **Acciones** (caminar, correr, saltar), **Secuencias** y **Guion** (eventos con tiempo). Los grupos son rótulos en la barra de pestañas; la jerarquía sigue siendo pestaña → sección. Spec: [INTERFAZ.md](docs/specs/INTERFAZ.md). |
+| **Barra derecha** (todo lo que no es un personaje) | Grupo **Mundo**: **Entorno** (Piso, Luz, Fondo, guardar y cargar escena), **Objetos** (catálogo, ficha, piezas, registro de construcción) y **Cámara** (encuadres y recorrido). Grupo **Producción**: **Acciones** (caminar, correr, saltar), **Secuencias** y **Guion** (eventos con tiempo). Cada lado tiene una **barra de iconos** (un icono por pestaña, separadores entre grupos y un aviso «Grupo · Pestaña» al pasar el ratón) y un panel con el nombre de la pestaña y sus secciones en acordeón; la jerarquía sigue siendo pestaña → sección. Spec: [INTERFAZ.md](docs/specs/INTERFAZ.md). |
 | **Teclado** | Con «Controlar con el teclado» (pestaña Acciones, activa por defecto): **W** / **↑** camina, **Mayús + W** corre, **Espacio** salta, **A** **D** / **←** **→** giran al avatar seleccionado; Ctrl+Z / Ctrl+Y deshacen y rehacen los cambios de objetos (en la pestaña Objetos); **G** mueve y **Z** eleva el objeto o avatar seleccionado. No actúa al escribir en un campo. |
 
 ### Aleatorio
@@ -80,7 +80,7 @@ src/
 ├─ panels/                  un componente por panel (FaceTab, BodyTab, ClothesTab, AvatarsTab, SceneTab = pestaña Entorno, ObjectsTab,
 │                           CameraTab, ScriptTab, EmotionsPanel, PosturesPanel, ActionsPanel, SequencePanel, PositionPanel,
 │                           BuildLogSection, FileMenu y los lectores/escritores de archivo)
-├─ ui/                      Section, Slider / AvatarSliders, Chips (CatalogChips / ColorRow), Library
+├─ ui/                      Section, Slider / AvatarSliders, Chips (CatalogChips / ColorRow), Library, IconRail (barra de iconos y cabecera del panel), Icons
 └─ Body.jsx, Body1.jsx      versiones anteriores del cuerpo; ningún archivo las importa
 deploy/                     despliegue de prueba: compose, nginx, preparar.ps1 y subir.ps1 (ver «Despliegue»)
 tools/                      Python fuera de la aplicación: generador de escenarios y piezas, grabador de vídeo y spot

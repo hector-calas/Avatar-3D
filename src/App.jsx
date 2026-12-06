@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Accordion } from './ui/Section.jsx'
 import Stage, { VIEW_ORDER, VIEW_LABEL } from './Stage.jsx'
 import { STAGES, DEFAULT_STAGE } from './SceneBackground.jsx'
@@ -37,36 +37,19 @@ import { sanitizeObjects } from './objects.js'
 import { useSequence, placeSteps } from './state/sequenceState.js'
 import { postureToPatch } from './state/postureFile.js'
 import SequencePanel from './panels/SequencePanel.jsx'
+import IconRail, { PanelHead } from './ui/IconRail.jsx'
 import { downloadJson, readJsonFile } from './state/storage.js'
 
 // Pestañas por grupos (docs/specs/INTERFAZ.md): la izquierda es para los personajes y la derecha para todo lo demás.
 // Los grupos son solo rótulos en la barra; la jerarquía sigue siendo pestaña → sección.
 const LEFT_TABS = [
-  ['Elenco', [['avatars', 'Avatares']]],
-  ['Avatar', [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['clothes', 'Ropa'], ['emociones', 'Emociones'], ['posturas', 'Posturas']]],
+  ['Elenco', [['avatars', 'Avatares', 'avatars']]],
+  ['Avatar', [['rostro', 'Rostro', 'face'], ['body2', 'Cuerpo', 'body'], ['clothes', 'Ropa', 'shirt'], ['emociones', 'Emociones', 'heart'], ['posturas', 'Posturas', 'pose']]],
 ]
 const RIGHT_TABS = [
-  ['Mundo', [['scene', 'Entorno'], ['objects', 'Objetos'], ['camera', 'Cámara']]],
-  ['Producción', [['acciones', 'Acciones'], ['secuencias', 'Secuencias'], ['script', 'Guion']]],
+  ['Mundo', [['scene', 'Entorno', 'mountain'], ['objects', 'Objetos', 'cube'], ['camera', 'Cámara', 'camera']]],
+  ['Producción', [['acciones', 'Acciones', 'activity'], ['secuencias', 'Secuencias', 'film'], ['script', 'Guion', 'script']]],
 ]
-
-function Tabs({ groups, value, onPick }) {
-  return (
-    <div className="tabs" role="tablist">
-      {groups.map(([group, tabs]) => (
-        <Fragment key={group}>
-          <div className="tab-group" role="presentation">{group}</div>
-          {tabs.map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={value === id}
-              className={'tab' + (value === id ? ' on' : '')} onClick={() => onPick(id)}>
-              {label}
-            </button>
-          ))}
-        </Fragment>
-      ))}
-    </div>
-  )
-}
 
 export default function App() {
   const { a, S, patch, reset, load, applyPose } = useAvatar()
@@ -361,12 +344,9 @@ export default function App() {
 
       {/* ── Barra izquierda: los personajes (Elenco y Avatar) ── */}
       <aside className={`sidebar sidebar-left${leftOpen ? '' : ' sidebar-closed'}`}>
-        <div className="sidebar-head">
-          {leftOpen && <Tabs groups={LEFT_TABS} value={leftTab} onPick={setLeftTab} />}
-          <button className="toggle-btn" onClick={() => setLeftOpen((v) => !v)} title={leftOpen ? 'Colapsar' : 'Expandir'}>
-            {leftOpen ? '◀' : '▶'}
-          </button>
-        </div>
+        <IconRail side="left" groups={LEFT_TABS} value={leftTab} onPick={setLeftTab} open={leftOpen} onToggle={() => setLeftOpen((v) => !v)} />
+        <div className="panel">
+        <PanelHead groups={LEFT_TABS} value={leftTab} />
         <div className="sidebar-body">
           <Accordion key={leftTab}>
           {leftTab === 'avatars' ? (
@@ -386,6 +366,7 @@ export default function App() {
             <FaceTab a={a} S={S} patch={patch} />
           )}
           </Accordion>
+        </div>
         </div>
       </aside>
 
@@ -422,12 +403,8 @@ export default function App() {
 
       {/* ── Barra derecha: todo lo que no es un personaje (Mundo y Producción) ── */}
       <aside className={`sidebar sidebar-right${rightOpen ? '' : ' sidebar-closed'}`}>
-        <div className="sidebar-head">
-          <button className="toggle-btn" onClick={() => setRightOpen((v) => !v)} title={rightOpen ? 'Colapsar' : 'Expandir'}>
-            {rightOpen ? '▶' : '◀'}
-          </button>
-          {rightOpen && <Tabs groups={RIGHT_TABS} value={rightTab} onPick={setRightTab} />}
-        </div>
+        <div className="panel">
+        <PanelHead groups={RIGHT_TABS} value={rightTab} />
         <div className="sidebar-body">
           <Accordion key={rightTab}>
           {rightTab === 'objects' ? (
@@ -448,6 +425,8 @@ export default function App() {
           )}
           </Accordion>
         </div>
+        </div>
+        <IconRail side="right" groups={RIGHT_TABS} value={rightTab} onPick={setRightTab} open={rightOpen} onToggle={() => setRightOpen((v) => !v)} />
       </aside>
 
     </div>

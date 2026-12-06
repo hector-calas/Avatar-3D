@@ -48,9 +48,18 @@ AVATAR   Rostro · Cuerpo · Ropa                        y, más adelante: Diál
 
 Resultado actual: 6 pestañas a cada lado (Avatares, Rostro, Cuerpo, Ropa, Emociones, Posturas | Entorno, Objetos, Cámara, Acciones, Secuencias, Guion), antes de las nuevas.
 
+## 3 bis. Barra de iconos (I4, hecha 2026-12-06)
+
+Con los rótulos de texto (I2) los tres niveles (grupo, pestaña, sección) se parecían demasiado: todo era texto en mayúsculas pequeñas y las pestañas descuadraban la rejilla. Se sustituyó la barra de pestañas de texto por una **barra de iconos al borde exterior de cada lado** (patrón de VS Code, Blender o Figma):
+- **Barra** (`ui/IconRail.jsx`, 44 px): un icono por pestaña (`ui/Icons.jsx`, trazos propios en el estilo de Lucide, sin dependencias), separadores finos entre grupos y, arriba, el botón de plegar. Cada icono es un `role="tab"` con el nombre de la pestaña como nombre accesible (`aria-label`) y un aviso «Grupo · Pestaña» al pasar el ratón; la pestaña activa lleva una marca lateral.
+- **Panel** (280 px): una **cabecera** con el grupo en pequeño y el nombre de la pestaña, y debajo las secciones en acordeón. Así cada nivel se distingue por **forma** (icono → título → fila plegable) y no solo por texto.
+- **Plegado:** queda solo la tira de 44 px con el botón de desplegar (como antes, pero sin perder el sitio de la barra).
+- **Ancho:** cada lado pasa de 290 a 324 px (44 de barra + 280 de panel, el mismo del panel anterior menos 10 px).
+- **Pendiente:** abrir la primera sección de las pestañas con pocas secciones (hoy Acciones, con una sola, obliga a un clic) y renombrar las secciones que repiten el nombre de la pestaña. Se dejó fuera porque las herramientas de Python hacen clic en secciones por nombre y un acordeón abierto por defecto invertiría ese clic.
+
 ## 4. Decisiones de la propuesta
 
-1. **Los grupos son etiquetas, no un nivel que se pulsa.** Con grupo → pestaña → sección habría tres niveles más los subgrupos de hoy; las cabeceras de grupo (ELENCO, AVATAR, MUNDO, PRODUCCIÓN) son solo rótulos en la barra de pestañas. La jerarquía sigue siendo **pestaña → sección**.
+1. **Los grupos son etiquetas, no un nivel que se pulsa.** Con grupo → pestaña → sección habría tres niveles más los subgrupos de hoy; los grupos (ELENCO, AVATAR, MUNDO, PRODUCCIÓN) son separadores de la barra de iconos y el grupo aparece en pequeño sobre el título del panel. La jerarquía sigue siendo **pestaña → sección**.
 2. **«Coordenadas» no es una sección propia:** es la lectura de la posición y la altura de la cabeza; se une a **Posición**.
 3. **Acciones se queda a la derecha** aunque hoy actúe sobre el avatar seleccionado: transcurre en el tiempo y con varios actores será el **ensayo**; las mismas acciones (caminar, correr, saltar, hablar) serán **eventos del guion con un `target`** (ya existe en `GUION.md`: posición en el reparto, `all`, `others`). Un solo contrato para el ensayo y el guion.
 4. **La línea de tiempo** (G3, ver [GUION.md](GUION.md)) no va en una barra lateral: es un **panel inferior ancho** bajo el lienzo, porque necesita anchura y sirve para todo lo de la derecha.
@@ -69,7 +78,7 @@ Resultado actual: 6 pestañas a cada lado (Avatares, Rostro, Cuerpo, Ropa, Emoci
 
 No hay nada imposible; el coste es pequeño.
 - Las pestañas son dos listas en `App.jsx`: mover Emociones, Posturas, Objetos, Cámara y Guion es cambiar de lista y de bloque de renderizado.
-- Hay que añadir **rótulos de grupo** al componente `Tabs` y renombrar Avatares (Elenco) y Escena (Entorno).
+- Se añadió una barra de iconos (§3 bis) y se renombró Escena → Entorno.
 - El acordeón se reinicia al cambiar de pestaña (`key={tab}`): no cambia.
 - Los paneles no se tocan; las barras se pueden plegar como hoy.
 - Ancho: la izquierda tiene ~290 px y 4 pestañas por fila; con rótulos de grupo hay que probar que no desborda.
@@ -82,7 +91,7 @@ No hay nada imposible; el coste es pequeño.
 |---|---|---|
 | **I0** | Documentar (esta spec) y acordar nombres | Hecho (nombres provisionales, §5) |
 | **I1** | Mover pestañas entre barras y renombrar, sin rótulos de grupo | **Hecho.** Todo sigue funcionando; Ctrl+Z, G y Z siguen activos en la pestaña Objetos y el teclado de caminar no cambia |
-| **I2** | Rótulos de grupo en la barra de pestañas | **Hecho** (`tab-group` en `App.jsx` y `styles.css`; 3 pestañas por fila, sin desbordar) |
+| **I2** | Rótulos de grupo en la barra de pestañas | **Hecho** (primero como rótulos de texto, sustituidos en I4 por la barra de iconos de §3 bis) |
 | **I3** | Unir Posición y Coordenadas; sección Voz cuando exista (P1) | **Hecho lo primero:** una sola sección «Posición y coordenadas» (los controles de X, Y y giro, Centrar, y la lectura de Z de la cabeza y del suelo; se quitó la lectura repetida de X e Y). Voz queda para P1 |
 
 ## 8. Preguntas abiertas

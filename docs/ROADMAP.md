@@ -62,7 +62,7 @@ Un avatar 3D paramétrico (cara y cuerpo) dentro de un escenario compuesto, que 
 ## Línea I · Interfaz (✅ I1–I3 hechas, 2026-12-06)
 
 Diseño en [INTERFAZ.md](specs/INTERFAZ.md). Regla: **la barra izquierda es para los personajes y la derecha para todo lo demás**. Grupos como rótulos (no un nivel nuevo): Elenco (Avatares), Avatar (Rostro, Cuerpo, Ropa, Emociones, Posturas, Voz) a la izquierda; Mundo (Entorno, Objetos, Cámara) y Producción (Acciones, Secuencias, Guion y, más adelante, Diálogo, Música, Exportar) a la derecha; la línea de tiempo, como panel inferior.
-- [x] **I0** Nombres provisionales · [x] **I1** Pestañas movidas entre barras y renombradas (Escena → Entorno) · [x] **I2** Rótulos de grupo · [x] **I3** «Posición y coordenadas» en una sola sección · [ ] Sección **Voz** (con P1) y nombres definitivos.
+- [x] **I0** Nombres provisionales · [x] **I1** Pestañas movidas entre barras y renombradas (Escena → Entorno) · [x] **I2** Rótulos de grupo (sustituidos por la barra de iconos) · [x] **I4** Barra de iconos a cada lado con cabecera de panel · [x] **I3** «Posición y coordenadas» en una sola sección · [ ] Sección **Voz** (con P1) y nombres definitivos.
 
 ---
 
