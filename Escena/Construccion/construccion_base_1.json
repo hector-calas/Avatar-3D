@@ -37,7 +37,44 @@
     "emitOn": true,
     "emitInt": 1
   },
-  "objects": [],
+  "objects": [
+    {
+      "id": "o1",
+      "type": "block",
+      "visible": true,
+      "x": 38.25,
+      "y": -58.35,
+      "lift": 30,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#e3f207",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "sphere",
+        "sx": 2,
+        "sy": 2,
+        "sz": 2,
+        "glow": 1.45
+      }
+    },
+    {
+      "id": "o2",
+      "type": "plane",
+      "visible": true,
+      "x": 60,
+      "y": -32.8,
+      "lift": 27.3,
+      "yaw": -47,
+      "scale": 0.3,
+      "color": "#1b1a18",
+      "color2": "#201d1d",
+      "color3": "#1a1a1c",
+      "params": {
+        "length": 26
+      }
+    }
+  ],
   "avatars": [
     {
       "v": 2,
@@ -171,9 +208,10 @@
       "poseHeadNod": 0,
       "poseHeadTilt": 0,
       "poseSpeed": 1,
-      "avatarX": -38.35,
-      "avatarY": 36.3,
-      "avatarYaw": 0,
+      "avatarX": 0,
+      "avatarY": 0,
+      "avatarYaw": 48,
+      "visible": true,
       "pose": {
         "eyeOpen": 0.72,
         "squint": 0,
@@ -196,10 +234,142 @@
     }
   ],
   "camera": {
-    "shots": [],
-    "track": [],
+    "shots": [
+      {
+        "id": "c1",
+        "name": "Avatares",
+        "pos": [
+          0,
+          -22,
+          5.2
+        ],
+        "target": [
+          0,
+          0,
+          3.4
+        ],
+        "fov": 44
+      },
+      {
+        "id": "c2",
+        "name": "General",
+        "pos": [
+          0,
+          -34,
+          12
+        ],
+        "target": [
+          0,
+          16,
+          6
+        ],
+        "fov": 50
+      },
+      {
+        "id": "c3",
+        "name": "Esquina",
+        "pos": [
+          22,
+          -26,
+          14
+        ],
+        "target": [
+          0,
+          15,
+          7
+        ],
+        "fov": 50
+      },
+      {
+        "id": "c4",
+        "name": "Contrapicado",
+        "pos": [
+          0,
+          -15,
+          1.8
+        ],
+        "target": [
+          0,
+          0,
+          4.2
+        ],
+        "fov": 52
+      },
+      {
+        "id": "c5",
+        "name": "Fachada",
+        "pos": [
+          0,
+          -12,
+          4
+        ],
+        "target": [
+          0,
+          16,
+          7
+        ],
+        "fov": 50
+      },
+      {
+        "id": "c6",
+        "name": "Tres cuartos",
+        "pos": [
+          14,
+          -8,
+          6
+        ],
+        "target": [
+          0,
+          15,
+          7
+        ],
+        "fov": 50
+      },
+      {
+        "id": "c7",
+        "name": "Por detrás",
+        "pos": [
+          -18,
+          38,
+          10
+        ],
+        "target": [
+          0,
+          16,
+          7
+        ],
+        "fov": 50
+      }
+    ],
+    "track": [
+      {
+        "shot": "c1",
+        "move": 0,
+        "hold": 2500
+      },
+      {
+        "shot": "c3",
+        "move": 3500,
+        "hold": 2500
+      },
+      {
+        "shot": "c2",
+        "move": 3500,
+        "hold": 2500
+      },
+      {
+        "shot": "c4",
+        "move": 3500,
+        "hold": 2500
+      },
+      {
+        "shot": "c1",
+        "move": 3500,
+        "hold": 2000
+      }
+    ],
     "loop": false,
-    "move": 1200
+    "move": 2000
   },
   "backdrop": {
     "id": "param",
