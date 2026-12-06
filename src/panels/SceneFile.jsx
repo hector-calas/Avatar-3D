@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { serializeScene, parseScene } from '../state/sceneFile.js'
 import { downloadJson, readJsonFile } from '../state/storage.js'
+import { BASE_SCENES } from '../baseScenes.js'
 
 /** Guardar y cargar la escena (piso, fondo…) como archivo .json, independiente del avatar. */
 export default function SceneFile({ scene, onLoad }) {
@@ -21,8 +22,19 @@ export default function SceneFile({ scene, onLoad }) {
     setMessage('Escena cargada')
   }, () => setMessage('Archivo de escena no válido'))
 
+  const startNew = (b) => {
+    if (!window.confirm(`¿Empezar una escena nueva (${b.label})? Se pierde la escena actual si no la has guardado.`)) return
+    const r = parseScene(b.scene)
+    if (!r) { setMessage('No se pudo crear la escena base'); return }
+    onLoad(r, { shot: b.shot }); setName(''); setMessage(`Escena nueva: ${b.label}`)
+  }
+
   return (
     <>
+      <div className="fine-title">Escena nueva</div>
+      <div className="chips">
+        {BASE_SCENES.map((b) => <button key={b.id} className="chip" title={b.hint} onClick={() => startNew(b)}>{b.label}</button>)}
+      </div>
       <input type="text" value={name} placeholder="nombre de la escena"
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') save() }} />

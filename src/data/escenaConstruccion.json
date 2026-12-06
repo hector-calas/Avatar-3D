@@ -1,0 +1,337 @@
+{
+ "v": 1,
+ "type": "scene",
+ "name": "construccion",
+ "stage": "floor",
+ "floor": {
+  "v": 1,
+  "type": "terrain",
+  "params": {
+   "size": 40,
+   "shape": "square",
+   "edge": "cut",
+   "roughness": 0.9,
+   "shadow": 0.6,
+   "color": "#d9c48f",
+   "color2": "#c2a96f",
+   "grain": 5,
+   "detail": 4,
+   "contrast": 0.35,
+   "scale": 9,
+   "seed": 4
+  }
+ },
+ "light": {
+  "ambient": 0.75,
+  "skyColor": "#ffffff",
+  "groundColor": "#8a7f78",
+  "keyInt": 1.9,
+  "keyColor": "#ffffff",
+  "keyAz": 149,
+  "keyEl": 34,
+  "keyShadow": true,
+  "fillInt": 0.55,
+  "fillColor": "#8fb0ff",
+  "fillAz": 233,
+  "fillEl": 11,
+  "emitOn": true,
+  "emitInt": 1
+ },
+ "objects": [],
+ "avatars": [
+  {
+   "v": 2,
+   "name": "",
+   "shape": "sphere",
+   "rounding": 0.35,
+   "wAdj": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "headW": 1,
+   "headH": 1,
+   "eyeSpacing": 1,
+   "eyeLift": 0,
+   "mouthLift": 0,
+   "mouthW": 1,
+   "sex": 0,
+   "skin": "#e8b494",
+   "hair": "short",
+   "hairColor": "#2b1d17",
+   "topWear": "none",
+   "bottomWear": "none",
+   "shoes": "none",
+   "beltOn": false,
+   "garmentP": {},
+   "clothColor": "#f2f2ee",
+   "pantsColor": "#f2f2ee",
+   "shoeColor": "#2a2a2e",
+   "beltColor": "#141414",
+   "buttonColor": "#2b2b2b",
+   "noseP": {
+    "size": 1,
+    "width": 1,
+    "height": 1,
+    "depth": 1,
+    "lift": 0,
+    "tipY": 0,
+    "tipZ": 1,
+    "bridge": 1,
+    "alae": 1,
+    "nostril": 1,
+    "smooth": 1
+   },
+   "hairP": {
+    "vol": 0.12,
+    "top": 0.2,
+    "topFront": 1,
+    "front": 0.46,
+    "side": 0.3,
+    "back": -0.8,
+    "sideburn": 0.6,
+    "sideburnW": 0.2,
+    "part": 0.6,
+    "partX": 0,
+    "wings": 1,
+    "wingSpread": 0.8,
+    "wingY": 0.86,
+    "wingDrop": 0.3,
+    "wingCurl": 0.12,
+    "wingSweep": 0,
+    "shine": 1.4,
+    "length": 0,
+    "flare": 0.12,
+    "wave": 0,
+    "jitter": 0.5
+   },
+   "eyes": "normal",
+   "eyeColor": "#607d54",
+   "brows": "natural",
+   "mouth": "normal",
+   "lipColor": "#c46269",
+   "nose": "normal",
+   "ears": "normal",
+   "mustache": "none",
+   "beard": "none",
+   "facialHairColor": "#2b1d17",
+   "shoulderW": 0.75,
+   "shoulderD": 0.38,
+   "chestD": 0.42,
+   "waistW": 0.44,
+   "waistD": 0.26,
+   "hipW": 0.65,
+   "hipD": 0.38,
+   "torsoLen": 0.85,
+   "neckLen": 0.22,
+   "bodyType": 0.4,
+   "bustSize": 0,
+   "bustSag": 0,
+   "bustSep": 0.5,
+   "bustHeight": 0.5,
+   "pectSize": 0,
+   "glutSize": 0,
+   "glutRound": 0.5,
+   "glutSep": 0.5,
+   "glutHeight": 0.5,
+   "bellySize": 0,
+   "bellyLow": 0,
+   "upperArmLen": 0.9,
+   "forearmLen": 0.8,
+   "thighLen": 1.5,
+   "shinLen": 1.3,
+   "upperArmThick": 1,
+   "forearmThick": 1,
+   "thighThick": 1,
+   "shinThick": 1,
+   "poseArmRaiseR": 0,
+   "poseArmRaiseL": 0,
+   "poseArmFwdR": 0,
+   "poseArmFwdL": 0,
+   "poseElbowR": 0,
+   "poseElbowL": 0,
+   "poseArmTwistR": 0,
+   "poseArmTwistL": 0,
+   "poseLegFwdR": 0,
+   "poseLegFwdL": 0,
+   "poseLegAbdR": 0,
+   "poseLegAbdL": 0,
+   "poseKneeR": 0,
+   "poseKneeL": 0,
+   "poseLegTwistR": 0,
+   "poseLegTwistL": 0,
+   "poseBodyYaw": 0,
+   "poseTorsoBend": 0,
+   "poseTorsoLean": 0,
+   "poseTorsoTwist": 0,
+   "poseHipYaw": 0,
+   "poseHeadTurn": 0,
+   "poseHeadNod": 0,
+   "poseHeadTilt": 0,
+   "poseSpeed": 1,
+   "avatarX": 0,
+   "avatarY": -10,
+   "avatarYaw": 0,
+   "pose": {
+    "eyeOpen": 0.72,
+    "squint": 0,
+    "pupil": 1,
+    "browHeight": 0,
+    "browTilt": 0,
+    "smile": 0.2,
+    "asym": 0,
+    "mouthOpen": 0,
+    "mouthWidth": 0,
+    "blush": 0,
+    "headPitch": 0,
+    "headYaw": 0,
+    "headRoll": 0,
+    "gazeX": 0,
+    "gazeY": 0
+   },
+   "emotionId": "neutral",
+   "intensity": 1
+  }
+ ],
+ "camera": {
+  "shots": [
+   {
+    "id": "c1",
+    "name": "Avatares",
+    "pos": [
+     0,
+     -22,
+     5.2
+    ],
+    "target": [
+     0,
+     -10,
+     3.4
+    ],
+    "fov": 44
+   },
+   {
+    "id": "c2",
+    "name": "General",
+    "pos": [
+     0,
+     -48,
+     16
+    ],
+    "target": [
+     0,
+     6,
+     3
+    ],
+    "fov": 50
+   },
+   {
+    "id": "c3",
+    "name": "Esquina",
+    "pos": [
+     34,
+     -36,
+     16
+    ],
+    "target": [
+     0,
+     6,
+     3
+    ],
+    "fov": 50
+   },
+   {
+    "id": "c4",
+    "name": "Alto",
+    "pos": [
+     0,
+     -62,
+     56
+    ],
+    "target": [
+     0,
+     0,
+     0
+    ],
+    "fov": 55
+   },
+   {
+    "id": "c5",
+    "name": "Contrapicado",
+    "pos": [
+     0,
+     -30,
+     1.8
+    ],
+    "target": [
+     0,
+     8,
+     6
+    ],
+    "fov": 52
+   },
+   {
+    "id": "c6",
+    "name": "Por detrás",
+    "pos": [
+     -24,
+     44,
+     12
+    ],
+    "target": [
+     0,
+     0,
+     4
+    ],
+    "fov": 50
+   }
+  ],
+  "track": [
+   {
+    "shot": "c1",
+    "move": 0,
+    "hold": 2000
+   },
+   {
+    "shot": "c3",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c2",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c1",
+    "move": 3500,
+    "hold": 2000
+   }
+  ],
+  "loop": false,
+  "move": 2000
+ },
+ "backdrop": {
+  "id": "param",
+  "color": "#3a5a8c",
+  "background": {
+   "v": 1,
+   "type": "gradient",
+   "params": {
+    "colorA": "#2a3347",
+    "colorB": "#12151c",
+    "scale": 1.2,
+    "speed": 0.75,
+    "softness": 0.24,
+    "intensity": 1,
+    "animate": false,
+    "mode": "linear",
+    "angle": 90,
+    "stops": "3",
+    "colorC": "#8fb0ff"
+   }
+  }
+ }
+}
