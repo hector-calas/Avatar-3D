@@ -1,8 +1,18 @@
 # Spec — Varios avatares en la escena (reparto)
 
+> **Pestaña `avatars`** (grupo Elenco, barra izquierda) · panel `panels/AvatarsTab.jsx` + `PositionPanel.jsx` · reparto en `state/castFile.js`.
+
 > **Estado: A0–A6 hechos (2026-12-06).** Desarrolla la fase **E7** de [entorno.md](../../derecha/mundo/entorno.md) y el §6 de [coordenadas.md](../../transversal/coordenadas.md).
 
 **Criterio de aceptación:** el usuario añade varios avatares a la escena, los selecciona, edita cada uno con los paneles de siempre, y guarda y carga el reparto completo en el archivo de escena, o un avatar suelto en su propio archivo.
+
+## Interfaz: secciones de la pestaña
+
+| Sección | Qué hay |
+|---|---|
+| **Reparto** | «N de 6 avatares», la lista (el seleccionado es el que editan los demás paneles), `+ Nuevo`, `Duplicar`, `Borrar`, `Ocultar` / `Mostrar`, el nombre del seleccionado y «Aro azul bajo el seleccionado (si hay varios)» |
+| **Posición y coordenadas** | X, Y y giro del avatar en el escenario, `Centrar`, y la lectura de Z de la cabeza y del suelo ([coordenadas.md](../../transversal/coordenadas.md)) |
+| **Cargar avatar nuevo** | Añade al reparto un archivo de avatar (y «☁ Biblioteca»), en un sitio libre del escenario |
 
 ## 1. Enfoque: un reparto con un avatar seleccionado
 

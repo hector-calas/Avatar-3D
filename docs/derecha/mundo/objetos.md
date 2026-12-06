@@ -1,10 +1,22 @@
 # Spec — Objetos del escenario
 
+> **Pestaña `objects`** (grupo Mundo, barra derecha) · panel `panels/ObjectsTab.jsx` + `BuildLogSection.jsx` · código en `objects.js`, `objectTypes/`, `SceneObjects.jsx`, `supports.js`, `useGroundDrag.js`, `buildLog.js`, `state/useBuildLog.js`.
+
 > **Estado (2026-12-06): hecho.** O0–O5 y E4 (apoyo del avatar), luz y fuego, agua animada y vehículos (43 tipos en seis categorías: Muebles, Estructuras, Naturaleza, Aparatos, Animales y Vehículos), selección con clic y movimiento con G y Z, piezas, registro de construcción (deshacer, rehacer, grabar) y registros de las escenas; ver las notas «hecho» al final. Las secciones 1–9 son el diseño original (el catálogo de §4 se quedó corto: hay más tipos). Desarrolla la fase **E3** (y prepara la **E4**) de [entorno.md](entorno.md); sustituye su §3.4. Los objetos son **estáticos** y de **cinco categorías**: Muebles, Animales, Aparatos, Naturaleza y Estructuras. «Vehículos» se añadió después. Los varios avatares (E7) se tratan después de cerrar el escenario.
 
 **Criterio de aceptación general:** el usuario coloca en la escena un banco, un pino y un perro, los mueve, gira, escala y recolorea, guarda la escena en un `.json`, la carga en otra sesión y obtiene lo mismo, con sombras sobre el piso.
 
 ---
+
+## Interfaz: secciones de la pestaña
+
+| Sección | Qué hay |
+|---|---|
+| **Añadir** | Las seis categorías (muebles, estructuras, naturaleza, aparatos, animales, vehículos) y `+ tipo` para cada objeto |
+| **En la escena** | La lista de objetos (marcar, seleccionar), `Ocultar`, `Duplicar`, `Borrar` y `Quitar todos` |
+| **Registro de construcción** | Grabar, reproducir (1×, 2×, 4×), guardar y cargar la construcción; deshacer y rehacer con Ctrl+Z / Ctrl+Y |
+| **Piezas** | Agrupar los marcados, desagrupar, guardar y cargar una pieza (y «☁ Biblioteca») |
+| **Ficha** | Solo con un objeto seleccionado: X, Y, giro, altura y los parámetros de su tipo |
 
 ## 1. Idea central: el objeto es una receta, no una malla
 

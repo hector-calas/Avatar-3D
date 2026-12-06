@@ -6,7 +6,7 @@ Documento vivo: **única fuente de verdad sobre qué está hecho y qué toca aho
 
 Leyenda: `[x]` hecho · `[ ]` pendiente · 🔶 en curso · ⏸ bloqueado · 📝 solo diseño o spec
 
-Índice de documentos: [README.md](README.md). Documentos relacionados: [arquitectura.md](transversal/arquitectura.md) (backend, contratos) · [proyecto_flame.md](transversal/proyecto_flame.md) (fábrica de avatares) · [coordenadas.md](transversal/coordenadas.md) · [tipos_de_cabeza.md](izquierda/avatar/tipos_de_cabeza.md) · [escenarios_listos.md](derecha/mundo/escenarios_listos.md) · specs en [specs/](specs).
+Índice de documentos (organizados como el menú): [README.md](README.md); matriz de trazabilidad: [FEATURES.md](FEATURES.md) (`python tools/docs/comprobar_docs.py`). Documentos relacionados: [arquitectura.md](transversal/arquitectura.md) (backend, contratos) · [proyecto_flame.md](transversal/proyecto_flame.md) (fábrica de avatares) · [coordenadas.md](transversal/coordenadas.md) · [tipos_de_cabeza.md](izquierda/avatar/tipos_de_cabeza.md) · [escenarios_listos.md](derecha/mundo/escenarios_listos.md).
 
 ---
 
@@ -159,4 +159,5 @@ Plan en [proyecto_flame.md](transversal/proyecto_flame.md). **F2 requiere el con
 | 2026-11-28 | Documentación sincronizada con el código; creación del roadmap; A1 (`SceneBackground.jsx`); A3.1 y A3.2 (fondos 2d, `gradient`) |
 | 2026-12-05 | Escenario compuesto (E0–E5, E7), objetos (O0–O5, luz, fuego, agua, vehículos), varios avatares, cámara, guion y vídeo, escenarios listos; orden de trabajo acordado (retablo primero) |
 | 2026-12-06 | Diseño documentado: interfaz por personajes / resto ([interfaz.md](transversal/interfaz.md)), producción de vídeo con voz y música ([produccion_de_video.md](derecha/produccion/produccion_de_video.md)), multijugador, combate y despliegue; índice de documentos |
+| 2026-12-06 | **Documentación organizada como el menú** (`izquierda/`, `derecha/`, `transversal/`, `historico/`); specs nuevas de Rostro, Ropa, Emociones, Posturas, Secuencias, Archivo y formatos, y Lienzo y teclado; `docs/FEATURES.md` y `tools/docs/comprobar_docs.py` (trazabilidad: cada pestaña, sección y módulo documentado) |
 | 2026-12-06 | Registro de construcción (deshacer, rehacer, grabar); caminar, correr y saltar con teclado; pestaña Acciones; escenas del campamento romano y la escalera en espiral; despliegue de prueba y biblioteca de la nube; **roadmap y README reescritos para reflejar el estado real** |

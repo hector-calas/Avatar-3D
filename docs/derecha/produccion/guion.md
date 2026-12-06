@@ -1,8 +1,21 @@
 # Spec — Guion: eventos con tiempo que dirigen la aplicación
 
+> **Pestaña `script`** (grupo Producción, barra derecha) · panel `panels/ScriptTab.jsx` + `CueForm.jsx` · código en `script.js`, `scriptActions.js`, `scriptArgs.js`, `state/useScriptPlayer.js`.
+
 > **Estado: G1 (guion y reproductor) y G2 (editor por lista) hechos (2026-12-05); G3 (línea de tiempo visual) pendiente.** Nace del spot de presentación (50 s) y sirve a la vez de contrato de eventos para el control por IA de [arquitectura.md](../../transversal/arquitectura.md): una lista de acciones con su tiempo, en JSON.
 
 **Criterio de aceptación:** un guion (un `.json`) dirige la aplicación durante un rato: cambia el aspecto de un avatar en cada pulso, lo viste, cambia el escenario, rodea al avatar de objetos y de otros avatares y mueve la cámara; se reproduce desde la pestaña **Guion** y se graba a vídeo con `tools/grabar_toma.py`.
+
+## Interfaz: secciones de la pestaña
+
+| Sección | Qué hay |
+|---|---|
+| **Guion** | `▶ Reproducir guion`, Ritmo (BPM), «Desde el pulso», Duración (s) y «Repetir en bucle» |
+| **Eventos** | Selector de acción, `+ Añadir`, la lista (filtrable y paginada) y el formulario del evento seleccionado (▶ Probar, ⌖ Usar la cámara actual, ☺ Usar la emoción actual, Duplicar, Borrar, «Repetir este evento») |
+| **Archivo** | Guardar el guion suelto, cargarlo y «Nuevo» |
+| **Acciones** | La referencia de las 15 acciones con su ayuda |
+
+El detalle del editor está en §4.
 
 ## 1. Modelo de datos
 

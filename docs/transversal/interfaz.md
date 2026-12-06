@@ -51,6 +51,7 @@ Resultado actual: 6 pestañas a cada lado (Avatares, Rostro, Cuerpo, Ropa, Emoci
 ## 3 bis. Barra de iconos (I4, hecha 2026-12-06)
 
 Con los rótulos de texto (I2) los tres niveles (grupo, pestaña, sección) se parecían demasiado: todo era texto en mayúsculas pequeñas y las pestañas descuadraban la rejilla. Se sustituyó la barra de pestañas de texto por una **barra de iconos al borde exterior de cada lado** (patrón de VS Code, Blender o Figma):
+- **Componentes comunes de los paneles:** `ui/Section.jsx` (acordeón), `ui/Slider.jsx` (`Slider`, `AvatarSliders`) y `ui/Chips.jsx` (`CatalogChips`, `ColorRow`); el punto de entrada es `main.jsx`.
 - **Barra** (`ui/IconRail.jsx`, 44 px): un icono por pestaña (`ui/Icons.jsx`, trazos propios en el estilo de Lucide, sin dependencias), separadores finos entre grupos y, arriba, el botón de plegar. Cada icono es un `role="tab"` con el nombre de la pestaña como nombre accesible (`aria-label`) y un aviso «Grupo · Pestaña» al pasar el ratón; la pestaña activa lleva una marca lateral.
 - **Panel** (280 px): una **cabecera** con el grupo en pequeño y el nombre de la pestaña, y debajo las secciones en acordeón. Así cada nivel se distingue por **forma** (icono → título → fila plegable) y no solo por texto.
 - **Plegado:** queda la tira de 44 px **con los iconos visibles** y el botón de desplegar; elegir un icono despliega el panel en esa pestaña, y el aviso de cada icono sale hacia el lienzo. Las herramientas de grabación ocultan las barras enteras con CSS (`.sidebar { display: none }`), no plegándolas.

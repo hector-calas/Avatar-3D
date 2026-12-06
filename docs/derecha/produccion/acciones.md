@@ -1,8 +1,16 @@
 # Caminar, correr y saltar: acciones por procedimiento
 
+> **Pestaña `acciones`** (grupo Producción, barra derecha) · panel `panels/ActionsPanel.jsx` · motor `gait.js`, `Body2.jsx`, `Face.jsx`, `state/useWalkKeys.js`.
+
 > **Estado (2026-12-06):** caminar, fases 1–2 de 6 y teclado; **correr** y **saltar** hechos (secciones propias más abajo). Pestaña **Acciones**. El archivo conserva el nombre «Caminar» porque nació como spec del caminar; el motor es común.
 
 Spec del caminar del avatar. Sustituye al ciclo senoidal antiguo de `Body2.jsx` (que no tenía interfaz) y a las secuencias de posturas «Camina» (`Postura y posicion/Camina*.json`), que quedan como **datos de partida** de las curvas.
+
+## Interfaz: secciones de la pestaña
+
+| Sección | Qué hay |
+|---|---|
+| **Caminar, correr y saltar** | `▶ Caminar` y `▶ Correr` (pulsar de nuevo para parar), `▶ Saltar`, deslizador de Velocidad (0,3–2×), «Controlar con el teclado» y la línea de teclas (W/↑, Mayús+W, Espacio, A D / ←→) |
 
 ## Idea
 El caminar es una función de una **fase continua** φ (0–1 por ciclo completo = dos pasos). Cada articulación toma su valor de una curva periódica de φ: sin saltos entre posturas ni amplitud recortada por el suavizado, y cualquier velocidad se logra avanzando la fase más deprisa. Código en `src/gait.js` (puro, sin React) y su uso en `Body2.jsx`.

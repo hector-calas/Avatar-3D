@@ -83,9 +83,9 @@ src/
 ├─ ui/                      Section, Slider / AvatarSliders, Chips (CatalogChips / ColorRow), Library, IconRail (barra de iconos y cabecera del panel), Icons
 └─ Body.jsx, Body1.jsx      versiones anteriores del cuerpo; ningún archivo las importa
 deploy/                     despliegue de prueba: compose, nginx, preparar.ps1 y subir.ps1 (ver «Despliegue»)
-tools/                      Python fuera de la aplicación: generador de escenarios y piezas, grabador de vídeo y spot
+tools/                      Python fuera de la aplicación: generador de escenarios y piezas, grabador de vídeo y spot, y comprobar_docs.py (comprueba que la documentación cubre toda la aplicación)
 Avatars/, Escena/, Piezas/, Postura y posicion/, Registros/, ropa/   archivos de ejemplo (la «biblioteca»)
-docs/                       índice (docs/README.md), ROADMAP (estado), arquitectura, coordenadas, plan FLAME, tipos de cabeza y specs (incluye las propuestas de interfaz, producción, multijugador y combate)
+docs/                       índice (docs/README.md), FEATURES.md (matriz de trazabilidad) y ROADMAP; specs organizadas como el menú: izquierda/ (elenco, avatar), derecha/ (mundo, producción), transversal/ e historico/
 ```
 
 ## Cómo funciona

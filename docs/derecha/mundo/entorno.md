@@ -1,5 +1,7 @@
 # Spec — Escenario compuesto (piso, fondo, luz, objetos y cámara)
 
+> **Pestaña `scene`** (llamada **Entorno**, grupo Mundo, barra derecha) · panel `panels/SceneTab.jsx` (+ `SceneFile.jsx`) · código en `floors.js`, `lights.js`, `backgrounds.js`, `SceneBackground.jsx`, `ParametricBackground.jsx`, `BackgroundPanel.jsx`, `ground.js`, `walls.js` (paredes y zócalo del fondo «sala»), `baseScenes.js`, `state/sceneFile.js`.
+
 > **Estado (2026-12-06): implementado salvo E6.** E0–E5 y E7 están hechos (archivo de escena, luz, piso, objetos, apoyo en objetos, cámara y varios avatares); falta la unión piso–fondo (E6). La propuesta original queda como diseño de referencia; el estado de cada fase está en la tabla de fases (§9) y en las notas «hecho» de esta spec y de [objetos.md](objetos.md), [camara.md](camara.md) y [avatares.md](../../izquierda/elenco/avatares.md). Supone que la cuarta parte que faltaba en el planteamiento («piso, fondo y objetos») es la **iluminación**; la cámara se añade como quinta pieza porque ya existe y también se guarda con la escena. Si la cuarta parte era otra cosa, solo cambia §3.3.
 >
 > Sustituye en lo que toca a la composición a [escenarios_fondo.md](../../historico/escenarios_fondo.md) (histórica) y amplía [fondos_parametricos.md](fondos_parametricos.md) y [coordenadas.md](../../transversal/coordenadas.md) (§3 y §5).
@@ -7,6 +9,15 @@
 **Criterio de aceptación general:** el usuario compone una escena (por ejemplo un dojo con tatami, una columna y una luz de tarde), la guarda en un `.json`, la carga en otra sesión y obtiene lo mismo, con el avatar apoyado sobre el suelo o sobre un objeto.
 
 ---
+
+## Interfaz: secciones de la pestaña
+
+| Sección | Qué hay |
+|---|---|
+| **Guardar / cargar escena** | `Escena nueva` (partidas de construcción), nombre, `↓ Guardar` / `↑ Cargar` y «☁ Biblioteca»; formato en [archivo.md](../../transversal/archivo.md) |
+| **Piso** | 12 puntos de partida y los 7 tipos (liso, tablero, tablas, baldosas, tatami, terreno, rejilla), tamaño, forma, borde, aspereza, sombra y color |
+| **Luz** | 7 puntos de partida y las luces ambiente, principal (con sombra) y de relleno |
+| **Fondo** | Oscuro, Estudio, Gris suave, Color libre, Transparente y Paramétrico (cielo, sala, degradado; [fondos_parametricos.md](fondos_parametricos.md)) |
 
 ## 1. Qué hay hoy (implementado)
 

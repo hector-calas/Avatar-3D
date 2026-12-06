@@ -1,10 +1,21 @@
 # Spec — Cuerpo paramétrico y articulado
 
-> **Estado: hecho (revisada el 2026-12-06).** Sustituye a la spec original del MVP (un busto de revolución de seis parámetros con cuello, hombros y camisa de color), que quedó superada: el cuerpo es hoy un maniquí articulado completo en `src/Body2.jsx`. `Body.jsx` y `Body1.jsx` son versiones anteriores que ningún archivo importa. Los valores de esta spec son los del código (`state/avatarState.js` → `makeDefaults`, `panels/BodyTab.jsx`, `panels/PosturesPanel.jsx`).
+> **Estado: hecho (revisada el 2026-12-06).** Pestaña `body2` · panel `panels/BodyTab.jsx` · código en `Body2.jsx`. Sustituye a la spec original del MVP (un busto de revolución de seis parámetros con cuello, hombros y camisa de color), que quedó superada: el cuerpo es hoy un maniquí articulado completo en `src/Body2.jsx`. `Body.jsx` y `Body1.jsx` son versiones anteriores que ningún archivo importa. Los valores de esta spec son los del código (`state/avatarState.js` → `makeDefaults`, `panels/BodyTab.jsx`, `panels/PosturesPanel.jsx`).
 
 El cuerpo cuelga de la cabeza (`head.bottom`, el punto de la barbilla de `makeHead`) y se compone de piezas paramétricas; la ropa es una copia inflada de esas mismas piezas. Todo se mide en las unidades de la cabeza (esfera de radio ≈ 1). La spec de movimiento está en [acciones.md](../../derecha/produccion/acciones.md) (caminar, correr, saltar) y la del suelo y los ejes en [coordenadas.md](../../transversal/coordenadas.md).
 
 ---
+
+## Interfaz: secciones de la pestaña
+
+| Sección | Qué hay |
+|---|---|
+| **Torso** | Hombros, pecho, cintura y caderas (ancho y profundidad), largo del torso, cuello y volumen de extremidades |
+| **Volumen** | Busto (fem.), Pectoral (masc.), Glúteos y Abdomen |
+| **Brazos** | Brazo superior y Antebrazo (largo y grosor) |
+| **Piernas** | Muslo y Tibia (largo y grosor) |
+
+Los valores y rangos están en §2.
 
 ## 1. Geometría
 
@@ -38,29 +49,9 @@ Estado del avatar; se guardan en el archivo de avatar.
 
 El **sexo del rostro** (`sex`, −1 a 1) pertenece a la cabeza (`sexMorph.js`) y no al cuerpo; los volúmenes se eligen a mano.
 
-## 3. Articulaciones y postura (pestaña Posturas)
+## 3. Articulaciones y postura
 
-Ángulos en grados; `+` es hacia el lado R (+x) salvo que se diga otra cosa. Se guardan en posturas y secuencias en formato corto (`state/avatarState.js` → `POSE_KEYS`).
-
-| Articulación | Claves (corto) | Rango | Nota |
-|---|---|---|---|
-| Brazo: levantar (lateral) | `poseArmRaiseR/L` (`arR`, `arL`) | 0–160 | |
-| Brazo: adelantar / atrasar | `poseArmFwdR/L` (`afR`, `afL`) | −50–130 | |
-| Codo | `poseElbowR/L` (`eR`, `eL`) | 0–170 | v2 en grados; v1 era 0–1 |
-| Giro del brazo sobre su eje | `poseArmTwistR/L` (`twR`, `twL`) | ±90 | + = hacia fuera |
-| Pierna: adelantar / atrasar | `poseLegFwdR/L` (`lfR`, `lfL`) | −50–160 | |
-| Pierna: apertura lateral | `poseLegAbdR/L` (`abdR`, `abdL`) | 0–90 | |
-| Rodilla | `poseKneeR/L` (`kR`, `kL`) | −150–0 | negativo = flexionada |
-| Giro de la pierna sobre su eje | `poseLegTwistR/L` (`hrR`, `hrL`) | ±90 | + = hacia fuera |
-| Tronco: inclinación | `poseTorsoBend` (`tb`) | −30–60 | + = adelante |
-| Tronco: lateral | `poseTorsoLean` (`tl`) | ±45 | |
-| Tronco: giro | `poseTorsoTwist` (`tt`) | ±90 | cuello, torso, pecho, brazos y cabeza giran juntos sobre la cintura |
-| Cadera: giro de la pelvis | `poseHipYaw` (`hy`) | ±90 | gira pelvis y piernas sobre el pie de apoyo; los pies apoyados se corrigen con IK numérica |
-| Cabeza | `poseHeadTurn`, `poseHeadNod`, `poseHeadTilt` (`hh`, `hp`, `hl`) | ±90, ±45, ±45 | giran sobre el cuello y se suman a las emociones |
-| Giro del cuerpo | `poseBodyYaw` | ±180 | rota cabeza y cuerpo juntos |
-| Velocidad de transición | `poseSpeed` (`sp`) | 0,5–6 | 1 = suave; 3–5 casi de golpe |
-
-Las articulaciones se suavizan con un muelle (`1 − e^(−k·dt)`, `k` = 8 × `poseSpeed`); una capa de marcha, de salto o de saludo se mezcla encima de la postura (ver acciones.md). La cabeza lee los giros suavizados que `Body2` publica en `bendRef`.
+Las articulaciones (hombro, codo, cadera, rodilla, tronco, cabeza) y sus rangos, claves y formato de archivo se describen en [posturas.md](posturas.md) (pestaña Posturas); aquí solo importa que la **jerarquía de grupos** de `Body2.jsx` es la que mueven esos parámetros y la que siguen la ropa y el anclaje: pelvis → cadera → (giro de pierna) → rodilla → pie; tronco superior → hombro → (giro de brazo) → codo, con el cuello y la cabeza sobre el tronco. Una capa de marcha, de salto o de saludo se mezcla sobre la postura ([acciones.md](../../derecha/produccion/acciones.md)).
 
 ## 4. Anclaje al suelo y a los objetos
 

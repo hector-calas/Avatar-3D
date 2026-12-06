@@ -1,44 +1,67 @@
 # Documentación · índice
 
-Qué documento mirar según lo que se busca. El **estado y el orden de trabajo** están en [ROADMAP.md](ROADMAP.md) (única fuente de verdad); el resumen de uso y de código, en el [README](../README.md) del proyecto. Última revisión: 2026-12-06.
+La documentación está **organizada como el menú de la aplicación**: una carpeta por lado de la interfaz y una spec por pestaña, para encontrar cualquier funcionalidad y comprobar que ninguna se queda sin documentar. El **estado y el orden de trabajo** están en [ROADMAP.md](ROADMAP.md) (única fuente de verdad); el resumen de uso y de código, en el [README](../README.md) del proyecto. Última revisión: 2026-12-06.
 
 Estados: ✅ hecho · 🔶 en curso · 📝 propuesta o diseño (sin código) · 📚 referencia o histórico.
 
-## Specs por pestaña de la interfaz
+## Cómo está organizado
 
-Tras la reorganización (2026-12-06, [interfaz.md](transversal/interfaz.md)): **izquierda = personajes** (Elenco: Avatares; Avatar: Rostro, Cuerpo, Ropa, Emociones, Posturas) y **derecha = todo lo demás** (Mundo: Entorno, Objetos, Cámara; Producción: Acciones, Secuencias, Guion).
+```
+docs/
+├─ README.md            este índice
+├─ FEATURES.md          matriz de trazabilidad (generada): pestaña → secciones → spec, y módulo de src → documentos
+├─ ROADMAP.md           estado y orden de trabajo
+├─ izquierda/           la barra izquierda: los personajes
+│  ├─ elenco/           Avatares
+│  └─ avatar/           Rostro · Cuerpo · Ropa · Emociones · Posturas (y los datos de karate en posturas/)
+├─ derecha/             la barra derecha: todo lo que no es un personaje
+│  ├─ mundo/            Entorno · Objetos · Cámara (y el catálogo de escenarios listos)
+│  └─ produccion/       Acciones · Secuencias · Guion (y combate y producción de vídeo, propuestas)
+├─ transversal/         lo que no es una pestaña: interfaz, menú Archivo y formatos, lienzo y teclado, coordenadas,
+│                       despliegue, multijugador, arquitectura y backend, FLAME
+└─ historico/           specs superadas
+```
 
-| Pestaña (hoy) | Spec | Estado |
-|---|---|---|
-| Rostro | [tipos_de_cabeza.md](izquierda/avatar/tipos_de_cabeza.md) (formas de cabeza) | ✅ solo las formas; **faltan** rasgos, peinados y sexo |
-| Cuerpo | [cuerpo.md](izquierda/avatar/cuerpo.md) | ✅ |
-| Ropa | — | **sin spec** (solo README) |
-| Avatares | [avatares.md](izquierda/elenco/avatares.md), [coordenadas.md](transversal/coordenadas.md) | ✅ |
-| Entorno (antes Escena) | [entorno.md](derecha/mundo/entorno.md), [fondos_parametricos.md](derecha/mundo/fondos_parametricos.md) | ✅ salvo E6 |
-| Objetos | [objetos.md](derecha/mundo/objetos.md) | ✅ |
-| Cámara | [camara.md](derecha/mundo/camara.md) | ✅ |
-| Guion | [guion.md](derecha/produccion/guion.md) | ✅ G1–G2; falta G3 |
-| Emociones | — | **sin spec** (solo README) |
-| Posturas | [cuerpo.md](izquierda/avatar/cuerpo.md) §3 | 🔶 parcial: transición y formato corto sin spec propia |
-| Acciones | [acciones.md](derecha/produccion/acciones.md) (caminar, correr, saltar y catálogo de acciones previstas) | 🔶 |
-| Secuencias | — | **sin spec** (solo README y [avatares.md](izquierda/elenco/avatares.md) §6) |
+**Regla:** una pestaña de la interfaz = una spec con su cabecera «Pestaña `id`» y una sección «Interfaz» que lista **todas** sus secciones. El comprobador lo verifica: `python tools/docs/comprobar_docs.py` (y `--escribir` regenera [FEATURES.md](FEATURES.md)).
 
-## Lo que no es una pestaña
+## Barra izquierda (los personajes)
+
+| Grupo | Pestaña | Spec | Estado |
+|---|---|---|---|
+| Elenco | Avatares | [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md) | ✅ |
+| Avatar | Rostro | [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md) (formas de cabeza: [tipos_de_cabeza.md](izquierda/avatar/tipos_de_cabeza.md)) | ✅ |
+| Avatar | Cuerpo | [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md) | ✅ |
+| Avatar | Ropa | [izquierda/avatar/ropa.md](izquierda/avatar/ropa.md) | ✅ |
+| Avatar | Emociones | [izquierda/avatar/emociones.md](izquierda/avatar/emociones.md) | ✅ |
+| Avatar | Posturas | [izquierda/avatar/posturas.md](izquierda/avatar/posturas.md) (karate: [golpes_de_puno](izquierda/avatar/posturas/golpes_de_puno.md), [patadas](izquierda/avatar/posturas/patadas.md), [kata_ananku](izquierda/avatar/posturas/kata_ananku.md)) | ✅ |
+| Avatar | Voz | *(llegará con la producción de vídeo)* | 📝 [produccion_de_video.md](derecha/produccion/produccion_de_video.md) |
+
+## Barra derecha (todo lo demás)
+
+| Grupo | Pestaña | Spec | Estado |
+|---|---|---|---|
+| Mundo | Entorno | [derecha/mundo/entorno.md](derecha/mundo/entorno.md) y [fondos_parametricos.md](derecha/mundo/fondos_parametricos.md); escenas listas: [escenarios_listos.md](derecha/mundo/escenarios_listos.md) | ✅ salvo E6 |
+| Mundo | Objetos | [derecha/mundo/objetos.md](derecha/mundo/objetos.md) | ✅ |
+| Mundo | Cámara | [derecha/mundo/camara.md](derecha/mundo/camara.md) | ✅ |
+| Producción | Acciones | [derecha/produccion/acciones.md](derecha/produccion/acciones.md) (caminar, correr, saltar y catálogo de acciones previstas) | 🔶 |
+| Producción | Secuencias | [derecha/produccion/secuencias.md](derecha/produccion/secuencias.md) | ✅ |
+| Producción | Guion | [derecha/produccion/guion.md](derecha/produccion/guion.md) | ✅ G1–G2; falta G3 |
+| Producción | *(propuestas)* | [produccion_de_video.md](derecha/produccion/produccion_de_video.md) (varios actores, voz, música), [combate.md](derecha/produccion/combate.md) | 📝 |
+
+## Transversal (lo que no es una pestaña)
 
 | Tema | Documento | Estado |
 |---|---|---|
-| Despliegue en un VPS y biblioteca de la nube | [despliegue.md](transversal/despliegue.md) | ✅ D0; 📝 D1 |
-| Organización de la interfaz | [interfaz.md](transversal/interfaz.md) | ✅ I1–I3 |
-| Producción: varios actores, diálogos con voz, música | [produccion_de_video.md](derecha/produccion/produccion_de_video.md) | 📝 |
-| Multijugador | [multijugador.md](transversal/multijugador.md) | 📝 |
-| Combate | [combate.md](derecha/produccion/combate.md) | 📝 |
-| Escenarios listos para usar (47) | [escenarios_listos.md](derecha/mundo/escenarios_listos.md) | ✅ |
-| Formatos de archivo `.json` | — (solo una tabla en el README) | **sin spec** |
-| Arquitectura, backend y contratos | [arquitectura.md](transversal/arquitectura.md), [b0_puente_ws.md](transversal/b0_puente_ws.md) | 📝 |
-| Avatar FLAME | [proyecto_flame.md](transversal/proyecto_flame.md) | 📝 |
-| Datos de karate | [golpes_de_puno.md](izquierda/avatar/posturas/golpes_de_puno.md), [patadas.md](izquierda/avatar/posturas/patadas.md), [kata_ananku.md](izquierda/avatar/posturas/kata_ananku.md) | 📚 |
-| Escenarios de fondo (primera idea) | [escenarios_fondo.md](historico/escenarios_fondo.md) | 📚 superada |
+| Organización de la interfaz (grupos, barra de iconos) | [transversal/interfaz.md](transversal/interfaz.md) | ✅ I1–I4 |
+| Menú ☰ Archivo y **formatos `.json`** | [transversal/archivo.md](transversal/archivo.md) | ✅ |
+| Lienzo, botones del lienzo, aleatorio y teclado | [transversal/lienzo.md](transversal/lienzo.md) | ✅ |
+| Coordenadas, suelo y anclaje | [transversal/coordenadas.md](transversal/coordenadas.md) | ✅ |
+| Despliegue en un VPS y biblioteca de la nube | [transversal/despliegue.md](transversal/despliegue.md) | ✅ D0; 📝 D1 |
+| Multijugador | [transversal/multijugador.md](transversal/multijugador.md) | 📝 |
+| Arquitectura, backend y contratos | [transversal/arquitectura.md](transversal/arquitectura.md), [b0_puente_ws.md](transversal/b0_puente_ws.md) | 📝 |
+| Avatar FLAME | [transversal/proyecto_flame.md](transversal/proyecto_flame.md) | 📝 |
+| Primera idea de los escenarios de fondo | [historico/escenarios_fondo.md](historico/escenarios_fondo.md) | 📚 superada |
 
 ## Cómo escribir o actualizar una spec
 
-Cabecera con **Estado y fecha**, **Criterio de aceptación**, y después el modelo de datos, la interfaz, los **límites**, las **decisiones** y las **fases** con su estado. Lo implementado lleva los valores reales del código; lo propuesto se marca como tal. Al cerrar una tarea se actualiza la spec, el roadmap, el README y `CLAUDE.md` (skill `documentar`). `docs/SSH/` (datos del servidor) no se sube al repositorio ni al despliegue.
+Cabecera con **Estado y fecha**, **Pestaña `id`** (si es de una pestaña), panel y código, y **Criterio de aceptación**; después **Interfaz: secciones de la pestaña**, el modelo de datos, cómo funciona, los **límites**, las **decisiones** y lo **pendiente**. Lo implementado lleva los valores reales del código; lo propuesto se marca como tal. Al cerrar una tarea: actualizar la spec, el roadmap, el README y `CLAUDE.md`, y pasar `tools/docs/comprobar_docs.py` (skill `documentar`). `docs/SSH/` (datos del servidor) no se sube al repositorio ni al despliegue.
