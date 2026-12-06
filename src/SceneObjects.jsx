@@ -126,7 +126,7 @@ const Y_UP = new THREE.Vector3(0, 1, 0)
  * por color en vez de uno por bloque); los animados o luminosos (fuego, agua, lámparas) van sueltos.
  */
 function ScenePiece({ o, selected, interact }) {
-  const drag = useGroundDrag(o.id, o.x, o.y, interact, POS_MAX)
+  const drag = useGroundDrag(o.id, o.x, o.y, interact, POS_MAX, o.lift)
   const { merged, loose } = useMemo(() => {
     const byColor = new Map(), loose = []
     for (const it of o.piece.items) {
@@ -162,7 +162,7 @@ function PlainObject({ o, selected, interact }) {
   const t = OBJECT_TYPES[o.type]
   const pj = JSON.stringify(o.params)
   const parts = useMemo(() => t.build(o.params), [t, pj])   // eslint-disable-line react-hooks/exhaustive-deps
-  const drag = useGroundDrag(o.id, o.x, o.y, interact, POS_MAX)
+  const drag = useGroundDrag(o.id, o.x, o.y, interact, POS_MAX, o.lift)
   return (
     // X → x, Y (hacia dentro) → −z, Z (arriba) → y
     <group position={[o.x, o.lift, -o.y]} rotation={[0, (o.yaw * Math.PI) / 180, 0]} scale={o.scale} {...drag}>

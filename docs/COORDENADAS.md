@@ -57,7 +57,7 @@ Cada avatar tiene una transformación que lleva sus coordenadas locales (cabeza 
 
 | Parámetro | Quién lo decide | Significado |
 |-----------|-----------------|-------------|
-| `x`, `y`  | el usuario (pestaña «Posición»), un paso de postura o de secuencia | posición de la vertical de su cabeza sobre el suelo |
+| `x`, `y`  | el usuario (pestaña «Avatares», sección «Posición en el escenario»), un paso de postura o de secuencia | posición de la vertical de su cabeza sobre el suelo |
 | `z`       | **el contacto con el suelo** | altura de su cabeza sobre el suelo; no se elige |
 | `yaw`     | el usuario o la animación | hacia dónde mira, en grados |
 | `pivot`   | opcional | punto del avatar alrededor del que gira (por defecto, la cabeza; en una vuelta de salsa, el pie de apoyo) |

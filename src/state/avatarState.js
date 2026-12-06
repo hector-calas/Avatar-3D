@@ -54,6 +54,7 @@ export const makeDefaults = () => ({
 
   // posición en el escenario (X, Y sobre el suelo y giro; la altura Z la calcula el anclaje)
   avatarX: 0, avatarY: 0, avatarYaw: 0,
+  visible: true,   // false: el avatar sigue en el reparto pero no se dibuja
 
   // acciones en curso (no se guardan en el archivo del avatar)
   walking: false, walkSpeed: 1,

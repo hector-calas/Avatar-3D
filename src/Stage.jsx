@@ -149,11 +149,11 @@ function FaceDraggable({ id, x, y, interact, ...props }) {
  * `onPatch(id, cambios)` cambia el estado de un avatar (p. ej. al terminar un saludo).
  */
 export default function Stage({
-  cast, selectedId, onPatch, rigRef, showRing = true, showHelpers = true, backdrop, stage, bgColor, background, floor, light, objects, selectedObject, onSelectObject, onMoveObject, onSelectAvatar, onMoveAvatar, viewMode, grounded, onHeadZ, children,
+  cast, selectedId, onPatch, rigRef, showRing = true, showHelpers = true, backdrop, stage, bgColor, background, floor, light, objects, selectedObject, onSelectObject, onMoveObject, onLiftObject, onSelectAvatar, onMoveAvatar, viewMode, grounded, onHeadZ, children,
 }) {
   const orbitRef = useRef()
   const [keyHeld, keyRef] = useMoveKey()
-  const interact = useMemo(() => (onSelectObject && onMoveObject ? { onSelect: onSelectObject, onMove: onMoveObject, keyRef } : null), [onSelectObject, onMoveObject, keyRef])
+  const interact = useMemo(() => (onSelectObject && onMoveObject ? { onSelect: onSelectObject, onMove: onMoveObject, onLift: onLiftObject, keyRef } : null), [onSelectObject, onMoveObject, onLiftObject, keyRef])
   const interactAv = useMemo(() => (onSelectAvatar && onMoveAvatar ? { onSelect: onSelectAvatar, onMove: onMoveAvatar, keyRef } : null), [onSelectAvatar, onMoveAvatar, keyRef])
   const yOff = grounded ? REST_HEAD_HEIGHT : 0
   const supportFn = useMemo(() => makeSupportFn(objects), [objects])   // dónde puede apoyarse el avatar
@@ -171,14 +171,14 @@ export default function Stage({
         <SceneObjects objects={objects} selected={selectedObject} light={light} interact={interact} />
         <CameraController viewMode={viewMode} orbitRef={orbitRef} yOff={yOff} />
         {rigRef && <CameraRig rigRef={rigRef} orbitRef={orbitRef} />}
-        {cast.map((e) => (
+        {cast.filter((e) => e.a.visible !== false).map((e) => (
           <FaceDraggable key={e.id} id={e.id} x={e.a.avatarX} y={e.a.avatarY} interact={interactAv} {...e.a} widthProfile={e.a.wAdj} pose={e.emo.pose} speaking={e.emo.speaking}
             grounded={grounded} supportFn={supportFn} onHeadZ={e.id === selectedId ? onHeadZ : undefined}
             onWaveDone={() => onPatch(e.id, { waving: false })} onWaveLeftDone={() => onPatch(e.id, { wavingLeft: false })} />
         ))}
         {showHelpers && showRing && cast.length > 1 && grounded && (() => {
           const sel = cast.find((e) => e.id === selectedId)
-          return sel ? <SelectionRing x={sel.a.avatarX} y={sel.a.avatarY} /> : null
+          return sel && sel.a.visible !== false ? <SelectionRing x={sel.a.avatarX} y={sel.a.avatarY} /> : null
         })()}
         {showHelpers && (
           <GizmoHelper alignment="top-right" margin={[70, 70]}>
@@ -191,7 +191,7 @@ export default function Stage({
       </Canvas>
       {interact && (
         <div style={{ position: 'absolute', left: 12, bottom: 12, fontSize: 11, pointerEvents: 'none', color: keyHeld ? '#7fb2ff' : '#9aa4b8', opacity: keyHeld ? 1 : 0.6 }}>
-          {keyHeld ? 'Modo mover: arrastra un objeto o avatar' : 'Mantén G y arrastra para mover'}
+          {keyHeld === 'lift' ? 'Modo altura: arrastra un objeto arriba o abajo' : keyHeld ? 'Modo mover: arrastra un objeto o avatar' : 'Mantén G y arrastra para mover · Z para subir o bajar'}
         </div>
       )}
       {children}

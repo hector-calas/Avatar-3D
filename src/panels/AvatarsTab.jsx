@@ -1,4 +1,5 @@
 import Section from '../ui/Section.jsx'
+import PositionPanel from './PositionPanel.jsx'
 import { MAX_AVATARS } from '../state/castFile.js'
 import { readJsonFile } from '../state/storage.js'
 
@@ -7,9 +8,9 @@ export const actorLabel = (e, i) => e.name?.trim() || `Avatar ${i + 1}`
 
 /**
  * Pestaña «Avatares»: el reparto de la escena (spec: docs/specs/AVATARES.md). Los paneles de Rostro,
- * Cuerpo, Ropa, Posturas, Emociones, Posición y Secuencias editan el avatar seleccionado aquí.
+ * Cuerpo, Ropa, Posturas, Emociones y Secuencias editan el avatar seleccionado aquí.
  */
-export default function AvatarsTab({ cast, selId, onSelect, onAdd, onDuplicate, onDelete, onLoadNew, runningIds = [], name, setName, showRing, setShowRing, error }) {
+export default function AvatarsTab({ cast, selId, onSelect, onAdd, onDuplicate, onDelete, onLoadNew, runningIds = [], name, setName, showRing, setShowRing, error, a, S, patch, grounded, headZ, floorSize }) {
   const full = cast.length >= MAX_AVATARS
   const sel = cast.findIndex((e) => e.id === selId)
   return (
@@ -25,6 +26,8 @@ export default function AvatarsTab({ cast, selId, onSelect, onAdd, onDuplicate, 
           <button className="chip" disabled={full} onClick={onAdd}>+ Nuevo</button>
           <button className="chip" disabled={full} onClick={onDuplicate}>Duplicar</button>
           <button className="chip" disabled={cast.length < 2} onClick={onDelete}>Borrar</button>
+          <button className={'chip' + (a.visible === false ? ' on' : '')} title="Oculta o muestra el avatar seleccionado (sigue en el reparto)"
+            onClick={() => patch({ visible: a.visible === false })}>{a.visible === false ? 'Mostrar' : 'Ocultar'}</button>
         </div>
         <div className="fine-title">Nombre del seleccionado</div>
         <input type="text" value={name} placeholder={`Avatar ${sel + 1}`} maxLength={40} onChange={(e) => setName(e.target.value)} />
@@ -33,6 +36,8 @@ export default function AvatarsTab({ cast, selId, onSelect, onAdd, onDuplicate, 
           Aro azul bajo el seleccionado (si hay varios)
         </label>
       </Section>
+
+      <PositionPanel a={a} S={S} patch={patch} grounded={grounded} headZ={headZ} floorSize={floorSize} />
 
       <Section title="Cargar avatar nuevo">
         <label className="chip" style={{ cursor: full ? 'default' : 'pointer', opacity: full ? 0.5 : 1 }}>

@@ -23,7 +23,6 @@ import { toWorld } from './cameras.js'
 import { MAX_AVATARS, newActor, slotX, parseActor, emptySeq } from './state/castFile.js'
 import EmotionsPanel from './panels/EmotionsPanel.jsx'
 import PosturesPanel from './panels/PosturesPanel.jsx'
-import PositionPanel from './panels/PositionPanel.jsx'
 import { useAvatar, serializeAvatar, parseAvatar, makeDefaults } from './state/avatarState.js'
 import { useEmotions, roundPose } from './state/useEmotions.js'
 import { useCastPlayer } from './state/useCastPlayer.js'
@@ -38,7 +37,7 @@ import SequencePanel from './panels/SequencePanel.jsx'
 import { downloadJson, readJsonFile } from './state/storage.js'
 
 const LEFT_TABS = [['rostro', 'Rostro'], ['body2', 'Cuerpo'], ['clothes', 'Ropa'], ['avatars', 'Avatares'], ['scene', 'Escena'], ['objects', 'Objetos'], ['camera', 'Cámara'], ['script', 'Guion']]
-const RIGHT_TABS = [['emociones', 'Emociones'], ['posturas', 'Posturas'], ['posicion', 'Posición'], ['secuencias', 'Secuencias']]
+const RIGHT_TABS = [['emociones', 'Emociones'], ['posturas', 'Posturas'], ['secuencias', 'Secuencias']]
 
 function Tabs({ tabs, value, onPick }) {
   return (
@@ -91,6 +90,7 @@ export default function App() {
     setSelObj(id); if (id) setLeftTab('objects')
     setMarked((m) => (add && id ? (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]) : []))
   }, [])
+  const liftObject = useCallback((id, lift) => setObjects((l) => l.map((o) => (o.id === id ? { ...o, lift } : o))), [])
   const moveObject = useCallback((id, x, y) => setObjects((l) => l.map((o) => (o.id === id ? { ...o, x, y } : o))), [])
   const [rightTab, setRightTab] = useState('emociones')
   const [leftOpen, setLeftOpen] = useState(true)
@@ -259,7 +259,7 @@ export default function App() {
   const grounded = STAGES[stage]?.type === 'floor'
   // la escena (piso, fondo…) como un objeto, para guardarla y cargarla de una vez
   const scene = { stage, floor, backdrop, bgColor, background, light, objects, avatars: cast, camera: cam, script }
-  const loadScene = (s) => {
+  const loadScene = (s, opts = {}) => {
     castPlayer.stopAll(); reactionPlayer.stopAll(); camTrack.stop(); scriptPlayer.stop(); rigRef.current?.orbit(null)
     setCam(s.camera ?? emptyCamera()); setScript(s.script ?? emptyScript())
     setStage(s.stage); setFloor(s.floor); setBackdrop(s.backdrop); setBgColor(s.bgColor); setBackground(s.background); setLight(s.light)
@@ -267,6 +267,10 @@ export default function App() {
     if (s.avatars) {   // la escena trae su reparto: sustituye al actual; sin él se conservan los avatares
       const list = s.avatars.map((actor, i) => ({ id: 'a' + (i + 1), ...actor }))
       enter(list, list[0])
+    }
+    if (opts.shot) {   // escena nueva: la cámara va al encuadre pedido (cuando ya hay lienzo con ese piso)
+      const shot = (s.camera?.shots ?? []).find((q) => q.name === opts.shot)
+      if (shot) setTimeout(() => rigRef.current?.flyTo({ pos: toWorld(shot.pos), target: toWorld(shot.target), fov: shot.fov }, 0), 150)
     }
   }
 
@@ -304,7 +308,7 @@ export default function App() {
     if (typeof obj.name === 'string') setAvatarName(obj.name)
     // el archivo guarda también la posición en el escenario; al personalizar el avatar seleccionado se
     // conserva la que tiene ahora (la posición solo se toma al añadir un avatar nuevo desde archivo)
-    const { avatarX, avatarY, avatarYaw, ...custom } = parseAvatar(obj)
+    const { avatarX, avatarY, avatarYaw, visible, ...custom } = parseAvatar(obj)
     patch(custom)
     if (typeof obj.intensity === 'number') emo.setIntensity(obj.intensity)
     if (obj.pose && typeof obj.pose === 'object') emo.loadPose(obj.pose)
@@ -338,7 +342,8 @@ export default function App() {
           ) : leftTab === 'avatars' ? (
             <AvatarsTab cast={cast} selId={selId} onSelect={selectAvatar} onAdd={addAvatar} onDuplicate={duplicateAvatar}
               onDelete={deleteAvatar} onLoadNew={loadNewAvatar} runningIds={ensemble.items.filter((x) => x.running).map((x) => x.id)} name={avatarName} setName={setAvatarName}
-              showRing={showRing} setShowRing={setShowRing} error={castError} />
+              showRing={showRing} setShowRing={setShowRing} error={castError}
+              a={a} S={S} patch={patch} grounded={grounded} headZ={headZ} floorSize={floor.params.size} />
           ) : leftTab === 'objects' ? (
             <ObjectsTab objects={objects} setObjects={setObjects} sel={selObj} setSel={setSelObj} marked={marked} setMarked={setMarked} floorSize={floor.params.size} />
           ) : leftTab === 'body2' ? (
@@ -354,7 +359,7 @@ export default function App() {
 
       {/* ── Canvas central ── */}
       <Stage cast={cast} selectedId={selId} onPatch={patchAvatar} rigRef={rigRef} showHelpers={helpers} showRing={showRing && leftTab !== 'objects'} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
-        objects={objects} selectedObject={leftTab === 'objects' ? [...new Set([selObj, ...marked])].filter(Boolean) : null} onSelectObject={pickObject} onMoveObject={moveObject} onSelectAvatar={selectAvatar} onMoveAvatar={(id, x, y) => patchAvatar(id, { avatarX: x, avatarY: y })} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
+        objects={objects} selectedObject={leftTab === 'objects' ? [...new Set([selObj, ...marked])].filter(Boolean) : null} onSelectObject={pickObject} onMoveObject={moveObject} onLiftObject={liftObject} onSelectAvatar={selectAvatar} onMoveAvatar={(id, x, y) => patchAvatar(id, { avatarX: x, avatarY: y })} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
         <FileMenu avatarName={avatarName} setAvatarName={setAvatarName} onSaveAvatar={saveAvatar}
           onLoadAvatar={onLoadFile} loadError={loadError} emo={emo}
           a={a} patch={patch} stopSequences={stopSequences}
@@ -387,9 +392,7 @@ export default function App() {
         </div>
         <div className="sidebar-body">
           <Accordion key={rightTab}>
-          {rightTab === 'posicion' ? (
-            <PositionPanel a={a} S={S} patch={patch} grounded={grounded} headZ={headZ} floorSize={floor.params.size} />
-          ) : rightTab === 'posturas' ? (
+          {rightTab === 'posturas' ? (
             <PosturesPanel a={a} S={S} patch={patch} applyPose={applyPose} stopSequences={stopSequences} />
           ) : rightTab === 'secuencias' ? (
             <SequencePanel a={a} face={face} sequence={sequence} player={seqPlayer} ensemble={ensemble} />

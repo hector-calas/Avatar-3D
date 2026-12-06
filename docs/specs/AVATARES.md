@@ -22,7 +22,7 @@
 | Reparto en archivo: `serializeActor`, `parseActor`, `newActor`, `slotX` | `state/castFile.js` |
 | `avatars` dentro del archivo de escena | `state/sceneFile.js` |
 
-- Cada avatar nuevo aparece en un sitio libre (`slotX`: 0, 5, −5, 10, −10…) y se mueve con la pestaña Posición.
+- Cada avatar nuevo aparece en un sitio libre (`slotX`: 0, 5, −5, 10, −10…) y se mueve en la pestaña Avatares (sección «Posición en el escenario»).
 - Cada avatar se apoya en el suelo y en los objetos por su cuenta (E4) y proyecta su sombra.
 - **Archivo de escena:** `avatars: [ …formato del archivo de avatar… ]`, cada uno validado con `parseAvatar` y `sanitizePose`. Una escena sin `avatars` **deja los avatares que haya**; una con `avatars` los sustituye. Un archivo con más de 6 se recorta, y las entradas no válidas se descartan.
 - **Archivo de avatar suelto:** sin cambios (`.json` v2 con postura y emoción). Desde el menú Archivo sustituye la personalización del seleccionado y **conserva su posición actual** en el escenario (`avatarX`, `avatarY`, `avatarYaw` del archivo se ignoran); desde la pestaña Avatares se añade «como nuevo» (se recoloca en un sitio libre).

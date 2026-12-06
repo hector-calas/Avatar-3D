@@ -231,6 +231,7 @@ Orden recomendado: O0 primero (todo cuelga de ahí), después **Estructuras y Mu
 - Código: `src/useGroundDrag.js` (`useMoveKey`, `useGroundDrag`), usado por `SceneObjects.jsx` (objetos) y `Stage.jsx` (`FaceDraggable`, avatares; `Face` recibe la prop `pointer`). `App.jsx` conecta `pickObject`/`moveObject` y `selectAvatar`/`patchAvatar`.
 - Un **clic** elige el objeto (y abre la pestaña «Objetos») o el avatar (el que editan los paneles). Un clic en el vacío deselecciona el objeto.
 - Para **mover** hay que mantener pulsada la tecla **G** y arrastrar: así un arrastre normal solo gira la cámara y no se mueve nada por accidente. Se mueve por un plano horizontal a la altura del punto agarrado (la cámara se bloquea mientras), con paso de 0,05 y límite ±60. Una nota en la esquina del lienzo lo recuerda. La tecla se ignora al escribir en un campo y se suelta al perder el foco.
+- Para **subir o bajar** un objeto (su `lift`, de 0 a 30, paso 0,05) se mantiene pulsada la tecla **Z** y se arrastra arriba o abajo, sobre un plano vertical que mira a la cámara. Solo vale para objetos y piezas: la altura de los avatares la calcula el anclaje y con Z no se mueven (se discutirá aparte).
 - Llamas y humo no reciben clics (`raycast` nulo). El agua sí.
 - Límites: solo mueve en X/Y (la elevación y el giro se editan en la ficha); no hay deshacer; el avatar llega con retraso a la posición porque `Face` suaviza el movimiento.
 
