@@ -1,0 +1,14 @@
+# Prueba de despliegue: solo sirve la aplicación (un único index.html) con nginx.
+# Por defecto el puerto queda enlazado a 127.0.0.1 (privado): se ve por túnel SSH, sin tocar el cortafuegos.
+#   PUERTO=8082            puerto del servidor (elegir uno libre)
+#   ENLACE=127.0.0.1       privado (túnel SSH);  ENLACE=0.0.0.0  público (además: ufw allow <PUERTO>/tcp)
+services:
+  avatar3d:
+    image: nginx:alpine
+    container_name: avatar3d-web
+    restart: unless-stopped
+    ports:
+      - "${ENLACE:-127.0.0.1}:${PUERTO:-8082}:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro

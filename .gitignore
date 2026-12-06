@@ -6,3 +6,9 @@ dist/
 
 # vídeos grabados (pesados)
 Videos/
+
+# despliegue: la copia compilada que se sube (se genera con deploy/preparar.ps1)
+deploy/web/
+
+# datos del servidor (IP, puertos, accesos): no van al repositorio
+docs/SSH/

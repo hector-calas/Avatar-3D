@@ -1,0 +1,14 @@
+Despliegue de prueba (sin dominio, sin producción).
+
+Viajan: docker-compose.yml, nginx.conf y web/ (index.html + datos/ con Avatars, Escena, Piezas, Postura y posicion,
+Registros y ropa). NO se suben los vídeos, la documentación (docs/), el código ni las herramientas; los datos del
+servidor no se guardan en este repositorio. Los archivos de datos se listan y descargan en http://<host>/datos/ (por
+ahora se cargan en la aplicación con sus botones de archivo; abrirlos desde la propia web llegará después).
+
+1) En el PC:      powershell -File deploy\preparar.ps1      (compila y deja web\index.html y web\datos)
+2) Subir (en el servidor: mkdir -p /opt/apps/avatar3d):
+                  scp -r deploy\web deploy\docker-compose.yml deploy\nginx.conf <usuario>@<IP>:/opt/apps/avatar3d/
+3) En el servidor:  cd /opt/apps/avatar3d && PUERTO=<libre> docker compose up -d
+4) Ver (privado): ssh -L 8082:localhost:<PUERTO> <usuario>@<IP>   y abrir http://localhost:8082
+   Para abrirlo al público: ENLACE=0.0.0.0 y ufw allow <PUERTO>/tcp
+5) Quitar:        docker compose down
