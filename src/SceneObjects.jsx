@@ -6,7 +6,7 @@ import { OBJECT_TYPES, POS_MAX, isPiece, expandObjects } from './objects.js'
 import { LIGHT_DEFAULT } from './lights.js'
 import { useGroundDrag } from './useGroundDrag.js'
 
-// Dibujo de los objetos del escenario (spec: docs/specs/OBJETOS.md §6 y §11). Va dentro del <Canvas>.
+// Dibujo de los objetos del escenario (spec: docs/derecha/mundo/objetos.md §6 y §11). Va dentro del <Canvas>.
 // Todas las piezas son geometrías unitarias compartidas y escaladas por malla, así que cambiar un
 // parámetro no reconstruye geometrías; los materiales se comparten por color.
 // Luz que emite: una pieza con `g` (brillo propio) se ve encendida; una con `u` es una llama o un

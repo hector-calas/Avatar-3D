@@ -5,7 +5,7 @@ import { HAIR_DEFAULT, HAIR_PARAMS_DEFAULT } from '../hair.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Estado de UN avatar como un único objeto. Es la unidad que habrá que replicar cuando
-// haya varios avatares en el escenario (ver docs/COORDENADAS.md).
+// haya varios avatares en el escenario (ver docs/transversal/coordenadas.md).
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Valores por defecto. Es una función para que cada avatar tenga su propio wAdj. */

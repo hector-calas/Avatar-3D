@@ -83,7 +83,7 @@ Lista hablada el 2026-12-06 de acciones que cabrían en la pestaña Acciones; ca
 - **Desplazamiento:** ir a un punto o a un avatar (destino (x, y), fase 3); caminar hacia atrás y de lado; trotar, andar sigiloso y marcha militar (estilos de la fase 6); subir y bajar escaleras con los pies adaptados (fase 4); gatear y nadar (más lejos; nadar encaja con las escenas de río y lago).
 - **Cambios de altura:** agacharse y levantarse; sentarse y levantarse (se apoya en los objetos, E4); tumbarse, caerse y levantarse del suelo; trepar (cuando existan escaleras de mano).
 - **Gestos con principio y fin** (hoy se hacen a mano con secuencias): saludar con la mano (la rama de saludo ya existe en `Body2.jsx`), reverencia, asentir y negar, encogerse de hombros, señalar; aplaudir y levantar los brazos; **girarse hacia alguien**, muy útil con varios avatares.
-- **Combate:** golpes, bloqueo y esquiva; ver [COMBATE.md](COMBATE.md).
+- **Combate:** golpes, bloqueo y esquiva; ver [combate.md](combate.md).
 - **Con objetos:** sentarse en una silla, apoyarse en una pared, calentarse en la hoguera, subir a un caballo o un vehículo; coger y soltar (el avatar no tiene manos: solo llevar un objeto pegado al cuerpo).
 
-**Recomendación de orden:** el destino (x, y); los estilos de marcha (casi gratis una vez hecho); saltar y sentarse (hecho el primero); girarse hacia alguien. Todas deben poder lanzarse también como eventos del guion con un `target` ([PRODUCCION.md](PRODUCCION.md)).
+**Recomendación de orden:** el destino (x, y); los estilos de marcha (casi gratis una vez hecho); saltar y sentarse (hecho el primero); girarse hacia alguien. Todas deben poder lanzarse también como eventos del guion con un `target` ([produccion_de_video.md](produccion_de_video.md)).

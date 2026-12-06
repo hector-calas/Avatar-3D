@@ -37,11 +37,11 @@ function CameraController({ viewMode, orbitRef, yOff = 0 }) {
 const ease = (t) => t * t * (3 - 2 * t)   // arranque y llegada suaves
 
 /**
- * La cámara para quien está fuera del lienzo (spec: docs/specs/CAMARAS.md). Rellena `rigRef.current`:
+ * La cámara para quien está fuera del lienzo (spec: docs/derecha/mundo/camara.md). Rellena `rigRef.current`:
  *  get()            { pos, target, fov } actuales (coordenadas del mundo: Y arriba)
  *  set(vista)       coloca la cámara de golpe          flyTo(vista, ms)  la lleva con un movimiento suave
  *  setFov(grados)   cambia el campo de visión           stop()  detiene un movimiento o una órbita en curso
- *  orbit(p)         la cámara gira alrededor de un punto (spec: docs/specs/GUION.md): p = { center, radius,
+ *  orbit(p)         la cámara gira alrededor de un punto (spec: docs/derecha/produccion/guion.md): p = { center, radius,
  *                   height (de la cámara sobre el suelo), speed (rad/s), fov, phase?, arc? }. Con `arc` (rad) no da la vuelta: oscila ±arc
  *                   alrededor de `phase` (0 = delante), a una velocidad máxima `speed`. Llamarla otra vez cambia los valores con suavidad;
  *                   orbit(null) la suelta.

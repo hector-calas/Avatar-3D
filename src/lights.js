@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Iluminación de la escena (spec: docs/specs/ESCENARIO.md §3.3). Tabla de parámetros plana, como
+// Iluminación de la escena (spec: docs/derecha/mundo/entorno.md §3.3). Tabla de parámetros plana, como
 // los pisos y los fondos: el panel se genera de ella (BackgroundPanel con `defs`).
 // Tres fuentes: ambiente (hemisférica), luz principal (proyecta la sombra) y relleno.
 // Dirección: azimut en grados (0° = detrás del avatar, 180° = delante, a la derecha del avatar

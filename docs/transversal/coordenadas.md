@@ -6,7 +6,7 @@ Define los dos sistemas de coordenadas del proyecto (el del avatar y el del esce
 
 - Ejes **diestros** (regla de la mano derecha), con **Z hacia arriba**.
 - X → derecha, Y → hacia dentro (lejos de la cámara de frente), Z → arriba.
-- Es la convención que muestra el gizmo de la esquina superior derecha ([AxesGizmo.jsx](../src/AxesGizmo.jsx)).
+- Es la convención que muestra el gizmo de la esquina superior derecha ([AxesGizmo.jsx](../../src/AxesGizmo.jsx)).
 - **Internamente el código usa la de three.js** (Y arriba, Z hacia la cámara). La correspondencia es:
 
 | Documento | three.js |
@@ -22,7 +22,7 @@ Define los dos sistemas de coordenadas del proyecto (el del avatar y el del esce
 
 **Origen: el centro de la cabeza.** Cada avatar mide todo su cuerpo desde ahí. *(Ya existe.)*
 
-- Toda la geometría de [Face.jsx](../src/Face.jsx) y [Body2.jsx](../src/Body2.jsx) se construye alrededor de ese punto. El cuello, el torso y las piernas cuelgan de `head.bottom` (−0.96 con la cabeza esférica).
+- Toda la geometría de [Face.jsx](../../src/Face.jsx) y [Body2.jsx](../../src/Body2.jsx) se construye alrededor de ese punto. El cuello, el torso y las piernas cuelgan de `head.bottom` (−0.96 con la cabeza esférica).
 - Los ejes del avatar son los de la convención anterior, orientados con el avatar: X a su derecha, Y hacia donde mira, Z hacia arriba.
 - Valores de referencia con la configuración por defecto (en unidades de three.js, eje vertical = y):
 
@@ -38,7 +38,7 @@ Define los dos sistemas de coordenadas del proyecto (el del avatar y el del esce
 
 ## 3. Sistema del escenario (global)
 
-Es donde conviven todos los avatares y objetos. *(Implementado para un avatar: suelo en `GROUND_Y = 0` en [ground.js](../src/ground.js); posición editable en la pestaña «Posición» del panel derecho.)*
+Es donde conviven todos los avatares y objetos. *(Implementado para un avatar: suelo en `GROUND_Y = 0` en [ground.js](../../src/ground.js); posición editable en la pestaña «Posición» del panel derecho.)*
 
 - **Origen:** un punto del suelo elegido como centro del escenario.
 - **Suelo en Z = 0.** Todo lo que está sobre el suelo tiene Z positiva.
@@ -47,9 +47,9 @@ Es donde conviven todos los avatares y objetos. *(Implementado para un avatar: s
 
 ### Notas de la implementación
 - **Suavizado:** el avatar se acerca a `x`, `y` y `yaw` con `1 − e^(−5·dt)` (el giro por el camino corto); así una secuencia se desplaza en lugar de saltar. Está en `Face.jsx` (`placeCur`).
-- **Cuando el avatar se mueve solo** (caminar, correr, girar con el teclado) la posición **la calcula `Face.jsx`** (`Body2` informa de cuánto avanza el pie de apoyo, `onAdvance`) y es el estado quien la sigue: `Face` avisa con `onWalkMove` unas 4 veces por segundo y al parar. Fuera de `±60` se recorta. Ver [specs/CAMINAR.md](specs/CAMINAR.md).
+- **Cuando el avatar se mueve solo** (caminar, correr, girar con el teclado) la posición **la calcula `Face.jsx`** (`Body2` informa de cuánto avanza el pie de apoyo, `onAdvance`) y es el estado quien la sigue: `Face` avisa con `onWalkMove` unas 4 veces por segundo y al parar. Fuera de `±60` se recorta. Ver [acciones.md](../derecha/produccion/acciones.md).
 - Con el escenario «Suelo» la cabeza del avatar por defecto queda en Z ≈ 5.44 (medido), que coincide con la suma de la cadera, el muslo, la tibia y el pie (`REST_HEAD_HEIGHT = 5.43`).
-- Escenario y fondo son cosas distintas (pestaña «Entorno»). El **escenario** (`STAGES`) es el espacio 3D y hoy solo existe «Suelo», siempre activo, que es el que aplica el anclaje; el piso (su material, forma y tamaño), la luz y los objetos que se apoyan en él son parte de la escena compuesta ([ESCENARIO.md](specs/ESCENARIO.md)). El **fondo** (Oscuro, Estudio, Gris suave, Color libre, Transparente, Paramétrico) solo cambia lo que se ve detrás y no afecta a las coordenadas.
+- Escenario y fondo son cosas distintas (pestaña «Entorno»). El **escenario** (`STAGES`) es el espacio 3D y hoy solo existe «Suelo», siempre activo, que es el que aplica el anclaje; el piso (su material, forma y tamaño), la luz y los objetos que se apoyan en él son parte de la escena compuesta ([entorno.md](../derecha/mundo/entorno.md)). El **fondo** (Oscuro, Estudio, Gris suave, Color libre, Transparente, Paramétrico) solo cambia lo que se ve detrás y no afecta a las coordenadas.
 - Las cámaras se desplazan `REST_HEAD_HEIGHT` en vertical cuando el escenario es «Suelo» para encuadrar al avatar.
 
 ## 4. Del avatar al escenario
@@ -63,14 +63,14 @@ Cada avatar tiene una transformación que lleva sus coordenadas locales (cabeza 
 | `yaw`     | el usuario o la animación | hacia dónde mira, en grados |
 | `pivot`   | opcional | punto del avatar alrededor del que gira (por defecto, la cabeza; en una vuelta de salsa, el pie de apoyo) |
 
-- **`z` es una salida.** El anclaje al suelo ([Body2.jsx](../src/Body2.jsx), bloque «anclaje al suelo») sube o baja al avatar cada fotograma hasta que su punto más bajo toque Z = 0. *(Ya existe, con el suelo en y = −5.43 en lugar de Z = 0.)*
+- **`z` es una salida.** El anclaje al suelo ([Body2.jsx](../../src/Body2.jsx), bloque «anclaje al suelo») sube o baja al avatar cada fotograma hasta que su punto más bajo toque Z = 0. *(Ya existe, con el suelo en y = −5.43 en lugar de Z = 0.)*
 - Altura de referencia con el avatar por defecto: `REST_HEAD_HEIGHT = 5.43` (ground.js); medido en el navegador: 5,44.
 - Puntos que cuentan para el contacto: suela del pie (4 puntos), pelvis, muslos, rodillas, pantorrillas y hombros. Los codos y las manos no sostienen el cuerpo: si cruzan el suelo, el hombro los separa. La cabeza y el torso aún no se tienen en cuenta.
 - Fórmula, con `R(yaw)` la rotación alrededor de la vertical: `p_escenario = (x, y, z) + R(yaw) · (p_avatar − pivot) + R(yaw) · pivot'`, donde `pivot'` es la posición del pivote ya colocada en el escenario. En el caso por defecto (pivote = cabeza), se reduce a `p_escenario = (x, y, z) + R(yaw) · p_avatar`.
 
 ## 5. Posición de varios avatares
 
-*(Hecho: reparto de hasta 6 avatares, ver [AVATARES.md](specs/AVATARES.md).)* Cada avatar se coloca por su `x, y` y su `yaw`:
+*(Hecho: reparto de hasta 6 avatares, ver [avatares.md](../izquierda/elenco/avatares.md).)* Cada avatar se coloca por su `x, y` y su `yaw`:
 
 ```
 escenario
@@ -89,7 +89,7 @@ Estado de cada cambio de código necesario:
 1. **Superficie por avatar — hecho.** `surfaceZ` ya no es una variable de módulo en `Face.jsx`: viaja por el contexto `Style`, una por avatar.
 2. **Grupo de transformación por avatar — hecho (sin `pivot`).** `x`, `y` y `yaw` (`avatarX`, `avatarY`, `avatarYaw`) colocan un grupo por encima del de anclaje (`lift`). El giro es siempre sobre la vertical de la cabeza; el `pivot` queda pendiente.
 3. **Suelo en Z = 0 — hecho.** Disco, luz de sombra y cámaras reajustados.
-4. **Estado por avatar — hecho (2026-12-05).** `App.jsx` mantiene una lista de avatares (`avatars`) con uno seleccionado, que vive en los editores (`useAvatar`, `useEmotions`); ver [specs/AVATARES.md](specs/AVATARES.md). Cada avatar tiene su secuencia y su propio reproductor (`useCastPlayer`, A5).
+4. **Estado por avatar — hecho (2026-12-05).** `App.jsx` mantiene una lista de avatares (`avatars`) con uno seleccionado, que vive en los editores (`useAvatar`, `useEmotions`); ver [avatares.md](../izquierda/elenco/avatares.md). Cada avatar tiene su secuencia y su propio reproductor (`useCastPlayer`, A5).
 
 ## 7. Decisiones
 

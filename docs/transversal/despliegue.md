@@ -27,12 +27,12 @@
 - **Dominio y HTTPS** con un proxy inverso (Caddy o nginx) y certificado; hoy va por `http://IP:puerto`.
 - **Usuario sin privilegios y claves SSH** en vez de root con contraseña (el manual del servidor lo da por hecho).
 - **Copias de seguridad** y un registro de **qué versión** está desplegada (fecha y commit).
-- **WebSocket:** cuando exista el multijugador ([MULTIJUGADOR.md](MULTIJUGADOR.md)), el proxy debe dejar pasar la actualización de protocolo y el cliente usar `wss://`.
+- **WebSocket:** cuando exista el multijugador ([multijugador.md](multijugador.md)), el proxy debe dejar pasar la actualización de protocolo y el cliente usar `wss://`.
 
 ### Biblioteca con escritura
 - **Cuentas o salas** para guardar lo propio en el servidor, subir archivos y tener carpetas por usuario; depende del backend (B0).
 - **Límites de espacio** por usuario y validación en el servidor (los mismos `parse*` que usa el cliente).
-- **Audio y música** de las producciones ([PRODUCCION.md](PRODUCCION.md)): dónde viven y cómo entran en el despliegue.
+- **Audio y música** de las producciones ([produccion_de_video.md](../derecha/produccion/produccion_de_video.md)): dónde viven y cómo entran en el despliegue.
 
 ### Rendimiento
 - Medir en equipos modestos (hoy solo con renderizado por software): sombras, hasta 8 luces de objeto, 6 avatares, 100 objetos.

@@ -12,7 +12,7 @@
 server/
 ├─ main.py              # arranque uvicorn, CORS, rutas HTTP
 ├─ ws.py                # gestión de sesiones WebSocket
-(contracts/ en la raíz del repo, ver ARQUITECTURA.md §11)
+(contracts/ en la raíz del repo, ver arquitectura.md §11)
    └─ events.schema.json
 ```
 

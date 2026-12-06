@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
  * Reproductor de secuencias de pasos para VARIOS avatares a la vez: un temporizador independiente por
- * avatar (spec: docs/specs/AVATARES.md §6). `applyStep(avatarId, paso)` se llama al mostrar cada paso.
+ * avatar (spec: docs/izquierda/elenco/avatares.md §6). `applyStep(avatarId, paso)` se llama al mostrar cada paso.
  * Todas las funciones reciben el `id` del avatar:
  *  get(id)        { activeId, index, ended } de ese avatar. `activeId` es el id de lo que suena
  *                 (null si está parado); `index` es el paso actual (se conserva al parar);

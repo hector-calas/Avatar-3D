@@ -1,6 +1,6 @@
 # Spec — Guion: eventos con tiempo que dirigen la aplicación
 
-> **Estado: G1 (guion y reproductor) y G2 (editor por lista) hechos (2026-12-05); G3 (línea de tiempo visual) pendiente.** Nace del spot de presentación (50 s) y sirve a la vez de contrato de eventos para el control por IA de [ARQUITECTURA.md](../ARQUITECTURA.md): una lista de acciones con su tiempo, en JSON.
+> **Estado: G1 (guion y reproductor) y G2 (editor por lista) hechos (2026-12-05); G3 (línea de tiempo visual) pendiente.** Nace del spot de presentación (50 s) y sirve a la vez de contrato de eventos para el control por IA de [arquitectura.md](../../transversal/arquitectura.md): una lista de acciones con su tiempo, en JSON.
 
 **Criterio de aceptación:** un guion (un `.json`) dirige la aplicación durante un rato: cambia el aspecto de un avatar en cada pulso, lo viste, cambia el escenario, rodea al avatar de objetos y de otros avatares y mueve la cámara; se reproduce desde la pestaña **Guion** y se graba a vídeo con `tools/grabar_toma.py`.
 
@@ -82,7 +82,7 @@ El guion se crea y se edita en la propia aplicación; no hace falta escribir JSO
 - **El editor es una lista, no una línea de tiempo:** no se ve el ritmo de un vistazo ni se arrastran los eventos; eso es G3. Los generadores (como `generar_spot.py`) siguen siendo útiles para guiones largos.
 - **El editor no deshace** los cambios y ▶ Probar ejecuta de verdad sobre la escena (cambia lo que haya en pantalla).
 - **No hay texto, transiciones (destello, fundido), audio ni sincronía con una música:** el BPM solo sirve de unidad de tiempo. El audio se añade después en un editor de vídeo.
-- **Sin acciones de movimiento:** el guion todavía no puede hacer caminar, correr ni saltar a un avatar (`avatar.walk`, `avatar.run`, `avatar.jump` y «caminar hasta (x, y)» son la fase 5 de [CAMINAR.md](CAMINAR.md)); `avatar.play` solo lanza la secuencia de posturas del avatar. Tampoco hay acciones de combate.
+- **Sin acciones de movimiento:** el guion todavía no puede hacer caminar, correr ni saltar a un avatar (`avatar.walk`, `avatar.run`, `avatar.jump` y «caminar hasta (x, y)» son la fase 5 de [acciones.md](acciones.md)); `avatar.play` solo lanza la secuencia de posturas del avatar. Tampoco hay acciones de combate.
 - **Máximo 6 avatares** (`cast.ring` deja hasta 5 más el primero) y 4000 eventos.
 - La **cámara no sigue a un avatar**: la órbita gira alrededor de un punto fijo.
 - Los eventos usan `setTimeout`: en un equipo lento la aplicación los dispara a su hora pero el dibujo va con retraso; la grabación con reloj falso evita ese problema.

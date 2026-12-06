@@ -1,6 +1,6 @@
 import { cyl, ball, cone, rand, range, select, bool, flame, smoke, water, box } from './shared.js'
 
-// Naturaleza (spec: docs/specs/OBJETOS.md §4). Formas estilizadas de elipsoides, conos y cilindros,
+// Naturaleza (spec: docs/derecha/mundo/objetos.md §4). Formas estilizadas de elipsoides, conos y cilindros,
 // como el cuerpo del avatar. Las irregularidades salen de una semilla: misma semilla, mismo objeto.
 
 export const NATURE = {

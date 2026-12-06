@@ -1,4 +1,4 @@
-// Sistema del escenario (ver docs/COORDENADAS.md): el suelo está en la altura 0 y el avatar
+// Sistema del escenario (ver docs/transversal/coordenadas.md): el suelo está en la altura 0 y el avatar
 // se coloca sobre él. Con el escenario «Suelo» activo, Body2 sube o baja al avatar cada
 // fotograma para que el punto más bajo de su cuerpo toque exactamente GROUND_Y.
 export const GROUND_Y = 0

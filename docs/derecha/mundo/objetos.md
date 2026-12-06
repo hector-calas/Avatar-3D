@@ -1,6 +1,6 @@
 # Spec — Objetos del escenario
 
-> **Estado (2026-12-06): hecho.** O0–O5 y E4 (apoyo del avatar), luz y fuego, agua animada y vehículos (43 tipos en seis categorías: Muebles, Estructuras, Naturaleza, Aparatos, Animales y Vehículos), selección con clic y movimiento con G y Z, piezas, registro de construcción (deshacer, rehacer, grabar) y registros de las escenas; ver las notas «hecho» al final. Las secciones 1–9 son el diseño original (el catálogo de §4 se quedó corto: hay más tipos). Desarrolla la fase **E3** (y prepara la **E4**) de [ESCENARIO.md](ESCENARIO.md); sustituye su §3.4. Los objetos son **estáticos** y de **cinco categorías**: Muebles, Animales, Aparatos, Naturaleza y Estructuras. «Vehículos» se añadió después. Los varios avatares (E7) se tratan después de cerrar el escenario.
+> **Estado (2026-12-06): hecho.** O0–O5 y E4 (apoyo del avatar), luz y fuego, agua animada y vehículos (43 tipos en seis categorías: Muebles, Estructuras, Naturaleza, Aparatos, Animales y Vehículos), selección con clic y movimiento con G y Z, piezas, registro de construcción (deshacer, rehacer, grabar) y registros de las escenas; ver las notas «hecho» al final. Las secciones 1–9 son el diseño original (el catálogo de §4 se quedó corto: hay más tipos). Desarrolla la fase **E3** (y prepara la **E4**) de [entorno.md](entorno.md); sustituye su §3.4. Los objetos son **estáticos** y de **cinco categorías**: Muebles, Animales, Aparatos, Naturaleza y Estructuras. «Vehículos» se añadió después. Los varios avatares (E7) se tratan después de cerrar el escenario.
 
 **Criterio de aceptación general:** el usuario coloca en la escena un banco, un pino y un perro, los mueve, gira, escala y recolorea, guarda la escena en un `.json`, la carga en otra sesión y obtiene lo mismo, con sombras sobre el piso.
 
@@ -30,7 +30,7 @@ Los animales y las plantas son **estilizados** (elipsoides, cilindros y conos, c
 
 ## 2. Instancia en la escena (`objects[]`)
 
-Sustituye la tabla de ESCENARIO.md §3.4. La escena guarda **instancias**, no geometría:
+Sustituye la tabla de entorno.md §3.4. La escena guarda **instancias**, no geometría:
 
 ```jsonc
 {
@@ -54,7 +54,7 @@ Sustituye la tabla de ESCENARIO.md §3.4. La escena guarda **instancias**, no ge
 
 ## 3. Referencias de tamaño
 
-El avatar por defecto mide unos 6.4 (COORDENADAS.md §2): rodilla ≈ 1.4, cadera ≈ 2.9, centro de la cabeza ≈ 5.4. Los tipos se dimensionan contra esa escala. *Todas son estimaciones a ajustar al verlas junto al avatar.*
+El avatar por defecto mide unos 6.4 (coordenadas.md §2): rodilla ≈ 1.4, cadera ≈ 2.9, centro de la cabeza ≈ 5.4. Los tipos se dimensionan contra esa escala. *Todas son estimaciones a ajustar al verlas junto al avatar.*
 
 | Objeto | Medida de partida |
 |---|---|
@@ -143,7 +143,7 @@ Aunque en E3 nadie las use, cada tipo declara **desde el principio** dónde pued
 | `top` | Altura de la superficie, en coordenadas locales. |
 | `use` | `stand` (de pie: escalón, tarima), `sit` (sentarse: asiento, banco, sofá, borde de la cama) o `lean` (reservado). |
 
-La función de E4, `supportHeight(x, y)`, transforma estas superficies a coordenadas del escenario (posición, giro, escala, `lift`) y devuelve la mayor altura bajo el punto. Es la que sustituye al escalar `groundY` de `Body2.jsx` (ESCENARIO.md §4).
+La función de E4, `supportHeight(x, y)`, transforma estas superficies a coordenadas del escenario (posición, giro, escala, `lift`) y devuelve la mayor altura bajo el punto. Es la que sustituye al escalar `groundY` de `Body2.jsx` (entorno.md §4).
 
 Ejemplos: silla → un `sit` en el asiento; tarima → un `stand`; árbol, perro y flor → ninguna superficie; mesa → un `stand` en el tablero (no pensado para sentarse).
 

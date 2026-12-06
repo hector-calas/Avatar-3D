@@ -7,7 +7,7 @@ import { ANIMALS } from './objectTypes/animals.js'
 import { VEHICLES } from './objectTypes/vehicles.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Objetos del escenario (spec: docs/specs/OBJETOS.md). Cada tipo es una receta paramétrica de un
+// Objetos del escenario (spec: docs/derecha/mundo/objetos.md). Cada tipo es una receta paramétrica de un
 // catálogo, igual que las narices o las prendas: una tabla de parámetros (`params`, con la forma de
 // los fondos y pisos: range / color / select / bool, `showIf`), una función `build(p)` que devuelve
 // piezas primitivas y una función `support(p)` con las superficies donde podrá apoyarse el avatar

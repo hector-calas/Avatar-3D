@@ -1,6 +1,6 @@
 import { box, cyl, range, bool, select, seat } from './shared.js'
 
-// Muebles (spec: docs/specs/OBJETOS.md §4). Medidas contra el avatar de unos 6,4 de alto:
+// Muebles (spec: docs/derecha/mundo/objetos.md §4). Medidas contra el avatar de unos 6,4 de alto:
 // asiento a la altura de la rodilla (≈ 1,4) y tablero de la mesa a la cadera (≈ 2,9).
 
 export const FURNITURE = {

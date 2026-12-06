@@ -1,7 +1,7 @@
 import { OBJECT_TYPES, expandObjects } from './objects.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Apoyo del avatar en los objetos (spec: docs/specs/OBJETOS.md §5, fase E4).
+// Apoyo del avatar en los objetos (spec: docs/derecha/mundo/objetos.md §5, fase E4).
 // Cada tipo declara sus superficies de apoyo en coordenadas locales (`support(p)`); aquí se llevan
 // al mundo (posición, giro, escala y altura de cada objeto) y se responde a una sola pregunta:
 // «¿qué altura tiene el soporte bajo el punto (x, z)?».

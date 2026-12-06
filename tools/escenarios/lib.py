@@ -1,4 +1,4 @@
-"""Biblioteca para generar escenas de la aplicación (ver docs/ROADMAP_ESCENARIOS.md).
+"""Biblioteca para generar escenas de la aplicación (ver docs/derecha/mundo/escenarios_listos.md).
 
 Una escena se escribe en Python con un objeto `Escena`: piso, cielo o sala, luz, objetos y cámaras.
 La biblioteca resuelve los puntos de partida por nombre con catalogos.json (que sale de la aplicación:
@@ -227,7 +227,7 @@ class Escena:
                 'objects': self.objetos, 'camera': {'shots': shots, 'track': track, 'loop': False, 'move': 2000}}
 
     def guardar_registro(self, raiz=RAIZ, paso=260, pausa=1100):
-        """Escribe Registros/<nombre>.json: un registro de construcción (spec docs/specs/OBJETOS.md) que pone los objetos
+        """Escribe Registros/<nombre>.json: un registro de construcción (spec docs/derecha/mundo/objetos.md) que pone los objetos
         de la escena uno a uno, en el orden en que se crearon. `paso` = ms entre objetos; `pausa` = ms extra al empezar
         cada etapa (`etapa()`). Se carga en Objetos → Registro de construcción → «Cargar registro…»."""
         return escribir_registro(self.nombre, self.a_dict()['objects'], dict(self._etapas), raiz, paso, pausa)

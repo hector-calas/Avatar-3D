@@ -8,7 +8,7 @@ import { LIGHT_DEFAULT, lightDir } from './lights.js'
 // ─────────────────────────────────────────────────────────────────────────────
 // Dos cosas independientes:
 //   ESCENARIO (STAGES): lo que hay en el espacio 3D donde está el avatar. Hoy solo «Suelo»:
-//      disco, sombra proyectada y anclaje de los pies (ver ground.js y docs/COORDENADAS.md).
+//      disco, sombra proyectada y anclaje de los pies (ver ground.js y docs/transversal/coordenadas.md).
 //   FONDO (BACKDROPS): lo que se ve detrás. css = lo pinta el CSS de .stage (el canvas es
 //      transparente); param = shader a pantalla completa. La iluminación es aparte (lights.js).
 // ─────────────────────────────────────────────────────────────────────────────

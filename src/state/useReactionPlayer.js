@@ -3,7 +3,7 @@ import { NEUTRAL, emotionPose } from '../emotions.js'
 
 /**
  * Reacciones (secuencias de emociones con habla, ver reactions.js) para VARIOS avatares a la vez: un
- * conjunto de temporizadores por avatar (spec: docs/specs/AVATARES.md §6). `applyFace(idAvatar, cambios)`
+ * conjunto de temporizadores por avatar (spec: docs/izquierda/elenco/avatares.md §6). `applyFace(idAvatar, cambios)`
  * recibe cambios parciales del estado facial ({ pose, emotionId, speaking }).
  *  running      { [idAvatar]: id de la reacción que está sonando }
  *  run(id, reaction, library)  la lanza en ese avatar (sustituye a la que tuviera)

@@ -39,12 +39,12 @@ AVATAR   Rostro · Cuerpo · Ropa                        y, más adelante: Diál
 | Elenco | **Avatares** | pestaña Avatares | Secciones: Reparto, Posición (con las coordenadas y la altura de la cabeza) y Cargar avatar nuevo. Va **primero**: se elige a quién se edita antes de editarlo. |
 | Avatar | Rostro, Cuerpo, Ropa | igual | |
 | Avatar | Emociones, Posturas | **derecha → izquierda** | Editan al avatar seleccionado. |
-| Avatar | **Voz** | nueva | Qué voz, velocidad y tono tiene el avatar: un rasgo del personaje, como la cara (ver [PRODUCCION.md](PRODUCCION.md)). |
+| Avatar | **Voz** | nueva | Qué voz, velocidad y tono tiene el avatar: un rasgo del personaje, como la cara (ver [produccion_de_video.md](../derecha/produccion/produccion_de_video.md)). |
 | Mundo | **Entorno** | pestaña Escena | Piso, luz, fondo y guardar o cargar la escena. Se renombra para no chocar con «escenario» y «escena» (§5). |
 | Mundo | Objetos, Cámara | **izquierda → derecha** | |
 | Producción | Acciones, Secuencias | derecha | Acciones es hoy el control manual del avatar seleccionado; pasa a ser el **ensayo en vivo** (§4). |
 | Producción | Guion | **izquierda → derecha** | Centro de la producción. |
-| Producción | Diálogo, Música, Exportar | nuevas | Ver [PRODUCCION.md](PRODUCCION.md). |
+| Producción | Diálogo, Música, Exportar | nuevas | Ver [produccion_de_video.md](../derecha/produccion/produccion_de_video.md). |
 
 Resultado actual: 6 pestañas a cada lado (Avatares, Rostro, Cuerpo, Ropa, Emociones, Posturas | Entorno, Objetos, Cámara, Acciones, Secuencias, Guion), antes de las nuevas.
 
@@ -61,8 +61,8 @@ Con los rótulos de texto (I2) los tres niveles (grupo, pestaña, sección) se p
 
 1. **Los grupos son etiquetas, no un nivel que se pulsa.** Con grupo → pestaña → sección habría tres niveles más los subgrupos de hoy; los grupos (ELENCO, AVATAR, MUNDO, PRODUCCIÓN) son separadores de la barra de iconos y el grupo aparece en pequeño sobre el título del panel. La jerarquía sigue siendo **pestaña → sección**.
 2. **«Coordenadas» no es una sección propia:** es la lectura de la posición y la altura de la cabeza; se une a **Posición**.
-3. **Acciones se queda a la derecha** aunque hoy actúe sobre el avatar seleccionado: transcurre en el tiempo y con varios actores será el **ensayo**; las mismas acciones (caminar, correr, saltar, hablar) serán **eventos del guion con un `target`** (ya existe en `GUION.md`: posición en el reparto, `all`, `others`). Un solo contrato para el ensayo y el guion.
-4. **La línea de tiempo** (G3, ver [GUION.md](GUION.md)) no va en una barra lateral: es un **panel inferior ancho** bajo el lienzo, porque necesita anchura y sirve para todo lo de la derecha.
+3. **Acciones se queda a la derecha** aunque hoy actúe sobre el avatar seleccionado: transcurre en el tiempo y con varios actores será el **ensayo**; las mismas acciones (caminar, correr, saltar, hablar) serán **eventos del guion con un `target`** (ya existe en `guion.md`: posición en el reparto, `all`, `others`). Un solo contrato para el ensayo y el guion.
+4. **La línea de tiempo** (G3, ver [guion.md](../derecha/produccion/guion.md)) no va en una barra lateral: es un **panel inferior ancho** bajo el lienzo, porque necesita anchura y sirve para todo lo de la derecha.
 5. **Se quedan donde están:** el menú **☰ Archivo** y los botones del lienzo (↺ Base, Típico, Variado, Libre, vistas Cara / Busto / Completo / Escenario). No son de un grupo.
 6. **Una spec por pestaña**, con los mismos grupos que la interfaz (ver el índice en [../README.md](../README.md)).
 

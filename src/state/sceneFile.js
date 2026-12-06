@@ -7,9 +7,9 @@ import { serializeActor, parseActor, MAX_AVATARS } from './castFile.js'
 import { sanitizeCamera } from '../cameras.js'
 import { sanitizeScript, serializeScript } from '../script.js'
 
-// Una escena es un archivo .json independiente del avatar (spec: docs/specs/ESCENARIO.md §3):
+// Una escena es un archivo .json independiente del avatar (spec: docs/derecha/mundo/entorno.md §3):
 //   { v: 1, type: 'scene', name, stage, floor, light, objects, avatars, camera, script, backdrop: { id, color, background } }
-// Los objetos, los avatares, la cámara y el guion son opcionales (docs/specs/OBJETOS.md §8, docs/specs/AVATARES.md): una
+// Los objetos, los avatares, la cámara y el guion son opcionales (docs/derecha/mundo/objetos.md §8, docs/izquierda/elenco/avatares.md): una
 // escena sin `avatars` deja los avatares que haya y una sin `camera` la deja sin encuadres.
 
 const HEX = /^#[0-9a-fA-F]{6}$/

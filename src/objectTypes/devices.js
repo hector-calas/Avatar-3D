@@ -1,6 +1,6 @@
 import { box, cyl, range, bool, select } from './shared.js'
 
-// Aparatos (spec: docs/specs/OBJETOS.md §4): electrónica, un electrodoméstico y equipo de
+// Aparatos (spec: docs/derecha/mundo/objetos.md §4): electrónica, un electrodoméstico y equipo de
 // entrenamiento. Medidas contra el avatar de unos 6,4 de alto. Las pantallas «encendidas» son solo
 // un color más claro: no emiten luz (la luz de un objeto queda fuera de esta fase).
 

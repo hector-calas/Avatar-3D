@@ -3,7 +3,7 @@
 Uso:  python tools/spot/generar_spot.py [salida.json]
 Lee la secuencia de carrera de «Postura y posicion/Camina_rapido.json» y escribe una escena con un
 avatar en el centro que corre y un guion (src/script.js) que lo transforma, lo viste, cambia el mundo
-a su alrededor, rodea de avatares y mueve la cámara. Doc: docs/specs/GUION.md.
+a su alrededor, rodea de avatares y mueve la cámara. Doc: docs/derecha/produccion/guion.md.
 Los números de las acciones se pueden retocar: un pulso (b) son 0,5 s a 120 BPM.
 """
 import json, random, sys, pathlib

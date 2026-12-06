@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Guion: una lista de eventos con tiempo que dirige la aplicación (spec: docs/specs/GUION.md).
+// Guion: una lista de eventos con tiempo que dirige la aplicación (spec: docs/derecha/produccion/guion.md).
 //   { bpm: 120, loop: false, end?: ms, cues: [ { b: 4, do: 'avatar.random', mode: 3 }, … ] }
 // El tiempo de un evento es `b` (compás, en pulsos: 0 = el inicio, 1 = un pulso después…) o `t` (ms).
 // Con `bpm` = 120 un pulso dura 500 ms. Todos los eventos son datos JSON: el mismo guion lo puede

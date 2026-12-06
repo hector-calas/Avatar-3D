@@ -4,8 +4,8 @@
 // pasos). Las curvas de CAMINAR salen de las 8 posturas de «Camina» (`Postura y posicion/Camina*.json`), una cada 1/8 de
 // ciclo, unidas con una spline periódica (Catmull-Rom): sin saltos entre posturas ni amplitud recortada por el
 // suavizado, y cualquier velocidad se logra solo avanzando la fase más deprisa. Las de CORRER están hechas a mano con el
-// mismo formato (y probadas con la cinemática plana de la pierna, ver docs/specs/CAMINAR.md).
-// Módulo puro (sin React): lo usa Body2.jsx. Spec en docs/specs/CAMINAR.md.
+// mismo formato (y probadas con la cinemática plana de la pierna, ver docs/derecha/produccion/acciones.md).
+// Módulo puro (sin React): lo usa Body2.jsx. Spec en docs/derecha/produccion/acciones.md.
 //
 // Convención de los ángulos (la de Body2.jsx): cadera.x negativo = pierna hacia delante; rodilla.x positivo =
 // flexión; hombro.x negativo = brazo hacia delante; codo.x negativo = flexión. Ángulos en radianes.

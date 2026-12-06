@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Catálogo de pisos (spec: docs/specs/ESCENARIO.md §3.1).
+// Catálogo de pisos (spec: docs/derecha/mundo/entorno.md §3.1).
 //
 // Igual que los fondos paramétricos: cada tipo es una entrada de FLOOR_TYPES con su tabla de
 // parámetros, y el panel se genera de esa tabla. Un tipo nuevo = una entrada con `params`,

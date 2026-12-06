@@ -2,7 +2,7 @@
 
 > **Estado: hecho (revisada el 2026-12-06).** Sustituye a la spec original del MVP (un busto de revolución de seis parámetros con cuello, hombros y camisa de color), que quedó superada: el cuerpo es hoy un maniquí articulado completo en `src/Body2.jsx`. `Body.jsx` y `Body1.jsx` son versiones anteriores que ningún archivo importa. Los valores de esta spec son los del código (`state/avatarState.js` → `makeDefaults`, `panels/BodyTab.jsx`, `panels/PosturesPanel.jsx`).
 
-El cuerpo cuelga de la cabeza (`head.bottom`, el punto de la barbilla de `makeHead`) y se compone de piezas paramétricas; la ropa es una copia inflada de esas mismas piezas. Todo se mide en las unidades de la cabeza (esfera de radio ≈ 1). La spec de movimiento está en [CAMINAR.md](CAMINAR.md) (caminar, correr, saltar) y la del suelo y los ejes en [COORDENADAS.md](../COORDENADAS.md).
+El cuerpo cuelga de la cabeza (`head.bottom`, el punto de la barbilla de `makeHead`) y se compone de piezas paramétricas; la ropa es una copia inflada de esas mismas piezas. Todo se mide en las unidades de la cabeza (esfera de radio ≈ 1). La spec de movimiento está en [acciones.md](../../derecha/produccion/acciones.md) (caminar, correr, saltar) y la del suelo y los ejes en [coordenadas.md](../../transversal/coordenadas.md).
 
 ---
 
@@ -60,7 +60,7 @@ El **sexo del rostro** (`sex`, −1 a 1) pertenece a la cabeza (`sexMorph.js`) y
 | Giro del cuerpo | `poseBodyYaw` | ±180 | rota cabeza y cuerpo juntos |
 | Velocidad de transición | `poseSpeed` (`sp`) | 0,5–6 | 1 = suave; 3–5 casi de golpe |
 
-Las articulaciones se suavizan con un muelle (`1 − e^(−k·dt)`, `k` = 8 × `poseSpeed`); una capa de marcha, de salto o de saludo se mezcla encima de la postura (ver CAMINAR.md). La cabeza lee los giros suavizados que `Body2` publica en `bendRef`.
+Las articulaciones se suavizan con un muelle (`1 − e^(−k·dt)`, `k` = 8 × `poseSpeed`); una capa de marcha, de salto o de saludo se mezcla encima de la postura (ver acciones.md). La cabeza lee los giros suavizados que `Body2` publica en `bendRef`.
 
 ## 4. Anclaje al suelo y a los objetos
 
@@ -73,8 +73,8 @@ Los brazos no sostienen el cuerpo: si codo o antebrazo atraviesan el soporte, el
 ## 5. Límites
 
 - Sin huesos ni piel continua: las uniones se tapan con esferas y las deformaciones extremas (flexiones cerradas, torsiones máximas) se ven como piezas que se solapan.
-- El avatar **no tiene manos ni dedos**: de ahí que los golpes de mano abierta no se incluyan (ver [GOLPES_DE_PUNO.md](../GOLPES_DE_PUNO.md)).
-- La cabeza y los rasgos son independientes del cuerpo (otra spec: [TIPOS_DE_CABEZA.md](../TIPOS_DE_CABEZA.md)); no hay más tipos de cuerpo que los que salen de los parámetros.
+- El avatar **no tiene manos ni dedos**: de ahí que los golpes de mano abierta no se incluyan (ver [golpes_de_puno.md](posturas/golpes_de_puno.md)).
+- La cabeza y los rasgos son independientes del cuerpo (otra spec: [tipos_de_cabeza.md](tipos_de_cabeza.md)); no hay más tipos de cuerpo que los que salen de los parámetros.
 - Las extremidades no se estiran por proporciones (solo largo y grosor por tramo).
 
 ## 6. Criterios de aceptación visual

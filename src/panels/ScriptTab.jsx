@@ -11,7 +11,7 @@ const ICON = { padding: '1px 6px', minWidth: 0 }
 const round = (v, d = 3) => Math.round(v * 10 ** d) / 10 ** d
 
 /**
- * Pestaña «Guion» (spec: docs/specs/GUION.md): reproducir, EDITAR y guardar el guion, una lista de
+ * Pestaña «Guion» (spec: docs/derecha/produccion/guion.md): reproducir, EDITAR y guardar el guion, una lista de
  * eventos con tiempo. `script` es el guion (script.js); `player` es useScriptPlayer; `onPlay(desdeMs)`
  * lo lanza; `onTest(evento)` ejecuta un evento suelto ahora; `ctx` ({ shots, emotions }) y `face`
  * ({ id, intensity }) dan los datos de la escena; `rigRef` es la cámara del lienzo.

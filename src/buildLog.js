@@ -1,7 +1,7 @@
 import { OBJECT_TYPES, MAX_OBJECTS, isPiece, sanitizeObjects } from './objects.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Registro de construcción (spec: docs/specs/OBJETOS.md, «Registro de construcción»).
+// Registro de construcción (spec: docs/derecha/mundo/objetos.md, «Registro de construcción»).
 // Cada cambio de la lista de objetos se reduce a operaciones pequeñas y serializables, calculadas por
 // diferencia entre la lista de antes y la de después (así sirve para cualquier botón, deslizador o arrastre):
 //   { op: 'add', obj }                    objeto nuevo

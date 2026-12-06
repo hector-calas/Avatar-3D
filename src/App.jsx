@@ -40,7 +40,7 @@ import SequencePanel from './panels/SequencePanel.jsx'
 import IconRail, { PanelHead } from './ui/IconRail.jsx'
 import { downloadJson, readJsonFile } from './state/storage.js'
 
-// Pestañas por grupos (docs/specs/INTERFAZ.md): la izquierda es para los personajes y la derecha para todo lo demás.
+// Pestañas por grupos (docs/transversal/interfaz.md): la izquierda es para los personajes y la derecha para todo lo demás.
 // Los grupos son solo rótulos en la barra; la jerarquía sigue siendo pestaña → sección.
 const LEFT_TABS = [
   ['Elenco', [['avatars', 'Avatares', 'avatars']]],

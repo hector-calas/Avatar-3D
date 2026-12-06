@@ -2,7 +2,7 @@
 
 > **Estado: plan, sin código.** No existe `pipeline/`. Las referencias a fotos, recortes y `landmarks.json` provienen de una versión anterior del proyecto (cabeza fotográfica) y **no están en este repositorio**.
 
-Documento hermano: `ARQUITECTURA.md` (backend, contratos, despliegue, control por IA). Aquí se describe la **fábrica de avatares FLAME** y cómo encaja en esa arquitectura. Las fases de este documento llevan prefijo **F**; las del backend (B0–B3) están en `ARQUITECTURA.md`.
+Documento hermano: `arquitectura.md` (backend, contratos, despliegue, control por IA). Aquí se describe la **fábrica de avatares FLAME** y cómo encaja en esa arquitectura. Las fases de este documento llevan prefijo **F**; las del backend (B0–B3) están en `arquitectura.md`.
 
 ## 1. Objetivo
 Sustituir la cabeza actual (superelipsoide paramétrica de 120×160, con ojos/cejas/boca como objetos aparte sobre `surfaceZ`) por una cabeza **FLAME ajustada a las tres fotos** (frontal, perfil, 3/4), con topología anatómica: la piel se deforma al sonreír, abrir la boca o fruncir el ceño. Se mantiene la app React + three.js como renderizador; quien decide qué expresar (panel manual, guion o IA) es el backend, mediante eventos.
@@ -41,7 +41,7 @@ fotos ──► preproceso ──► ajuste FLAME (identidad, 3 vistas) ──�
 2. **Ajuste de identidad.** Pixel3DMM: ajuste FLAME a una imagen o a varias (modo multi-imagen). MICA aporta identidad con escala métrica. SMIRK, para reconstruir expresión si se parte de fotos con gesto. DECA/EMOCA quedan como alternativa y comparación.
 3. **Validación.** Reproyectar los 478 landmarks sobre cada foto: error RMS por vista, normalizado por la distancia ojos→mentón. Criterio de aceptación: **< 2 %** en frontal y 3/4, **< 3 %** en perfil, y contorno de perfil dentro de 3 px del perfil medido (`profile_points.json`, de la versión fotográfica anterior; hay que regenerarlo).
 4. **Textura.** Proyectar las tres fotos al UV de FLAME y mezclar por ángulo de visión. Opción poligonal: color plano por triángulo, como ahora.
-5. **Exportación del avatar bundle.** `avatar.glb` (malla con esqueleto de cuello, mandíbula y 2 ojos, y *morph targets* para los primeros 50 componentes de expresión más los *visemes* si se quiere habla) y `manifest.json` según el contrato de `ARQUITECTURA.md` §5.
+5. **Exportación del avatar bundle.** `avatar.glb` (malla con esqueleto de cuello, mandíbula y 2 ojos, y *morph targets* para los primeros 50 componentes de expresión más los *visemes* si se quiere habla) y `manifest.json` según el contrato de `arquitectura.md` §5.
 6. **App.** `FlameFace.jsx` carga el bundle que sirve el backend y mueve pose y morph targets desde el mismo estado de 15 parámetros, alimentado por los eventos del backend o por el panel manual.
 
 ## 5. Piezas que FLAME no trae
@@ -74,7 +74,7 @@ Nota: no existe un mapeo oficial FLAME→ARKit de 52 blendshapes. EmoTalk, por e
 - Las rutas y versiones exactas dependen del README de cada repositorio; se fijan en `requirements.txt` y `scripts/setup.md` durante la Fase 0.
 
 ## 8. Estructura del repositorio
-La estructura completa (frontend, `server/`, `contracts/`) está en `ARQUITECTURA.md` §11. La parte de este documento es `pipeline/`:
+La estructura completa (frontend, `server/`, `contracts/`) está en `arquitectura.md` §11. La parte de este documento es `pipeline/`:
 ```
 pipeline/
 ├─ 01_preprocess.py        # recortes, landmarks, máscaras

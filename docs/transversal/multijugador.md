@@ -1,6 +1,6 @@
 # Spec — Multijugador: sala compartida, un avatar por jugador
 
-> **Estado: propuesta (2026-12-06), sin código.** Recoge el diseño hablado. Es la **línea M** del [roadmap](../ROADMAP.md) y depende de un servidor que todavía no existe (B0, [B0_PUENTE_WS.md](B0_PUENTE_WS.md)); por el orden acordado (retablo primero) va después de él. La primera versión es **deliberadamente más pequeña que el modo individual**.
+> **Estado: propuesta (2026-12-06), sin código.** Recoge el diseño hablado. Es la **línea M** del [roadmap](../ROADMAP.md) y depende de un servidor que todavía no existe (B0, [b0_puente_ws.md](b0_puente_ws.md)); por el orden acordado (retablo primero) va después de él. La primera versión es **deliberadamente más pequeña que el modo individual**.
 
 **Criterio de aceptación (v1):** dos personas en navegadores distintos entran a la misma sala; cada una controla un avatar (camina, corre, salta, gesticula) y ve el del otro moverse con fluidez sobre el mismo escenario, que construye solo el anfitrión.
 
@@ -18,9 +18,9 @@
 ## 2. Por qué encaja con lo que hay
 
 - **El estado es JSON pequeño:** un avatar son sus parámetros (`state/avatarState.js`), la escena una lista de objetos.
-- **Los cambios de objetos ya son operaciones:** el registro de construcción guarda `add`, `del` y `set` con parche (ver [OBJETOS.md](OBJETOS.md)); es casi un protocolo de sincronización hecho.
+- **Los cambios de objetos ya son operaciones:** el registro de construcción guarda `add`, `del` y `set` con parche (ver [objetos.md](../derecha/mundo/objetos.md)); es casi un protocolo de sincronización hecho.
 - **El movimiento es procedimiento:** caminar, correr y saltar dependen de unas pocas entradas (`walking`, `gait`, `walkSpeed`, `jump`, posición y giro). **No hace falta enviar el esqueleto**: cada cliente anima localmente y solo se envían las entradas.
-- **Un servidor sin GPU:** la GPU solo se usa en la fábrica de avatares (decisión de [ARQUITECTURA.md](../ARQUITECTURA.md)).
+- **Un servidor sin GPU:** la GPU solo se usa en la fábrica de avatares (decisión de [arquitectura.md](arquitectura.md)).
 
 ## 3. Qué se sincroniza
 
@@ -55,7 +55,7 @@
 | **M0** | **Observador:** una persona edita y las demás ven en directo, sin avatar propio | Dos navegadores ven la misma construcción |
 | **M1** | **Un avatar por jugador**, con interpolación de la posición | Dos jugadores se ven caminar y saltar con fluidez |
 | **M2** | Construcción colaborativa con roles | Dos personas editan sin pisarse |
-| **M3** | Interacción entre avatares (mirarse, pelea coreografiada) | Ver [COMBATE.md](COMBATE.md) |
+| **M3** | Interacción entre avatares (mirarse, pelea coreografiada) | Ver [combate.md](../derecha/produccion/combate.md) |
 
 ## 7. Límites y riesgos
 

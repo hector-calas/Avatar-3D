@@ -1,6 +1,6 @@
 import { box, cyl, clamp, range, bool, select, seat, flame } from './shared.js'
 
-// Estructuras (spec: docs/specs/OBJETOS.md §4): piezas de construcción. El Bloque conserva la
+// Estructuras (spec: docs/derecha/mundo/objetos.md §4): piezas de construcción. El Bloque conserva la
 // composición libre del plan original; la pared admite un hueco de puerta o de ventana.
 
 const SHAPE_LABELS = { box: 'Caja', cylinder: 'Cilindro', cone: 'Cono', sphere: 'Esfera', wedge: 'Cuña' }

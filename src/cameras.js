@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Cámara de la escena (spec: docs/specs/CAMARAS.md): encuadres guardados y un recorrido de planos.
+// Cámara de la escena (spec: docs/derecha/mundo/camara.md): encuadres guardados y un recorrido de planos.
 // Coordenadas guardadas: las del escenario (X derecha, Y hacia dentro, Z arriba); el código de
 // three.js va en Y arriba, y `toWorld` / `toStage` convierten (X → x, Y → −z, Z → y).
 // ─────────────────────────────────────────────────────────────────────────────

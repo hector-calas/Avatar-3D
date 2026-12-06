@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Paredes del fondo «Sala» (spec: docs/specs/ESCENARIO.md). Una textura repetible en horizontal y
+// Paredes del fondo «Sala» (spec: docs/derecha/mundo/entorno.md). Una textura repetible en horizontal y
 // completa en vertical (de suelo a techo): cada material la dibuja en un canvas con los colores
 // y medidas del usuario. Todas las paredes miden lo mismo, así que comparten textura.
 // ─────────────────────────────────────────────────────────────────────────────

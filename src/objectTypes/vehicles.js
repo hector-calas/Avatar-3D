@@ -1,6 +1,6 @@
 import { box, cyl, ball, range, bool, select, seat } from './shared.js'
 
-// Vehículos estáticos (spec: docs/specs/OBJETOS.md §4): formas de cajas, cilindros y conos. Medidas con 1 m ≈ 3,65 (el avatar
+// Vehículos estáticos (spec: docs/derecha/mundo/objetos.md §4): formas de cajas, cilindros y conos. Medidas con 1 m ≈ 3,65 (el avatar
 // mide 6,4). Miran hacia +z (de frente a la cámara con giro 0); las ruedas llevan el eje en X. Los colores: `color` la
 // carrocería, `color2` un detalle (carga, vela, franja) y `color3` los neumáticos y piezas oscuras. Cristales y faros usan
 // colores fijos. Los techos de coche, furgoneta y autobús son superficie de apoyo (el avatar puede subirse).

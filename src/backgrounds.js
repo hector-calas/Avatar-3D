@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Catálogo de fondos paramétricos (spec: docs/specs/FONDOS_PARAMETRICOS.md).
+// Catálogo de fondos paramétricos (spec: docs/derecha/mundo/fondos_parametricos.md).
 //
 // Cada tipo es una entrada de BG_TYPES con su tabla de parámetros; la interfaz
 // (BackgroundPanel.jsx) se genera a partir de esa tabla, así que añadir un tipo
@@ -49,7 +49,7 @@ export const BG_TYPES = {
   },
 
   // Cielo: cúpula alrededor de la cámara (la línea del horizonte queda siempre a la altura del ojo).
-  // Ver ParametricBackground.jsx (SkyDome) y docs/specs/ESCENARIO.md.
+  // Ver ParametricBackground.jsx (SkyDome) y docs/derecha/mundo/entorno.md.
   sky: {
     label: 'Cielo',
     kind: '3d',

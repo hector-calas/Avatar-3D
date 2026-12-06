@@ -17,7 +17,7 @@ const nameOf = (list, o) => {
   return (isPiece(o) ? o.piece.name : OBJECT_TYPES[o.type].label) + ' ' + (same.indexOf(o) + 1)
 }
 
-/** Pestaña «Objetos»: lo que hay en el espacio 3D además del piso (spec: docs/specs/OBJETOS.md §7). */
+/** Pestaña «Objetos»: lo que hay en el espacio 3D además del piso (spec: docs/derecha/mundo/objetos.md §7). */
 export default function ObjectsTab({ build, objects, setObjects, sel, setSel, marked = [], setMarked = () => {}, floorSize }) {
   const [cat, setCat] = useState('structures')
   const [pieceName, setPieceName] = useState('Mi edificio')

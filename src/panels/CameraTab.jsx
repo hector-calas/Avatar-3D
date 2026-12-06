@@ -15,7 +15,7 @@ function Ms({ value, onChange, title }) {
 }
 
 /**
- * Pestaña «Cámara» (spec: docs/specs/CAMARAS.md): encuadres guardados en la escena y un recorrido de
+ * Pestaña «Cámara» (spec: docs/derecha/mundo/camara.md): encuadres guardados en la escena y un recorrido de
  * planos. `cam` es { shots, track, loop, move }; `rigRef` es la cámara del lienzo; `track` es
  * useCameraTrack; `onView(id)` pone una vista de fábrica; `scene` reproduce o para avatares y cámara a la vez.
  */

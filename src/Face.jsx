@@ -683,7 +683,7 @@ export default function Face({
   poseBodyYaw = 0,
   grounded = false,
   supportFn = null,   // soporte de los objetos del escenario (supports.js)
-  avatarX = 0,        // posición en el escenario (ver docs/COORDENADAS.md)
+  avatarX = 0,        // posición en el escenario (ver docs/transversal/coordenadas.md)
   avatarY = 0,
   avatarYaw = 0,
   pointer = null,     // manejadores de ratón del avatar (clic para elegirlo, arrastre para moverlo; ver useGroundDrag.js)

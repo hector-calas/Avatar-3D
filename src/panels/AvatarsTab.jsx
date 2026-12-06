@@ -8,7 +8,7 @@ import { readJsonFile } from '../state/storage.js'
 export const actorLabel = (e, i) => e.name?.trim() || `Avatar ${i + 1}`
 
 /**
- * Pestaña «Avatares»: el reparto de la escena (spec: docs/specs/AVATARES.md). Los paneles de Rostro,
+ * Pestaña «Avatares»: el reparto de la escena (spec: docs/izquierda/elenco/avatares.md). Los paneles de Rostro,
  * Cuerpo, Ropa, Posturas, Emociones y Secuencias editan el avatar seleccionado aquí.
  */
 export default function AvatarsTab({ cast, selId, onSelect, onAdd, onDuplicate, onDelete, onLoadNew, runningIds = [], name, setName, showRing, setShowRing, error, a, S, patch, grounded, headZ, floorSize }) {

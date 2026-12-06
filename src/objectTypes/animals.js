@@ -1,6 +1,6 @@
 import { cyl, ball, cone, range, bool, select, scaled } from './shared.js'
 
-// Animales estáticos (spec: docs/specs/OBJETOS.md §4): formas estilizadas de elipsoides, cilindros y
+// Animales estáticos (spec: docs/derecha/mundo/objetos.md §4): formas estilizadas de elipsoides, cilindros y
 // conos, en una pose fija. Miran hacia +z (hacia el espectador con giro 0). Las medidas son las del
 // parámetro `size` = 1; cada tipo ya trae un `size` por defecto proporcionado al avatar (6,4 de alto).
 // Sin esqueleto: para animarlos haría falta darles articulaciones (ver la spec).

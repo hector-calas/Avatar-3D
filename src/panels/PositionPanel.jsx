@@ -3,7 +3,7 @@ import { AvatarSliders } from '../ui/Slider.jsx'
 import { STAGE_RADIUS } from '../ground.js'
 
 
-/** Sección de posición y coordenadas (dentro de la pestaña «Avatares»): dónde está el avatar en el escenario (ver docs/COORDENADAS.md). */
+/** Sección de posición y coordenadas (dentro de la pestaña «Avatares»): dónde está el avatar en el escenario (ver docs/transversal/coordenadas.md). */
 export default function PositionPanel({ a, S, patch, grounded, headZ, floorSize = STAGE_RADIUS }) {
   const LIMIT = floorSize - 5   // el avatar se queda dentro del piso
   const POSITION = [

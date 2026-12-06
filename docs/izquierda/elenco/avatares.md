@@ -1,6 +1,6 @@
 # Spec — Varios avatares en la escena (reparto)
 
-> **Estado: A0–A6 hechos (2026-12-06).** Desarrolla la fase **E7** de [ESCENARIO.md](ESCENARIO.md) y el §6 de [COORDENADAS.md](../COORDENADAS.md).
+> **Estado: A0–A6 hechos (2026-12-06).** Desarrolla la fase **E7** de [entorno.md](../../derecha/mundo/entorno.md) y el §6 de [coordenadas.md](../../transversal/coordenadas.md).
 
 **Criterio de aceptación:** el usuario añade varios avatares a la escena, los selecciona, edita cada uno con los paneles de siempre, y guarda y carga el reparto completo en el archivo de escena, o un avatar suelto en su propio archivo.
 

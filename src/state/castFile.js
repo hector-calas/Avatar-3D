@@ -2,7 +2,7 @@ import { makeDefaults, serializeAvatar, parseAvatar } from './avatarState.js'
 import { sanitizePose, roundPose } from './useEmotions.js'
 import { serializeSequence, parseSequence } from './sequenceState.js'
 
-// El reparto: la lista de avatares de la escena (spec: docs/specs/AVATARES.md). Cada avatar guarda su
+// El reparto: la lista de avatares de la escena (spec: docs/izquierda/elenco/avatares.md). Cada avatar guarda su
 // estado (un objeto, ver avatarState.js), su estado facial (pose, emoción e intensidad) y su secuencia
 // de posturas (`seq`: { name, loop, steps }, ver sequenceState.js). En el archivo
 // de escena cada uno es el mismo objeto que el archivo de avatar suelto: `serializeActor`/`parseActor`.

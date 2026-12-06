@@ -16,7 +16,7 @@ Cada secuencia son 5 pasos, con bucle, mirando a 3:00 (giro −90°, de perfil p
 | Retira | 550 | zenkutsu | −1,07 |
 | Preparación (fin) | 700 | Heiko | +1,07 |
 
-Los 2,14 de avance son los de Heiko a zenkutsu del proyecto (ver `KATA_ANANKU.md`). Todos los golpes se dan desde zenkutsu con la derecha delante; el brazo que golpea es el derecho salvo en el gyaku-zuki y el age-zuki (izquierdo). El otro brazo queda en hikite (recogido) o en guardia, según el golpe.
+Los 2,14 de avance son los de Heiko a zenkutsu del proyecto (ver `kata_ananku.md`). Todos los golpes se dan desde zenkutsu con la derecha delante; el brazo que golpea es el derecho salvo en el gyaku-zuki y el age-zuki (izquierdo). El otro brazo queda en hikite (recogido) o en guardia, según el golpe.
 
 ## Los golpes
 
