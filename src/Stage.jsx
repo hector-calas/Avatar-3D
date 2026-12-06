@@ -187,7 +187,7 @@ export default function Stage({
         )}
         <OrbitControls ref={orbitRef} makeDefault enablePan zoomToCursor target={orbitTarget}
           minDistance={3.6} maxDistance={100}
-          minPolarAngle={Math.PI * 0.25} maxPolarAngle={Math.PI * 0.75} />
+          minPolarAngle={0} maxPolarAngle={Math.PI * 85 / 180} />
       </Canvas>
       {interact && (
         <div style={{ position: 'absolute', left: 12, bottom: 12, fontSize: 11, pointerEvents: 'none', color: keyHeld ? '#7fb2ff' : '#9aa4b8', opacity: keyHeld ? 1 : 0.6 }}>

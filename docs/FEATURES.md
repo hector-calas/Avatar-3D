@@ -45,7 +45,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `emotions.js` | [transversal/arquitectura.md](transversal/arquitectura.md), [transversal/b0_puente_ws.md](transversal/b0_puente_ws.md), [izquierda/avatar/emociones.md](izquierda/avatar/emociones.md) |
 | `Face.jsx` | [historico/escenarios_fondo.md](historico/escenarios_fondo.md), [transversal/arquitectura.md](transversal/arquitectura.md), [transversal/coordenadas.md](transversal/coordenadas.md), [transversal/multijugador.md](transversal/multijugador.md) … |
 | `floors.js` | [derecha/mundo/entorno.md](derecha/mundo/entorno.md) |
-| `gait.js` | [transversal/multijugador.md](transversal/multijugador.md), [derecha/produccion/acciones.md](derecha/produccion/acciones.md) |
+| `gait.js` | [transversal/multijugador.md](transversal/multijugador.md), [derecha/mundo/fisica_y_efectos.md](derecha/mundo/fisica_y_efectos.md), [derecha/produccion/acciones.md](derecha/produccion/acciones.md) |
 | `ground.js` | [ROADMAP.md](ROADMAP.md), [historico/escenarios_fondo.md](historico/escenarios_fondo.md), [transversal/archivo.md](transversal/archivo.md), [transversal/coordenadas.md](transversal/coordenadas.md) … |
 | `hair.js` | [transversal/proyecto_flame.md](transversal/proyecto_flame.md), [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md) |
 | `headShapes.js` | [historico/escenarios_fondo.md](historico/escenarios_fondo.md), [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md), [izquierda/avatar/tipos_de_cabeza.md](izquierda/avatar/tipos_de_cabeza.md) |
@@ -109,7 +109,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `state/useReactionPlayer.js` | [izquierda/avatar/emociones.md](izquierda/avatar/emociones.md), [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md) |
 | `state/useScriptPlayer.js` | [derecha/produccion/guion.md](derecha/produccion/guion.md) |
 | `state/useWalkKeys.js` | [transversal/lienzo.md](transversal/lienzo.md), [derecha/produccion/acciones.md](derecha/produccion/acciones.md) |
-| `supports.js` | [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
+| `supports.js` | [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md), [derecha/mundo/fisica_y_efectos.md](derecha/mundo/fisica_y_efectos.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
 | `ui/Chips.jsx` | [transversal/interfaz.md](transversal/interfaz.md) |
 | `ui/IconRail.jsx` | [transversal/interfaz.md](transversal/interfaz.md) |
 | `ui/Icons.jsx` | [transversal/interfaz.md](transversal/interfaz.md) |

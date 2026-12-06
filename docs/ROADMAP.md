@@ -24,8 +24,10 @@ Un avatar 3D paramétrico (cara y cuerpo) dentro de un escenario compuesto, que 
 | **I · Interfaz** | Reorganizar las barras: izquierda = personajes, derecha = todo lo demás ([interfaz.md](transversal/interfaz.md)) | ✅ I1–I3 hechas (rama `feature/interfaz`); falta Voz |
 | **P · Producción** | Vídeos con varios actores, diálogos con voz y música ([produccion_de_video.md](derecha/produccion/produccion_de_video.md)) | 📝 propuesta |
 | **D · Despliegue** | La aplicación en un VPS, biblioteca de la nube ([despliegue.md](transversal/despliegue.md)) | ✅ prueba hecha; producción pendiente |
+| **N · Plataforma** | Juego en la nube: mundos propios, mercado con tokens, visitas, ampliación y conflicto ([plataforma.md](transversal/plataforma.md), [economia.md](transversal/economia.md), [conflicto_entre_mundos.md](transversal/conflicto_entre_mundos.md), [modelo_de_datos_en_la_nube.md](transversal/modelo_de_datos_en_la_nube.md)) | 📝 propuesta; después del retablo |
+| **X · Física y efectos** | Relieve del suelo (lomas y valles), gravedad vertical y proyectiles (cañón) ([fisica_y_efectos.md](derecha/mundo/fisica_y_efectos.md)) | 📝 propuesta; ideas anotadas |
 | **M · Multijugador** | Sala compartida, un avatar por jugador | 📝 diseño pendiente |
-| **B · Backend / control por IA** | FastAPI, WebSocket, Claude con *tool use*, voz | 📝 pospuesto hasta cerrar el retablo |
+| **B · Backend / control por IA** | FastAPI, WebSocket, Claude con *tool use*, voz; asistente de IA con clave propia ([asistente_ia.md](transversal/asistente_ia.md)) | 📝 pospuesto hasta cerrar el retablo |
 | **F · Avatar FLAME** | Cabeza FLAME ajustada a fotos tras el mismo contrato | 📝 plan |
 
 ---
@@ -87,6 +89,14 @@ Diseño en [produccion_de_video.md](derecha/produccion/produccion_de_video.md). 
 
 ---
 
+## Línea N · Plataforma en la nube (📝 propuesta, 2026-12-06)
+
+Visión: la aplicación en la nube como **una especie de juego para hacer vídeos**: cada jugador crea sus mundos (espacio base **40×40 y 100 objetos**, ampliable en **bloques de 20×20** ganados o comprados), crea y vende objetos, avatares y ropas, visita los mundos de otros, gana recompensas y puede cooperar con ellos o atacarlos. Diseño en [plataforma.md](transversal/plataforma.md) (visión, espacios, creaciones comerciables, visitas, fases N0–N5), [economia.md](transversal/economia.md) (**dinero → tokens, nunca al revés**) y [conflicto_entre_mundos.md](transversal/conflicto_entre_mundos.md) (atacar y destruir: hogar seguro, frontera arriesgada, ruinas reparables, asedio asíncrono con repetición). Se construye **después del retablo**, sobre el servidor de B0 y el multijugador de la línea M.
+- [ ] **N1** Cuentas y mundos propios en la nube · [ ] **N2** Visitas y vídeos compartidos · [ ] **N3** Mercado con tokens y licencias · [ ] **N4** Ampliación por bloques y recompensas · [ ] **N5** Cooperar, defender y atacar con reglas.
+- Decisiones abiertas: modelo de propiedad (licencia, edición limitada o receta), una o dos monedas, qué está en juego en un ataque, ruinas siempre reparables o no, edad mínima y política de contenido, cupo de objetos por bloque.
+
+---
+
 ## Línea M · Multijugador (📝 propuesta, [multijugador.md](transversal/multijugador.md))
 
 Primera versión recortada: **un avatar por jugador**, una sala con un escenario compartido, el anfitrión construye y los demás juegan. Se sincronizan las entradas del avatar (`walking`, `gait`, `walkSpeed`, `jump`), su posición y giro, los eventos de emoción y postura, y las operaciones de objetos del registro de construcción. Fuera de la v1: reparto de varios avatares por jugador, secuencias y guion compartidos, combate con impacto, construcción colaborativa.
@@ -134,9 +144,10 @@ Plan en [proyecto_flame.md](transversal/proyecto_flame.md). **F2 requiere el con
 | 9 | Multijugador: tiempo real o solo escenas compartidas; acceso por enlace o cuenta | — | Antes de M0 |
 | 10 | Dominio y HTTPS | cuando se salga de la prueba | Antes de D1 |
 | 11 | Interfaz: Acciones a la izquierda o a la derecha; nombres Entorno / Mundo / Elenco | [interfaz.md](transversal/interfaz.md) §5 y §8 | Antes de I1 |
+| 13 | Plataforma: propiedad de las creaciones; una o dos monedas; qué se arriesga en un ataque; ruinas reparables; edad mínima | [economia.md](transversal/economia.md) §4 y [conflicto_entre_mundos.md](transversal/conflicto_entre_mundos.md) §7 | Antes de N3 |
 | 12 | Producción: voz local o en la nube; libreto aparte; dónde viven los audios; idiomas | [produccion_de_video.md](derecha/produccion/produccion_de_video.md) §6 | Antes de P1 |
 
-**Resueltas:** fondos estáticos/animados y 2D/3D (interruptor `animate`, 3 niveles de detalle) · estructura de git (el repositorio es `face3d_shapes_v01`; la carpeta superior no es un repositorio) · orden de trabajo (retablo primero, 2026-12-05) · despliegue de prueba sin dominio (2026-12-06).
+**Resueltas:** economía de un solo sentido: dinero real → tokens, **los tokens no se cambian por dinero** (2026-12-06) · fondos estáticos/animados y 2D/3D (interruptor `animate`, 3 niveles de detalle) · estructura de git (el repositorio es `face3d_shapes_v01`; la carpeta superior no es un repositorio) · orden de trabajo (retablo primero, 2026-12-05) · despliegue de prueba sin dominio (2026-12-06).
 
 ---
 
@@ -159,5 +170,6 @@ Plan en [proyecto_flame.md](transversal/proyecto_flame.md). **F2 requiere el con
 | 2026-11-28 | Documentación sincronizada con el código; creación del roadmap; A1 (`SceneBackground.jsx`); A3.1 y A3.2 (fondos 2d, `gradient`) |
 | 2026-12-05 | Escenario compuesto (E0–E5, E7), objetos (O0–O5, luz, fuego, agua, vehículos), varios avatares, cámara, guion y vídeo, escenarios listos; orden de trabajo acordado (retablo primero) |
 | 2026-12-06 | Diseño documentado: interfaz por personajes / resto ([interfaz.md](transversal/interfaz.md)), producción de vídeo con voz y música ([produccion_de_video.md](derecha/produccion/produccion_de_video.md)), multijugador, combate y despliegue; índice de documentos |
+| 2026-12-06 | Diseño de la **plataforma en la nube** (mundos propios, mercado, visitas, ampliación por bloques de 20×20), de la **economía de un solo sentido** y del **conflicto entre mundos** (atacar, destruir, defender y cooperar) |
 | 2026-12-06 | **Documentación organizada como el menú** (`izquierda/`, `derecha/`, `transversal/`, `historico/`); specs nuevas de Rostro, Ropa, Emociones, Posturas, Secuencias, Archivo y formatos, y Lienzo y teclado; `docs/FEATURES.md` y `tools/docs/comprobar_docs.py` (trazabilidad: cada pestaña, sección y módulo documentado) |
 | 2026-12-06 | Registro de construcción (deshacer, rehacer, grabar); caminar, correr y saltar con teclado; pestaña Acciones; escenas del campamento romano y la escalera en espiral; despliegue de prueba y biblioteca de la nube; **roadmap y README reescritos para reflejar el estado real** |

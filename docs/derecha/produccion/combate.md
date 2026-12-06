@@ -2,6 +2,8 @@
 
 > **Estado: análisis y propuesta (2026-12-06), sin código.** Recoge el inventario de mecánicas pendientes hablado en la conversación. Parte de lo que ya existe: posturas y secuencias de karate ([golpes_de_puno.md](../../izquierda/avatar/posturas/golpes_de_puno.md), [patadas.md](../../izquierda/avatar/posturas/patadas.md), [kata_ananku.md](../../izquierda/avatar/posturas/kata_ananku.md)), caminar, correr y saltar ([acciones.md](acciones.md)), reacciones por avatar y hasta 6 avatares. Es parte de la línea R del [roadmap](../../ROADMAP.md).
 
+> **Contexto de plataforma (2026-12-06):** si la aplicación llega a ser la plataforma de [plataforma.md](../../transversal/plataforma.md), el combate entre mundos (atacar, destruir, defender) se diseña en [conflicto_entre_mundos.md](../../transversal/conflicto_entre_mundos.md): allí el impacto **lo decide el servidor** y la primera versión es un **asedio asíncrono con repetición**, no una pelea en tiempo real. Esta spec sigue siendo válida para las mecánicas del **avatar** (golpear, reaccionar, defender) y para pelear **coreografiado** al rodar vídeos.
+
 **Criterio de aceptación (primera versión):** dos avatares se acercan, uno da un puñetazo o una patada que **toca** al otro, el rival **reacciona** (se tambalea o retrocede) y se puede rodar la escena a mano.
 
 ## 1. Lo que hay y lo que falta

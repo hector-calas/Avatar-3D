@@ -29,7 +29,8 @@
 - **Copias de seguridad** y un registro de **qué versión** está desplegada (fecha y commit).
 - **WebSocket:** cuando exista el multijugador ([multijugador.md](multijugador.md)), el proxy debe dejar pasar la actualización de protocolo y el cliente usar `wss://`.
 
-### Biblioteca con escritura
+### Biblioteca con escritura (semilla del mercado)
+En la visión de [plataforma.md](plataforma.md) la biblioteca pasa a ser el **catálogo del mercado** de creaciones (objetos, avatares, ropas) con propiedad, licencias y tokens ([economia.md](economia.md)).
 - **Cuentas o salas** para guardar lo propio en el servidor, subir archivos y tener carpetas por usuario; depende del backend (B0).
 - **Límites de espacio** por usuario y validación en el servidor (los mismos `parse*` que usa el cliente).
 - **Audio y música** de las producciones ([produccion_de_video.md](../derecha/produccion/produccion_de_video.md)): dónde viven y cómo entran en el despliegue.

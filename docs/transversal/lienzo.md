@@ -41,7 +41,7 @@ Con «Controlar con el teclado» activo (pestaña Acciones, por defecto) y sin e
 
 ## 4. Límites
 
-- La órbita no se desplaza lateralmente y su distancia está acotada (3,6–45).
+- La órbita no se desplaza lateralmente y su distancia está acotada (3,6–45). La elevación va de **5° sobre el horizonte a 90°** (vista cenital): no se puede pasar por debajo del suelo (`Stage.jsx`, 2026-12-06).
 - El teclado actúa solo sobre el avatar seleccionado y es relativo al avatar, no a la cámara.
 - Con una flecha pulsada y un deslizador enfocado, el deslizador también se mueve (las flechas giran al avatar).
 - Los botones del lienzo no se pueden reordenar ni ocultar.

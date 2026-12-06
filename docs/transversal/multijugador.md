@@ -2,6 +2,8 @@
 
 > **Estado: propuesta (2026-12-06), sin código.** Recoge el diseño hablado. Es la **línea M** del [roadmap](../ROADMAP.md) y depende de un servidor que todavía no existe (B0, [b0_puente_ws.md](b0_puente_ws.md)); por el orden acordado (retablo primero) va después de él. La primera versión es **deliberadamente más pequeña que el modo individual**.
 
+> **Relación con la plataforma (2026-12-06):** las visitas (M0), el avatar propio (M1) y la construcción colaborativa (M2) son la base de [plataforma.md](plataforma.md) (visitar y husmear mundos ajenos, cooperar) y de [conflicto_entre_mundos.md](conflicto_entre_mundos.md) (defender juntos). Esta spec describe la v1 recortada; la plataforma añade cuentas, mundos persistentes, mercado y economía.
+
 **Criterio de aceptación (v1):** dos personas en navegadores distintos entran a la misma sala; cada una controla un avatar (camina, corre, salta, gesticula) y ve el del otro moverse con fluidez sobre el mismo escenario, que construye solo el anfitrión.
 
 ## 1. Alcance de la v1

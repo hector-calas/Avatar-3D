@@ -42,6 +42,7 @@ docs/
 |---|---|---|---|
 | Mundo | Entorno | [derecha/mundo/entorno.md](derecha/mundo/entorno.md) y [fondos_parametricos.md](derecha/mundo/fondos_parametricos.md); escenas listas: [escenarios_listos.md](derecha/mundo/escenarios_listos.md) | ✅ salvo E6 |
 | Mundo | Objetos | [derecha/mundo/objetos.md](derecha/mundo/objetos.md) | ✅ |
+| Mundo | *(propuesta)* | [derecha/mundo/fisica_y_efectos.md](derecha/mundo/fisica_y_efectos.md) (relieve, gravedad, cañón) | 📝 |
 | Mundo | Cámara | [derecha/mundo/camara.md](derecha/mundo/camara.md) | ✅ |
 | Producción | Acciones | [derecha/produccion/acciones.md](derecha/produccion/acciones.md) (caminar, correr, saltar y catálogo de acciones previstas) | 🔶 |
 | Producción | Secuencias | [derecha/produccion/secuencias.md](derecha/produccion/secuencias.md) | ✅ |
@@ -57,7 +58,12 @@ docs/
 | Lienzo, botones del lienzo, aleatorio y teclado | [transversal/lienzo.md](transversal/lienzo.md) | ✅ |
 | Coordenadas, suelo y anclaje | [transversal/coordenadas.md](transversal/coordenadas.md) | ✅ |
 | Despliegue en un VPS y biblioteca de la nube | [transversal/despliegue.md](transversal/despliegue.md) | ✅ D0; 📝 D1 |
+| Plataforma en la nube: mundos, mercado, visitas, ampliación | [transversal/plataforma.md](transversal/plataforma.md) | 📝 |
+| Modelo de datos en la nube: cliente ligero, formatos internos y series | [transversal/modelo_de_datos_en_la_nube.md](transversal/modelo_de_datos_en_la_nube.md) | 📝 |
+| Economía: tokens de un solo sentido | [transversal/economia.md](transversal/economia.md) | 📝 |
+| Conflicto entre mundos: atacar, destruir, defender, cooperar | [transversal/conflicto_entre_mundos.md](transversal/conflicto_entre_mundos.md) | 📝 |
 | Multijugador | [transversal/multijugador.md](transversal/multijugador.md) | 📝 |
+| Asistente de IA con clave propia (BYOK) y agente de herramientas | [transversal/asistente_ia.md](transversal/asistente_ia.md) | 📝 |
 | Arquitectura, backend y contratos | [transversal/arquitectura.md](transversal/arquitectura.md), [b0_puente_ws.md](transversal/b0_puente_ws.md) | 📝 |
 | Avatar FLAME | [transversal/proyecto_flame.md](transversal/proyecto_flame.md) | 📝 |
 | Primera idea de los escenarios de fondo | [historico/escenarios_fondo.md](historico/escenarios_fondo.md) | 📚 superada |
