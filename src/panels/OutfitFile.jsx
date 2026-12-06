@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Library from '../ui/Library.jsx'
 import { serializeOutfit, parseOutfit } from '../state/outfitFile.js'
 import { downloadJson, readJsonFile } from '../state/storage.js'
 
@@ -33,6 +34,7 @@ export default function OutfitFile({ a, patch }) {
           <input type="file" accept=".json" style={{ display: 'none' }} onChange={load} />
         </label>
       </div>
+      <Library kind="outfit" onPick={load} />
       {message && <span className="err">{message}</span>}
     </>
   )

@@ -4,9 +4,10 @@ import EmotionFile from './EmotionFile.jsx'
 import OutfitFile from './OutfitFile.jsx'
 import SceneFile from './SceneFile.jsx'
 import SequenceFile from './SequenceFile.jsx'
+import Library from '../ui/Library.jsx'
 
 /** Fila «↓ Guardar / ↑ Cargar» de un tipo de archivo. */
-function FileRow({ title, saveLabel = '↓ Guardar', loadLabel = '↑ Cargar', onSave, onLoad, canSave = true, children }) {
+function FileRow({ title, saveLabel = '↓ Guardar', loadLabel = '↑ Cargar', onSave, onLoad, canSave = true, library = null, children }) {
   return (
     <div className="file-group">
       <div className="fine-title">{title}</div>
@@ -18,6 +19,7 @@ function FileRow({ title, saveLabel = '↓ Guardar', loadLabel = '↑ Cargar', o
           <input type="file" accept=".json" style={{ display: 'none' }} onChange={onLoad} />
         </label>
       </div>
+      {library && <Library kind={library} onPick={onLoad} />}
     </div>
   )
 }
@@ -45,7 +47,7 @@ export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLo
       <button className="base-btn" onClick={() => setOpen((v) => !v)} aria-expanded={open}>☰ Archivo</button>
       {open && (
         <div className="file-pop">
-          <FileRow title="Avatar" onSave={onSaveAvatar} onLoad={onLoadAvatar}>
+          <FileRow title="Avatar" onSave={onSaveAvatar} onLoad={onLoadAvatar} library="avatar">
             <input type="text" value={avatarName} placeholder="nombre del avatar"
               onChange={(e) => setAvatarName(e.target.value)} />
             {loadError && <span className="err">{loadError}</span>}

@@ -429,3 +429,8 @@ textarea {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 .file-group + .file-group { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--line); }
+
+/* biblioteca de archivos de ejemplo (aplicación desplegada) */
+.lib { margin-top: 6px; }
+.lib-box { margin-top: 6px; }
+.lib-list { max-height: 260px; overflow-y: auto; margin-top: 6px; padding-right: 2px; }

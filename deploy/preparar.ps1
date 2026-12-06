@@ -1,4 +1,4 @@
-# Compila la aplicación y deja en deploy/web el index.html y los archivos de datos (avatares, escenas, piezas, posturas, registros y ropa).
+﻿# Compila la aplicación y deja en deploy/web el index.html y los archivos de datos (avatares, escenas, piezas, posturas, registros y ropa).
 # NO se copian los vídeos, la documentación, el código ni las herramientas.
 # Qué se sube y cómo: ver deploy/LEEME.txt.
 $ErrorActionPreference = 'Stop'
@@ -14,6 +14,18 @@ try {
   foreach ($c in 'Avatars', 'Escena', 'Piezas', 'Postura y posicion', 'Registros', 'ropa') {
     Copy-Item "$raiz\$c" "$PSScriptRoot\web\datos\$c" -Recurse
   }
+  # índice de la biblioteca: web/datos/indice.json = [{ p: ruta, n: nombre, t: tipo }] (lo lee la aplicación para listar los ejemplos)
+  $datos = "$PSScriptRoot\web\datos"
+  $indice = foreach ($f in Get-ChildItem $datos -Recurse -File -Filter *.json) {
+    $rel = $f.FullName.Substring($datos.Length + 1).Replace('\', '/')
+    try { $j = Get-Content $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } catch { continue }
+    $t = if ($rel -like 'Avatars/*') { 'avatar' } else { [string]$j.type }
+    if (-not $t) { continue }
+    $n = if ($t -ne 'avatar' -and $j.name) { [string]$j.name } else { $f.BaseName }
+    [pscustomobject]@{ p = $rel; n = $n; t = $t }
+  }
+  [IO.File]::WriteAllText("$datos\indice.json", (ConvertTo-Json -InputObject @($indice) -Compress), (New-Object Text.UTF8Encoding($false)))
+  "+ indice.json con $(@($indice).Count) entradas"
   Get-ChildItem "$PSScriptRoot" -Recurse -File | Where-Object { $_.FullName -notlike '*\web\datos\*' } | Select-Object @{n='Archivo';e={$_.FullName.Substring($PSScriptRoot.Length+1)}}, Length
   $n = (Get-ChildItem "$PSScriptRoot\web\datos" -Recurse -File | Measure-Object).Count
   "+ $n archivos de datos en web\datos"

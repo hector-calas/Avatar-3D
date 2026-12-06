@@ -1,4 +1,5 @@
 import Section from '../ui/Section.jsx'
+import Library from '../ui/Library.jsx'
 import { downloadJson, readJsonFile } from '../state/storage.js'
 import { parseLog } from '../buildLog.js'
 
@@ -59,6 +60,7 @@ export default function BuildLogSection({ build, ui }) {
         ↑ Cargar registro…
         <input type="file" accept=".json,application/json" style={{ display: 'none' }} disabled={build.recording || build.replaying} onChange={load} />
       </label>
+      <Library kind="build-log" onPick={load} title="Registros de ejemplo" />
       {msg && <div className="fine-title">{msg}</div>}
     </Section>
   )

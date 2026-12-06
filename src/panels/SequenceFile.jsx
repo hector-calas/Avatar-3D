@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Library from '../ui/Library.jsx'
 import { serializeSequence, parseSequence } from '../state/sequenceState.js'
 import { downloadJson, readJsonFile } from '../state/storage.js'
 
@@ -51,6 +52,7 @@ export default function SequenceFile({ sequence, stopPlayer, onLoadAll }) {
           </label>
         )}
       </div>
+      <Library kind="sequence" onPick={load} />
       {message && <span className="err">{message}</span>}
     </>
   )

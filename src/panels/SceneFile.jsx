@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Library from '../ui/Library.jsx'
 import { serializeScene, parseScene } from '../state/sceneFile.js'
 import { downloadJson, readJsonFile } from '../state/storage.js'
 import { BASE_SCENES } from '../baseScenes.js'
@@ -45,6 +46,7 @@ export default function SceneFile({ scene, onLoad }) {
           <input type="file" accept=".json" style={{ display: 'none' }} onChange={load} />
         </label>
       </div>
+      <Library kind="scene" onPick={load} />
       {message && <span className="err">{message}</span>}
     </>
   )

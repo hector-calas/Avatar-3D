@@ -1,0 +1,41 @@
+﻿# Sube la aplicación y sus datos al VPS y la arranca con Docker. Pregunta los datos del servidor (no se guardan en ningún sitio)
+# y SSH pregunta la clave UNA sola vez: todo viaja en una única conexión (tar por la tubería + los comandos del servidor).
+# Qué se sube: docker-compose.yml, nginx.conf y web/ (index.html + datos/). Nada de vídeos, documentación ni código.
+#   Uso:  powershell -File deploy\subir.ps1
+$ErrorActionPreference = 'Stop'
+
+$ip = Read-Host 'IP o nombre del servidor'
+if (-not $ip) { throw 'Falta la IP' }
+$usuario = Read-Host 'Usuario (Enter = root)'
+if (-not $usuario) { $usuario = 'root' }
+$puerto = Read-Host 'Puerto de la aplicación en el servidor (Enter = 8082; que esté libre)'
+if (-not $puerto) { $puerto = '8082' }
+if ($puerto -notmatch '^\d{2,5}$') { throw 'Puerto no válido' }
+$publico = (Read-Host '¿Abrirla al público para pruebas externas? (s/N; N = solo por túnel SSH)') -match '^[sSyY]'
+$prep = (Read-Host '¿Compilar de nuevo antes de subir? (S/n)') -notmatch '^[nN]'
+
+$aqui = $PSScriptRoot
+if ($prep) { & "$aqui\preparar.ps1" | Out-Null; Write-Host 'Compilado.' }
+if (-not (Test-Path "$aqui\web\index.html")) { throw 'Falta deploy\web\index.html: ejecuta preparar.ps1' }
+
+$enlace = if ($publico) { '0.0.0.0' } else { '127.0.0.1' }
+$dir = '/opt/apps/avatar3d'
+$remoto = @(
+  'set -e',
+  'S=; if [ $(id -u) -ne 0 ]; then S=sudo; fi',
+  "mkdir -p $dir",
+  "rm -rf $dir/web",
+  "tar -xf - -C $dir",
+  "cd $dir",
+  "`$S env PUERTO=$puerto ENLACE=$enlace docker compose up -d --force-recreate",
+  $(if ($publico) { "if command -v ufw >/dev/null 2>&1; then `$S ufw allow $puerto/tcp; fi" } else { 'true' }),
+  "`$S docker ps --filter name=avatar3d-web --format '{{.Names}} {{.Status}} {{.Ports}}'"
+) -join '; '
+
+Write-Host "Subiendo a ${usuario}@${ip} (puerto $puerto, $(if ($publico) { 'público' } else { 'privado' })). Te pedirá la clave una vez..."
+# La tubería va por cmd para que tar -> ssh sea binaria (la de PowerShell 5.1 la estropearía)
+cmd /c "tar -cf - -C `"$aqui`" web docker-compose.yml nginx.conf | ssh ${usuario}@${ip} `"$remoto`""
+if ($LASTEXITCODE -ne 0) { throw "Falló la subida (código $LASTEXITCODE)" }
+
+if ($publico) { Write-Host "`nListo: http://${ip}:$puerto  y  http://${ip}:$puerto/datos/" }
+else { Write-Host "`nListo (privado). Túnel:  ssh -L ${puerto}:localhost:${puerto} ${usuario}@${ip}   y abre http://localhost:$puerto" }

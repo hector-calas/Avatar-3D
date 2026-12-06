@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Library from '../ui/Library.jsx'
 import { serializePosture, parsePosture } from '../state/postureFile.js'
 import { downloadJson, readJsonFile } from '../state/storage.js'
 
@@ -40,6 +41,7 @@ export default function PostureFile({ a, patch, stopSequences }) {
           <input type="file" accept=".json" style={{ display: 'none' }} onChange={load} />
         </label>
       </div>
+      <Library kind="posture" onPick={load} />
       {message && <span className="err">{message}</span>}
     </>
   )

@@ -1,4 +1,5 @@
 import Section from '../ui/Section.jsx'
+import Library from '../ui/Library.jsx'
 import PositionPanel from './PositionPanel.jsx'
 import { MAX_AVATARS } from '../state/castFile.js'
 import { readJsonFile } from '../state/storage.js'
@@ -45,6 +46,7 @@ export default function AvatarsTab({ cast, selId, onSelect, onAdd, onDuplicate, 
           <input type="file" accept=".json" style={{ display: 'none' }} disabled={full}
             onChange={(e) => readJsonFile(e, onLoadNew, () => onLoadNew(null))} />
         </label>
+        {!full && <Library kind="avatar" onPick={(e) => readJsonFile(e, onLoadNew, () => onLoadNew(null))} />}
         {error && <span className="err">{error}</span>}
         <div className="fine-title">Un archivo de avatar (.json) se añade al reparto con su postura y su emoción, en un sitio libre del escenario. Para cambiar el avatar seleccionado por el de un archivo, usa el menú Archivo.</div>
       </Section>

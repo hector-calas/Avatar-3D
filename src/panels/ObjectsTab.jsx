@@ -1,4 +1,5 @@
 import BuildLogSection from './BuildLogSection.jsx'
+import Library from '../ui/Library.jsx'
 import { useRef, useState } from 'react'
 import Section from '../ui/Section.jsx'
 import Slider from '../ui/Slider.jsx'
@@ -125,6 +126,7 @@ export default function ObjectsTab({ build, objects, setObjects, sel, setSel, ma
           <button className="chip" onClick={() => fileRef.current?.click()}>Cargar pieza…</button>
         </div>
         <input ref={fileRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={loadPiece} />
+        <Library kind="piece" onPick={loadPiece} />
         {pieceMsg && <div className="fine-title">{pieceMsg}</div>}
       </Section>
 

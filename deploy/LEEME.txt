@@ -2,8 +2,10 @@ Despliegue de prueba (sin dominio, sin producción).
 
 Viajan: docker-compose.yml, nginx.conf y web/ (index.html + datos/ con Avatars, Escena, Piezas, Postura y posicion,
 Registros y ropa). NO se suben los vídeos, la documentación (docs/), el código ni las herramientas; los datos del
-servidor no se guardan en este repositorio. Los archivos de datos se listan y descargan en http://<host>/datos/ (por
-ahora se cargan en la aplicación con sus botones de archivo; abrirlos desde la propia web llegará después).
+servidor no se guardan en este repositorio. Los archivos de datos se listan y descargan en http://<host>/datos/ y la propia aplicación los ofrece en los botones «☁ Biblioteca» (índice web/datos/indice.json, que genera preparar.ps1).
+
+Atajo: powershell -File deploy\subir.ps1  (pregunta IP, usuario, puerto y la clave; compila, sube y arranca; nada
+de eso se guarda). Los pasos siguientes son lo mismo hecho a mano.
 
 1) En el PC:      powershell -File deploy\preparar.ps1      (compila y deja web\index.html y web\datos)
 2) Subir (en el servidor: mkdir -p /opt/apps/avatar3d):
