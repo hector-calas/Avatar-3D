@@ -2,7 +2,7 @@
 
 Documento vivo: **única fuente de verdad sobre qué está hecho y qué toca ahora**. Se actualiza al cerrar cada tarea (marcar `[x]`, anotar fecha y commit). Si algo de aquí contradice el código, el roadmap está mal: corregirlo en el mismo momento.
 
-Última revisión: 2026-12-06 (rama `feature/cuerpo`, commit `bedc5d6`).
+Última revisión: 2026-12-07 (rama `feature/interfaz`).
 
 Leyenda: `[x]` hecho · `[ ]` pendiente · 🔶 en curso · ⏸ bloqueado · 📝 solo diseño o spec
 
@@ -14,7 +14,7 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · 🔶 en curso · ⏸ bloqueado · �
 
 Un avatar 3D paramétrico (cara y cuerpo) dentro de un escenario compuesto, que primero **se maneja a mano**, y más adelante lo controla una IA. Principio rector: **el backend decide *qué* (emoción, pose, habla), el frontend decide *cómo***.
 
-**Orden acordado (2026-12-05):**
+**Orden acordado (2026-12-05, ampliado el 2026-12-07 a siete objetivos: ver «Objetivos y prioridades» más abajo):**
 1. **El retablo:** completar el frontend como teatro o plató que un humano maneja a mano, incluso para hacer escenas o películas tipo *machinima* (línea R, abajo). Es lo que se está haciendo.
 2. **Después:** despliegue, separar backend y frontend, monetización y, al final, control por IA (líneas D, B, M y F).
 
@@ -29,6 +29,37 @@ Un avatar 3D paramétrico (cara y cuerpo) dentro de un escenario compuesto, que 
 | **M · Multijugador** | Sala compartida, un avatar por jugador | 📝 diseño pendiente |
 | **B · Backend / control por IA** | FastAPI, WebSocket, Claude con *tool use*, voz; asistente de IA con clave propia ([asistente_ia.md](transversal/asistente_ia.md)) | 📝 pospuesto hasta cerrar el retablo |
 | **F · Avatar FLAME** | Cabeza FLAME ajustada a fotos tras el mismo contrato | 📝 plan |
+
+---
+
+## Objetivos y prioridades (acordados 2026-12-07)
+
+Siete objetivos **en orden**: cada uno se apoya en el anterior y se trabaja de uno en uno (se puede adelantar una pieza pequeña de otro si el actual la necesita). Sustituye al orden del 2026-12-05 (retablo → servidor → plataforma → IA), que queda dentro de los objetivos 1–2.
+
+| # | Objetivo | Qué lo cumple | Líneas y piezas |
+|---|---|---|---|
+| **1** | **Crear historias y grabar vídeos con un avatar** | Un humano maneja a mano un avatar en un escenario, con guion, cámara, voz y música, y exporta el vídeo | **R** (caminar 3–6, E6, G3, combate coreografiado, T5, fondos), **P** (P0–P5: voz, música, texto, exportar), **X** (cañón y efectos; relieve y gravedad como mejora) |
+| **2** | **Sistema monojugador: construir mundos y crear coreografías o historias con varios avatares** | Los mundos propios se construyen y se guardan; varios avatares con secuencias, acciones y combate coreografiado en la misma toma | **R** (capas de escena, tablero estándar, acciones de varios avatares en el guion, pivote del giro), **X** (relieve, gravedad), **P** (varios actores), mundos propios (N1 en su versión local) |
+| **3** | **Todo corre en la nube, hacia una arquitectura segura de producto** | Cuentas, servidor que valida y guarda, cliente ligero, copias de seguridad, HTTPS | **D1** (dominio, HTTPS, claves SSH, copias), **B0** (puente WebSocket), **N1** (cuentas, mundos en el servidor, [cliente ligero](transversal/modelo_de_datos_en_la_nube.md)), validación en el servidor, libro de series, rendimiento en equipos modestos |
+| **4** | **IA integrada** | Un agente que conoce todas las funciones y permite crear por prompts o a mano, con clave propia | **B1**, [asistente_ia.md](transversal/asistente_ia.md) (IA0–IA4), **B2** voz; **B3** y **F** (FLAME) como ampliación. El catálogo de herramientas (IA0) se puede preparar antes, porque es el contrato del guion |
+| **5** | **Herramientas para monetizar** (como generador de vídeos y como monojugador) | Planes, pagos, mercado, tokens, límites y ampliación | **N3** mercado y licencias, **N4** ampliación por bloques, [economía](transversal/economia.md) (E0–E3), compra con dinero real, menores y reembolsos, planes del generador de vídeo |
+| **6** | **Multijugador cooperativo** | Visitar, construir y defender con otros | **M0–M3**, **N2** (visitas, vídeos compartidos), construcción colaborativa con roles, cooperar en [conflicto_entre_mundos.md](transversal/conflicto_entre_mundos.md) (C3) |
+| **7** | **Multijugador hostil** | Atacar, destruir, asedios y defensa | **N5** y [conflicto_entre_mundos.md](transversal/conflicto_entre_mundos.md) (C0–C4): objetos con vida, ruinas, combate con impacto en el servidor, gravedad, asedio asíncrono con repetición |
+
+### Qué toca ahora (objetivo 1, orden dentro de él)
+1. **Caminar fases 3–6** con **P0** (movimiento como eventos del guion con destino): sin eso las historias no se cuentan solas.
+2. **Cañón y proyectil** ([X](derecha/mundo/fisica_y_efectos.md) §4): primer efecto con tiempo, útil para escenas.
+3. **E6** unión piso–fondo y **G3** línea de tiempo visual.
+4. **Voz y música** (P1–P2) y exportar el vídeo desde la aplicación (P5).
+
+### Dependencias clave
+caminar 3–6 → P0 → historias, IA y vídeo · cañón → gravedad → relieve y combate · **D1 → B0 → N1 → N3 → compra con dinero** · cliente ligero → IA en el servidor · combate + gravedad + objetos con vida → N5.
+
+### Notas
+- Cada objetivo debe quedar **usable por sí solo**: el 1 y el 2 se pueden publicar como herramienta antes de tener cuentas.
+- La **seguridad** (objetivo 3) se tiene en cuenta desde el principio en los diseños (validación en el servidor, nada de confiar en el cliente), aunque su construcción llegue después.
+- La IA (objetivo 4) va tras la nube porque el agente actúa mejor sobre el servidor (cuotas, validación, claves). Una **prueba previa** con clave propia en el navegador es posible y barata si se quiere adelantar.
+- Una idea nueva se coloca en el objetivo que le toca por sus dependencias.
 
 ---
 
@@ -172,4 +203,5 @@ Plan en [proyecto_flame.md](transversal/proyecto_flame.md). **F2 requiere el con
 | 2026-12-06 | Diseño documentado: interfaz por personajes / resto ([interfaz.md](transversal/interfaz.md)), producción de vídeo con voz y música ([produccion_de_video.md](derecha/produccion/produccion_de_video.md)), multijugador, combate y despliegue; índice de documentos |
 | 2026-12-06 | Diseño de la **plataforma en la nube** (mundos propios, mercado, visitas, ampliación por bloques de 20×20), de la **economía de un solo sentido** y del **conflicto entre mundos** (atacar, destruir, defender y cooperar) |
 | 2026-12-06 | **Documentación organizada como el menú** (`izquierda/`, `derecha/`, `transversal/`, `historico/`); specs nuevas de Rostro, Ropa, Emociones, Posturas, Secuencias, Archivo y formatos, y Lienzo y teclado; `docs/FEATURES.md` y `tools/docs/comprobar_docs.py` (trazabilidad: cada pestaña, sección y módulo documentado) |
+| 2026-12-07 | **Siete objetivos ordenados** (historias y vídeo, monojugador, nube segura, IA, monetización, cooperativo, hostil) con sus líneas y dependencias (sección «Objetivos y prioridades»); ideas nuevas anotadas: modelo de datos en la nube, física y efectos (cañón, relieve, gravedad) y asistente de IA con clave propia; cámara 5°–90° y zoom hasta 200 |
 | 2026-12-06 | Registro de construcción (deshacer, rehacer, grabar); caminar, correr y saltar con teclado; pestaña Acciones; escenas del campamento romano y la escalera en espiral; despliegue de prueba y biblioteca de la nube; **roadmap y README reescritos para reflejar el estado real** |
