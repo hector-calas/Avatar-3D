@@ -10,6 +10,8 @@ import { useGroundDrag } from './useGroundDrag.js'
 import { sceneClock } from './sceneClock.js'
 import { wildFade } from './wildIslands.js'
 import { fallOffset } from './fallStore.js'
+import { hullMesh } from './hullGeometry.js'
+import { tubeMesh, pillMesh, deformMesh } from './shapeGeometry.js'
 
 // Dibujo de los objetos del escenario (spec: docs/derecha/mundo/objetos.md §6 y §11). Va dentro del <Canvas>.
 // Todas las piezas son geometrías unitarias compartidas y escaladas por malla, así que cambiar un
@@ -52,7 +54,34 @@ const latheGeo = (p) => {
   }
   return latheCache.get(p.key)
 }
-const geoOf = (p) => (p.k === 'cyl' ? cylGeo(p.top ?? 1) : p.k === 'lathe' ? latheGeo(p) : GEO[p.k])
+// Casco: la malla de hullGeometry.js (caja unitaria centrada), cacheada por forma y superficie
+const hullCache = new Map()
+const hullGeo = (p) => {
+  if (!hullCache.has(p.key)) {
+    const { pos, idx } = hullMesh(p.h, p.which)
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals()
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2))   // las piezas funden mallas de un color y exigen los mismos atributos (uv) que la caja o el cilindro
+    hullCache.set(p.key, g)
+  }
+  return hullCache.get(p.key)
+}
+// Tubo, forma redondeada y bloque deformado (shapeGeometry.js). Las del tubo y el bloque van en unidades reales, así que cada tamaño es una
+// geometría distinta: la caché se vacía al pasar de MAX_SHAPE_GEOS para que arrastrar un deslizador no acumule mallas sin fin.
+const MAX_SHAPE_GEOS = 300
+const shapeCache = new Map()
+const shapeGeo = (p) => {
+  if (!shapeCache.has(p.key)) {
+    if (shapeCache.size >= MAX_SHAPE_GEOS) { for (const g of shapeCache.values()) g.dispose(); shapeCache.clear() }
+    const m = p.k === 'tube' ? tubeMesh(p.t) : p.k === 'pill' ? pillMesh(p.n) : deformMesh(p.shape, ...p.size, p.taper, p.bend, p.twist)
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(m.pos, 3)); g.setIndex(m.idx); g.computeVertexNormals()
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((m.pos.length / 3) * 2), 2))   // ídem: mismos atributos que el resto para poder fundirse en una pieza
+    shapeCache.set(p.key, g)
+  }
+  return shapeCache.get(p.key)
+}
+const geoOf = (p) => (p.k === 'cyl' ? cylGeo(p.top ?? 1) : p.k === 'lathe' ? latheGeo(p) : p.k === 'hull' ? hullGeo(p) : p.k === 'tube' || p.k === 'pill' || p.k === 'deform' ? shapeGeo(p) : GEO[p.k])
 
 const matCache = new Map()
 function matFor(color, selected, g = 0) {

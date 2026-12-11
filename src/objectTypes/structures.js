@@ -5,6 +5,9 @@ import { box, cyl, clamp, range, bool, select, seat, flame } from './shared.js'
 
 const SHAPE_LABELS = { box: 'Caja', cylinder: 'Cilindro', cone: 'Cono', sphere: 'Esfera', wedge: 'Cuña' }
 
+/** ¿El bloque lleva alguna deformación? (solo caja, cilindro y cono). */
+const deformed = (p) => ['box', 'cylinder', 'cone'].includes(p.shape) && (p.afinado !== 1 || p.curva !== 0 || p.giro !== 0)
+
 export const STRUCTURES = {
   block: {
     cat: 'structures', label: 'Bloque',
@@ -15,9 +18,14 @@ export const STRUCTURES = {
       sy: range('Alto', 0.2, 20, 0.1, 1.5),
       sz: range('Fondo', 0.2, 20, 0.1, 3),
       glow: range('Brillo propio (ventana encendida)', 0, 2, 0.05, 0),
+      // deformadores (caja, cilindro y cono): con los valores neutros el bloque se dibuja exactamente como siempre
+      afinado: range('Afinado (cara de arriba, 1 = igual)', 0, 1.5, 0.01, 1, { showIf: { shape: ['box', 'cylinder', 'cone'] } }),
+      curva:   range('Curvado (doblar hacia un lado)', -1, 1, 0.01, 0, { showIf: { shape: ['box', 'cylinder', 'cone'] } }),
+      giro:    range('Torsión', -180, 180, 1, 0, { showIf: { shape: ['box', 'cylinder', 'cone'] } }),
     },
     build: (p) => {
       const c = [0, p.sy / 2, 0], s = [p.sx, p.sy, p.sz]
+      if (deformed(p)) return [{ k: 'deform', shape: p.shape, size: [p.sx, p.sy, p.sz], taper: p.afinado, bend: p.curva, twist: p.giro, key: ['def', p.shape, p.sx, p.sy, p.sz, p.afinado, p.curva, p.giro].join('|'), c, s: [1, 1, 1], r: 'color', ...(p.glow > 0 ? { g: p.glow } : {}) }]
       if (p.glow > 0) return [{ k: p.shape === 'box' ? 'box' : p.shape === 'cylinder' ? 'cyl' : p.shape === 'cone' ? 'cyl' : p.shape, c, s, r: 'color', g: p.glow, ...(p.shape === 'cone' ? { top: 0 } : {}) }]
       if (p.shape === 'cylinder') return [{ k: 'cyl', c, s, r: 'color' }]
       if (p.shape === 'cone') return [{ k: 'cyl', c, s, top: 0, r: 'color' }]
@@ -26,8 +34,9 @@ export const STRUCTURES = {
       return [box(c, s)]
     },
     // la cara superior solo es plana en la caja y el cilindro
+    // con el afinado la cara de arriba se estrecha (el doblado y la torsión se ignoran: aproximación); si casi se cierra, no hay apoyo
     support: (p) => (p.shape === 'box' || p.shape === 'cylinder'
-      ? [{ shape: p.shape === 'box' ? 'box' : 'cyl', center: [0, 0], size: [p.sx, p.sz], top: p.sy, use: 'stand' }]
+      ? ((p.afinado ?? 1) < 0.15 ? [] : [{ shape: p.shape === 'box' ? 'box' : 'cyl', center: [0, 0], size: [p.sx * (p.afinado ?? 1), p.sz * (p.afinado ?? 1)], top: p.sy, use: 'stand' }])
       : []),
   },
 

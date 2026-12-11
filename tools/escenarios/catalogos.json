@@ -638,6 +638,24 @@
      "min": 0,
      "max": 2,
      "def": 0
+    },
+    "afinado": {
+     "tipo": "range",
+     "min": 0,
+     "max": 1.5,
+     "def": 1
+    },
+    "curva": {
+     "tipo": "range",
+     "min": -1,
+     "max": 1,
+     "def": 0
+    },
+    "giro": {
+     "tipo": "range",
+     "min": -180,
+     "max": 180,
+     "def": 0
     }
    }
   },
@@ -1701,7 +1719,7 @@
     "size": {
      "tipo": "range",
      "min": 1.5,
-     "max": 12,
+     "max": 20,
      "def": 4
     },
     "thick": {
@@ -1737,6 +1755,271 @@
      "min": 0,
      "max": 999,
      "def": 1
+    }
+   }
+  },
+  "lathe": {
+   "cat": "structures",
+   "label": "Torno",
+   "colores": {
+    "color": "#e9e9ee"
+   },
+   "params": {
+    "perfil": {
+     "tipo": "select",
+     "def": "cohete",
+     "opciones": [
+      "cohete",
+      "cupula",
+      "jarron",
+      "campana",
+      "huso",
+      "copa",
+      "personalizado"
+     ]
+    },
+    "diam": {
+     "tipo": "range",
+     "min": 0.5,
+     "max": 20,
+     "def": 3
+    },
+    "alto": {
+     "tipo": "range",
+     "min": 0.5,
+     "max": 40,
+     "def": 8
+    },
+    "r0": {
+     "tipo": "range",
+     "min": 0,
+     "max": 1,
+     "def": 0.6
+    },
+    "r1": {
+     "tipo": "range",
+     "min": 0,
+     "max": 1,
+     "def": 1
+    },
+    "r2": {
+     "tipo": "range",
+     "min": 0,
+     "max": 1,
+     "def": 0.85
+    },
+    "r3": {
+     "tipo": "range",
+     "min": 0,
+     "max": 1,
+     "def": 0.6
+    },
+    "r4": {
+     "tipo": "range",
+     "min": 0,
+     "max": 1,
+     "def": 0.35
+    },
+    "r5": {
+     "tipo": "range",
+     "min": 0,
+     "max": 1,
+     "def": 0.15
+    },
+    "facetas": {
+     "tipo": "range",
+     "min": 8,
+     "max": 48,
+     "def": 32
+    },
+    "brillo": {
+     "tipo": "range",
+     "min": 0,
+     "max": 2,
+     "def": 0
+    },
+    "eje": {
+     "tipo": "select",
+     "def": "vertical",
+     "opciones": [
+      "vertical",
+      "adelante",
+      "lateral"
+     ]
+    }
+   }
+  },
+  "hull": {
+   "cat": "vehicles",
+   "label": "Casco",
+   "colores": {
+    "color": "#6b4a2b",
+    "color2": "#b98a55"
+   },
+   "params": {
+    "largo": {
+     "tipo": "range",
+     "min": 4,
+     "max": 60,
+     "def": 24
+    },
+    "manga": {
+     "tipo": "range",
+     "min": 1,
+     "max": 20,
+     "def": 7
+    },
+    "puntal": {
+     "tipo": "range",
+     "min": 0.5,
+     "max": 12,
+     "def": 4
+    },
+    "proa": {
+     "tipo": "range",
+     "min": 0,
+     "max": 1,
+     "def": 0.7
+    },
+    "popa": {
+     "tipo": "range",
+     "min": 0,
+     "max": 1,
+     "def": 0.35
+    },
+    "quilla": {
+     "tipo": "range",
+     "min": 0,
+     "max": 1,
+     "def": 0.6
+    },
+    "arrufo": {
+     "tipo": "range",
+     "min": 0,
+     "max": 1,
+     "def": 0.5
+    },
+    "abertura": {
+     "tipo": "range",
+     "min": -0.5,
+     "max": 0.5,
+     "def": 0.15
+    },
+    "cubierta": {
+     "tipo": "bool",
+     "def": true
+    },
+    "grosor": {
+     "tipo": "range",
+     "min": 0.1,
+     "max": 1,
+     "def": 0.3
+    },
+    "simetrico": {
+     "tipo": "bool",
+     "def": false
+    },
+    "eje": {
+     "tipo": "select",
+     "def": "adelante",
+     "opciones": [
+      "adelante",
+      "lateral",
+      "vertical"
+     ]
+    }
+   }
+  },
+  "tube": {
+   "cat": "structures",
+   "label": "Tubo",
+   "colores": {
+    "color": "#b8b2a4"
+   },
+   "params": {
+    "radio": {
+     "tipo": "range",
+     "min": 0.05,
+     "max": 3,
+     "def": 0.3
+    },
+    "largo": {
+     "tipo": "range",
+     "min": 1,
+     "max": 40,
+     "def": 8
+    },
+    "arco": {
+     "tipo": "range",
+     "min": 0,
+     "max": 360,
+     "def": 0
+    },
+    "plano": {
+     "tipo": "range",
+     "min": 0,
+     "max": 360,
+     "def": 0
+    },
+    "espiras": {
+     "tipo": "range",
+     "min": 0,
+     "max": 6,
+     "def": 0
+    },
+    "afinado": {
+     "tipo": "range",
+     "min": 0,
+     "max": 1,
+     "def": 1
+    },
+    "eje": {
+     "tipo": "select",
+     "def": "vertical",
+     "opciones": [
+      "vertical",
+      "adelante",
+      "lateral"
+     ]
+    }
+   }
+  },
+  "pill": {
+   "cat": "structures",
+   "label": "Forma redondeada",
+   "colores": {
+    "color": "#c9a0dc"
+   },
+   "params": {
+    "sx": {
+     "tipo": "range",
+     "min": 0.2,
+     "max": 20,
+     "def": 3
+    },
+    "sy": {
+     "tipo": "range",
+     "min": 0.2,
+     "max": 20,
+     "def": 2
+    },
+    "sz": {
+     "tipo": "range",
+     "min": 0.2,
+     "max": 20,
+     "def": 3
+    },
+    "redondez": {
+     "tipo": "range",
+     "min": 0.2,
+     "max": 2,
+     "def": 1
+    },
+    "brillo": {
+     "tipo": "range",
+     "min": 0,
+     "max": 2,
+     "def": 0
     }
    }
   }
