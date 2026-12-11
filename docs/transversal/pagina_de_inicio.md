@@ -1,6 +1,6 @@
 # Spec — Página de inicio
 
-> **Estado: hecha la página (2026-12-10) y las cuentas A0, A1 y A2 (2026-12-11).** La pantalla, el idioma y el modo administrador funcionan; crear cuenta y entrar son reales (servidor en `backend/servidor.py`, sesión por cookie, botón «Salir» en la aplicación). Faltan A3 (documentos del jugador en su carpeta) y A4 (HTTPS). Contexto: [inventario.md](inventario.md) (carpeta por jugador) y [creaciones_y_misiones.md](creaciones_y_misiones.md).
+> **Estado: hecha la página (2026-12-10) y las cuentas A0, A1, A2 y A4 (2026-12-11).** La pantalla, el idioma y el modo administrador funcionan; crear cuenta y entrar son reales (servidor en `backend/servidor.py`, sesión por cookie, botón «Salir» en la aplicación). Falta A3 (documentos del jugador en su carpeta); para publicar queda tener un dominio. Contexto: [inventario.md](inventario.md) (carpeta por jugador) y [creaciones_y_misiones.md](creaciones_y_misiones.md).
 
 ## Qué es
 Una pantalla antes de la aplicación (`Root.jsx`: sin sesión → `home/Home.jsx`; con sesión → `App.jsx`). Detrás corre **el propio motor del juego** con seis escenarios y avatares paseando mientras la cámara gira; delante, el titular, las entradas y el selector de idioma. Es el escaparate: lo que se ve es lo que el jugador va a poder hacer.
@@ -39,6 +39,10 @@ En el VPS (con servidor y sin la variable) el botón no sale. **Cierre (A1):** s
 - **Pausa del fondo:** no hace falta código: el navegador ya detiene `requestAnimationFrame` en una pestaña oculta, y al entrar en la aplicación `Home` se desmonta con su lienzo.
 - **Límites:** el `index.html` sigue en 1,6 MB y se baja entero (la aplicación no se carga aparte: el archivo único lo impide; separarla pide dejar de usar `SINGLE`); el rendimiento en equipos modestos y móviles reales sigue sin medir; la ruta del error de dibujo de `SafeBackdrop` no se ha provocado en pruebas (sí la de sin WebGL).
 
+## Despliegue con HTTPS (A4, 2026-12-11)
+`deploy/`: **Caddy** (perfil `https` de `docker-compose.yml`, `Caddyfile`) delante de nginx con certificado automático de Let's Encrypt y HSTS; la aplicación queda en `127.0.0.1` y solo Caddy publica 80 y 443 (HTTP redirige a HTTPS). `nginx.conf` toma la IP y el protocolo reales solo de proxies de la red interna (`set_real_ip_from`, `geo`/`map`) y se los pasa al servidor (`AVATAR3D_PROXY=1`), así que la cookie sale `Secure` y el límite de intentos va por visitante y no por Caddy; añade `nosniff`, `Referrer-Policy`, `X-Frame-Options` y `no-store` en `/api/`. `subir.ps1` pregunta el dominio, sube el `Caddyfile`, da la carpeta de datos al usuario 1000 del contenedor y abre 80/443 en ufw.
+**Probado en Docker local** (2026-12-11): arranque limpio; `/api/salud` con `admin:false`; inventario sin sesión 401; registro con la carpeta montada; las cuentas sobreviven a `--force-recreate`; 429 tras 8 fallos; con `DOMINIO=localhost` Caddy sirve HTTPS (certificado interno), la cookie lleva `Secure`, llega `Strict-Transport-Security` y `http://` responde 308; sesión → `yo` → inventario por HTTPS. **Sin probar:** el VPS real (sin dominio todavía, así que sin certificado de Let's Encrypt), puertos 80/443 ocupados por otras aplicaciones del VPS, la IP real detrás de Caddy fuera de Docker Desktop (la lógica está, pero en local todos llegan por la pasarela), copias de seguridad de `datos_jugadores/`. **Sin CSP:** la aplicación va en un solo archivo con scripts y estilos en línea; una política útil exige separarlos.
+
 ## Cuentas (A0 y A2 hechas 2026-12-11)
 Contrato (`state/account.js` ↔ `backend/servidor.py`):
 ```
@@ -61,7 +65,7 @@ GET  /api/cuentas/yo        → 200 { codigo, nombre } | 401 sin sesión   (lo u
 | A1 ✅ | Inventario por sesión (`/api/yo/...`) en lugar del jugador en la URL | un jugador no ve ni pisa el de otro |
 | A2 ✅ | `Root.jsx` con sesión real (cookie) y botón de salir | Playwright: crear, salir, entrar |
 | A3 | Escenas, avatares y piezas del jugador en su carpeta | guardar, salir, volver a entrar |
-| A4 | Despliegue con HTTPS y administrador cerrado | prueba en Docker |
+| A4 ✅ | Despliegue con HTTPS y administrador cerrado | prueba en Docker |
 
 ## Verificado (Playwright sobre `dist/index.html`)
 Las exposiciones (cambio de escena, avatar que cambia, bandas de cine, etiqueta «Próximamente»), volver al inicio y pasar de una exposición al formulario. Las seis escenas se ven y cambian con fundido; avatares caminando y saludando; español, inglés y francés (y detección del idioma del navegador); formulario con errores de validación; modo administrador entra a la aplicación y sobrevive a recargar; móvil de 390 px sin desbordes; sin errores de consola. **No verificado:** servidor de cuentas (no existe), rendimiento en equipos modestos (el lienzo es el mismo que el del editor), accesibilidad más allá de `aria-label`, `aria-pressed` y `prefers-reduced-motion`.

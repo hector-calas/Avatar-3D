@@ -1,0 +1,8 @@
+# HTTPS automático (Let's Encrypt) delante de nginx. Se activa con el perfil «https» y la variable DOMINIO:
+#   DOMINIO=juego.ejemplo.com docker compose --profile https up -d
+# Hace falta que el dominio apunte a la IP del servidor y que los puertos 80 y 443 estén libres.
+{$DOMINIO} {
+  encode zstd gzip
+  header Strict-Transport-Security "max-age=31536000"
+  reverse_proxy avatar3d:80
+}

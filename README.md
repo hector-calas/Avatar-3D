@@ -225,7 +225,7 @@ La aplicación compilada es un sitio **estático** (un solo `index.html` con `SI
 | Guion de eventos con tiempo y vídeo fotograma a fotograma | ✅ editor por lista; falta la línea de tiempo visual (G3) ([guion.md](docs/derecha/produccion/guion.md)) |
 | Escenarios listos (47) | ✅ generados; falta la revisión de conjunto (T5) ([escenarios_listos.md](docs/derecha/mundo/escenarios_listos.md)) |
 | Caminar, correr y saltar, con teclado | 🔶 fases 1–2 de 6 de caminar; correr y saltar hechos; faltan destino (x, y), escaleras, guion y estilos ([acciones.md](docs/derecha/produccion/acciones.md)) |
-| Página de inicio (escenas vivas con avatares, ES/EN/FR, entrar, crear cuenta, modo administrador) | ✅ la página, el modo administrador y las cuentas (A0, A1 y A2: scrypt, sesión por cookie, inventario por sesión, «Salir»); 📝 A3 y A4 ([pagina_de_inicio.md](docs/transversal/pagina_de_inicio.md)) |
+| Página de inicio (escenas vivas con avatares, ES/EN/FR, entrar, crear cuenta, modo administrador) | ✅ la página, el modo administrador y las cuentas (A0, A1, A2 y A4: scrypt, sesión por cookie, inventario por sesión, «Salir», HTTPS con Caddy); 📝 A3 ([pagina_de_inicio.md](docs/transversal/pagina_de_inicio.md)) |
 | Despliegue de prueba en VPS y biblioteca de la nube | ✅ sin dominio ni HTTPS; ver «Despliegue» |
 | Kata y salsa | 🔶 solo datos (`ananku.js`, `salsa.js`); sin interfaz |
 | Pivote del giro (p. ej. sobre un pie) | 📝 pendiente |

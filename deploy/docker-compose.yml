@@ -2,6 +2,7 @@
 # Por defecto el puerto queda enlazado a 127.0.0.1 (privado): se ve por túnel SSH, sin tocar el cortafuegos.
 #   PUERTO=8082            puerto del servidor (elegir uno libre)
 #   ENLACE=127.0.0.1       privado (túnel SSH);  ENLACE=0.0.0.0  público (además: ufw allow <PUERTO>/tcp)
+#   DOMINIO + --profile https   Caddy delante con HTTPS automático (puertos 80 y 443; ver LEEME.txt). Con HTTPS dejar ENLACE=127.0.0.1
 services:
   avatar3d-api:
     build: ./backend
@@ -21,3 +22,19 @@ services:
     volumes:
       - ./web:/usr/share/nginx/html:ro
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+  caddy:
+    image: caddy:2-alpine
+    container_name: avatar3d-https
+    profiles: [https]                 # solo arranca con --profile https
+    depends_on: [avatar3d]
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO:-}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_datos:/data             # certificados: no se pierden al recrear
+volumes:
+  caddy_datos:
