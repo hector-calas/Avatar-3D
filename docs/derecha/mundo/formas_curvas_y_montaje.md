@@ -1,6 +1,6 @@
 # Spec — Montaje sin gravedad, formas curvas y piezas de ejemplo
 
-> **Estado (2026-12-11): F0 hecha (§1: gravedad de objetos apagable y marca «Fijo») y F1 hecha (§2.2: el Torno) y F2 hecha (§2.3: el Casco) y F3 hecha (§2.4–2.6: Tubo, deformadores del bloque y Forma redondeada) y F4 hecha (§3: las seis piezas de ejemplo con su registro de montaje); F5–F6 en diseño.** Amplía el catálogo de objetos de [objetos.md](objetos.md) con tres cosas: poder **montar sin que caiga lo que aún no está apoyado**, **tipos de objeto con curvas** (torno, casco, tubo, deformadores, redondeado) y **seis piezas de ejemplo** que las usan (iglesia, templo, galeón, cohete, biplano y un objeto abstracto), más la exposición «Tus objetos» de la [página de inicio](../../transversal/pagina_de_inicio.md). Las cifras (rangos, número de objetos, tiempos) son **estimaciones a ajustar** al construir cada fase.
+> **Estado (2026-12-11): F0 hecha (§1: gravedad de objetos apagable y marca «Fijo») y F1 hecha (§2.2: el Torno) y F2 hecha (§2.3: el Casco) y F3 hecha (§2.4–2.6: Tubo, deformadores del bloque y Forma redondeada) y F4 hecha (§3: las seis piezas de ejemplo con su registro de montaje) y F5 hecha (§5: la tarjeta «Tus objetos»); F6 pendiente.** Amplía el catálogo de objetos de [objetos.md](objetos.md) con tres cosas: poder **montar sin que caiga lo que aún no está apoyado**, **tipos de objeto con curvas** (torno, casco, tubo, deformadores, redondeado) y **seis piezas de ejemplo** que las usan (iglesia, templo, galeón, cohete, biplano y un objeto abstracto), más la exposición «Tus objetos» de la [página de inicio](../../transversal/pagina_de_inicio.md). Las cifras (rangos, número de objetos, tiempos) son **estimaciones a ajustar** al construir cada fase.
 
 ## 0. Decisiones tomadas y su motivo
 | Decisión | Motivo |
@@ -142,7 +142,11 @@ Límites: el galeón se acerca al tope de 100 objetos por escena si se coloca su
 - **Huecos por tipo:** si un tipo curvo necesita aberturas (portillas del casco, ventanas del fuselaje), se resuelven como **marcas** (discos o cajas finas de otro color o con brillo, pegadas a la superficie), no como huecos reales. Es visual, sin efecto en el apoyo.
 - **Si se reabre:** `three-bvh-csg` (dependencia nueva, más peso en el `index.html`), un formato de árbol de operaciones («esta forma menos esta otra») con su `sanitize`, y un apoyo aproximado por caja envolvente. Una pieza grande, se diseñaría aparte.
 
-## 5. «Tus objetos» en la página de inicio
+## 5. «Tus objetos» en la página de inicio (hecho, F5)
+
+**Hecho (2026-12-11):** `home/Home.jsx` (secuenciador en `Backdrop`, rótulo en `Home`), `home/showcase.js` (los 17 objetos base con su encuadre y su parámetro que cambia, y las seis piezas con su cámara y su registro) y los textos en `i18n.js` (`objCats`, `objNames`, `pieceNames`, `topics.objects`, tarjeta nueva `feat2`) en español, inglés y francés. Es la **segunda** tarjeta; las demás se renumeraron. Verificado con Playwright: la secuencia completa de objetos base (con su rótulo de categoría y nombre) y el galeón, la iglesia y el cohete armándose con su contador (p. ej. «58 / 58 · 54 × Bloque · 2 × Forma redondeada · 1 × Casco · 1 × Tubo»); inglés y francés; móvil de 390 px sin desbordes; volver al inicio. **Lo que se hizo distinto del diseño:** son 17 objetos base (no unos 16) y cuatro formas curvas (torno, casco, tubo y forma redondeada); el estudio va sin las lámparas y paneles de su escena (solo lo que se enseña); el nombre de cada objeto lo da la tabla `objNames`, no la etiqueta del catálogo. **No verificado:** las piezas biplano, templo y constelación dentro de la página (sí cargan como pieza y reproducen su registro, comprobado aparte); rendimiento en un equipo modesto.
+
+Diseño original:
 Orden de las tarjetas: **Tu avatar · Tus objetos · Tus mundos · Tus historias · Tu taller** (cinco; en pantalla ancha cada una es más estrecha y en el móvil pasan a dos columnas).
 
 **Escenario:** el estudio de «Tu avatar» (`Escena/Estilizados/estudio_fotografico.json`, oculto de la rotación), sin avatares.
@@ -162,7 +166,7 @@ Muebles (silla, mesa, sofá) · Estructuras (columna, pared, escalera) · Natura
 | F2 ✅ | Casco | capturas de un galeón y una canoa abierta; apoyo: un avatar camina sobre la cubierta |
 | F3 ✅ | Tubo, deformadores y redondeado | `afinado = 1`, `curva = 0` y `giro = 0` dan la geometría de ahora (los archivos antiguos no cambian); capturas |
 | F4 ✅ | Las piezas de §3 y sus registros; renombrar los templos | cada pieza carga como pieza, el registro reproduce el mismo resultado; `comprobar` de objetos |
-| F5 | Tarjeta «Tus objetos» y traducciones | Playwright en español, inglés y francés; móvil |
+| F5 ✅ | Tarjeta «Tus objetos» y traducciones | Playwright en español, inglés y francés; móvil |
 | F6 | Documentación y verificación visual de conjunto | `python tools/docs/comprobar_docs.py --escribir` |
 
 ## 7. Límites y riesgos

@@ -13,6 +13,7 @@ import { sceneClock } from '../sceneClock.js'
 import { LANGS, useLang } from '../i18n.js'
 import { NAME_RE, MIN_PASS, serverInfo, register, login } from '../state/account.js'
 import { HOME_SCENES, VISIBLE_SCENES, buildHomeScene, buildPresenter } from './homeScenes.js'
+import { BASE_OBJECTS, SHOWCASE_PIECES, baseObject } from './showcase.js'
 import './home.css'
 
 // Página de inicio (spec: docs/transversal/pagina_de_inicio.md): detrás, el propio motor del juego enseña seis escenarios
@@ -22,7 +23,9 @@ import './home.css'
 // (un avatar que cambia de cara, escenarios que pasan deprisa, tomas de cámara con bandas de cine, un taller).
 
 const SCENE_MS = 17000, FADE_MS = 700
-const TOPICS = ['avatar', 'worlds', 'stories', 'workshop']
+const TOPICS = ['avatar', 'objects', 'worlds', 'stories', 'workshop']
+const OBJ_MS = 1700, PIECE_BUILD_MS = 8000, PIECE_HOLD_MS = 3800   // «Tus objetos»: lo que dura cada objeto base y cada pieza armándose y terminada
+const OBJ_CAM = { r: 14, h: 5, s: 6, fov: 40, c: [0, 0, 3] }
 const BUILD_MS = 9000, HOLD_MS = 4500   // «Tus mundos»: lo que dura ejecutar el plano (comprimido) y lo que se contempla terminado
 const TOPIC_MS = { worlds: BUILD_MS + HOLD_MS + 900 }
 // «Tu avatar»: un estudio y un avatar que va enseñando, acto a acto, lo que se puede cambiar. Cada acto son tres cambios seguidos.
@@ -43,7 +46,7 @@ const STORY_SCENE = HOME_SCENES.findIndex((s) => s.id === 'calle')
 const STUDIO_SCENE = HOME_SCENES.findIndex((s) => s.id === 'estudio')
 
 /** El escenario vivo de detrás. Es solo decoración: sin ratón ni ayudas. `topic` cambia qué enseña (ver arriba). */
-function Backdrop({ idx, topic, onReady, onAct, onBuild }) {
+function Backdrop({ idx, topic, onReady, onAct, onBuild, onShow }) {
   const rigRef = useRef(null), lastIdx = useRef(null)
   const built = useMemo(() => HOME_SCENES.map((d) => buildHomeScene(d, randomOutfit)), [])
   const presenter = useMemo(() => buildPresenter(randomOutfit), [])
@@ -51,26 +54,28 @@ function Backdrop({ idx, topic, onReady, onAct, onBuild }) {
   const [cast, setCast] = useState(sc.cast)
   const lookingAtAvatar = topic === 'avatar'
   const building = topic === 'worlds'
+  const showing = topic === 'objects'
+  const [shown, setShown] = useState([])   // «Tus objetos»: lo que hay en pantalla (un objeto base, o la pieza que se va armando)
   const [built2, setBuilt2] = useState([])   // «Tus mundos»: los objetos que el plano lleva puestos hasta ahora
 
   // al cambiar de escena o de tema: reparto nuevo y cámara colocada en su órbita
   useEffect(() => {
-    setCast(lookingAtAvatar ? [presenter] : building ? [] : sc.cast)
-    const d = lookingAtAvatar ? FACE_CAM : building ? (() => { const R = Math.max(30, sc.floor?.params?.size ?? 40); return { ...HOME_SCENES[idx].cam, r: R * 1.45, h: R * 0.85, fov: 44, c: [0, 0, 0] } })() : HOME_SCENES[idx].cam   // construyendo: vista alta y abierta
+    setCast(lookingAtAvatar ? [presenter] : building || showing ? [] : sc.cast)
+    const d = lookingAtAvatar ? FACE_CAM : showing ? OBJ_CAM : building ? (() => { const R = Math.max(30, sc.floor?.params?.size ?? 40); return { ...HOME_SCENES[idx].cam, r: R * 1.45, h: R * 0.85, fov: 44, c: [0, 0, 0] } })() : HOME_SCENES[idx].cam   // construyendo: vista alta y abierta
     const wide = 1
     let raf = 0, tries = 0
     const done = () => { if (lastIdx.current !== idx) { lastIdx.current = idx; onReady?.() } }   // avisa solo al cambiar de escena (no al cambiar de tema)
     const place = () => {   // el lienzo 3D tarda un instante en montarse: se reintenta hasta tener la cámara (máx. ~3 s)
       const rig = rigRef.current
       if (!rig) { if (tries++ < 180) raf = requestAnimationFrame(place); else done(); return }
-      const c = toWorld(d.c), ph = lookingAtAvatar ? 0 : Math.random() * Math.PI * 2, r = d.r * wide, h = d.h * (wide > 1 ? 1.35 : 1)
+      const c = toWorld(d.c), ph = lookingAtAvatar || showing ? 0 : Math.random() * Math.PI * 2, r = d.r * wide, h = d.h * (wide > 1 ? 1.35 : 1)
       rig.set({ pos: [c[0] + Math.sin(ph) * r, h, c[2] + Math.cos(ph) * r], target: c, fov: d.fov })
-      rig.orbit({ center: c, radius: r, height: h, speed: (d.s * Math.PI) / 180, fov: d.fov, ...(lookingAtAvatar ? SWING : {}) })
+      rig.orbit({ center: c, radius: r, height: h, speed: (d.s * Math.PI) / 180, fov: d.fov, ...(lookingAtAvatar || showing ? SWING : {}) })
       done()
     }
     place()
     return () => cancelAnimationFrame(raf)
-  }, [idx, sc, topic, lookingAtAvatar, building, presenter, onReady])
+  }, [idx, sc, topic, lookingAtAvatar, building, showing, presenter, onReady])
 
   // de vez en cuando, alguien saluda
   useEffect(() => {
@@ -131,6 +136,47 @@ function Backdrop({ idx, topic, onReady, onAct, onBuild }) {
     return () => { clearTimeout(start); clearInterval(iv) }
   }, [building, sc, onBuild])
 
+  // «Tus objetos»: primero los objetos base, de uno en uno (algunos cambian de forma mientras se miran) y luego las piezas armándose con su
+  // registro de montaje (comprimido a PIECE_BUILD_MS, cada objeto cae desde arriba). Se repite sin fin.
+  useEffect(() => {
+    if (!showing) { setShown([]); return undefined }
+    const timers = [], ivs = []
+    let alive = true, n = 0
+    const later = (fn, ms) => { const t = setTimeout(() => { if (alive) fn() }, ms); timers.push(t) }
+    const aim = (center, radius, height, fov) => rigRef.current?.orbit({ center: toWorld([0, 0, center]), radius, height, speed: (6 * Math.PI) / 180, fov, ...SWING })
+    const nextStep = () => {
+      const total = BASE_OBJECTS.length + SHOWCASE_PIECES.length, k = n++ % total
+      if (k < BASE_OBJECTS.length) {
+        const it = BASE_OBJECTS[k], t0 = performance.now()
+        fallStore.set('showcase', { t0: sceneClock.t, dy0: 6 })
+        setShown([baseObject(it, it.morph?.from)]); onShow?.({ kind: 'obj', cat: it.cat, type: it.type })
+        aim(it.cz, it.r * 2.6, it.cz + it.r * 0.8, 40)
+        if (it.morph) ivs.push(setInterval(() => setShown([baseObject(it, it.morph.from + (it.morph.to - it.morph.from) * Math.min(1, (performance.now() - t0) / (OBJ_MS * 0.9)))]), 70))
+        later(() => { ivs.splice(0).forEach(clearInterval); nextStep() }, OBJ_MS)
+      } else {
+        const pc = SHOWCASE_PIECES[k - BASE_OBJECTS.length], log = pc.log, tot = log.entries.length
+        const scale = log.durationMs > 0 ? PIECE_BUILD_MS / log.durationMs : 0
+        let list = [], i = 0
+        setShown([]); onShow?.({ kind: 'piece', id: pc.id, counts: {}, n: 0, total: tot })
+        aim(pc.cam.cz, pc.cam.r, pc.cam.h, pc.cam.fov)
+        later(() => {
+          const t0 = performance.now()
+          ivs.push(setInterval(() => {
+            const el = performance.now() - t0, before = list
+            while (i < tot && log.entries[i].ms * scale <= el) { list = applyOps(list, log.entries[i].ops); i++ }
+            if (list === before) return
+            const old = new Set(before.map((o) => o.id)), counts = {}
+            for (const o of list) { if (!old.has(o.id)) fallStore.set(o.id, { t0: sceneClock.t, dy0: 9 + Math.random() * 4 }); counts[o.type] = (counts[o.type] ?? 0) + 1 }
+            setShown(list); onShow?.({ kind: 'piece', id: pc.id, counts, n: i, total: tot })
+            if (i >= tot) { ivs.splice(0).forEach(clearInterval); later(nextStep, PIECE_HOLD_MS) }
+          }, 60))
+        }, 700)
+      }
+    }
+    nextStep()
+    return () => { alive = false; timers.forEach(clearTimeout); ivs.forEach(clearInterval) }
+  }, [showing, onShow])
+
   // «Tus historias»: la cámara cambia de toma cada pocos segundos, con un golpe de zoom
   useEffect(() => {
     if (topic !== 'stories') return undefined
@@ -150,7 +196,7 @@ function Backdrop({ idx, topic, onReady, onAct, onBuild }) {
     <div className="home-stage" aria-hidden="true">
       <Stage cast={cast} selectedId={null} onPatch={onPatch} rigRef={rigRef} showHelpers={false} showRing={false}
         backdrop={sc.backdrop} stage={sc.stage} bgColor={sc.bgColor} background={sc.background} floor={sc.floor} light={sc.light}
-        objects={building ? built2 : sc.objects} wild={null} loadRev={idx} viewMode="full" grounded noGravity={building} />
+        objects={showing ? shown : building ? built2 : sc.objects} wild={null} loadRev={idx} viewMode="full" grounded noGravity={building || showing} />
     </div>
   )
 }
@@ -191,6 +237,7 @@ export default function Home({ onEnter }) {
   const [view, setView] = useState('menu')   // menu | login | register
   const [build, setBuild] = useState({ n: 0, total: 1 })   // avance del plano que se ejecuta en «Tus mundos»
   const [act, setAct] = useState(0)        // acto de «Tu avatar» que se está enseñando
+  const [show, setShow] = useState(null)    // lo que enseña «Tus objetos»: { kind: 'obj', cat, type } o { kind: 'piece', id, counts, n, total }
   const [topic, setTopic] = useState(null)   // null o una de TOPICS: la exposición de la tarjeta elegida
   const [info, setInfo] = useState(undefined)   // respuesta de /api/salud; null = sin servidor; undefined = aún no se sabe
   const timer = useRef(0), readyTimer = useRef(0)
@@ -206,11 +253,11 @@ export default function Home({ onEnter }) {
   const pick = (k) => {   // elegir una tarjeta (o volver al inicio con la misma); algunas fijan la escena
     const next = topic === k ? null : k
     setTopic(next); setView('menu')
-    const want = next === 'workshop' ? WORKSHOP_SCENE : next === 'stories' ? STORY_SCENE : next === 'avatar' ? STUDIO_SCENE : topic === 'avatar' ? 0 : null
+    const want = next === 'workshop' ? WORKSHOP_SCENE : next === 'stories' ? STORY_SCENE : next === 'avatar' || next === 'objects' ? STUDIO_SCENE : topic === 'avatar' || topic === 'objects' ? 0 : null
     if (want != null && want !== idx) go(want)
   }
   useEffect(() => {
-    if (topic === 'workshop' || topic === 'stories' || topic === 'avatar') return undefined   // estos temas se quedan en su escena
+    if (topic === 'workshop' || topic === 'stories' || topic === 'avatar' || topic === 'objects') return undefined   // estos temas se quedan en su escena
     const iv = setInterval(() => go((idx + 1) % VISIBLE_SCENES.length), TOPIC_MS[topic] ?? SCENE_MS)
     return () => clearInterval(iv)
   }, [idx, go, topic])
@@ -223,9 +270,22 @@ export default function Home({ onEnter }) {
 
   return (
     <div className={'home' + (view === 'menu' ? '' : ' form-open') + (topic ? ' topic-open topic-' + topic : '')}>
-      <Backdrop idx={idx} topic={topic} onReady={ready} onAct={setAct} onBuild={setBuild} />
+      <Backdrop idx={idx} topic={topic} onReady={ready} onAct={setAct} onBuild={setBuild} onShow={setShow} />
       <div className="home-shade" />
       {topic === 'worlds' && <div className="home-acts build" aria-hidden="true"><span className="on">{t('building')} · {build.n} / {build.total}</span><i style={{ width: `${Math.round((build.n / build.total) * 100)}%` }} /></div>}
+      {topic === 'objects' && show && (
+        <div className="home-acts show" aria-hidden="true">
+          {show.kind === 'obj' ? (<>
+            <small>{t('basePart')} · {t('objCats')[show.cat]}</small>
+            <span className="on">{t('objNames')[show.type]}</span>
+          </>) : (<>
+            <small>{t('assembling')} · {show.n} / {show.total}</small>
+            <span className="on">{t('pieceNames')[show.id]}</span>
+            {Object.entries(show.counts).sort((a, b) => b[1] - a[1]).map(([ty, c]) => <span key={ty}>{c} × {t('objNames')[ty] ?? ty}</span>)}
+            <i style={{ width: `${Math.round((show.n / show.total) * 100)}%` }} />
+          </>)}
+        </div>
+      )}
       {topic === 'avatar' && <div className="home-acts" aria-hidden="true">{t('acts').map((n, i) => <span key={i} className={i === act ? 'on' : ''}>{n}</span>)}</div>}
       <div className="home-bars" aria-hidden="true"><span>● REC</span></div>
       <div className={'home-fade' + (fade ? ' on' : '')} />
