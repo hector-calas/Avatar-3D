@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Component, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Stage from '../Stage.jsx'
 import { toWorld } from '../cameras.js'
 import { randomOutfit } from '../scriptActions.js'
@@ -63,6 +63,19 @@ const CHOREOS = [
 ]
 
 /** El escenario vivo de detrás. Es solo decoración: sin ratón ni ayudas. `topic` cambia qué enseña (ver arriba). */
+/** ¿Puede este navegador dibujar 3D (WebGL)? Si no, el fondo es un degradado fijo y no se intenta crear el lienzo. */
+function hasWebGL() {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false }
+}
+
+/** Si el 3D falla al dibujar (contexto perdido, error en una escena), muestra el fondo fijo en vez de dejar la página en blanco. */
+class SafeBackdrop extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch(e) { console.warn('Fondo 3D no disponible:', e); this.props.onFail?.() }
+  render() { return this.state.failed ? <div className="home-stage static" aria-hidden="true" /> : this.props.children }
+}
+
 function Backdrop({ idx, topic, chor, onChorDone, onReady, onAct, onBuild, onShow }) {
   const rigRef = useRef(null), lastIdx = useRef(null)
   const built = useMemo(() => HOME_SCENES.map((d) => buildHomeScene(d, randomOutfit)), [])
@@ -373,6 +386,8 @@ const tr_words = (lang) => trKey('kataWords', lang)
 
 export default function Home({ onEnter }) {
   const { lang, setLang, t } = useLang()
+  const [gl3d, setGl3d] = useState(hasWebGL)   // false: sin WebGL (o el 3D falló): fondo fijo, sin fundidos ni cambio de escena
+  const [loaded, setLoaded] = useState(false)   // la primera escena ya está lista
   const [idx, setIdx] = useState(0)
   const [fade, setFade] = useState(true)   // empieza tapado y se descubre cuando la primera escena está lista
   const [view, setView] = useState('menu')   // menu | login | register
@@ -392,7 +407,7 @@ export default function Home({ onEnter }) {
     clearTimeout(timer.current); setFade(true)
     timer.current = setTimeout(() => setIdx(n), FADE_MS)
   }, [])
-  const ready = useCallback(() => { clearTimeout(readyTimer.current); readyTimer.current = setTimeout(() => setFade(false), 250) }, [])
+  const ready = useCallback(() => { clearTimeout(readyTimer.current); readyTimer.current = setTimeout(() => { setFade(false); setLoaded(true) }, 250) }, [])
   /** Termina una coreografía: pasa a la siguiente (la última da la vuelta a la primera) y, si es de otra escena, hace el fundido. */
   const onChorDone = useCallback(() => {
     const cur = chorRef.current, nx = (cur + 1) % CHOREOS.length
@@ -409,9 +424,10 @@ export default function Home({ onEnter }) {
   }
   useEffect(() => {
     if (topic === 'workshop' || topic === 'stories' || topic === 'avatar' || topic === 'objects' || topic === 'dance' || topic === 'poses' || topic === 'actions') return undefined   // estos temas se quedan en su escena
+    if (!gl3d) return undefined
     const iv = setInterval(() => go((idx + 1) % VISIBLE_SCENES.length), TOPIC_MS[topic] ?? SCENE_MS)
     return () => clearInterval(iv)
-  }, [idx, go, topic])
+  }, [idx, go, topic, gl3d])
   useEffect(() => () => { clearTimeout(timer.current); clearTimeout(readyTimer.current) }, [])
 
   // el modo administrador: lo abre el servidor (AVATAR3D_ADMIN=1); sin servidor solo en desarrollo o con el archivo abierto en local
@@ -421,7 +437,9 @@ export default function Home({ onEnter }) {
 
   return (
     <div className={'home' + (view === 'menu' ? '' : ' form-open') + (topic ? ' topic-open topic-' + topic : '')}>
-      <Backdrop idx={idx} topic={topic} chor={CHOREOS[chorIdx]} onChorDone={onChorDone} onReady={ready} onAct={setAct} onBuild={setBuild} onShow={setShow} />
+      {gl3d
+        ? <SafeBackdrop onFail={() => setGl3d(false)}><Backdrop idx={idx} topic={topic} chor={CHOREOS[chorIdx]} onChorDone={onChorDone} onReady={ready} onAct={setAct} onBuild={setBuild} onShow={setShow} /></SafeBackdrop>
+        : <div className="home-stage static" aria-hidden="true" />}
       <div className="home-shade" />
       {topic === 'worlds' && <div className="home-acts build" aria-hidden="true"><span className="on">{t('building')} · {build.n} / {build.total}</span><i style={{ width: `${Math.round((build.n / build.total) * 100)}%` }} /></div>}
       {topic === 'actions' && show?.kind === 'action' && (
@@ -459,7 +477,8 @@ export default function Home({ onEnter }) {
       )}
       {topic === 'avatar' && <div className="home-acts" aria-hidden="true">{t('acts').map((n, i) => <span key={i} className={i === act ? 'on' : ''}>{n}</span>)}</div>}
       <div className="home-bars" aria-hidden="true"><span>● REC</span></div>
-      <div className={'home-fade' + (fade ? ' on' : '')} />
+      <div className={'home-fade' + (fade && gl3d ? ' on' : '')} />
+      {gl3d && !loaded && <div className="home-loading" role="status">{t('loading')}</div>}
 
       <header className="home-top">
         <div className="home-logo"><span className="home-logo-mark" />Avatar 3D</div>
@@ -499,6 +518,7 @@ export default function Home({ onEnter }) {
               <button className="home-btn" onClick={() => setView('register')}>{t('create')}</button>
               {adminOpen && <button className="home-btn ghost" onClick={() => onEnter({ mode: 'admin' })} title={t('adminHint')}>{t('admin')}</button>}
             </div>
+            {!gl3d && <p className="home-nogl" role="note">{t('noWebgl')}</p>}
           </>
         )}
       </main>

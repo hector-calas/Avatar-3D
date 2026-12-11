@@ -22,8 +22,8 @@
 El cliente no puede falsificar `creator` ni `owner`: el servidor ignora lo que traiga y conserva lo que ya tenía guardado para ese `uid`. Si se pone una isla en la escena y luego se quita, vuelve al arsenal con el mismo `uid`, creador y propietario.
 
 ## API (`backend/servidor.py`, FastAPI)
-- `GET /api/jugadores/{jugador}/inventario` → `{ items }`.
-- `PUT /api/jugadores/{jugador}/inventario` con `{ items }` → sustituye la lista y devuelve la lista **validada** (parámetros recortados a sus rangos, colores correctos, sin `uid` repetidos, hasta 500 objetos, 1 MB por petición).
+- `GET /api/yo/inventario` → `{ items }`. **El jugador sale de la cookie de sesión** (A1, 2026-12-11), nunca de la ruta: nadie puede pedir el inventario de otro. Sin sesión: 401, salvo con `AVATAR3D_ADMIN=1`, que da la carpeta `local` del modo administrador. La ruta antigua `/api/jugadores/{jugador}/…` ya no existe.
+- `PUT /api/yo/inventario` con `{ items }` → sustituye la lista y devuelve la lista **validada** (parámetros recortados a sus rangos, colores correctos, sin `uid` repetidos, hasta 500 objetos, 1 MB por petición).
 - `GET /api/salud`.
 En desarrollo, Vite reenvía `/api` al puerto 8000 (`vite.config.js`); en el VPS lo hace nginx al contenedor `avatar3d-api` (que no se publica). Arrancar en local: `iniciar.bat` ya lo lanza; a mano, `python -m uvicorn backend.servidor:app --port 8000`.
 

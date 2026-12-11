@@ -15,6 +15,12 @@
 }
 .home-fade { position: absolute; inset: 0; z-index: 2; background: #070a12; opacity: 0; pointer-events: none; transition: opacity 0.7s ease; }
 .home-fade.on { opacity: 1; }
+.home-loading { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; align-content: center; gap: 14px; color: #c9d1e6; font-size: 0.95rem; letter-spacing: 0.04em; pointer-events: none; }
+.home-loading::before { content: ''; width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.18); border-top-color: #8fb4ff; animation: home-spin 0.9s linear infinite; }
+@keyframes home-spin { to { transform: rotate(360deg); } }
+.home-stage.static { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 70%, #2a3a63 0%, #121a30 55%, #070a12 100%); }
+.home-nogl { margin: 16px 0 0; max-width: 460px; font-size: 0.8rem; line-height: 1.4; color: #c9d1e6; background: rgba(7, 10, 18, 0.6); padding: 8px 12px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .home-loading::before { animation-duration: 3s; } }
 
 .home-top, .home-hero, .home-feats, .home-caption { position: relative; z-index: 3; }
 

@@ -7,6 +7,8 @@ services:
     build: ./backend
     container_name: avatar3d-api
     restart: unless-stopped
+    environment:
+      AVATAR3D_PROXY: "1"           # detrás de nginx: la IP del cliente viene en X-Forwarded-For
     volumes:
       - ./datos_jugadores:/datos      # los inventarios viven aquí, fuera del contenedor (no se pierden al recrearlo)
   avatar3d:

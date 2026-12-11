@@ -1,6 +1,6 @@
 # Spec — Página de inicio
 
-> **Estado: hecha la página (2026-12-10); las cuentas no.** La pantalla, el idioma y el modo administrador funcionan. Entrar y crear cuenta ya tienen formulario y validación, pero el servidor todavía no tiene los endpoints (fase A0, abajo): hasta entonces responden «Las cuentas todavía no están disponibles en este servidor». Contexto: [inventario.md](inventario.md) (carpeta por jugador) y [creaciones_y_misiones.md](creaciones_y_misiones.md).
+> **Estado: hecha la página (2026-12-10) y las cuentas A0, A1 y A2 (2026-12-11).** La pantalla, el idioma y el modo administrador funcionan; crear cuenta y entrar son reales (servidor en `backend/servidor.py`, sesión por cookie, botón «Salir» en la aplicación). Faltan A3 (documentos del jugador en su carpeta) y A4 (HTTPS). Contexto: [inventario.md](inventario.md) (carpeta por jugador) y [creaciones_y_misiones.md](creaciones_y_misiones.md).
 
 ## Qué es
 Una pantalla antes de la aplicación (`Root.jsx`: sin sesión → `home/Home.jsx`; con sesión → `App.jsx`). Detrás corre **el propio motor del juego** con seis escenarios y avatares paseando mientras la cámara gira; delante, el titular, las entradas y el selector de idioma. Es el escaparate: lo que se ve es lo que el jugador va a poder hacer.
@@ -30,14 +30,24 @@ Taller sin cuenta, el de siempre (jugador `local` del servidor). Solo aparece si
 - el servidor lo abre: `GET /api/salud` devuelve `admin: true` (variable `AVATAR3D_ADMIN=1`; `iniciar.bat` la pone, el VPS **no**), o
 - no hay servidor y se está en desarrollo (`vite dev`) o con el archivo abierto en local (`file:`).
 
-En el VPS (con servidor y sin la variable) el botón no sale. **Límite:** hoy el servidor no impide a nadie usar el inventario de `local` por la API; el cierre real del modo administrador llega con la A1 (la API sacará el jugador de la sesión). La sesión de administrador se recuerda mientras dure la pestaña (`sessionStorage`, `avatar3d.session`) para no volver al inicio en cada recarga; para volver a la página de inicio, una pestaña nueva.
+En el VPS (con servidor y sin la variable) el botón no sale. **Cierre (A1):** sin sesión, la API del inventario responde 401 si el servidor no se arrancó con la variable; con ella, da la carpeta `local`. La sesión de administrador se recuerda mientras dure la pestaña (`sessionStorage`, `avatar3d.session`) para no volver al inicio en cada recarga; para volver a la página de inicio, una pestaña nueva.
 
-## Cuentas (A0, pendiente)
-Contrato que ya espera `state/account.js`:
+## Robustez (2026-12-11)
+- **Pantalla de carga:** `index.html` lleva un círculo girando dentro de `#root` (React lo sustituye al montar), `Root` muestra el mismo mientras pregunta `/api/cuentas/yo`, y `Home` pone «Preparando el escenario…» sobre el fundido hasta que la primera escena está lista.
+- **Sin WebGL:** `hasWebGL()` en `Home.jsx`; si no hay, no se crea el lienzo: fondo en degradado fijo (`.home-stage.static`), sin fundidos ni cambio de escena, un aviso bajo los botones y el resto (entrar, crear cuenta, tarjetas, idiomas) sigue funcionando. `SafeBackdrop` (límite de errores) hace lo mismo si el 3D falla al dibujar. Textos `noWebgl` en los tres idiomas.
+- **Metadatos:** título, descripción (en los tres idiomas), `theme-color`, etiquetas `og:` e icono SVG en línea. **Falta `og:image`** (necesita una dirección pública fija: se añade al desplegar con dominio).
+- **Pausa del fondo:** no hace falta código: el navegador ya detiene `requestAnimationFrame` en una pestaña oculta, y al entrar en la aplicación `Home` se desmonta con su lienzo.
+- **Límites:** el `index.html` sigue en 1,6 MB y se baja entero (la aplicación no se carga aparte: el archivo único lo impide; separarla pide dejar de usar `SINGLE`); el rendimiento en equipos modestos y móviles reales sigue sin medir; la ruta del error de dibujo de `SafeBackdrop` no se ha provocado en pruebas (sí la de sin WebGL).
+
+## Cuentas (A0 y A2 hechas 2026-12-11)
+Contrato (`state/account.js` ↔ `backend/servidor.py`):
 ```
 POST /api/cuentas/registro  { nombre, clave } → 201 { codigo, nombre }   409 repetido   422 datos no válidos
 POST /api/cuentas/entrar    { nombre, clave } → 200 { codigo, nombre }   401 credenciales   429 demasiados intentos
+POST /api/cuentas/salir     → 200 (borra la sesión y la cookie)
+GET  /api/cuentas/yo        → 200 { codigo, nombre } | 401 sin sesión   (lo usa `Root.jsx` al abrir)
 ```
+**Hecho:** scrypt (n=2¹⁴, r=8, p=1, sal de 16 bytes por cuenta; un nombre inexistente tarda lo mismo gracias a una clave de relleno); `cuentas.db` con `cuentas` y `sesiones` (solo se guarda el SHA-256 del token; 30 días); cookie `avatar3d_sesion` HttpOnly, SameSite=Lax y `Secure` si la petición llegó por HTTPS (`X-Forwarded-Proto`) o con `AVATAR3D_SECURE=1`; las rutas de cuentas exigen `Content-Type: application/json` (415 si no); límites de ritmo en memoria: 8 fallos por nombre y 20 por IP cada 5 min, 5 registros por IP y hora (429); detrás de nginx, `AVATAR3D_PROXY=1` (en `deploy/docker-compose.yml`) toma la IP de `X-Forwarded-For`. El nombre no distingue mayúsculas. Al registrarse se crea `jugadores/<codigo en minúsculas>/` con `capturas/` y `creaciones/` y se abre sesión. En la aplicación, el botón «⏻ nombre · Salir» del lienzo cierra la sesión y vuelve al inicio (en modo administrador dice «Admin · Salir»). **Límites:** el límite de ritmo se pierde al reiniciar el servidor y no se comparte entre procesos (basta con uno); no hay cambio ni recuperación de contraseña; no hay borrado de cuenta; **Prueba:** `TestClient` (registro, repetido 409, datos 422, salir, entrar sin distinguir mayúsculas, 8 fallos y luego 429, 415) y Playwright con Vite + servidor (crear → recargar sigue dentro → salir → recargar vuelve al inicio → contraseña mala da el aviso → entrar).
 - **Nombre:** 3–24 letras, números, guion o guion bajo. **Contraseña:** 8 caracteres como mínimo. Se validan en el cliente y de nuevo en el servidor.
 - **Código de jugador** aleatorio (`J-7K3F9Q2M`), no derivado del nombre: la carpeta es `<DATOS>/jugadores/<codigo>/` y no depende de lo que escriba el usuario.
 - Contraseña con `hashlib.scrypt` (sin dependencias nuevas); sesión en cookie `HttpOnly` + `SameSite` con token aleatorio que guarda el servidor con su caducidad; límite de intentos por nombre e IP. Cuentas y sesiones en SQLite (`cuentas.db`); los documentos del jugador siguen en archivos `.json`.
@@ -47,9 +57,9 @@ POST /api/cuentas/entrar    { nombre, clave } → 200 { codigo, nombre }   401 c
 ### Fases
 | Fase | Qué | Prueba |
 |---|---|---|
-| A0 | Backend: cuentas, scrypt, sesiones, esqueleto de carpetas, modo administrador por variable | TestClient: registro, entrada, salida; contraseña mala; 429; administrador cerrado sin variable |
-| A1 | Inventario por sesión (`/api/yo/...`) en lugar del jugador en la URL | un jugador no ve ni pisa el de otro |
-| A2 | `Root.jsx` con sesión real (cookie) y botón de salir | Playwright: crear, salir, entrar |
+| A0 ✅ | Backend: cuentas, scrypt, sesiones, esqueleto de carpetas, modo administrador por variable | TestClient: registro, entrada, salida; contraseña mala; 429; administrador cerrado sin variable |
+| A1 ✅ | Inventario por sesión (`/api/yo/...`) en lugar del jugador en la URL | un jugador no ve ni pisa el de otro |
+| A2 ✅ | `Root.jsx` con sesión real (cookie) y botón de salir | Playwright: crear, salir, entrar |
 | A3 | Escenas, avatares y piezas del jugador en su carpeta | guardar, salir, volver a entrar |
 | A4 | Despliegue con HTTPS y administrador cerrado | prueba en Docker |
 

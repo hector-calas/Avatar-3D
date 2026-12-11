@@ -40,7 +40,7 @@ const TEXTS = {
   errCreds: { es: 'Nombre o contraseña incorrectos.', en: 'Wrong name or password.', fr: 'Nom ou mot de passe incorrect.' },
   errTaken: { es: 'Ese nombre ya está en uso.', en: 'That name is already taken.', fr: 'Ce nom est déjà pris.' },
   errWait: { es: 'Demasiados intentos. Espera un momento.', en: 'Too many attempts. Please wait a moment.', fr: 'Trop de tentatives. Patiente un instant.' },
-  errServer: { es: 'Las cuentas todavía no están disponibles en este servidor.', en: 'Accounts are not available on this server yet.', fr: 'Les comptes ne sont pas encore disponibles sur ce serveur.' },
+  errServer: { es: 'El servidor no pudo atender la petición. Inténtalo de nuevo.', en: 'The server could not handle the request. Please try again.', fr: 'Le serveur n’a pas pu traiter la demande. Réessaie.' },
   errNet: { es: 'No se pudo conectar con el servidor.', en: 'Could not reach the server.', fr: 'Impossible de joindre le serveur.' },
   working: { es: 'Un momento…', en: 'One moment…', fr: 'Un instant…' },
   feat1t: { es: 'Tu avatar', en: 'Your avatar', fr: 'Ton avatar' },
@@ -177,6 +177,7 @@ const TEXTS = {
   },
   version: { es: 'Versión de prueba', en: 'Test version', fr: 'Version d’essai' },
   now: { es: 'En pantalla', en: 'Now showing', fr: 'À l’écran' },
+  noWebgl: { es: 'Tu navegador no puede mostrar el 3D, así que el fondo es una imagen fija. Para verlo vivo, activa la aceleración por hardware o prueba con otro navegador.', en: 'Your browser cannot show 3D, so the background is a still image. To see it live, enable hardware acceleration or try another browser.', fr: 'Ton navigateur ne peut pas afficher la 3D : le fond est une image fixe. Pour le voir animé, active l’accélération matérielle ou essaie un autre navigateur.' },
   loading: { es: 'Preparando el escenario…', en: 'Setting the stage…', fr: 'Mise en place du décor…' },
 }
 

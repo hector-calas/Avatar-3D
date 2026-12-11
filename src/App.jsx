@@ -58,7 +58,7 @@ const RIGHT_TABS = [
   ['Producción', [['acciones', 'Acciones', 'activity'], ['secuencias', 'Secuencias', 'film'], ['script', 'Guion', 'script']]],
 ]
 
-export default function App() {
+export default function App({ session, onExit }) {
   const { a, S, patch, reset, load, applyPose } = useAvatar()
   const emo = useEmotions()
 
@@ -85,7 +85,7 @@ export default function App() {
   const [floor, setFloor] = useState(() => defaultFloor())   // piso: tipo + parámetros (floors.js)
   const [light, setLight] = useState(() => ({ ...LIGHT_DEFAULT }))   // iluminación (lights.js)
   const [wild, setWild] = useState(() => ({ ...WILD_DEFAULT }))      // islas del vacío (wildIslands.js): si aparecen y su semilla; van en el archivo de escena
-  const [arsenal, setArsenal, arsenalStatus] = useInventory()          // islas capturadas: { uid, creator, owner, params, color, color2 }; viven en el servidor (state/useInventory.js)
+  const [arsenal, setArsenal, arsenalStatus] = useInventory(session?.mode === 'player' ? session.code : undefined)          // islas capturadas: { uid, creator, owner, params, color, color2 }; viven en el servidor (state/useInventory.js)
   const [objGravity, setObjGravity] = useState(true)             // gravedad de los objetos (gravity.js): apagada se puede montar en el aire; va en el archivo de escena
   const [release, setRelease] = useState(null)                  // ids que se sueltan al volver a encender la gravedad (un solo paso)
   const offSnap = useRef(null)                                   // foto de los objetos al apagarla (gravity.releaseSet)
@@ -467,6 +467,10 @@ export default function App() {
           </button>
         )}
         <div className="stage-btns">
+          {onExit && <button className="base-btn" onClick={onExit}
+            title={session?.mode === 'player' ? `Sesión de ${session.name} (${session.code}): salir y volver al inicio` : 'Modo administrador: volver al inicio'}>
+            ⏻ {session?.mode === 'player' ? session.name : 'Admin'} · Salir
+          </button>}
           <button className="base-btn" onClick={resetToBase} title="Restaurar avatar por defecto">↺ Base</button>
           <button className="base-btn" title="Cambiar vista"
             onClick={() => setViewMode((v) => VIEW_ORDER[(VIEW_ORDER.indexOf(v) + 1) % VIEW_ORDER.length])}>

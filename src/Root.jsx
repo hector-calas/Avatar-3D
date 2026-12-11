@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import App from './App.jsx'
 import Home from './home/Home.jsx'
+import { whoami, logout } from './state/account.js'
 
-// Punto de entrada: sin sesión se ve la página de inicio; con sesión, la aplicación. La sesión de verdad de un jugador la
-// guarda el servidor en una cookie (fase A0 de docs/transversal/pagina_de_inicio.md); aquí solo se recuerda, mientras dure la
-// pestaña, que se entró en modo administrador, para no volver al inicio cada vez que se recarga mientras se diseña.
+// Punto de entrada: sin sesión se ve la página de inicio; con sesión, la aplicación. La sesión de un jugador la guarda el
+// servidor en una cookie HttpOnly (backend/servidor.py, fase A0): al abrir se pregunta quién es (`whoami`). El modo
+// administrador no tiene cuenta: solo se recuerda, mientras dure la pestaña, para no volver al inicio al recargar.
 const KEY = 'avatar3d.session'
 
 function remembered() {
@@ -13,11 +14,24 @@ function remembered() {
 
 export default function Root() {
   const [session, setSession] = useState(remembered)
+  const [checking, setChecking] = useState(() => !remembered() && location.protocol !== 'file:')
+  useEffect(() => {
+    if (!checking) return
+    let live = true
+    whoami().then((u) => { if (!live) return; if (u) setSession({ mode: 'player', code: u.codigo, name: u.nombre }); setChecking(false) })
+    return () => { live = false }
+  }, [checking])
+  if (checking) return <div className="boot" role="status" aria-label="…" />
   if (!session) {
     return <Home onEnter={(s) => {
       try { if (s.mode === 'admin') sessionStorage.setItem(KEY, 'admin') } catch { /* sin almacenamiento */ }
       setSession(s)
     }} />
   }
-  return <App />
+  const exit = async () => {
+    try { sessionStorage.removeItem(KEY) } catch { /* sin almacenamiento */ }
+    if (session.mode === 'player') await logout()
+    setSession(null)
+  }
+  return <App session={session} onExit={exit} />
 }

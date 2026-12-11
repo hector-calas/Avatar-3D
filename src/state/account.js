@@ -1,7 +1,8 @@
 // Cuentas de jugador (spec: docs/transversal/creaciones_y_misiones.md y docs/transversal/inventario.md).
-// Hasta que el servidor tenga las cuentas (fase A0) estas llamadas devuelven el error 'server'. El contrato previsto:
+// Contrato (servidor: backend/servidor.py, fase A0):
 //   POST /api/cuentas/registro  { nombre, clave } → 201 { codigo, nombre }   409 nombre repetido   422 datos no válidos
 //   POST /api/cuentas/entrar    { nombre, clave } → 200 { codigo, nombre }   401 credenciales      429 demasiados intentos
+//   POST /api/cuentas/salir     → 200 (borra la sesión)        GET /api/cuentas/yo → 200 { codigo, nombre } | 401 sin sesión
 // La sesión viaja en una cookie HttpOnly que pone el servidor: el código de la página nunca ve la contraseña guardada ni el token.
 
 export const NAME_RE = /^[A-Za-z0-9_-]{3,24}$/
@@ -28,3 +29,17 @@ async function post(path, body) {
 /** → { ok: { codigo, nombre } } o { error: 'creds' | 'taken' | 'name' | 'wait' | 'net' | 'server' } */
 export const register = (nombre, clave) => post('/api/cuentas/registro', { nombre, clave })
 export const login = (nombre, clave) => post('/api/cuentas/entrar', { nombre, clave })
+
+/** La cuenta de la sesión abierta (cookie) → { codigo, nombre } o null (sin sesión o sin servidor). */
+export async function whoami() {
+  if (location.protocol === 'file:') return null
+  try {
+    const r = await fetch('/api/cuentas/yo', { cache: 'no-store', credentials: 'same-origin' })
+    return r.ok ? await r.json() : null
+  } catch { return null }
+}
+
+/** Cierra la sesión en el servidor (si la había). */
+export async function logout() {
+  try { await fetch('/api/cuentas/salir', { method: 'POST', credentials: 'same-origin' }) } catch { /* sin servidor: nada que cerrar */ }
+}

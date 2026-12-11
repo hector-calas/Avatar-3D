@@ -11,9 +11,9 @@ import { readJson, writeJson } from './storage.js'
 // el servidor y no se pueden falsificar desde aquí.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const PLAYER = 'local'   // sin cuentas todavía: un solo jugador. Con cuentas saldrá de la sesión.
+export const PLAYER = 'local'   // el jugador del modo administrador (sin cuenta); con cuenta, el servidor lo saca de la sesión
 const CACHE = 'avatar3d.inventory.cache', OLD_KEY = 'avatar3d.arsenal'
-const URL_INV = `/api/jugadores/${PLAYER}/inventario`
+const URL_INV = '/api/yo/inventario'   // el jugador es el de la cookie de sesión, no va en la ruta
 const DEBOUNCE = 300, RETRY = 8000, TIMEOUT = 5000
 
 /** Identificador propio de un objeto del inventario. */
@@ -24,10 +24,11 @@ const clean = (q) => (q && typeof q.uid === 'string' && q.params && typeof q.par
   : null)
 
 /** Copia local: la propia, o (una vez) la del arsenal antiguo, que no tenía uid. */
-function readCache() {
-  const c = readJson(CACHE, null)
+function readCache(owner) {
+  const key = owner === PLAYER ? CACHE : `${CACHE}.${owner}`      // una copia por jugador: la de otra cuenta de este navegador no se mezcla
+  const c = readJson(key, null)
   if (c && Array.isArray(c.items)) return { items: c.items.map(clean).filter(Boolean), dirty: !!c.dirty, base: Array.isArray(c.base) ? c.base.filter((u) => typeof u === 'string') : null }
-  const old = readJson(OLD_KEY, {}).items
+  const old = owner === PLAYER ? readJson(OLD_KEY, {}).items : null
   if (Array.isArray(old) && old.length) return { items: old.map((q) => clean({ ...q, uid: newUid() })).filter(Boolean), dirty: true, base: null }
   return { items: [], dirty: false, base: [] }
 }
@@ -47,8 +48,8 @@ async function call(method, body) {
  * [items, setItems, status]. `setItems` acepta un valor o una función, como el de useState.
  * status: 'cargando' | 'ok' (guardado en el servidor) | 'pendiente' (cambios aún sin enviar) | 'sin-servidor' (se reintenta).
  */
-export function useInventory() {
-  const init = useRef(null); if (!init.current) init.current = readCache()
+export function useInventory(owner = PLAYER) {
+  const init = useRef(null); if (!init.current) init.current = readCache(owner)
   const [items, setState] = useState(init.current.items)
   const [status, setStatus] = useState('cargando')
   const base = useRef(init.current.base)   // uids que el servidor tenía la última vez que se sincronizó (null = no se sabe)
@@ -56,7 +57,7 @@ export function useInventory() {
   const synced = useRef(false)   // ¿se ha visto ya el estado del servidor en esta sesión?
   const timer = useRef(0), saving = useRef(false), again = useRef(false), alive = useRef(true)
 
-  const cache = () => writeJson(CACHE, { v: 1, items: ref.current, dirty: dirty.current, base: base.current })
+  const cache = () => writeJson(owner === PLAYER ? CACHE : `${CACHE}.${owner}`, { v: 1, items: ref.current, dirty: dirty.current, base: base.current })
 
   const flush = useCallback(async () => {
     if (saving.current) { again.current = true; return }
@@ -100,7 +101,7 @@ export function useInventory() {
       clearTimeout(timer.current); timer.current = setTimeout(() => { if (dirty.current || !loaded.current) flush(); else call('GET').then((s) => { if (!dirty.current) { ref.current = s; setState(s); base.current = s.map((q) => q.uid); synced.current = true; setStatus('ok'); cache() } else flush() }).catch(() => {}) }, RETRY)
     })
     return () => { alive.current = false; clearTimeout(timer.current) }
-  }, [flush])
+  }, [flush])   // eslint-disable-line react-hooks/exhaustive-deps -- `owner` no cambia mientras dura la sesión (Root vuelve a montar la app)
 
   const setItems = useCallback((u) => {
     const next = typeof u === 'function' ? u(ref.current) : u
