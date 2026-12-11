@@ -1,6 +1,8 @@
 import { parseScene } from '../state/sceneFile.js'
 import { parseActor } from '../state/castFile.js'
 import { parseLog } from '../buildLog.js'
+import { parseSequence } from '../state/sequenceState.js'
+import kata from './kata.json'
 import ribera from '../../Escena/Naturaleza/ribera_lago.json'
 import egipto from '../../Escena/Ciudades_e_Historia/egipto.json'
 import templo from '../../Escena/Ciudades_e_Historia/templo_japones.json'
@@ -75,6 +77,8 @@ export const HOME_SCENES = [
   },
   // el estudio de «Tu avatar»: no entra en la rotación (hidden), solo lo usa esa exposición
   { id: 'estudio', hidden: true, file: estudio, name: { es: 'El estudio', en: 'The studio', fr: 'Le studio' }, cam: { r: 11, h: 5.4, s: 6, fov: 34, c: [0, 0, 5] }, cast: [] },
+  // el dojo de «Tus coreografías»: la escena de la kata (home/kata.json, ver tools/home/kata_para_inicio.py); los avatares y su secuencia salen del archivo
+  { id: 'kata', hidden: true, fromScene: true, file: kata, name: { es: 'El dojo: kata Ananku', en: 'The dojo: Ananku kata', fr: 'Le dojo : kata Ananku' }, cam: { r: 30, h: 8, s: 0, fov: 40, c: [0, 0, 3] }, cast: [] },
 ]
 
 /** Las escenas que pasan solas y salen en los puntos de abajo (todas menos las ocultas). */
@@ -86,6 +90,9 @@ export const VISIBLE_SCENES = HOME_SCENES.filter((s) => !s.hidden)
  */
 export function buildHomeScene(def, outfit) {
   const sc = parseScene(def.file)
+  if (def.fromScene) {   // el reparto y la secuencia de la escena misma (la coreografía): `kata` = la secuencia que hacen todos
+    return { ...sc, cast: (sc.avatars ?? []).map((actor, i) => ({ id: 'h' + (i + 1), ...actor })), log: null, kata: parseSequence({ type: 'sequence', ...def.file.kata }) }
+  }
   const cast = def.cast.map(([key, route, speed], i) => {
     const actor = parseActor(AVATARS[key])
     const a = { ...actor.a, ...(actor.a.topWear === 'none' ? outfit() : {}),

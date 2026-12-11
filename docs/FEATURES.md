@@ -94,7 +94,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `parts.js` | [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md), [derecha/mundo/fondos_parametricos.md](derecha/mundo/fondos_parametricos.md) |
 | `reactions.js` | [transversal/arquitectura.md](transversal/arquitectura.md), [transversal/b0_puente_ws.md](transversal/b0_puente_ws.md), [izquierda/avatar/emociones.md](izquierda/avatar/emociones.md), [derecha/produccion/combate.md](derecha/produccion/combate.md) |
 | `Root.jsx` | [ROADMAP.md](ROADMAP.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md) |
-| `salsa.js` | [izquierda/avatar/posturas.md](izquierda/avatar/posturas.md) |
+| `salsa.js` | [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md), [izquierda/avatar/posturas.md](izquierda/avatar/posturas.md) |
 | `SceneBackground.jsx` | [ROADMAP.md](ROADMAP.md), [historico/escenarios_fondo.md](historico/escenarios_fondo.md), [derecha/mundo/entorno.md](derecha/mundo/entorno.md), [derecha/mundo/fondos_parametricos.md](derecha/mundo/fondos_parametricos.md) |
 | `sceneClock.js` | [ROADMAP.md](ROADMAP.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
 | `SceneObjects.jsx` | [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |

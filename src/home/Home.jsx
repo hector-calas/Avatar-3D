@@ -6,14 +6,16 @@ import { SHAPES, getShapeW } from '../headShapes.js'
 import { OUTFIT_PRESETS } from '../clothes.js'
 import { STANCES } from '../stances.js'
 import { poseToPatch } from '../state/avatarState.js'
+import { postureToPatch } from '../state/postureFile.js'
 import { EMOTIONS, emotionPose } from '../emotions.js'
 import { applyOps } from '../buildLog.js'
 import { fallStore } from '../fallStore.js'
 import { sceneClock } from '../sceneClock.js'
-import { LANGS, useLang } from '../i18n.js'
+import { LANGS, useLang, tr as trKey } from '../i18n.js'
 import { NAME_RE, MIN_PASS, serverInfo, register, login } from '../state/account.js'
 import { HOME_SCENES, VISIBLE_SCENES, buildHomeScene, buildPresenter } from './homeScenes.js'
 import { BASE_OBJECTS, SHOWCASE_PIECES, baseObject } from './showcase.js'
+import { placeSteps } from '../state/sequenceState.js'
 import './home.css'
 
 // Página de inicio (spec: docs/transversal/pagina_de_inicio.md): detrás, el propio motor del juego enseña seis escenarios
@@ -23,7 +25,8 @@ import './home.css'
 // (un avatar que cambia de cara, escenarios que pasan deprisa, tomas de cámara con bandas de cine, un taller).
 
 const SCENE_MS = 17000, FADE_MS = 700
-const TOPICS = ['avatar', 'objects', 'worlds', 'stories', 'workshop']
+const TOPICS = ['avatar', 'objects', 'worlds', 'dance', 'stories', 'workshop']
+const KATA_PAUSE_MS = 2600, KATA_SHOT_MS = 4600   // «Tus coreografías»: pausa antes de repetir la kata y tiempo de cada encuadre
 const OBJ_MS = 1700, PIECE_BUILD_MS = 8000, PIECE_HOLD_MS = 3800   // «Tus objetos»: lo que dura cada objeto base y cada pieza armándose y terminada
 const OBJ_CAM = { r: 14, h: 5, s: 6, fov: 40, c: [0, 0, 3] }
 const BUILD_MS = 9000, HOLD_MS = 4500   // «Tus mundos»: lo que dura ejecutar el plano (comprimido) y lo que se contempla terminado
@@ -44,6 +47,7 @@ const ACTS = [
 const WORKSHOP_SCENE = HOME_SCENES.findIndex((s) => s.id === 'espacio')
 const STORY_SCENE = HOME_SCENES.findIndex((s) => s.id === 'calle')
 const STUDIO_SCENE = HOME_SCENES.findIndex((s) => s.id === 'estudio')
+const KATA_SCENE = HOME_SCENES.findIndex((s) => s.id === 'kata')
 
 /** El escenario vivo de detrás. Es solo decoración: sin ratón ni ayudas. `topic` cambia qué enseña (ver arriba). */
 function Backdrop({ idx, topic, onReady, onAct, onBuild, onShow }) {
@@ -55,6 +59,7 @@ function Backdrop({ idx, topic, onReady, onAct, onBuild, onShow }) {
   const lookingAtAvatar = topic === 'avatar'
   const building = topic === 'worlds'
   const showing = topic === 'objects'
+  const dancing = topic === 'dance'
   const [shown, setShown] = useState([])   // «Tus objetos»: lo que hay en pantalla (un objeto base, o la pieza que se va armando)
   const [built2, setBuilt2] = useState([])   // «Tus mundos»: los objetos que el plano lleva puestos hasta ahora
 
@@ -68,6 +73,10 @@ function Backdrop({ idx, topic, onReady, onAct, onBuild, onShow }) {
     const place = () => {   // el lienzo 3D tarda un instante en montarse: se reintenta hasta tener la cámara (máx. ~3 s)
       const rig = rigRef.current
       if (!rig) { if (tries++ < 180) raf = requestAnimationFrame(place); else done(); return }
+      if (dancing) {   // la cámara no orbita: se coloca en el primer encuadre de la escena (los siguientes los pone la coreografía)
+        const sh = sc.camera?.shots?.[0]
+        if (sh) { rig.orbit(null); rig.set({ pos: toWorld(sh.pos), target: toWorld(sh.target), fov: sh.fov }); done(); return }
+      }
       const c = toWorld(d.c), ph = lookingAtAvatar || showing ? 0 : Math.random() * Math.PI * 2, r = d.r * wide, h = d.h * (wide > 1 ? 1.35 : 1)
       rig.set({ pos: [c[0] + Math.sin(ph) * r, h, c[2] + Math.cos(ph) * r], target: c, fov: d.fov })
       rig.orbit({ center: c, radius: r, height: h, speed: (d.s * Math.PI) / 180, fov: d.fov, ...(lookingAtAvatar || showing ? SWING : {}) })
@@ -75,18 +84,18 @@ function Backdrop({ idx, topic, onReady, onAct, onBuild, onShow }) {
     }
     place()
     return () => cancelAnimationFrame(raf)
-  }, [idx, sc, topic, lookingAtAvatar, building, showing, presenter, onReady])
+  }, [idx, sc, topic, lookingAtAvatar, building, showing, dancing, presenter, onReady])
 
   // de vez en cuando, alguien saluda
   useEffect(() => {
-    if (lookingAtAvatar) return undefined
+    if (lookingAtAvatar || dancing) return undefined
     const t = setInterval(() => setCast((l) => {
       if (!l.length) return l
       const k = Math.floor(Math.random() * l.length)
       return l.map((e, i) => (i === k ? { ...e, a: { ...e.a, waving: true, waveMode: 'ciclos', waveCycles: 3 } } : e))
     }), 5500)
     return () => clearInterval(t)
-  }, [lookingAtAvatar])
+  }, [lookingAtAvatar, dancing])
 
   // «Tu avatar»: acto a acto (forma de cabeza, peinado, ropa, emociones, cuerpo, postura), tres cambios por acto
   useEffect(() => {
@@ -177,6 +186,35 @@ function Backdrop({ idx, topic, onReady, onAct, onBuild, onShow }) {
     return () => { alive = false; timers.forEach(clearTimeout); ivs.forEach(clearInterval) }
   }, [showing, onShow])
 
+  // «Tus coreografías»: los cuatro avatares hacen a la vez la misma secuencia de posturas (cada paso con su tiempo y, si lleva, su cara) y la
+  // cámara salta entre los encuadres de la escena. Al acabar se espera un poco, se devuelve a cada uno a su sitio y se repite.
+  useEffect(() => {
+    if (!dancing || !sc.kata) return undefined
+    const timers = []
+    let alive = true
+    const later = (fn, ms) => { const t = setTimeout(() => { if (alive) fn() }, ms); timers.push(t) }
+    const seq = sc.kata, total = seq.steps.reduce((a, s) => a + s.hold, 0), shots = sc.camera?.shots ?? []
+    const round = () => {
+      setCast(sc.cast)
+      sc.cast.forEach((e) => {
+        const steps = placeSteps(seq.steps, 0, { x: e.a.avatarX, y: e.a.avatarY, yaw: e.a.avatarYaw })   // la secuencia es relativa: cada avatar la hace desde su sitio
+        let i = 0
+        const go = () => {
+          const st = steps[i]
+          setCast((l) => l.map((q) => (q.id !== e.id ? q : { ...q, a: { ...q.a, ...postureToPatch(st) }, emo: st.emotion ? { ...q.emo, emotionId: st.emotion.id, intensity: st.emotion.intensity, pose: st.emotion.pose } : q.emo })))
+          if (e.id === 'h1') onShow?.({ kind: 'dance', name: st.name, n: i + 1, total: steps.length })
+          if (++i < steps.length) later(go, st.hold)
+        }
+        go()
+      })
+      shots.forEach((sh, k) => { if (k > 0) later(() => rigRef.current?.flyTo({ pos: toWorld(sh.pos), target: toWorld(sh.target), fov: sh.fov }, 1600), (k * total) / shots.length) })
+      later(() => { const s0 = shots[0]; if (s0) rigRef.current?.flyTo({ pos: toWorld(s0.pos), target: toWorld(s0.target), fov: s0.fov }, 1600) }, total + 300)
+      later(round, total + KATA_PAUSE_MS)
+    }
+    round()
+    return () => { alive = false; timers.forEach(clearTimeout) }
+  }, [dancing, sc, onShow])
+
   // «Tus historias»: la cámara cambia de toma cada pocos segundos, con un golpe de zoom
   useEffect(() => {
     if (topic !== 'stories') return undefined
@@ -230,6 +268,14 @@ function AuthForm({ mode, t, onBack, onDone }) {
   )
 }
 
+/** El nombre de un paso de la kata sin el número, con las pocas palabras en español traducidas (los términos japoneses se dejan como están). */
+function techName(name, lang) {
+  let n = name.replace(/^\d+\s+/, '')
+  for (const [es, tr] of tr_words(lang)) n = n.replace(es, tr)
+  return n
+}
+const tr_words = (lang) => trKey('kataWords', lang)
+
 export default function Home({ onEnter }) {
   const { lang, setLang, t } = useLang()
   const [idx, setIdx] = useState(0)
@@ -253,11 +299,11 @@ export default function Home({ onEnter }) {
   const pick = (k) => {   // elegir una tarjeta (o volver al inicio con la misma); algunas fijan la escena
     const next = topic === k ? null : k
     setTopic(next); setView('menu')
-    const want = next === 'workshop' ? WORKSHOP_SCENE : next === 'stories' ? STORY_SCENE : next === 'avatar' || next === 'objects' ? STUDIO_SCENE : topic === 'avatar' || topic === 'objects' ? 0 : null
+    const want = next === 'workshop' ? WORKSHOP_SCENE : next === 'stories' ? STORY_SCENE : next === 'avatar' || next === 'objects' ? STUDIO_SCENE : next === 'dance' ? KATA_SCENE : topic === 'avatar' || topic === 'objects' || topic === 'dance' ? 0 : null
     if (want != null && want !== idx) go(want)
   }
   useEffect(() => {
-    if (topic === 'workshop' || topic === 'stories' || topic === 'avatar' || topic === 'objects') return undefined   // estos temas se quedan en su escena
+    if (topic === 'workshop' || topic === 'stories' || topic === 'avatar' || topic === 'objects' || topic === 'dance') return undefined   // estos temas se quedan en su escena
     const iv = setInterval(() => go((idx + 1) % VISIBLE_SCENES.length), TOPIC_MS[topic] ?? SCENE_MS)
     return () => clearInterval(iv)
   }, [idx, go, topic])
@@ -273,6 +319,13 @@ export default function Home({ onEnter }) {
       <Backdrop idx={idx} topic={topic} onReady={ready} onAct={setAct} onBuild={setBuild} onShow={setShow} />
       <div className="home-shade" />
       {topic === 'worlds' && <div className="home-acts build" aria-hidden="true"><span className="on">{t('building')} · {build.n} / {build.total}</span><i style={{ width: `${Math.round((build.n / build.total) * 100)}%` }} /></div>}
+      {topic === 'dance' && show?.kind === 'dance' && (
+        <div className="home-acts show" aria-hidden="true">
+          <small>{t('kataTitle')} · {show.n} / {show.total}</small>
+          <span className="on">{techName(show.name, lang)}</span>
+          <i style={{ width: `${Math.round((show.n / show.total) * 100)}%` }} />
+        </div>
+      )}
       {topic === 'objects' && show && (
         <div className="home-acts show" aria-hidden="true">
           {show.kind === 'obj' ? (<>
