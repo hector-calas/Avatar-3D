@@ -54,6 +54,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `headShapes.js` | [historico/escenarios_fondo.md](historico/escenarios_fondo.md), [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md), [izquierda/avatar/tipos_de_cabeza.md](izquierda/avatar/tipos_de_cabeza.md) |
 | `home/Home.jsx` | [ROADMAP.md](ROADMAP.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md) |
 | `home/homeScenes.js` | [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md) |
+| `hullGeometry.js` | [ROADMAP.md](ROADMAP.md), [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md) |
 | `i18n.js` | [ROADMAP.md](ROADMAP.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md), [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md) |
 | `lights.js` | [derecha/mundo/entorno.md](derecha/mundo/entorno.md) |
 | `main.jsx` | [transversal/interfaz.md](transversal/interfaz.md) |
@@ -65,7 +66,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `objectTypes/furniture.js` | [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
 | `objectTypes/nature.js` | [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
 | `objectTypes/shared.js` | [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
-| `objectTypes/structures.js` | [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
+| `objectTypes/structures.js` | [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
 | `objectTypes/vehicles.js` | [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
 | `panels/ActionsPanel.jsx` | [derecha/produccion/acciones.md](derecha/produccion/acciones.md) |
 | `panels/AvatarsTab.jsx` | [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md) |
@@ -100,6 +101,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `scriptActions.js` | [derecha/produccion/guion.md](derecha/produccion/guion.md) |
 | `scriptArgs.js` | [derecha/produccion/guion.md](derecha/produccion/guion.md) |
 | `sexMorph.js` | [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md), [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md) |
+| `shapeGeometry.js` | [ROADMAP.md](ROADMAP.md), [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md) |
 | `Stage.jsx` | [ROADMAP.md](ROADMAP.md), [transversal/lienzo.md](transversal/lienzo.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md), [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md) … |
 | `stances.js` | [izquierda/avatar/posturas.md](izquierda/avatar/posturas.md) |
 | `state/account.js` | [ROADMAP.md](ROADMAP.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md) |

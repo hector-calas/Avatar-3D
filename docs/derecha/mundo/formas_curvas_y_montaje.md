@@ -1,6 +1,6 @@
 # Spec — Montaje sin gravedad, formas curvas y piezas de ejemplo
 
-> **Estado (2026-12-11): F0 hecha (§1: gravedad de objetos apagable y marca «Fijo») y F1 hecha (§2.2: el Torno); F2–F6 en diseño.** Amplía el catálogo de objetos de [objetos.md](objetos.md) con tres cosas: poder **montar sin que caiga lo que aún no está apoyado**, **tipos de objeto con curvas** (torno, casco, tubo, deformadores, redondeado) y **seis piezas de ejemplo** que las usan (iglesia, templo, galeón, cohete, biplano y un objeto abstracto), más la exposición «Tus objetos» de la [página de inicio](../../transversal/pagina_de_inicio.md). Las cifras (rangos, número de objetos, tiempos) son **estimaciones a ajustar** al construir cada fase.
+> **Estado (2026-12-11): F0 hecha (§1: gravedad de objetos apagable y marca «Fijo») y F1 hecha (§2.2: el Torno) y F2 hecha (§2.3: el Casco) y F3 hecha (§2.4–2.6: Tubo, deformadores del bloque y Forma redondeada) y F4 hecha (§3: las seis piezas de ejemplo con su registro de montaje); F5–F6 en diseño.** Amplía el catálogo de objetos de [objetos.md](objetos.md) con tres cosas: poder **montar sin que caiga lo que aún no está apoyado**, **tipos de objeto con curvas** (torno, casco, tubo, deformadores, redondeado) y **seis piezas de ejemplo** que las usan (iglesia, templo, galeón, cohete, biplano y un objeto abstracto), más la exposición «Tus objetos» de la [página de inicio](../../transversal/pagina_de_inicio.md). Las cifras (rangos, número de objetos, tiempos) son **estimaciones a ajustar** al construir cada fase.
 
 ## 0. Decisiones tomadas y su motivo
 | Decisión | Motivo |
@@ -63,7 +63,10 @@ Un perfil «radio según la altura» que gira alrededor del eje: cohete, cúpula
 Geometría: `THREE.LatheGeometry` con el perfil interpolado por Catmull-Rom (24 muestras como máximo), en una unidad de tamaño (radio 0,5, altura 1) y escalada por `s` como el resto, así que una sola malla sirve para todos los tamaños. **Un color por parte:** un cohete blanco con tramo negro son dos tornos.
 **Apoyo:** un círculo (`shape: 'cyl'`) a la altura `alto` con el radio de la cabeza del perfil; si ese radio es menor de 0,3 (cúpula, ojiva) no ofrece apoyo, como la lámpara.
 
-### 2.3 Casco (`hull`) — «Casco»
+### 2.3 Casco (`hull`) — «Casco» (hecho, F2)
+
+**Implementado** en `objectTypes/curved.js` (tipo `hull`, categoría *Vehículos*, 12 parámetros) y `hullGeometry.js` (la malla, pura y probada con node), dibujado por la pieza primitiva `hull` de `SceneObjects.jsx` (`hullGeo`, caché por forma y superficie). La malla vive en una caja unitaria y se escala a manga × puntal × largo, así que una sola geometría sirve para todos los tamaños; dos superficies, cada una con su color: **casco** (`color`, con las tapas de proa y popa) y **cubierta o interior** (`color2`). Valores reales: 17 secciones a lo largo, 13 puntos por sección en U, manga máxima en el 45 % del largo, anchura que se afila con `(1 − uᵉ)^(1/e)` donde `e = 4 − 3·finura`, y arrufo de hasta el 30 % del puntal. Con `cubierta` desactivada el casco queda abierto (canoa) con borda de `grosor` ajustable; con `simetrico` es un fuselaje de sección elíptica sin cubierta. La orientación puede ser horizontal (proa hacia delante, el +z local: como un avatar con giro 0, hacia el espectador), de lado o de pie.
+**Verificado:** node con nueve variantes (galeón, proa y popa romas, afilado, fondo plano, costados cerrados y abiertos, canoa abierta fina y gruesa, fuselaje): todas **estancas** (sin bordes abiertos), con orientación coherente y volumen positivo (normales hacia fuera); y el apoyo: `makeSupportFn` da 4,25 sobre la cubierta de un casco de puntal 5 y el suelo (0) fuera del rectángulo; capturas del casco por fuera y por arriba, de la canoa abierta con su interior, del fuselaje y del casco de pie. **Límites:** el apoyo es un rectángulo plano a media nave (la borda sube hacia los extremos, y ahí el avatar quedaría algo hundido); abierto, simétrico o de pie no hay apoyo; la forma es facetada (bajo polígono), no un casco liso; un galeón de verdad necesita además los castillos de proa y popa, que se hacen con bloques sobre el casco.
 Secciones transversales a lo largo de un eje, interpoladas: casco de barco, fuselaje, canoa, ala gruesa.
 
 | Parámetro | Rango | Por defecto |
@@ -84,7 +87,9 @@ Secciones transversales a lo largo de un eje, interpoladas: casco de barco, fuse
 Geometría: 9 estaciones a lo largo de `largo` con una sección de 7 puntos cada una; el ancho sigue `manga/2 · f(t)` con `f` modelada por `proa` y `popa`; malla indexada con normales calculadas, cacheada por parámetros.
 **Apoyo:** un rectángulo `[0,8·largo, 0,8·manga]` a la altura `puntal` si hay cubierta; sin cubierta, ninguno. Colores: `color` (casco) y `color2` (cubierta o interior).
 
-### 2.4 Tubo (`tube`) — «Tubo»
+### 2.4 Tubo (`tube`) — «Tubo» (hecho, F3)
+
+**Implementado** en `objectTypes/curved.js` (categoría *Estructuras*) y `shapeGeometry.js` (`tubeMesh`, `tubePath`, puros y probados con node). Valores reales: sección de 12 lados, trayectoria recta (8 tramos), en arco (un tramo cada 6°, de 12 a 96) o en hélice (24 por vuelta, hasta 160), marco arrastrado a lo largo del camino para que no se retuerza, tapa en cada extremo y, en un anillo completo (`arco` ≥ 359,5°), el último círculo es el primero (sin tapas ni costura). La hélice tiene radio `max(2·radio, paso/2)`. `arco` y `plano` se ocultan cuando hay `espiras`. Tumbado (`eje`) se centra y apoya en el suelo. Sin apoyo. **Verificado** con node (recto, arco de 90°, anillo, afinado, hélice de 3 vueltas: mallas estancas y con volumen positivo) y capturas.
 Un círculo que recorre una trayectoria: bauprés, tuberías, arcos, anillos, muelles, tentáculos abstractos.
 
 | Parámetro | Rango | Por defecto | Notas |
@@ -99,18 +104,26 @@ Un círculo que recorre una trayectoria: bauprés, tuberías, arcos, anillos, mu
 
 Geometría: `THREE.TubeGeometry` sobre una curva generada (segmentos 24 × 12, cacheada). **Sin apoyo** (es un detalle). Escalado uniforme solo: no se estira por ejes.
 
-### 2.5 Deformadores del bloque (`deform`)
+### 2.5 Deformadores del bloque (`deform`) (hecho, F3)
+
+**Implementado** en el tipo Bloque (`structures.js`: parámetros `afinado`, `curva` y `giro`, visibles para caja, cilindro y cono) y `shapeGeometry.js` (`deformMesh`: caja de 6 caras 6×10, cilindro y cono de 24 lados × 10 anillos, deformados en unidades reales; el doblado desplaza la cara de arriba 0,6·alto·`curva` en x). **Compatibilidad comprobada:** un bloque antiguo (sin los campos) toma los valores neutros 1, 0 y 0 y se dibuja con la primitiva `box` de siempre; `deform` solo se usa si algún valor no es neutro. Apoyo: la cara de arriba × `afinado` (sin apoyo por debajo de 0,15; el doblado y la torsión se ignoran). **Caché:** como cada tamaño es una malla distinta, la caché de formas se vacía al pasar de 300 geometrías para no acumular mallas al arrastrar un deslizador.
 Tres parámetros nuevos en el tipo **Bloque** (caja, cilindro y cono; no la esfera ni la cuña): `afinado` (0–1,5; escala de la cara superior respecto de la inferior), `curva` (−1–1; doblado a lo largo de la altura) y `giro` (−180–180°; torsión). Con los tres en su valor neutro el bloque se dibuja exactamente como ahora (misma geometría, mismos archivos). Si no son neutros se usa una malla subdividida 8×8×8 deformada, cacheada.
 **Apoyo:** la cara superior es la de arriba con el tamaño × `afinado`; `curva` y `giro` se ignoran (aproximación).
 
-### 2.6 Redondeado (`pill`) — «Forma redondeada»
+### 2.6 Redondeado (`pill`) — «Forma redondeada» (hecho, F3)
+
+**Implementado** (`curved.js`, `pillMesh`): superelipsoide unitario de 20 × 32 segmentos escalado por `sx, sy, sz`, con `redondez` de 0,2 a 2 y brillo propio; apoyo (rectángulo de 0,6 del tamaño arriba) solo si `redondez` ≤ 0,6. **Verificado** con node (0,3, 1 y 2: estancas y con volumen positivo).
 Un superelipsoide: caja de esquinas redondas, cápsula, lenteja, esfera. `sx, sy, sz` (0,2–20) y `redondez` (0,2 casi caja – 1 esfera – 2 diamante). Sirve para cuerpos de avioneta, cabinas, cascos de abstractos. **Apoyo:** el rectángulo de arriba si `redondez` ≤ 0,6; si no, ninguno.
 
 ### 2.7 Presentación en la interfaz
 - Cada tipo nuevo sale en la categoría que se indica en §2.1 y su ficha usa los controles existentes. Los presets (`perfil`) cambian los valores de `r0…r5` de una vez.
 - Límites de coste: se acotan `facetas`, las estaciones del casco y los segmentos del tubo; la malla se cachea por parámetros, así que cien objetos iguales cuestan una geometría.
 
-## 3. Piezas de ejemplo
+## 3. Piezas de ejemplo (hechas, F4)
+
+**Hechas (2026-12-11).** Generadores en `tools/piezas/` (`galeon.py`, `cohete.py`, `biplano.py`, `constelacion.py` y `registros_de_piezas.py`, que renombra el templo y escribe los registros de la iglesia y el templo). Cada pieza sale en `Piezas/<nombre>.json` y su montaje, objeto a objeto, en `Registros/<nombre>.json` (el mismo formato que el registro de construcción del editor). Se verificó con node que todos los objetos de las seis piezas pasan `sanitizeObjects` sin perder ninguno, y que reproducir cada registro (`parseLog` + `applyOps`) da todos los objetos; y con capturas de cada una cargada como pieza en el estudio. Cuentas reales: galeón **58** objetos (1 casco, 54 bloques, 2 formas redondeadas, 1 tubo), cohete **35** (1 plataforma, 33 bloques, 1 torno), biplano **36** (1 casco simétrico, 5 formas redondeadas, 30 bloques), constelación **18** (1 plataforma, 4 tornos, 1 bloque retorcido, 6 formas redondeadas, 6 tubos), iglesia 37 y templo 27. El galeón tiene el casco paramétrico, castillos con ventanas encendidas y moldura dorada, tres palos que se afinan, siete velas cuadradas con la cruz roja y una latina, un bauprés que sube porque el tubo se curva, ocho cañones y banderas; el cohete, dos etapas con cofia de torno, franjas, aletas y patas de cuña, plataforma y torre de servicio; el biplano, dos alas con montantes, hélice, dos cabinas, cola y tren; la constelación, una copa dorada con un tallo retorcido, dos anillos cruzados, hélices, esferas encendidas y husos. **Límites:** el galeón no tiene aparejo de cuerdas ni casco liso; las patas del cohete son cuñas rectas (no se pliegan); el biplano no tiene tirantes cruzados; los registros añaden los objetos con pausas por etapa, no los agrupan. Al probarlas apareció un fallo real que ya está corregido: las piezas funden las mallas del mismo color y las geometrías curvas no llevaban el atributo `uv` que sí tienen la caja y el cilindro, así que una pieza con casco o forma redondeada junto a un bloque del mismo color no se dibujaba.
+
+Diseño original (los números eran estimaciones):
 Se generan con `tools/piezas/` (como `iglesia.py`) y se guardan en `Piezas/`; cada una lleva un registro en `Registros/` para poder reproducir su montaje. Salvo la iglesia y el templo, **dependen de los tipos curvos** (fases F1–F3). Los números son estimaciones.
 
 | Pieza | Objetos | Cómo se hace | Qué lo hace reconocible |
@@ -146,9 +159,9 @@ Muebles (silla, mesa, sofá) · Estructuras (columna, pared, escalera) · Natura
 |---|---|---|
 | F0 ✅ | Interruptor de gravedad, aviso al reactivar, marca «Fijo», cabecera de registro | node: con `objGravity: false` `stepGravity` no se ejecuta; `fixed` no cae; el recuento del aviso coincide con `lands`+`lost`. Playwright: montar en el aire, reactivar y ver caer solo lo no apoyado |
 | F1 ✅ | Torno con `eje` y presets | node: la geometría cacheada por parámetros; capturas del cohete, una cúpula y un jarrón en las tres formas de escala; `sanitize` recorta rangos |
-| F2 | Casco | capturas de un galeón y una canoa abierta; apoyo: un avatar camina sobre la cubierta |
-| F3 | Tubo, deformadores y redondeado | `afinado = 1`, `curva = 0` y `giro = 0` dan la geometría de ahora (los archivos antiguos no cambian); capturas |
-| F4 | Las piezas de §3 y sus registros; renombrar los templos | cada pieza carga como pieza, el registro reproduce el mismo resultado; `comprobar` de objetos |
+| F2 ✅ | Casco | capturas de un galeón y una canoa abierta; apoyo: un avatar camina sobre la cubierta |
+| F3 ✅ | Tubo, deformadores y redondeado | `afinado = 1`, `curva = 0` y `giro = 0` dan la geometría de ahora (los archivos antiguos no cambian); capturas |
+| F4 ✅ | Las piezas de §3 y sus registros; renombrar los templos | cada pieza carga como pieza, el registro reproduce el mismo resultado; `comprobar` de objetos |
 | F5 | Tarjeta «Tus objetos» y traducciones | Playwright en español, inglés y francés; móvil |
 | F6 | Documentación y verificación visual de conjunto | `python tools/docs/comprobar_docs.py --escribir` |
 
