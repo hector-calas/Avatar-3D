@@ -13,9 +13,9 @@ import { fallStore } from '../fallStore.js'
 import { sceneClock } from '../sceneClock.js'
 import { LANGS, useLang, tr as trKey } from '../i18n.js'
 import { NAME_RE, MIN_PASS, serverInfo, register, login } from '../state/account.js'
-import { HOME_SCENES, VISIBLE_SCENES, buildHomeScene, buildPresenter, buildFriend } from './homeScenes.js'
+import { HOME_SCENES, VISIBLE_SCENES, buildHomeScene, buildPresenter, buildFriend, buildDancer } from './homeScenes.js'
 import { BASE_OBJECTS, SHOWCASE_PIECES, baseObject } from './showcase.js'
-import { POSE_SHOW, ACTION_SEQS, mainJoints } from './posturas.js'
+import { POSE_SHOW, ACTION_SEQS, DANCES, mainJoints } from './posturas.js'
 import { useGestures } from '../state/useGestures.js'
 import { placeSteps } from '../state/sequenceState.js'
 import './home.css'
@@ -54,9 +54,16 @@ const WORKSHOP_SCENE = HOME_SCENES.findIndex((s) => s.id === 'espacio')
 const STORY_SCENE = HOME_SCENES.findIndex((s) => s.id === 'calle')
 const STUDIO_SCENE = HOME_SCENES.findIndex((s) => s.id === 'estudio')
 const KATA_SCENE = HOME_SCENES.findIndex((s) => s.id === 'kata')
+// «Tus coreografías»: una detrás de otra. `dancers`: [avatar de ejemplo, baile, x, y, retraso en ms]; `dur`: lo que dura. La kata usa la secuencia y los avatares de su escena.
+const CHOREOS = [
+  { id: 'kata', scene: 'kata' },
+  { id: 'ymca', scene: 'baile', dur: 16000, dancers: [['V1', 'YMCA', -7.5, 0, 0], ['V2', 'YMCA', -2.5, 0, 0], ['V3', 'YMCA', 2.5, 0, 0], ['V5', 'YMCA', 7.5, 0, 0]] },
+  { id: 'viral', scene: 'baile', dur: 14000, dancers: [['V2', 'Floss', -6, 0, 0], ['pepe', 'Dab', 0, 0, 0], ['V4', 'Running man', 6, 0, 0]] },
+  { id: 'canon', scene: 'baile', dur: 13000, dancers: [['V1', 'Disco', -7.5, 0, 0], ['V3', 'Disco', -2.5, 0, 600], ['V2', 'Disco', 2.5, 0, 1200], ['V5', 'Disco', 7.5, 0, 1800]] },
+]
 
 /** El escenario vivo de detrás. Es solo decoración: sin ratón ni ayudas. `topic` cambia qué enseña (ver arriba). */
-function Backdrop({ idx, topic, onReady, onAct, onBuild, onShow }) {
+function Backdrop({ idx, topic, chor, onChorDone, onReady, onAct, onBuild, onShow }) {
   const rigRef = useRef(null), lastIdx = useRef(null)
   const built = useMemo(() => HOME_SCENES.map((d) => buildHomeScene(d, randomOutfit)), [])
   const presenter = useMemo(() => buildPresenter(randomOutfit), [])
@@ -250,15 +257,21 @@ function Backdrop({ idx, topic, onReady, onAct, onBuild, onShow }) {
     return () => clearInterval(t)
   }, [posing, onShow])
 
-  // «Tus coreografías»: los cuatro avatares hacen a la vez la misma secuencia de posturas (cada paso con su tiempo y, si lleva, su cara) y la
-  // cámara salta entre los encuadres de la escena. Al acabar se espera un poco, se devuelve a cada uno a su sitio y se repite.
+  // «Tus coreografías»: una coreografía tras otra (CHOREOS). La kata: los cuatro avatares de su escena hacen a la vez la misma secuencia (cada paso con su
+  // tiempo y, si lleva, su cara). Los bailes: cada bailarín repite la secuencia de su baile (con retraso si es un canon) mientras dure. La cámara salta
+  // entre los encuadres de la escena. Al acabar se avisa (`onChorDone`) y Home pasa a la siguiente, cambiando de escena si hace falta.
   useEffect(() => {
-    if (!dancing || !sc.kata) return undefined
+    if (!dancing || chor.scene !== HOME_SCENES[idx].id) return undefined   // la escena de esa coreografía aún no está puesta
     const timers = []
     let alive = true
     const later = (fn, ms) => { const t = setTimeout(() => { if (alive) fn() }, ms); timers.push(t) }
-    const seq = sc.kata, total = seq.steps.reduce((a, s) => a + s.hold, 0), shots = sc.camera?.shots ?? []
-    const round = () => {
+    const shots = sc.camera?.shots ?? []
+    const fly = (sh) => rigRef.current?.flyTo({ pos: toWorld(sh.pos), target: toWorld(sh.target), fov: sh.fov }, 1600)
+    let dur
+    if (chor.id === 'kata') {
+      const seq = sc.kata
+      if (!seq) return undefined
+      dur = seq.steps.reduce((a, s) => a + s.hold, 0)
       setCast(sc.cast)
       sc.cast.forEach((e) => {
         const steps = placeSteps(seq.steps, 0, { x: e.a.avatarX, y: e.a.avatarY, yaw: e.a.avatarYaw })   // la secuencia es relativa: cada avatar la hace desde su sitio
@@ -266,18 +279,36 @@ function Backdrop({ idx, topic, onReady, onAct, onBuild, onShow }) {
         const go = () => {
           const st = steps[i]
           setCast((l) => l.map((q) => (q.id !== e.id ? q : { ...q, a: { ...q.a, ...postureToPatch(st) }, emo: st.emotion ? { ...q.emo, emotionId: st.emotion.id, intensity: st.emotion.intensity, pose: st.emotion.pose } : q.emo })))
-          if (e.id === 'h1') onShow?.({ kind: 'dance', name: st.name, n: i + 1, total: steps.length })
+          if (e.id === 'h1') onShow?.({ kind: 'dance', chor: 'kata', name: st.name, n: i + 1, total: steps.length })
           if (++i < steps.length) later(go, st.hold)
         }
         go()
       })
-      shots.forEach((sh, k) => { if (k > 0) later(() => rigRef.current?.flyTo({ pos: toWorld(sh.pos), target: toWorld(sh.target), fov: sh.fov }, 1600), (k * total) / shots.length) })
-      later(() => { const s0 = shots[0]; if (s0) rigRef.current?.flyTo({ pos: toWorld(s0.pos), target: toWorld(s0.target), fov: s0.fov }, 1600) }, total + 300)
-      later(round, total + KATA_PAUSE_MS)
+    } else {
+      dur = chor.dur
+      const dancers = chor.dancers.map(([key, , x, y], k) => buildDancer(key, x, y, randomOutfit, 'd' + (k + 1)))
+      setCast(dancers)
+      chor.dancers.forEach(([, dance, , , delay], k) => {
+        const seq = DANCES[dance]
+        let t = delay, i = 0
+        while (t < dur) {
+          const st = seq.steps[i % seq.steps.length], at = t, idxStep = i % seq.steps.length
+          later(() => {
+            setCast((l) => l.map((q) => (q.id !== 'd' + (k + 1) ? q : { ...q, a: { ...q.a, ...postureToPatch({ pose: { sp: 3, ...st.pose } }) } })))
+            if (k === 0) onShow?.({ kind: 'dance', chor: chor.id, name: [...new Set(chor.dancers.map((q) => q[1]))].join(' · '), n: idxStep + 1, total: seq.steps.length })
+          }, at)
+          t += st.holdMs; i++
+        }
+      })
+      later(() => setCast((l) => l.map((q) => ({ ...q, a: { ...q.a, ...poseToPatch({}) } }))), dur)
     }
-    round()
+    if (shots[0]) { rigRef.current?.orbit(null); rigRef.current?.set({ pos: toWorld(shots[0].pos), target: toWorld(shots[0].target), fov: shots[0].fov }) }
+    const cuts = Math.max(2, Math.round(dur / KATA_SHOT_MS))
+    for (let k = 1; k < cuts; k++) later(() => fly(shots[k % Math.min(shots.length, 4)] ?? shots[0]), (k * dur) / cuts)
+    later(() => shots[0] && fly(shots[0]), dur + 300)
+    later(() => onChorDone?.(), dur + KATA_PAUSE_MS)
     return () => { alive = false; timers.forEach(clearTimeout) }
-  }, [dancing, sc, onShow])
+  }, [dancing, sc, idx, chor, onShow, onChorDone])
 
   // «Tus historias»: la cámara cambia de toma cada pocos segundos, con un golpe de zoom
   useEffect(() => {
@@ -347,6 +378,8 @@ export default function Home({ onEnter }) {
   const [view, setView] = useState('menu')   // menu | login | register
   const [build, setBuild] = useState({ n: 0, total: 1 })   // avance del plano que se ejecuta en «Tus mundos»
   const [act, setAct] = useState(0)        // acto de «Tu avatar» que se está enseñando
+  const [chorIdx, setChorIdx] = useState(0)   // coreografía en curso de «Tus coreografías» (CHOREOS)
+  const chorRef = useRef(0)
   const [show, setShow] = useState(null)    // lo que enseña «Tus objetos»: { kind: 'obj', cat, type } o { kind: 'piece', id, counts, n, total }
   const [topic, setTopic] = useState(null)   // null o una de TOPICS: la exposición de la tarjeta elegida
   const [info, setInfo] = useState(undefined)   // respuesta de /api/salud; null = sin servidor; undefined = aún no se sabe
@@ -360,9 +393,17 @@ export default function Home({ onEnter }) {
     timer.current = setTimeout(() => setIdx(n), FADE_MS)
   }, [])
   const ready = useCallback(() => { clearTimeout(readyTimer.current); readyTimer.current = setTimeout(() => setFade(false), 250) }, [])
+  /** Termina una coreografía: pasa a la siguiente (la última da la vuelta a la primera) y, si es de otra escena, hace el fundido. */
+  const onChorDone = useCallback(() => {
+    const cur = chorRef.current, nx = (cur + 1) % CHOREOS.length
+    chorRef.current = nx
+    if (CHOREOS[nx].scene !== CHOREOS[cur].scene) go(HOME_SCENES.findIndex((s) => s.id === CHOREOS[nx].scene))
+    setChorIdx(nx)
+  }, [go])
   const pick = (k) => {   // elegir una tarjeta (o volver al inicio con la misma); algunas fijan la escena
     const next = topic === k ? null : k
     setTopic(next); setView('menu')
+    if (next === 'dance') { chorRef.current = 0; setChorIdx(0) }
     const want = next === 'workshop' ? WORKSHOP_SCENE : next === 'stories' ? STORY_SCENE : next === 'avatar' || next === 'objects' || next === 'poses' || next === 'actions' ? STUDIO_SCENE : next === 'dance' ? KATA_SCENE : topic === 'avatar' || topic === 'objects' || topic === 'dance' || topic === 'poses' || topic === 'actions' ? 0 : null
     if (want != null && want !== idx) go(want)
   }
@@ -380,7 +421,7 @@ export default function Home({ onEnter }) {
 
   return (
     <div className={'home' + (view === 'menu' ? '' : ' form-open') + (topic ? ' topic-open topic-' + topic : '')}>
-      <Backdrop idx={idx} topic={topic} onReady={ready} onAct={setAct} onBuild={setBuild} onShow={setShow} />
+      <Backdrop idx={idx} topic={topic} chor={CHOREOS[chorIdx]} onChorDone={onChorDone} onReady={ready} onAct={setAct} onBuild={setBuild} onShow={setShow} />
       <div className="home-shade" />
       {topic === 'worlds' && <div className="home-acts build" aria-hidden="true"><span className="on">{t('building')} · {build.n} / {build.total}</span><i style={{ width: `${Math.round((build.n / build.total) * 100)}%` }} /></div>}
       {topic === 'actions' && show?.kind === 'action' && (
@@ -398,8 +439,8 @@ export default function Home({ onEnter }) {
       )}
       {topic === 'dance' && show?.kind === 'dance' && (
         <div className="home-acts show" aria-hidden="true">
-          <small>{t('kataTitle')} · {show.n} / {show.total}</small>
-          <span className="on">{techName(show.name, lang)}</span>
+          <small>{t('choreoNames')[show.chor]} · {show.n} / {show.total}</small>
+          <span className="on">{show.chor === 'kata' ? techName(show.name, lang) : show.name.split(' · ').map((d) => t('danceNames')[d] ?? d).join(' · ')}</span>
           <i style={{ width: `${Math.round((show.n / show.total) * 100)}%` }} />
         </div>
       )}

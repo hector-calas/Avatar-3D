@@ -3,6 +3,7 @@ import { parseActor } from '../state/castFile.js'
 import { parseLog } from '../buildLog.js'
 import { parseSequence } from '../state/sequenceState.js'
 import kata from './kata.json'
+import concierto from '../../Escena/Deporte_y_Espectaculo/concierto.json'
 import ribera from '../../Escena/Naturaleza/ribera_lago.json'
 import egipto from '../../Escena/Ciudades_e_Historia/egipto.json'
 import templo from '../../Escena/Ciudades_e_Historia/templo_japones.json'
@@ -79,6 +80,8 @@ export const HOME_SCENES = [
   { id: 'estudio', hidden: true, file: estudio, name: { es: 'El estudio', en: 'The studio', fr: 'Le studio' }, cam: { r: 11, h: 5.4, s: 6, fov: 34, c: [0, 0, 5] }, cast: [] },
   // el dojo de «Tus coreografías»: la escena de la kata (home/kata.json, ver tools/home/kata_para_inicio.py); los avatares y su secuencia salen del archivo
   { id: 'kata', hidden: true, fromScene: true, file: kata, name: { es: 'El dojo: kata Ananku', en: 'The dojo: Ananku kata', fr: 'Le dojo : kata Ananku' }, cam: { r: 30, h: 8, s: 0, fov: 40, c: [0, 0, 3] }, cast: [] },
+  // el escenario de «Tus coreografías» para los bailes (la escena del concierto, sin avatares)
+  { id: 'baile', hidden: true, file: concierto, name: { es: 'El escenario del concierto', en: 'The concert stage', fr: 'La scène du concert' }, cam: { r: 28, h: 6, s: 0, fov: 44, c: [0, 0, 3.4] }, cast: [] },
 ]
 
 /** Las escenas que pasan solas y salen en los puntos de abajo (todas menos las ocultas). */
@@ -113,4 +116,10 @@ export function buildPresenter(outfit) {
 export function buildFriend(outfit) {
   const actor = parseActor(AVATARS.V4)
   return { id: 'friend', ...actor, a: { ...actor.a, ...outfit(), avatarX: 7, avatarY: 1.5, avatarYaw: 0, walking: false, routing: false } }
+}
+
+/** Un bailarín de «Tus coreografías»: un avatar de ejemplo con ropa, quieto en (x, y) y de cara al público. */
+export function buildDancer(key, x, y, outfit, id) {
+  const actor = parseActor(AVATARS[key])
+  return { id, ...actor, a: { ...actor.a, ...(actor.a.topWear === 'none' ? outfit() : {}), avatarX: x, avatarY: y, avatarYaw: 0, walking: false, routing: false } }
 }

@@ -15,6 +15,9 @@ const peak = (seq) => seq.steps.reduce((best, s) => (extent(s.pose) > extent(bes
 const distinct = (seq) => seq.steps.slice(1).filter((s, i, l) => l.findIndex((q) => JSON.stringify(q.pose) === JSON.stringify(s.pose)) === i)
 
 const take = (list, n) => list.slice(0, n)
+/** Las secuencias de los bailes por su nombre («YMCA», «Floss», «Dab», «Running man», «Disco»…). */
+export const DANCES = Object.fromEntries(bailes.map((q) => [q.name, q]))
+
 /** Una patada y un golpe de puño hechos como secuencias de posturas (las «acciones hechas con posturas» de la tarjeta de acciones). */
 export const ACTION_SEQS = { kick: patadas.find((q) => q.name === 'Mae-geri') ?? patadas[0], punch: golpes.find((q) => q.name === 'Oi-zuki') ?? golpes[0] }
 
