@@ -94,7 +94,7 @@ Estado de cada cambio de código necesario:
 ## 7. Decisiones
 
 - El origen de cada avatar es el **centro de la cabeza** (decisión del autor): cada avatar mide el mundo desde sí mismo.
-- La altura sobre el suelo se **calcula por contacto**, no se fija.
+- La altura sobre el suelo se **calcula por contacto**, no se fija. Desde 2026-12-08 el suelo **termina en el borde del piso** para los avatares con gravedad: sin soporte caen y, por debajo de −100, mueren ([fisica_y_efectos.md](../derecha/mundo/fisica_y_efectos.md) §3).
 - La convención es **diestra con Z arriba** solo para presentación; el código sigue en Y arriba.
 
 ## 8. Pendiente

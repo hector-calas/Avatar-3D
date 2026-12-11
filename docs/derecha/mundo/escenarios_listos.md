@@ -2,6 +2,8 @@
 
 > **Estado (2026-12-06):** hoy hay **47 escenas** en las subcarpetas de `Escena/` (Interiores 10, Naturaleza 12, Ciudades e historia 11, Deporte y espectáculo 4, Estilizados 4, Vehículos 6), más las bases de `Escena/Construccion/` y 7 sueltas; todas dejan libre el centro. Desde la primera tanda (T0–T4, 2026-12-05, 34 escenas) se añadieron agua (río, lago y costa), vehículos, Egipto, el campamento romano y la escalera en espiral, así que **los recuentos por carpeta de las secciones 3 y 4 son los de la primera tanda y están desactualizados**. La tabla da T5 por hecha, pero las observaciones de §5 siguen listando mejoras pendientes (p. ej. `calle_noche` oscura). Catálogo de escenas listas para usar con los avatares, hechas con los pisos, cielos, salas, luces y objetos de la aplicación (hoy 43 tipos, con fuego, agua animada y vehículos). La nieve sigue fuera.
 
+> **Historias (2026-12-07):** `Escena/Historias/` guarda escenas con guion hechas con `tools/historias/`, fuera de la regla del centro libre: «El viajero y el pozo» (`viajero_en_la_aldea.py`, 30 s) y «Noche de ópera» (`teatro_canta.py`: un teatro con una cantante que canta con `avatar.speak` y un público variado de 24 estatuas —sentados en sillas, de pie y dos niños—, 26 s; se graba con `tools/grabar_toma.py`).
+
 ## 1. Reglas de todos los escenarios
 
 1. **Espacio central libre.** Los avatares aparecen en el centro (origen) y un círculo de 6 avatares ocupa unos 8 de radio. **Ningún objeto puede quedar a menos de 9 del origen**, salvo los marcados a propósito (`centro_ok`): una tarima, un ring o una pasarela donde los avatares van *encima*. El piso del centro es llano y despejado. `lib.py` lo comprueba al generar.

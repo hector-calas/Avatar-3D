@@ -42,6 +42,7 @@ docs/
 |---|---|---|---|
 | Mundo | Entorno | [derecha/mundo/entorno.md](derecha/mundo/entorno.md) y [fondos_parametricos.md](derecha/mundo/fondos_parametricos.md); escenas listas: [escenarios_listos.md](derecha/mundo/escenarios_listos.md) | ✅ salvo E6 |
 | Mundo | Objetos | [derecha/mundo/objetos.md](derecha/mundo/objetos.md) | ✅ |
+| Mundo | Objetos: montaje sin gravedad, formas curvas y piezas de ejemplo | [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md) | 📝 |
 | Mundo | *(propuesta)* | [derecha/mundo/fisica_y_efectos.md](derecha/mundo/fisica_y_efectos.md) (relieve, gravedad, cañón) | 📝 |
 | Mundo | Cámara | [derecha/mundo/camara.md](derecha/mundo/camara.md) | ✅ |
 | Producción | Acciones | [derecha/produccion/acciones.md](derecha/produccion/acciones.md) (caminar, correr, saltar y catálogo de acciones previstas) | 🔶 |
@@ -64,6 +65,9 @@ docs/
 | Conflicto entre mundos: atacar, destruir, defender, cooperar | [transversal/conflicto_entre_mundos.md](transversal/conflicto_entre_mundos.md) | 📝 |
 | Multijugador | [transversal/multijugador.md](transversal/multijugador.md) | 📝 |
 | Asistente de IA con clave propia (BYOK) y agente de herramientas | [transversal/asistente_ia.md](transversal/asistente_ia.md) | 📝 |
+| Inventario del jugador en el servidor (hecho) | [transversal/inventario.md](transversal/inventario.md) | ✅ |
+| Página de inicio: escaparate vivo, idiomas, entrada y cuentas | [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md) | ✅ página; 📝 cuentas |
+| Creaciones con código, blueprints, materiales y misiones (diseño) | [transversal/creaciones_y_misiones.md](transversal/creaciones_y_misiones.md) | 📝 |
 | Arquitectura, backend y contratos | [transversal/arquitectura.md](transversal/arquitectura.md), [b0_puente_ws.md](transversal/b0_puente_ws.md) | 📝 |
 | Avatar FLAME | [transversal/proyecto_flame.md](transversal/proyecto_flame.md) | 📝 |
 | Primera idea de los escenarios de fondo | [historico/escenarios_fondo.md](historico/escenarios_fondo.md) | 📚 superada |

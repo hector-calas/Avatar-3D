@@ -10,7 +10,11 @@ Spec del caminar del avatar. Sustituye al ciclo senoidal antiguo de `Body2.jsx` 
 
 | Sección | Qué hay |
 |---|---|
-| **Caminar, correr y saltar** | `▶ Caminar` y `▶ Correr` (pulsar de nuevo para parar), `▶ Saltar`, deslizador de Velocidad (0,3–2×), «Controlar con el teclado» y la línea de teclas (W/↑, Mayús+W, Espacio, A D / ←→) |
+| **Caminar, correr y saltar** | `▶ Caminar`, `▶ Trotar`, `▶ Correr` y `▶ Sigiloso` (pulsar de nuevo para parar), `▶ Saltar`, deslizador de Velocidad (0,3–2×), «Controlar con el teclado» y la línea de teclas (W/↑, Mayús+W, Espacio, A D / ←→) |
+| **Gestos** | `Saludar` (la rama de saludo de `Body2.jsx`, 3 ciclos), `Reverencia`, `Asentir`, `Negar`, `Señalar` |
+| **Posiciones** | `Agacharse`, `Sentarse` y `Levantarse` |
+| **Girarse hacia** | Un botón por cada otro avatar del reparto, «Centro (0, 0)» y «Punto 1 de la ruta» |
+| **Ruta (ir a puntos)** | `◎ Marcar puntos en el suelo` (clics, hasta 10), lista numerada con ✕, `Vaciar`, `▶ Caminar la ruta` / `▶ Correr la ruta` (o `■ Parar`) «Repetir en bucle» y «Mostrar la trayectoria» |
 
 ## Idea
 El caminar es una función de una **fase continua** φ (0–1 por ciclo completo = dos pasos). Cada articulación toma su valor de una curva periódica de φ: sin saltos entre posturas ni amplitud recortada por el suavizado, y cualquier velocidad se logra avanzando la fase más deprisa. Código en `src/gait.js` (puro, sin React) y su uso en `Body2.jsx`.
@@ -18,10 +22,10 @@ El caminar es una función de una **fase continua** φ (0–1 por ciclo completo
 ## Estado de las fases de trabajo
 1. **Motor del ciclo, en el sitio** — **hecho** (descrito abajo).
 2. **Avance real con los pies fijos al suelo** — **hecho** (IK de dos huesos y velocidad calculada; descrito abajo).
-3. Giros y destino `(x, y)`. — **giro por teclado hecho** (descrito abajo); falta el destino `(x, y)` y los giros suaves durante la marcha.
-4. Suelo, objetos y escaleras (el anclaje `supportFn` da la altura; los pies se colocan en cada peldaño). — **parcial:** el anclaje ya hace subir al avatar por una escalera (la altura la da `supportFn`), pero los pies no se adaptan a cada peldaño ni se ajusta el paso; el resto, pendiente.
+3. Giros y destino `(x, y)`. — **giro por teclado hecho** (descrito abajo); **destino `(x, y)` hecho** (2026-12-07, sección «Ruta (ir a puntos)»: puntos con el ratón, hasta 10); faltan los giros suaves durante la marcha con teclado.
+4. Suelo, objetos y escaleras (el anclaje `supportFn` da la altura; los pies se colocan en cada peldaño). — **hecho en lo básico** (2026-12-07, sección «Escaleras y pies a distinto nivel»): el cuerpo sube hasta apoyar el pie más alto y la otra pierna se estira hasta SU peldaño; pendiente medirlo a fondo, bajar escaleras largas y ajustar el largo del paso.
 5. Interfaz y guion (`avatar.walk`, `avatar.stop`, un paso de secuencia «caminar hasta aquí»). — pendiente.
-6. Estilos (paseo, marcha, sigilo, cansado…) como conjuntos de parámetros. — pendiente.
+6. Estilos (paseo, marcha, sigilo, cansado…) como conjuntos de parámetros. — **parcial** (2026-12-07): trotar y sigiloso hechos (sección «Estilos de marcha»); faltan marcha militar, cansado y el resto.
 
 ## Fase 1: el motor (lo implementado)
 - **Curvas.** Salen de las 8 posturas de `Camina` (una cada 1/8 de ciclo; las claves de apoyo de la cadera y la rodilla están ajustadas, ver la fase 2) unidas con una spline periódica de Catmull-Rom (`periodic`). La pierna y el brazo derechos siguen la curva en φ; los izquierdos, en φ + ½. Valores clave (grados): pierna adelante `16, 14, 0, −10, −20, −15, 15, 25`; rodilla `−5, −28, −14, −10, −15, −45, −65, −20`; brazo adelante `−15, −8, 0, 10, 20, 12, 0, −10`.
@@ -46,7 +50,7 @@ La primera versión hacía avanzar al cuerpo lo que retrocedía el pie de apoyo 
 - **Pierna al tope.** En la segunda mitad del apoyo la pierna trasera llega a su máxima extensión (la rodilla en 0,09 rad): ahí empieza el despegue y el talón se levanta; el pie delantero toma el suelo en φ ≈ 0,92. Un fotograma de deslizamiento (0,06 u) en el cambio de pie.
 - **Solo en el plano sagital.** La IK ajusta cadera y rodilla; no corrige el desvío lateral ni gira los pies, y no hay giro de pelvis (necesitaría IK con giro).
 - **Solo hacia delante** y en línea recta: el rumbo es el del avatar. Si se cambia el giro mientras camina, el rumbo cambia con el suavizado del giro.
-- **Sin altura:** sobre objetos o escaleras el anclaje sube el cuerpo, pero los pies no se adaptan al peldaño (fase 4).
+- **Altura:** el anclaje sube el cuerpo por las escaleras y, desde el 2026-12-07, el pie plantado más bajo se estira hasta su peldaño (sección «Escaleras y pies a distinto nivel»); queda sin medir a fondo.
 - **Sin colisiones:** el tope es ±60; no se tiene en cuenta el borde del piso ni los objetos (se atraviesan).
 - **El paso es corto.** Unas 1,8 unidades por paso son 0,28 de la altura del avatar (un paso humano ronda 0,4) y a velocidad 1 da unas 3,2 u/s (0,5 alturas por segundo; un paseo normal, unas 0,8). Sale de la amplitud de cadera y rodilla de las posturas de «Camina»; alargarlo es un ajuste de estilo (`legSwing`, fase 6).
 - **Ritmo, no amplitud:** `walkSpeed` acelera el ciclo (y el avance, a lo que pida el paso), pero la amplitud del paso es la misma; a 2× son unos 6,4 u/s con 210 pasos por minuto.
@@ -55,6 +59,35 @@ La primera versión hacía avanzar al cuerpo lo que retrocedía el pie de apoyo 
 - **Teclas** (`src/state/useWalkKeys.js`), control tipo «tanque», relativo al propio avatar seleccionado: **W** o **↑** camina mientras se mantenga pulsada; **A** o **←** gira a su izquierda y **D** o **→** a su derecha (100° por segundo, `TURN_DEG_S` en `Face.jsx`); se pueden combinar (caminar girando traza un arco). Soltar todo, cambiar de avatar o perder el foco lo detiene. No actúa al escribir en un campo de texto ni con Ctrl, Alt o Meta (así no pisa Ctrl+Z / Ctrl+Y). Casilla «Controlar con el teclado» en Acciones → «Caminar» (activa por defecto).
 - **Cómo.** Caminar pone `walking` del avatar (como el botón); girar escribe `control.current.turn` (−1, 0, 1), que `Face.jsx` convierte en giro continuo de su rumbo y no se acerca al giro del estado mientras gira: igual que con la posición, es el estado quien lo sigue (`onWalkMove(x, y, yaw)`, unas 4 veces por segundo y al parar, con el giro solo si se giró con el teclado). El rumbo de la marcha es el del avatar, así que el arco sale solo. Girar sin caminar gira el cuerpo entero en el sitio, sin mover los pies.
 - **Comprobado** con teclas mantenidas y reloj controlado: W 3 s avanza unas 7,2 unidades; D 0,9 s gira 90° a la derecha; W con el rumbo nuevo avanza en la dirección nueva sin deriva lateral; ↑ y ← juntas trazan un arco.
+
+## Ruta: ir a puntos (lo implementado, 2026-12-07)
+Pestaña **Acciones** → «Ruta (ir a puntos)»: «◎ Marcar puntos en el suelo» activa un modo en el que **cada clic en el suelo añade un punto** (hasta `MAX_ROUTE` = 10, redondeado a 0,1 u; arrastrar para orbitar no cuenta); la lista numerada permite quitar puntos (✕) y «Vaciar»; «▶ Caminar la ruta» / «▶ Correr la ruta» (o «■ Parar»), «Repetir en bucle» y «Mostrar la trayectoria» (casilla, marcada por defecto: desmarcada se ocultan aros y línea, también mientras recorre la ruta, para rodar sin ellos; al marcar puntos se ven siempre).
+- **Estado** (acciones en curso, no se guardan en el archivo del avatar): `route: [{ x, y }]`, `routeI` (punto al que va), `routeLoop`, `routing` (sigue la ruta mientras `walking`). `Stage.jsx` pasa a `Face` el destino (`goTo = route[routeI]` solo si `routing` y `walking`); `Face.jsx` gira el rumbo hacia él con suavizado (constante 1/8 s; rumbo = `atan2(dx, −dy)`, porque y del escenario = −z del mundo) y el avance lo sigue dando el pie de apoyo. A menos de `GOTO_RADIUS` = 0,3 u avisa con `onArrive`; `arrivePatch` pasa al siguiente punto y, tras el último, vuelve al primero (bucle) o se detiene.
+- **Dibujo** (`Stage.jsx`): `RoutePlane` (plano invisible a ras de suelo que recoge los clics) y `RouteMarkers` (aros numerados y línea discontinua desde el avatar; el punto actual en amarillo mientras va). Se ven al marcar y, si la casilla está marcada, también después y mientras recorre la ruta. El modo de marcar se apaga al ir a otra pestaña.
+- **Cancelar.** W (o soltarla) y «■ Parar» cancelan; A y D pausan la persecución mientras se mantienen.
+- **Comprobado** (Playwright, 4 clics y «Caminar la ruta»): pasa por los puntos (0; −16,5), (−4,6; −10,9) y (−3,3; −0,3) y se detiene en el último, sin errores en consola.
+- **Límites.** Se gira andando, trazando un arco; no esquiva objetos; la ruta no se guarda en archivos (falta guardarla con la secuencia o el guion y elegir puntos por nombre o `target`, P0); los clics sobre un objeto o avatar los recogen ellos; sin pausa ni acción en cada punto.
+
+## Estilos de marcha (lo implementado, 2026-12-07)
+Botones **▶ Trotar** y **▶ Sigiloso** junto a Caminar y Correr (`gait: 'jog' | 'sneak'`, acción en curso, no se guarda; el teclado sigue siendo caminar y correr).
+- **Trotar** no tiene claves propias: es una mezcla de caminar y correr (`runW` de `Body2.jsx` apunta a `JOG_RUNW` = 0,6 de `gait.js`, así que cadencia, zancada, balanceo y vuelo salen interpolados).
+- **Sigiloso** es la marcha de caminar con una capa de agachado: cadera +0,5 rad, rodilla +0,95 rad y tronco +0,3 rad (`SNEAK_HIP`, `SNEAK_KNEE`, `SNEAK_LEAN`; `sneakW` suaviza la entrada y salida en 0,2 s) y al 60 % de la velocidad (`SNEAK_SPEED` en `Stage.jsx`).
+- **Comprobado** con capturas de perfil: el trote se ve como un trote (brazos doblados, inclinación, pasos largos) y el sigiloso con las rodillas flexionadas y el tronco adelantado. **Límites:** la mezcla del trote no se ha medido (deslizamiento de pies); el sigiloso no cambia el largo del paso.
+
+## Escaleras y pies a distinto nivel (lo implementado, 2026-12-07)
+En la IK de los pies plantados (`Body2.jsx`) cada pie calcula cuánto tendría que subir el cuerpo para apoyar su suela en SU soporte (`supportFn`: suelo, peldaño u objeto); el cuerpo sube hasta apoyar el pie más alto (el anclaje de siempre) y el otro, si está plantado, **estira la pierna** lo que falta (`stepDrop`, suavizado en ~1/18 s, tope `STEP_REACH` = 1,4 u; no actúa durante el salto).
+- **Comprobado:** una escalera de 6 peldaños de 0,7 u (yaw 180°, tecla W): sube peldaño a peldaño con un pie apoyado en el escalón; en llano el comportamiento no cambia (la ruta de prueba da los mismos puntos).
+- **Límites:** solo mientras camina o corre; no corrige el largo del paso ni anticipa el escalón (el pie solo se adapta al plantarse); no se midió el deslizamiento de los pies; bajar una escalera larga y los bordes de los objetos no se probaron.
+
+## Gestos y posiciones (lo implementado, 2026-12-07)
+Secciones **Gestos** y **Posiciones** de la pestaña Acciones. Datos en `src/gestures.js` y reproductor `src/state/useGestures.js` (`run(id, gesto)`, `cancel(id)`, un temporizador por avatar).
+- **Cómo son.** Un gesto es una lista de pasos `{ ms, pose }` en el formato corto de las posturas (`tb`, `hh`, `hp`, `afR`…). Cada paso se **suma** a la postura que el avatar tenía al empezar (solo cambia lo indicado) y el muelle de `Body2` suaviza el movimiento (`sp`: velocidad de transición). Al terminar se restaura la postura de antes, salvo los de `stay: true` (agacharse, sentarse, levantarse).
+- **Catálogo:** `bow` (reverencia: tronco 40°, 1,35 s), `nod` (asentir: 2 cabeceos de 20°), `shake` (negar: 2 giros de ±35°), `point` (señalar: brazo derecho adelante 85°, 1,5 s), `crouch` (agacharse: muslos 70°, rodillas −125°, tronco 20°), `sit` (sentarse: muslos 90°, rodillas −90°) y `rise` (levantarse: pose de reposo). «Saludar» no es un gesto de este módulo: lanza el saludo que ya tenía `Body2` (`waving`, 3 ciclos).
+- **Sentarse** se apoya en los objetos por el anclaje de siempre: con una silla debajo, el avatar queda sentado en ella; sin silla, sentado en el aire (la pose es de silla). **Comprobado** con una silla del catálogo (perfil: nalgas sobre el asiento, piernas colgando) y con capturas de frente y de perfil de agacharse y levantarse.
+- **Límites.** Lanzar otro gesto mientras hay uno en curso restaura antes la postura de partida; no hay «sentarse en el suelo» ni «tumbarse»; no se prueba que pase bien mientras el avatar camina (la marcha manda sobre piernas y brazos); los gestos no llevan expresión facial; se lanzan desde el guion con `avatar.gesture` (2026-12-07).
+
+## Girarse hacia alguien o algo (lo implementado, 2026-12-07)
+Sección **Girarse hacia**: botones por cada otro avatar del reparto, «Centro (0, 0)» y «Punto 1 de la ruta». El avatar **gira en el sitio** hasta mirar a ese punto y se detiene (`turnTo: { x, y }`, acción en curso: `Face.jsx` convierte el rumbo con el mismo `atan2(dx, −dy)` que la ruta, a 240°/s como máximo y con suavizado, y avisa con `onTurned` al quedar a menos de 1,5°). **Comprobado:** desde (4,6; −10,9) hacia el centro gira a −157°, el rumbo calculado. **Límites:** mira a donde estaba el otro avatar al pulsar (no lo sigue), gira sin mover los pies (sin pasos de giro) y la cabeza no se adelanta al cuerpo.
 
 ## Correr (lo implementado)
 Es otro modo del mismo motor (`GAITS.run` en `src/gait.js`), no un motor aparte. Pestaña **Acciones** → «Caminar y correr» (botones ▶ Caminar y ▶ Correr con el mismo deslizador de velocidad) y **Mayús + W** con el teclado (`gait: 'walk' | 'run'` es una acción en curso: no se guarda en los archivos).
@@ -94,4 +127,4 @@ Lista hablada el 2026-12-06 de acciones que cabrían en la pestaña Acciones; ca
 - **Combate:** golpes, bloqueo y esquiva; ver [combate.md](combate.md).
 - **Con objetos:** sentarse en una silla, apoyarse en una pared, calentarse en la hoguera, subir a un caballo o un vehículo; coger y soltar (el avatar no tiene manos: solo llevar un objeto pegado al cuerpo).
 
-**Recomendación de orden:** el destino (x, y); los estilos de marcha (casi gratis una vez hecho); saltar y sentarse (hecho el primero); girarse hacia alguien. Todas deben poder lanzarse también como eventos del guion con un `target` ([produccion_de_video.md](produccion_de_video.md)).
+**Recomendación de orden (2026-12-07): primer bloque hecho** — girarse hacia alguien, sentarse y levantarse, saludar, reverencia, asentir y negar, señalar, agacharse, estilos de marcha (trotar y sigiloso) y escaleras con los pies adaptados; falta medirlo todo con rigor y llevarlo al guion. Todas deben poder lanzarse también como eventos del guion con un `target` ([produccion_de_video.md](produccion_de_video.md)).

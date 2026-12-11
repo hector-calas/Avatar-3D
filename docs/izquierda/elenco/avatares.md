@@ -2,7 +2,7 @@
 
 > **Pestaña `avatars`** (grupo Elenco, barra izquierda) · panel `panels/AvatarsTab.jsx` + `PositionPanel.jsx` · reparto en `state/castFile.js`.
 
-> **Estado: A0–A6 hechos (2026-12-06).** Desarrolla la fase **E7** de [entorno.md](../../derecha/mundo/entorno.md) y el §6 de [coordenadas.md](../../transversal/coordenadas.md).
+> **Estado: A0–A6 hechos (2026-12-06); escena sin avatares permitida (2026-12-08).** Desarrolla la fase **E7** de [entorno.md](../../derecha/mundo/entorno.md) y el §6 de [coordenadas.md](../../transversal/coordenadas.md).
 
 **Criterio de aceptación:** el usuario añade varios avatares a la escena, los selecciona, edita cada uno con los paneles de siempre, y guarda y carga el reparto completo en el archivo de escena, o un avatar suelto en su propio archivo.
 
@@ -10,7 +10,7 @@
 
 | Sección | Qué hay |
 |---|---|
-| **Reparto** | «N de 6 avatares», la lista (el seleccionado es el que editan los demás paneles), `+ Nuevo`, `Duplicar`, `Borrar`, `Ocultar` / `Mostrar`, el nombre del seleccionado y «Aro azul bajo el seleccionado (si hay varios)» |
+| **Reparto** | «N de 6 avatares» (o «Sin avatares»; se puede borrar el último), la lista (el seleccionado es el que editan los demás paneles), `+ Nuevo`, `Duplicar`, `Borrar`, `Congelar como estatua` (deja el avatar como objeto del escenario, ver [objetos.md](../../derecha/mundo/objetos.md)), `Ocultar` / `Mostrar`, el nombre del seleccionado y «Aro azul bajo el seleccionado (si hay varios)» |
 | **Posición y coordenadas** | X, Y y giro del avatar en el escenario, `Centrar`, y la lectura de Z de la cabeza y del suelo ([coordenadas.md](../../transversal/coordenadas.md)) |
 | **Cargar avatar nuevo** | Añade al reparto un archivo de avatar (y «☁ Biblioteca»), en un sitio libre del escenario |
 
@@ -20,6 +20,8 @@
 - **El seleccionado vive en los editores:** `useAvatar()` (`a`), `useEmotions()` (`emo`) y `avatarName`. Los paneles de Rostro, Cuerpo, Ropa, Posturas, Emociones, Posición y Secuencias **no cambian**: editan «el avatar», que ahora es el seleccionado.
 - **Los demás avatares viven en la lista** como estado inerte. `cast` (un `useMemo`) junta la lista con el estado vivo del seleccionado, y es lo que se dibuja y se guarda.
 - **Cambiar de avatar** (`enter` en `App.jsx`): se guarda el reparto actual, se carga el estado del elegido en los editores (`load` en `useAvatar`, `restore` en `useEmotions`) y se paran las secuencias y reacciones en curso.
+- **Escena sin avatares (2026-12-08):** el reparto puede estar vacío (`avatars = []`, `selId = null`). «Borrar» ya no exige que queden 2; al borrar el último, los editores conservan su último estado como plantilla (no se dibuja y no se guarda) y «+ Nuevo» sigue añadiendo avatares por defecto. Sin avatar: los paneles que editan «el avatar seleccionado» (Rostro, Cuerpo, Ropa, Emociones, Posturas, Acciones, Secuencias) muestran el aviso `ui/NoAvatar.jsx` con un botón «Ir a Avatares»; la pestaña Avatares deja solo «+ Nuevo» y «Cargar avatar nuevo» (sin Duplicar, Congelar, Ocultar, nombre, aro ni Posición); el menú Archivo oculta avatar, postura, secuencia, ropa y emoción y deja la escena; desaparecen la etiqueta de emoción y los botones Típico/Variado/Libre. Las órdenes de guion que dependen del avatar (`cast.ring`, `cast.clear`, `objects.ring` centrado en él) no hacen nada, y las que se dirigen a un avatar por número se ignoran. El archivo de escena guarda y carga `avatars: []` como escena sin avatares (antes se tomaba como «conservar los actuales»; un archivo sin la clave `avatars`, o con avatares todos inválidos, los sigue conservando). Es la base de la muerte por caída (propuesta en [fisica_y_efectos.md](../../derecha/mundo/fisica_y_efectos.md)).
+- **Gravedad y muerte (2026-12-08):** `gravity` (por defecto `true`, se guarda en el archivo del avatar) y `dead` (se guarda en la escena). Un avatar con gravedad que no tiene soporte bajo los pies (fuera del piso) cae; por debajo de −100 muere: no se dibuja ni actúa, su secuencia y sus reacciones se paran, y sigue en el reparto marcado «☠». Con él seleccionado, la pestaña muestra «☠ Revivir» y la casilla «Gravedad: cae fuera del piso». `avatar.die` y `avatar.revive` lo dirigen desde el guion. Detalle en [fisica_y_efectos.md](../../derecha/mundo/fisica_y_efectos.md) §3.
 - Se eligió este diseño frente a convertir `useEmotions` y el reproductor en uno por avatar porque **no toca los paneles** y es mucho más pequeño. Su coste está en §4.
 
 ## 2. Qué hay

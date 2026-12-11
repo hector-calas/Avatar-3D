@@ -15,6 +15,7 @@
 | Sección | Qué hay |
 |---|---|
 | **Guardar / cargar escena** | `Escena nueva` (partidas de construcción), nombre, `↓ Guardar` / `↑ Cargar` y «☁ Biblioteca»; formato en [archivo.md](../../transversal/archivo.md) |
+| **Islas del vacío** | Casilla «Aparecen islas flotantes alrededor del piso» y semilla (`wild`, en el archivo de escena; sin el campo, apagadas). Ver «Islas del vacío» más abajo |
 | **Piso** | 12 puntos de partida y los 7 tipos (liso, tablero, tablas, baldosas, tatami, terreno, rejilla), tamaño, forma, borde, aspereza, sombra y color |
 | **Luz** | 7 puntos de partida y las luces ambiente, principal (con sombra) y de relleno |
 | **Fondo** | Oscuro, Estudio, Gris suave, Color libre, Transparente y Paramétrico (cielo, sala, degradado; [fondos_parametricos.md](fondos_parametricos.md)) |
@@ -75,7 +76,7 @@ Coordenadas: las del escenario (coordenadas.md §3): **X derecha, Y hacia dentro
 | `material` | id | `plain` | Catálogo (tabla de parámetros): `plain`, `wood`, `stone`, `grass`, `tatami`, `checker`. Procedurales, sin archivos. |
 | `color` / `color2` | `#rrggbb` | `#5b6784` | Colores base y secundario del material. |
 | `roughness` | 0–1 | 0.9 | |
-| `edge` | `fade` \| `cut` \| `horizon` | `fade` | `fade` es el actual; `horizon` lo funde con el fondo (§3.2). |
+| `edge` | `fade` \| `cut` \| `island` \| `horizon` | `fade` | `fade` es la bruma (el borde se difumina, el piso no tiene volumen); `cut` lo corta; **`island` (2026-12-08)** le da cuerpo: losa de grosor `thick` y roca que cuelga de profundidad `depth` y color `rock` (cono invertido en el disco, escalones en el cuadrado), la misma receta que la isla flotante; solo es aspecto, el soporte sigue siendo la cara superior y bajo el piso no se pisa nada. `horizon` lo funde con el fondo (§3.2, pendiente). |
 | `shadow` | 0–1 | 0.6 | Opacidad de la sombra proyectada. |
 
 *Las cantidades marcadas «de partida» salvo las que aparecen en §1 son estimaciones a ajustar al implementar.*
@@ -187,3 +188,15 @@ Orden: E0 primero (todo lo demás se guarda en ella); E1 y E2 después, porque c
 > **E7 hecho (revisado 2026-12-06):** varios avatares (hasta 6) con uno seleccionado, pestaña Avatares, reparto en el archivo de escena, selección con clic (A4), una secuencia por avatar que se reproduce por su cuenta (A5) y emoción y reacciones por avatar (A6); ver [avatares.md](../../izquierda/elenco/avatares.md).
 
 > **E5 hecho (2026-12-05):** encuadres guardados, recorrido de planos y «Reproducir escena»; ver [camara.md](camara.md). La cámara va en el archivo de escena (`camera`). Difiere de §3.5 en que los encuadres son una lista con `id` y el recorrido es aparte (`track`), y en que se guardan en coordenadas del escenario.
+
+## Islas del vacío (hecho, 2026-12-08)
+
+Islas flotantes que **aparecen solas** alrededor del piso, al azar, y se van al cabo de un rato (`src/wildIslands.js`). No son objetos de la escena: no se guardan, no cuentan en los 100 y no se editan. Salen de una **semilla** (`wild.seed`, 0–999, en el archivo de escena junto a `wild.on`) y del **reloj de la escena**, así que con la misma semilla y el mismo reloj salen las mismas (grabación reproducible). Una escena sin el campo `wild` las tiene apagadas, para no cambiar las escenas ni los vídeos anteriores; una escena nueva (las del bloque «Escena nueva» y «↺ Base») las trae encendidas: con una semilla al azar la primera y con la 7 la segunda.
+
+- **Forma:** siempre **cuadradas**, de **10 a 20** u de lado, con la cara superior **a la altura del piso** (el avatar pasa de una a otra andando o saltando el hueco) y sin vaivén vertical. Losa de 0,5 u con roca que cuelga debajo. Su `lift` es `−grosor` (altura negativa; ver `liftMin` en objetos.md).
+- **Cuántas:** de **0 a 3** a la vez (`LANES = 3`). Cada carril alterna ciclos de `CYCLE = 150` s (los tres desfasados un tercio) y en cada ciclo, con probabilidad `FILL = 0,7`, hay una isla que nace en un instante al azar y vive de `LIFE_MIN = 70` a `LIFE_MAX = 120` s. Sobre 10 horas simuladas: ninguna el 9 % del tiempo, una el 47 %, dos el 38 %, tres el 6 %. Crecen al llegar y se encogen al irse (`FADE = 3` s).
+- **Alcanzables (15 %):** a cada isla se le tira un dado con `ACCESS = 0,15`. La que sale «alcanzable» tiene una trayectoria cuyo borde pasa a menos de `REACH = 3,5` u del borde del piso durante al menos `NEAR_S = 4` s, y nunca más cerca que `MIN_GAP = 0,5` u. El generador prueba hasta 40 candidatas hasta que la trayectoria evaluada (muestras cada 0,5 s sobre toda su vida, con la geometría real de la losa cuadrada contra el piso: `wildGap`) cumple lo que le tocó. Sobre 260 islas salió el 14,2 %.
+- **El otro 85 %:** pasa siempre a más de `FAR_GAP = 6,5` u del piso. Se ven y no se pueden coger: paisaje y señuelo (y motivo para los futuros objetos flotantes que llevan más lejos).
+- **Apoyo:** el avatar se apoya en ellas y viaja encima como en cualquier isla (`supports.js`). Cuando una isla se va sola con el avatar encima, este se queda sin suelo y cae. Si se **captura**, los avatares que iban encima pasan al punto más cercano del piso (a 1,5 u del borde) y no caen.
+- **Captura:** con el avatar seleccionado a ≤ 3 u del borde de la losa (distancia hasta el rectángulo) y a una altura que alcance (±2,5 u), el aviso «Mantén C para capturar la isla» aparece en el lienzo; mantener **C** 1,5 s llena el indicador y la isla pasa al **arsenal** (`CaptureController` en `Stage.jsx`). Soltar C o alejarse reinicia el indicador.
+- **Límites:** las capturadas en la sesión no vuelven (se vacía la lista al cambiar de semilla o de escena); el arsenal no viaja con la escena (se guarda aparte, Objetos → Arsenal); una isla colocada desde el arsenal nace **quieta** y con la cara superior al nivel del piso (`lift = −grosor`, ver `liftMin` en objetos.md), para que los objetos que se pongan encima, a altura 0, queden apoyados y no enterrados; si se activa «Se mueve sola» esos objetos se quedan atrás (solo el avatar viaja con la isla); no hay todavía límite de cadencia contra el abuso ni coste de revivir; sin colisión lateral. Con un piso de radio 40 las islas de 20 de lado quedan en el borde de lo posible (`POS_MAX = 60`).

@@ -41,6 +41,11 @@ Todos los argumentos son opcionales salvo los marcados. `target` es el avatar al
 | `avatar.outfit` | Cambia la ropa: `preset` (Karategi, Deporte, Casual, Desnudo) o `random: true` (prendas y colores al azar). |
 | `avatar.set` | `patch: { clave: valor }` con las mismas claves del archivo del avatar (no toca la posición). |
 | `avatar.face` | `emotion` (id) e `intensity` (0–1,4). |
+| `avatar.walk` | Camina hasta un punto `x`, `y` del escenario y se para al llegar (o recorre `points: [{x, y}, …]`, hasta 10; `loop`). `gait`: `walk`, `jog`, `run` o `sneak`; `speed` (0,3–2). |
+| `avatar.gesture` | Un gesto o cambio de posición: `gesture` = `wave`, `bow`, `nod`, `shake`, `point`, `crouch`, `sit` o `rise`. |
+| `avatar.die` · `avatar.revive` | El avatar muere (deja de dibujarse y de actuar, sigue en el reparto con «☠») o revive donde murió. Es lo mismo que le pasa si cae por debajo de −100 ([fisica_y_efectos.md](../mundo/fisica_y_efectos.md) §3). |
+| `avatar.speak` | La boca se mueve como si hablara o cantara (`on`: true, por defecto) o se cierra (`on`: false). Solo es el movimiento de la boca: no hay sonido (la voz llegará con P1). |
+| `avatar.turn` | Se gira en el sitio hasta mirar a un punto (`x`, `y`) o a otro avatar (`toward`: su número en el reparto). |
 | `avatar.play` / `avatar.stop` | Lanza o para la secuencia del avatar (la que tenga cargada, con sus posiciones relativas). |
 | `world.set` | Cambia el escenario con **nombres de puntos de partida**: `floor`, `sky`, `room`, `light` (o la que propone el cielo o la sala) y `gradient: { colorA, colorB, scale… }` (fondo degradado). |
 | `objects.set` / `objects.clear` | Sustituye los objetos por `list` (formato de objects.js) o los quita. |
@@ -76,6 +81,7 @@ El guion se crea y se edita en la propia aplicación; no hace falta escribir JSO
 ## 5. Herramientas (`tools/`)
 
 - **`tools/spot/generar_spot.py`** escribe `Escena/spot.json`: una escena con el avatar que corre (`Camina_rapido.json` en bucle) y el guion del spot (50 s, 120 BPM, 133 eventos).
+- **`tools/historias/viajero_en_la_aldea.py`** escribe `Escena/Historias/viajero_aldea.json`: «El viajero y el pozo», una historia de 30 s con dos avatares (viajero y aldeana, con su aspecto y su ropa), un banco añadido a la «Aldea medieval», cinco encuadres propios y 29 eventos de movimiento, gesto, emoción y cámara. Los ids de los encuadres deben ser `c<número>` o la escena los renumera.
 - **`tools/grabar_toma.py`** graba una escena a vídeo **fotograma a fotograma**: abre `dist/index.html` en un navegador sin pantalla con un **reloj falso**, carga la escena, lanza el guion (o «Reproducir escena»), pliega las barras y oculta las ayudas, y avanza el reloj 1/30 s por imagen del lienzo; después monta el vídeo con `ffmpeg`. Como el tiempo lo controla el script, el vídeo sale fluido aunque el equipo dibuje despacio (en este equipo, sin GPU, ~0,13 s por fotograma). Requiere Playwright y ffmpeg.
 
 ## 6. El spot (50 s, 16:9, sin texto)
@@ -95,7 +101,7 @@ El guion se crea y se edita en la propia aplicación; no hace falta escribir JSO
 - **El editor es una lista, no una línea de tiempo:** no se ve el ritmo de un vistazo ni se arrastran los eventos; eso es G3. Los generadores (como `generar_spot.py`) siguen siendo útiles para guiones largos.
 - **El editor no deshace** los cambios y ▶ Probar ejecuta de verdad sobre la escena (cambia lo que haya en pantalla).
 - **No hay texto, transiciones (destello, fundido), audio ni sincronía con una música:** el BPM solo sirve de unidad de tiempo. El audio se añade después en un editor de vídeo.
-- **Sin acciones de movimiento:** el guion todavía no puede hacer caminar, correr ni saltar a un avatar (`avatar.walk`, `avatar.run`, `avatar.jump` y «caminar hasta (x, y)» son la fase 5 de [acciones.md](acciones.md)); `avatar.play` solo lanza la secuencia de posturas del avatar. Tampoco hay acciones de combate.
+- **Movimiento (desde el 2026-12-07):** `avatar.walk`, `avatar.gesture` y `avatar.turn` dirigen a un avatar sin secuencias; falta saltar (`avatar.jump`), esperar a que llegue (el guion no sabe cuándo termina un movimiento: los tiempos se calculan a ojo, unos 2,6 u/s al 0,8 de velocidad) y las acciones de combate.
 - **Máximo 6 avatares** (`cast.ring` deja hasta 5 más el primero) y 4000 eventos.
 - La **cámara no sigue a un avatar**: la órbita gira alrededor de un punto fijo.
 - Los eventos usan `setTimeout`: en un equipo lento la aplicación los dispara a su hora pero el dibujo va con retraso; la grabación con reloj falso evita ese problema.
