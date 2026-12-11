@@ -31,7 +31,7 @@ services:
     environment:
       DOMINIO: ${DOMINIO:-}
     ports:
-      - "80:80"
+      - "${HTTP80:-80:80}"           # con -Solo443 (80 ocupado por otra aplicación) subir.ps1 lo deja en 127.0.0.1:18080:80, sin publicar
       - "443:443"
     volumes:
       - ${CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro   # Caddyfile.apex añade la redirección de www

@@ -23,6 +23,8 @@ delante (perfil «https» del compose; certificado de Let's Encrypt automático,
 La aplicación queda privada (127.0.0.1:<PUERTO>) y solo Caddy se publica. Con HTTPS la cookie de sesión sale «Secure» y llega HSTS.
 Dominio principal (p. ej. oriontales.com): subir.ps1 detecta que solo tiene dos partes y usa Caddyfile.apex, que redirige www al dominio sin www;
 entonces www también necesita un registro A a la IP del servidor. OJO: cambiar el DNS del dominio principal desconecta la web que hubiera en él.
+Si el puerto 80 lo usa otra aplicación del VPS pero el 443 está libre (caso del VPS actual: AstroLab usa el 80), publicar.ps1 usa el modo «solo 443» (subir.ps1 -Solo443):
+Caddy no abre el 80, pide el certificado por el 443 (TLS-ALPN) y no redirige http. Limitación: http://<dominio> cae en la otra aplicación; quien escriba https:// o use un navegador que pruebe HTTPS primero llega bien.
 Sin dominio NO abras el servidor al público: las contraseñas irían en claro. Probado en local con DOMINIO=localhost (certificado interno de Caddy).
 Si 80 o 443 ya los usa otra aplicación del VPS, hay que poner delante un solo proxy para todas; Caddy no puede compartirlos.
 

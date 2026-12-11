@@ -1,5 +1,5 @@
 ﻿# Publica Avatar 3D en un dominio con HTTPS, de principio a fin:
-#   1) comprueba por SSH que los puertos 80 y 443 del VPS están libres (o son de nuestro propio Caddy)
+#   1) comprueba por SSH los puertos 80 y 443 del VPS: libres, o de nuestro Caddy; si el 80 es de otra aplicación pero el 443 está libre, usa el modo «solo 443»
 #   2) te dice qué registros DNS poner en Hostinger y espera a que propaguen (no se pueden cambiar desde aquí: haría falta una clave de su API)
 #   3) compila, sube y arranca (deploy\subir.ps1)
 #   4) espera al certificado y verifica desde fuera: HTTPS, HSTS, redirección de www, administrador cerrado, API protegida, imagen para compartir
@@ -24,16 +24,20 @@ $puerto = Read-Host 'Puerto interno de la aplicación en el VPS (Enter = 8082; l
 
 # ── 1 · puertos ──
 Paso 1 'Puertos 80 y 443 del VPS (te pedirá la clave SSH)'
-$remoto = "ss -tln | grep -E '[:.](80|443)\s'; docker ps --format '{{.Names}}' 2>/dev/null | grep -x avatar3d-https"
+$remoto = "ss -tln | grep -E '[:.](80|443)\s'; docker ps --format '{{.Names}}' 2>/dev/null | grep -x avatar3d-https; docker port avatar3d-https 2>/dev/null | sed 's/^/PUERTO /'"
 $salida = @(ssh "${usuario}@${ip}" $remoto)
-$propio = $salida | Where-Object { $_ -eq 'avatar3d-https' }
-$ocupados = $salida | Where-Object { $_ -match 'LISTEN' }
-if ($ocupados -and -not $propio) {
-  Falla 'Hay algo escuchando en 80 o 443:'; $ocupados | ForEach-Object { Write-Host "    $_" }
-  Write-Host '  Caddy necesita esos dos puertos. Hay que poner un solo proxy delante de todas las aplicaciones; no sigo.' -ForegroundColor Yellow
+$propio = [bool]($salida | Where-Object { $_ -eq 'avatar3d-https' })
+$escucha = @($salida | Where-Object { $_ -match 'LISTEN' })
+$o80 = [bool]($escucha | Where-Object { $_ -match '[:.]80\s' }); $o443 = [bool]($escucha | Where-Object { $_ -match '[:.]443\s' })
+$caddy80 = [bool]($salida | Where-Object { $_ -match '^PUERTO 80/tcp' })     # nuestro Caddy anterior publicaba el 80
+if ($o443 -and -not $propio) {
+  Falla 'Hay algo escuchando en el 443:'; $escucha | Where-Object { $_ -match '[:.]443\s' } | ForEach-Object { Write-Host "    $_" }
+  Write-Host '  Caddy necesita el 443. Hay que poner un solo proxy delante de todas las aplicaciones; no sigo.' -ForegroundColor Yellow
   exit 1
 }
-Bien $(if ($propio) { 'Los puertos los usa nuestro Caddy de una subida anterior: se actualiza.' } else { 'Libres.' })
+$solo443 = $o80 -and -not ($propio -and $caddy80)
+if ($solo443) { Bien 'El 443 está libre. El 80 lo usa otra aplicación del VPS: Caddy trabajará solo en el 443 (certificado por TLS-ALPN) y http://' + $Dominio + ' no redirigirá a https (caerá en esa otra aplicación).' }
+else { Bien $(if ($propio) { 'Los puertos los usa nuestro Caddy de una subida anterior: se actualiza.' } else { 'Libres.' }) }
 
 # ── 2 · DNS ──
 Paso 2 "DNS: $($nombres -join ' y ') deben apuntar a $ip"
@@ -55,7 +59,7 @@ Bien 'El DNS ya apunta al VPS.'
 
 # ── 3 · subir ──
 Paso 3 'Compilar, subir y arrancar (te pedirá la clave SSH otra vez)'
-& "$aqui\subir.ps1" -Ip $ip -Usuario $usuario -Puerto $puerto -Dominio $Dominio -NoCompilar:$NoCompilar
+& "$aqui\subir.ps1" -Ip $ip -Usuario $usuario -Puerto $puerto -Dominio $Dominio -NoCompilar:$NoCompilar -Solo443:$solo443
 if ($LASTEXITCODE -ne 0 -and $null -ne $LASTEXITCODE) { throw 'Falló la subida' }
 
 # ── 4 · verificación desde fuera ──
@@ -74,8 +78,10 @@ Prueba 'HSTS activo' ($cab -match '(?i)strict-transport-security')
 Prueba 'Cabeceras de seguridad (nosniff, X-Frame-Options)' ($cab -match '(?i)x-content-type-options: nosniff' -and $cab -match '(?i)x-frame-options')
 $cod = & curl.exe -s -o NUL -w '%{http_code}' "$base/api/yo/inventario"
 Prueba 'Inventario sin sesión rechazado (401)' ($cod -eq '401') "(código $cod)"
-$cod = & curl.exe -s -o NUL -w '%{http_code}' --max-time 15 "http://$Dominio/"
-Prueba 'HTTP redirige a HTTPS' ($cod -in '301', '308') "(código $cod)"
+if (-not $solo443) {
+  $cod = & curl.exe -s -o NUL -w '%{http_code}' --max-time 15 "http://$Dominio/"
+  Prueba 'HTTP redirige a HTTPS' ($cod -in '301', '308') "(código $cod)"
+} else { Write-Host '  · http:// no se comprueba: el 80 es de otra aplicación (modo solo 443).' }
 if ($apex) {
   $c = "$(& curl.exe -sI "https://www.$Dominio/" | Select-String -Pattern '(?i)^location:')"
   Prueba "www redirige a $Dominio" ($c -match [regex]::Escape("https://$Dominio")) "($c)"
