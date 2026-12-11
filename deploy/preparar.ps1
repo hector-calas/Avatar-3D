@@ -11,6 +11,7 @@ try {
   Get-ChildItem "$PSScriptRoot\web" | Remove-Item -Recurse -Force
   New-Item -ItemType Directory -Force "$PSScriptRoot\web\datos" | Out-Null
   Copy-Item "$raiz\dist\index.html" "$PSScriptRoot\web\index.html"
+  Copy-Item "$PSScriptRoot\assets\og.png" "$PSScriptRoot\web\og.png"   # imagen al compartir el enlace (tools/home/imagen_para_compartir.py)
   # servidor de inventarios: solo el código (los datos de los jugadores se quedan en el servidor)
   New-Item -ItemType Directory -Force "$PSScriptRoot\backend" | Out-Null
   Copy-Item "$raiz\backend\servidor.py", "$raiz\backend\requirements.txt", "$raiz\backend\Dockerfile" "$PSScriptRoot\backend"
