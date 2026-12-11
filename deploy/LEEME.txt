@@ -19,6 +19,8 @@ HTTPS (A4): con un dominio que apunte a la IP del servidor y los puertos 80 y 44
 delante (perfil «https» del compose; certificado de Let's Encrypt automático, renovado solo, guardado en el volumen caddy_datos). A mano:
    DOMINIO=juego.ejemplo.com PUERTO=<libre> ENLACE=127.0.0.1 docker compose --profile https up -d
 La aplicación queda privada (127.0.0.1:<PUERTO>) y solo Caddy se publica. Con HTTPS la cookie de sesión sale «Secure» y llega HSTS.
+Dominio principal (p. ej. oriontales.com): subir.ps1 detecta que solo tiene dos partes y usa Caddyfile.apex, que redirige www al dominio sin www;
+entonces www también necesita un registro A a la IP del servidor. OJO: cambiar el DNS del dominio principal desconecta la web que hubiera en él.
 Sin dominio NO abras el servidor al público: las contraseñas irían en claro. Probado en local con DOMINIO=localhost (certificado interno de Caddy).
 Si 80 o 443 ya los usa otra aplicación del VPS, hay que poner delante un solo proxy para todas; Caddy no puede compartirlos.
 

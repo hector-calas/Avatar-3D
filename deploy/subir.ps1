@@ -31,7 +31,7 @@ $remoto = @(
   "tar -xf - -C $dir",
   "cd $dir",
   "mkdir -p datos_jugadores; `$S chown 1000:1000 datos_jugadores",   # el contenedor del servidor corre como el usuario 1000
-  "`$S env PUERTO=$puerto ENLACE=$enlace DOMINIO=$dominio docker compose $(if ($dominio) { '--profile https ' })up -d --force-recreate",
+  "`$S env PUERTO=$puerto ENLACE=$enlace DOMINIO=$dominio CADDYFILE=$(if ($dominio -match '^[^.]+\.[A-Za-z]{2,}$') { './Caddyfile.apex' } else { './Caddyfile' }) docker compose $(if ($dominio) { '--profile https ' })up -d --force-recreate",
   $(if ($dominio) { "if command -v ufw >/dev/null 2>&1; then `$S ufw allow 80/tcp; `$S ufw allow 443/tcp; fi" } else { 'true' }),
   $(if ($publico) { "if command -v ufw >/dev/null 2>&1; then `$S ufw allow $puerto/tcp; fi" } else { 'true' }),
   "`$S docker ps --filter name=avatar3d-web --format '{{.Names}} {{.Status}} {{.Ports}}'"
@@ -39,7 +39,7 @@ $remoto = @(
 
 Write-Host "Subiendo a ${usuario}@${ip} (puerto $puerto, $(if ($publico) { 'público' } else { 'privado' })). Te pedirá la clave una vez..."
 # La tubería va por cmd para que tar -> ssh sea binaria (la de PowerShell 5.1 la estropearía)
-cmd /c "tar -cf - -C `"$aqui`" web backend docker-compose.yml nginx.conf Caddyfile | ssh ${usuario}@${ip} `"$remoto`""
+cmd /c "tar -cf - -C `"$aqui`" web backend docker-compose.yml nginx.conf Caddyfile Caddyfile.apex | ssh ${usuario}@${ip} `"$remoto`""
 if ($LASTEXITCODE -ne 0) { throw "Falló la subida (código $LASTEXITCODE)" }
 
 if ($dominio) { Write-Host "`nListo: https://$dominio  (el certificado se pide al primer acceso; tarda unos segundos)" }

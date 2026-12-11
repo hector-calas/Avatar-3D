@@ -34,7 +34,7 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro   # Caddyfile.apex añade la redirección de www
       - caddy_datos:/data             # certificados: no se pierden al recrear
 volumes:
   caddy_datos:
