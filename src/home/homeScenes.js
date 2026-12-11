@@ -108,3 +108,9 @@ export function buildPresenter(outfit) {
   const actor = parseActor(AVATARS.V2)
   return { id: 'presenter', ...actor, a: { ...actor.a, ...outfit(), avatarX: 0, avatarY: 0, avatarYaw: 0, walking: false, routing: false } }
 }
+
+/** El compañero de «Tus acciones»: un avatar quieto a un lado, hacia el que el principal se gira y al que saluda. */
+export function buildFriend(outfit) {
+  const actor = parseActor(AVATARS.V4)
+  return { id: 'friend', ...actor, a: { ...actor.a, ...outfit(), avatarX: 7, avatarY: 1.5, avatarYaw: 0, walking: false, routing: false } }
+}

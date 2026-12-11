@@ -13,9 +13,10 @@ import { fallStore } from '../fallStore.js'
 import { sceneClock } from '../sceneClock.js'
 import { LANGS, useLang, tr as trKey } from '../i18n.js'
 import { NAME_RE, MIN_PASS, serverInfo, register, login } from '../state/account.js'
-import { HOME_SCENES, VISIBLE_SCENES, buildHomeScene, buildPresenter } from './homeScenes.js'
+import { HOME_SCENES, VISIBLE_SCENES, buildHomeScene, buildPresenter, buildFriend } from './homeScenes.js'
 import { BASE_OBJECTS, SHOWCASE_PIECES, baseObject } from './showcase.js'
-import { POSE_SHOW, mainJoints } from './posturas.js'
+import { POSE_SHOW, ACTION_SEQS, mainJoints } from './posturas.js'
+import { useGestures } from '../state/useGestures.js'
 import { placeSteps } from '../state/sequenceState.js'
 import './home.css'
 
@@ -26,7 +27,10 @@ import './home.css'
 // (un avatar que cambia de cara, escenarios que pasan deprisa, tomas de cámara con bandas de cine, un taller).
 
 const SCENE_MS = 17000, FADE_MS = 700
-const TOPICS = ['avatar', 'objects', 'worlds', 'poses', 'dance', 'stories', 'workshop']
+const TOPICS = ['avatar', 'objects', 'worlds', 'poses', 'actions', 'dance', 'stories', 'workshop']
+const RING = (r, n, a0 = 0) => Array.from({ length: n }, (_, i) => { const a = ((a0 + (360 / n) * i) * Math.PI) / 180; return { x: +(Math.cos(a) * r).toFixed(1), y: +(Math.sin(a) * r).toFixed(1) } })
+// «Tus acciones»: lo que hace el avatar, una cosa tras otra. `group`: proc (se calcula a cada instante), gesture (hecha con posturas), seq (cadena de posturas de un archivo).
+const ACTION_CAM = { r: 34, h: 9, s: 6, fov: 44, c: [0, 0, 3.2] }
 const POSE_MS = 1500   // «Tus posturas»: lo que se mantiene cada postura
 const KATA_PAUSE_MS = 2600, KATA_SHOT_MS = 4600   // «Tus coreografías»: pausa antes de repetir la kata y tiempo de cada encuadre
 const OBJ_MS = 1700, PIECE_BUILD_MS = 8000, PIECE_HOLD_MS = 3800   // «Tus objetos»: lo que dura cada objeto base y cada pieza armándose y terminada
@@ -56,20 +60,26 @@ function Backdrop({ idx, topic, onReady, onAct, onBuild, onShow }) {
   const rigRef = useRef(null), lastIdx = useRef(null)
   const built = useMemo(() => HOME_SCENES.map((d) => buildHomeScene(d, randomOutfit)), [])
   const presenter = useMemo(() => buildPresenter(randomOutfit), [])
+  const friend = useMemo(() => buildFriend(randomOutfit), [])
   const sc = built[idx]
   const [cast, setCast] = useState(sc.cast)
+  const castRef = useRef(cast); castRef.current = cast
+  const patchAv = useCallback((id, p) => setCast((l) => l.map((e) => (e.id === id ? { ...e, a: { ...e.a, ...p } } : e))), [])
+  const gestures = useGestures((id) => castRef.current.find((e) => e.id === id)?.a, patchAv)
+  const gRef = useRef(gestures); gRef.current = gestures   // el objeto cambia en cada dibujo: los efectos usan el de la ref
   const lookingAtAvatar = topic === 'avatar'
   const building = topic === 'worlds'
   const showing = topic === 'objects'
   const dancing = topic === 'dance'
   const posing = topic === 'poses'
+  const acting = topic === 'actions'
   const [shown, setShown] = useState([])   // «Tus objetos»: lo que hay en pantalla (un objeto base, o la pieza que se va armando)
   const [built2, setBuilt2] = useState([])   // «Tus mundos»: los objetos que el plano lleva puestos hasta ahora
 
   // al cambiar de escena o de tema: reparto nuevo y cámara colocada en su órbita
   useEffect(() => {
-    setCast(lookingAtAvatar || posing ? [presenter] : building || showing ? [] : sc.cast)
-    const d = lookingAtAvatar ? FACE_CAM : posing ? BODY_CAM : showing ? OBJ_CAM : building ? (() => { const R = Math.max(30, sc.floor?.params?.size ?? 40); return { ...HOME_SCENES[idx].cam, r: R * 1.45, h: R * 0.85, fov: 44, c: [0, 0, 0] } })() : HOME_SCENES[idx].cam   // construyendo: vista alta y abierta
+    setCast(lookingAtAvatar || posing ? [presenter] : acting ? [presenter, friend] : building || showing ? [] : sc.cast)
+    const d = lookingAtAvatar ? FACE_CAM : posing ? BODY_CAM : acting ? ACTION_CAM : showing ? OBJ_CAM : building ? (() => { const R = Math.max(30, sc.floor?.params?.size ?? 40); return { ...HOME_SCENES[idx].cam, r: R * 1.45, h: R * 0.85, fov: 44, c: [0, 0, 0] } })() : HOME_SCENES[idx].cam   // construyendo: vista alta y abierta
     const wide = 1
     let raf = 0, tries = 0
     const done = () => { if (lastIdx.current !== idx) { lastIdx.current = idx; onReady?.() } }   // avisa solo al cambiar de escena (no al cambiar de tema)
@@ -80,25 +90,25 @@ function Backdrop({ idx, topic, onReady, onAct, onBuild, onShow }) {
         const sh = sc.camera?.shots?.[0]
         if (sh) { rig.orbit(null); rig.set({ pos: toWorld(sh.pos), target: toWorld(sh.target), fov: sh.fov }); done(); return }
       }
-      const c = toWorld(d.c), ph = lookingAtAvatar || showing || posing ? 0 : Math.random() * Math.PI * 2, r = d.r * wide, h = d.h * (wide > 1 ? 1.35 : 1)
+      const c = toWorld(d.c), ph = lookingAtAvatar || showing || posing || acting ? 0 : Math.random() * Math.PI * 2, r = d.r * wide, h = d.h * (wide > 1 ? 1.35 : 1)
       rig.set({ pos: [c[0] + Math.sin(ph) * r, h, c[2] + Math.cos(ph) * r], target: c, fov: d.fov })
-      rig.orbit({ center: c, radius: r, height: h, speed: (d.s * Math.PI) / 180, fov: d.fov, ...(lookingAtAvatar || showing || posing ? SWING : {}) })
+      rig.orbit({ center: c, radius: r, height: h, speed: (d.s * Math.PI) / 180, fov: d.fov, ...(lookingAtAvatar || showing || posing || acting ? SWING : {}) })
       done()
     }
     place()
     return () => cancelAnimationFrame(raf)
-  }, [idx, sc, topic, lookingAtAvatar, building, showing, dancing, posing, presenter, onReady])
+  }, [idx, sc, topic, lookingAtAvatar, building, showing, dancing, posing, acting, presenter, friend, onReady])
 
   // de vez en cuando, alguien saluda
   useEffect(() => {
-    if (lookingAtAvatar || dancing || posing) return undefined
+    if (lookingAtAvatar || dancing || posing || acting) return undefined
     const t = setInterval(() => setCast((l) => {
       if (!l.length) return l
       const k = Math.floor(Math.random() * l.length)
       return l.map((e, i) => (i === k ? { ...e, a: { ...e.a, waving: true, waveMode: 'ciclos', waveCycles: 3 } } : e))
     }), 5500)
     return () => clearInterval(t)
-  }, [lookingAtAvatar, dancing, posing])
+  }, [lookingAtAvatar, dancing, posing, acting])
 
   // «Tu avatar»: acto a acto (forma de cabeza, peinado, ropa, emociones, cuerpo, postura), tres cambios por acto
   useEffect(() => {
@@ -189,6 +199,42 @@ function Backdrop({ idx, topic, onReady, onAct, onBuild, onShow }) {
     return () => { alive = false; timers.forEach(clearTimeout); ivs.forEach(clearInterval) }
   }, [showing, onShow])
 
+  // «Tus acciones»: el avatar hace una acción tras otra (caminar, trotar, correr, ir sigiloso, saltar, saludar, girarse hacia su compañero, seguir una
+  // ruta, cuatro gestos, agacharse y una patada y un golpe hechos con posturas). Las de la marcha las calcula el motor; los gestos y los golpes son
+  // cadenas de posturas. Cada una empieza desde el centro, quieta y con la postura base.
+  useEffect(() => {
+    if (!acting) return undefined
+    const timers = []
+    let alive = true, n = 0
+    const later = (fn, ms) => { const t = setTimeout(() => { if (alive) fn() }, ms); timers.push(t) }
+    const ME = 'presenter', FR = 'friend'
+    const rest = { avatarX: 0, avatarY: 0, avatarYaw: 0, walking: false, routing: false, turnTo: null, waving: false, jump: 0, route: [], routeI: 0, ...poseToPatch({}) }
+    const walkAct = (gait, speed, ms) => ({ key: gait, group: 'proc', ms, go: () => patchAv(ME, { route: RING(5.5, 6, -90), routeI: 0, routeLoop: true, routing: true, walking: true, gait, walkSpeed: speed }) })
+    const seqAct = (key, seq) => ({ key, group: 'seq', ms: 2600, go: () => { seq.steps.forEach((s, i) => later(() => patchAv(ME, postureToPatch({ pose: { sp: 3, ...s.pose } })), seq.steps.slice(0, i).reduce((a, q) => a + q.hold, 0))) } })
+    const gestAct = (key, ms = 2000) => ({ key, group: 'gesture', ms, go: () => gRef.current.run(ME, key) })
+    const ACTIONS = [
+      walkAct('walk', 1, 4200), walkAct('jog', 1.1, 3600), walkAct('run', 1, 3400), walkAct('sneak', 1, 3800),
+      { key: 'jump', group: 'proc', ms: 3000, go: () => { patchAv(ME, { jump: Date.now() }); later(() => patchAv(ME, { jump: Date.now() }), 1300) } },
+      { key: 'wave', group: 'proc', ms: 2800, go: () => patchAv(ME, { waving: true, waveMode: 'ciclos', waveCycles: 3 }) },
+      { key: 'turn', group: 'proc', ms: 2400, go: () => patchAv(ME, { turnTo: { x: 7, y: 1.5 } }) },
+      { key: 'route', group: 'proc', ms: 6500, go: () => patchAv(ME, { route: [{ x: -5, y: 3 }, { x: -2, y: -5 }, { x: 4, y: -4 }, { x: 5, y: 4 }, { x: 0, y: 0 }], routeI: 0, routeLoop: false, routing: true, walking: true, gait: 'walk', walkSpeed: 1.4 }) },
+      gestAct('bow', 2300), gestAct('nod', 1700), gestAct('shake', 1700), gestAct('point', 2300),
+      { key: 'crouch', group: 'gesture', ms: 2300, go: () => { gRef.current.run(ME, 'crouch'); later(() => gRef.current.run(ME, 'rise'), 1400) } },
+      seqAct('kick', ACTION_SEQS.kick), seqAct('punch', ACTION_SEQS.punch),
+    ]
+    const step = () => {
+      const act = ACTIONS[n++ % ACTIONS.length]
+      gRef.current.cancel(ME)
+      patchAv(ME, rest); patchAv(FR, { turnTo: { x: 0, y: 0 } })
+      onShow?.({ kind: 'action', key: act.key, group: act.group })
+      later(act.go, 350)
+      later(step, act.ms)
+    }
+    patchAv(FR, { turnTo: { x: 0, y: 0 } })
+    step()
+    return () => { alive = false; timers.forEach(clearTimeout); gRef.current.cancel(ME) }
+  }, [acting, onShow, patchAv])
+
   // «Tus posturas»: un avatar con ropa deportiva toma, una tras otra, las posturas hechas (base, karate, golpes, patadas y pasos de baile);
   // el rótulo dice cuál es y cuáles son sus ángulos principales. La rapidez de llegada es la de cada postura (o 2,5 si no trae).
   useEffect(() => {
@@ -247,7 +293,7 @@ function Backdrop({ idx, topic, onReady, onAct, onBuild, onShow }) {
     return () => clearInterval(t)
   }, [topic, idx])
 
-  const onPatch = useCallback((id, p) => setCast((l) => l.map((e) => (e.id === id ? { ...e, a: { ...e.a, ...p } } : e))), [])
+  const onPatch = patchAv
   return (
     <div className="home-stage" aria-hidden="true">
       <Stage cast={cast} selectedId={null} onPatch={onPatch} rigRef={rigRef} showHelpers={false} showRing={false}
@@ -317,11 +363,11 @@ export default function Home({ onEnter }) {
   const pick = (k) => {   // elegir una tarjeta (o volver al inicio con la misma); algunas fijan la escena
     const next = topic === k ? null : k
     setTopic(next); setView('menu')
-    const want = next === 'workshop' ? WORKSHOP_SCENE : next === 'stories' ? STORY_SCENE : next === 'avatar' || next === 'objects' || next === 'poses' ? STUDIO_SCENE : next === 'dance' ? KATA_SCENE : topic === 'avatar' || topic === 'objects' || topic === 'dance' || topic === 'poses' ? 0 : null
+    const want = next === 'workshop' ? WORKSHOP_SCENE : next === 'stories' ? STORY_SCENE : next === 'avatar' || next === 'objects' || next === 'poses' || next === 'actions' ? STUDIO_SCENE : next === 'dance' ? KATA_SCENE : topic === 'avatar' || topic === 'objects' || topic === 'dance' || topic === 'poses' || topic === 'actions' ? 0 : null
     if (want != null && want !== idx) go(want)
   }
   useEffect(() => {
-    if (topic === 'workshop' || topic === 'stories' || topic === 'avatar' || topic === 'objects' || topic === 'dance' || topic === 'poses') return undefined   // estos temas se quedan en su escena
+    if (topic === 'workshop' || topic === 'stories' || topic === 'avatar' || topic === 'objects' || topic === 'dance' || topic === 'poses' || topic === 'actions') return undefined   // estos temas se quedan en su escena
     const iv = setInterval(() => go((idx + 1) % VISIBLE_SCENES.length), TOPIC_MS[topic] ?? SCENE_MS)
     return () => clearInterval(iv)
   }, [idx, go, topic])
@@ -337,6 +383,12 @@ export default function Home({ onEnter }) {
       <Backdrop idx={idx} topic={topic} onReady={ready} onAct={setAct} onBuild={setBuild} onShow={setShow} />
       <div className="home-shade" />
       {topic === 'worlds' && <div className="home-acts build" aria-hidden="true"><span className="on">{t('building')} · {build.n} / {build.total}</span><i style={{ width: `${Math.round((build.n / build.total) * 100)}%` }} /></div>}
+      {topic === 'actions' && show?.kind === 'action' && (
+        <div className="home-acts show" aria-hidden="true">
+          <small>{t('actionGroups')[show.group]}</small>
+          <span className="on">{t('actionNames')[show.key]}</span>
+        </div>
+      )}
       {topic === 'poses' && show?.kind === 'pose' && (
         <div className="home-acts show" aria-hidden="true">
           <small>{t('poseFams')[show.fam]}{show.step ? ` · ${show.step}` : ''}</small>
@@ -412,7 +464,7 @@ export default function Home({ onEnter }) {
 
       <section className="home-feats" role="tablist" aria-label="Avatar 3D">
         {TOPICS.map((k, i) => (
-          <button key={k} role="tab" aria-selected={topic === k} className={'home-feat' + (topic === k ? ' on' : '')} onClick={() => pick(k)}>
+          <button key={k} role="tab" aria-selected={topic === k} className={'home-feat' + (topic === k ? ' on' : '')} onClick={() => pick(k)} title={t('feat' + (i + 1))}>
             <h3>{t('feat' + (i + 1) + 't')}{k === 'workshop' && <em>{t('soon')}</em>}</h3>
             <p>{t('feat' + (i + 1))}</p>
           </button>

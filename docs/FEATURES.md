@@ -47,7 +47,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `fallStore.js` | [ROADMAP.md](ROADMAP.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md), [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
 | `floors.js` | [ROADMAP.md](ROADMAP.md), [derecha/mundo/entorno.md](derecha/mundo/entorno.md) |
 | `gait.js` | [transversal/multijugador.md](transversal/multijugador.md), [derecha/mundo/fisica_y_efectos.md](derecha/mundo/fisica_y_efectos.md), [derecha/produccion/acciones.md](derecha/produccion/acciones.md) |
-| `gestures.js` | [derecha/produccion/acciones.md](derecha/produccion/acciones.md) |
+| `gestures.js` | [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md), [derecha/produccion/acciones.md](derecha/produccion/acciones.md) |
 | `gravity.js` | [ROADMAP.md](ROADMAP.md), [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md), [derecha/mundo/fisica_y_efectos.md](derecha/mundo/fisica_y_efectos.md), [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md) … |
 | `ground.js` | [ROADMAP.md](ROADMAP.md), [historico/escenarios_fondo.md](historico/escenarios_fondo.md), [transversal/archivo.md](transversal/archivo.md), [transversal/coordenadas.md](transversal/coordenadas.md) … |
 | `hair.js` | [transversal/proyecto_flame.md](transversal/proyecto_flame.md), [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md) |
