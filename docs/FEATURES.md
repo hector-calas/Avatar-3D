@@ -54,6 +54,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `headShapes.js` | [historico/escenarios_fondo.md](historico/escenarios_fondo.md), [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md), [izquierda/avatar/tipos_de_cabeza.md](izquierda/avatar/tipos_de_cabeza.md) |
 | `home/Home.jsx` | [ROADMAP.md](ROADMAP.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md), [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md) |
 | `home/homeScenes.js` | [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md) |
+| `home/posturas.js` | [README.md](README.md), [ROADMAP.md](ROADMAP.md), [transversal/archivo.md](transversal/archivo.md), [transversal/despliegue.md](transversal/despliegue.md) … |
 | `home/showcase.js` | [ROADMAP.md](ROADMAP.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md), [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md) |
 | `hullGeometry.js` | [ROADMAP.md](ROADMAP.md), [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md) |
 | `i18n.js` | [ROADMAP.md](ROADMAP.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md), [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md) |
