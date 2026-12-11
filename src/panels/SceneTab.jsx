@@ -1,4 +1,5 @@
 import Section from '../ui/Section.jsx'
+import Slider from '../ui/Slider.jsx'
 import CatalogChips, { ColorRow } from '../ui/Chips.jsx'
 import BackgroundPanel from '../BackgroundPanel.jsx'
 import { STAGES, BACKDROPS } from '../SceneBackground.jsx'
@@ -8,7 +9,7 @@ import { LIGHT_DEFS, LIGHT_PRESETS, LIGHT_FOR, LIGHT_DEFAULT } from '../lights.j
 import { FLOOR_COMMON, FLOOR_TYPES, FLOOR_PRESETS, floorDefs, sanitizeFloor } from '../floors.js'
 
 /** Pestaña «Escena»: el escenario (el espacio 3D donde está el avatar) y el fondo (lo que se ve detrás). */
-export default function SceneTab({ stage, setStage, backdrop, setBackdrop, bgColor, setBgColor, background, setBackground, floor, setFloor, scene, loadScene, light, setLight }) {
+export default function SceneTab({ stage, setStage, backdrop, setBackdrop, bgColor, setBgColor, background, setBackground, floor, setFloor, scene, loadScene, light, setLight, wild, setWild }) {
   // al elegir un punto de partida de cielo o sala se propone también su luz (se puede cambiar después)
   const withLight = (name) => { const l = LIGHT_FOR[name]; if (l) setLight({ ...LIGHT_DEFAULT, ...LIGHT_PRESETS[l] }) }
   return (
@@ -35,6 +36,15 @@ export default function SceneTab({ stage, setStage, backdrop, setBackdrop, bgCol
         <BackgroundPanel defs={floorDefs(floor.type)} params={floor.params}
           onChange={(params) => setFloor((f) => ({ ...f, params }))} />
         <div className="fine-title">Suelo en Z = 0 con sombra; los pies del avatar se apoyan en él. Cambiar de tipo conserva los parámetros que coinciden (tamaño, forma, borde…).</div>
+      </Section>
+
+      <Section title="Islas del vacío">
+        <label className="row" style={{ alignItems: 'center', gap: 6 }}>
+          <input type="checkbox" checked={wild.on} onChange={(e) => setWild((w) => ({ ...w, on: e.target.checked }))} />
+          <span>Aparecen islas flotantes alrededor del piso</span>
+        </label>
+        {wild.on && <Slider label="Semilla" value={wild.seed} onChange={(seed) => setWild((w) => ({ ...w, seed }))} min={0} max={999} step={1} />}
+        <div className="fine-title">Cuadradas de 10 a 20, a la altura del piso: salen solas, al azar, de 0 a 3 a la vez, y se van al cabo de 1 o 2 minutos. Solo 1 de cada 7 pasa al alcance de un salto; si el avatar está cerca de una de esas, mantener C la captura y pasa al arsenal (pestaña Objetos). Con la misma semilla salen las mismas.</div>
       </Section>
 
       <Section title="Luz">

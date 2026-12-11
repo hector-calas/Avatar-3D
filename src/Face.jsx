@@ -36,7 +36,7 @@ function placeOnSurface(obj, x, y, offset, surfaceZ) {
 }
 
 // ── Simulación: suaviza la pose objetivo y añade parpadeo, habla e idle ─────
-function useFaceSimulation(poseRef, speakingRef) {
+function useFaceSimulation(poseRef, speakingRef, stillRef) {
   const cur = useRef({ ...NEUTRAL, talk: 0, eyeOpenFinal: NEUTRAL.eyeOpen })
   const blink = useRef({ next: 1.5, t: -1 })
 
@@ -55,7 +55,7 @@ function useFaceSimulation(poseRef, speakingRef) {
     c.talk += (talkTarget - c.talk) * (1 - Math.exp(-dt * 18))
 
     const b = blink.current
-    if (b.t < 0 && time > b.next) b.t = 0
+    if (b.t < 0 && time > b.next && !stillRef?.current) b.t = 0   // una estatua no parpadea
     let blinkK = 0
     if (b.t >= 0) {
       b.t += dt / 0.17
@@ -643,6 +643,8 @@ function Beard({ data, kind, color, surface }) {
   )
 }
 
+const GOTO_RADIUS = 0.3   // distancia a la que se da por llegado al destino
+const TURN_FACE_DEG_S = 240   // velocidad máxima al girarse hacia alguien (°/s)
 const TURN_DEG_S = 100   // velocidad de giro con el teclado (grados por segundo)
 
 export default function Face({
@@ -686,8 +688,11 @@ export default function Face({
   avatarX = 0,        // posición en el escenario (ver docs/transversal/coordenadas.md)
   avatarY = 0,
   avatarYaw = 0,
+  still = false,      // estatua: sin parpadeo
   pointer = null,     // manejadores de ratón del avatar (clic para elegirlo, arrastre para moverlo; ver useGroundDrag.js)
   onHeadZ,
+  gravity = false,    // cae si no hay soporte (fuera del piso); las estatuas no lo usan
+  onFell,             // (x, y): cayó por debajo de DEATH_Y; x, y = el último sitio con suelo
   shoulderW = 0.75,
   torsoLen = 0.85,
   bodyType = 0.40,
@@ -713,6 +718,10 @@ export default function Face({
   walkSpeed     = 1.0,
   gait          = 'walk',
   jump          = 0,
+  goTo          = null,   // { x, y }: destino en el escenario; mientras `walking`, el avatar gira hacia él y al llegar avisa con onArrive
+  onArrive      = null,
+  turnTo        = null,   // { x, y }: se gira en el sitio hasta mirar a ese punto y avisa con onTurned
+  onTurned      = null,
   waving        = false,
   waveMode      = 'continuo',
   waveCycles    = 3,
@@ -761,7 +770,9 @@ export default function Face({
   poseRef.current = pose
   speakingRef.current = speaking
 
-  const cur = useFaceSimulation(poseRef, speakingRef)
+  const stillRef = useRef(still)
+  stillRef.current = still
+  const cur = useFaceSimulation(poseRef, speakingRef, stillRef)
   const pivot = useRef()
   const headPose = useRef({ turn: 0, nod: 0, tilt: 0 })   // giro, asentir e inclinar de la cabeza (rad, suavizados)
   const root = useRef()
@@ -771,8 +782,9 @@ export default function Face({
   const headBend = useRef()
   const place = useRef()   // grupo exterior: posición y giro en el escenario
   const placeCur = useRef({ x: avatarX, y: avatarY, yaw: avatarYaw })
-  const walkAdv = useRef({ x: 0, z: 0, wasDriven: false, turned: false, tReport: 0, settle: 0 })   // avance al caminar (lo escribe Body2) y su informe al estado
+  const walkAdv = useRef({ prevT: null, x: 0, z: 0, arrived: false, faced: false, wasDriven: false, turned: false, tReport: 0, settle: 0 })   // avance al caminar (lo escribe Body2) y su informe al estado
   const lift = useRef() // grupo exterior: Body2 lo sube/baja para apoyar los pies en el suelo
+  const safe = useRef({ x: avatarX, y: avatarY })   // último sitio donde había suelo bajo los pies (para revivir tras una caída)
 
   // cabeza nueva → superficie nueva (se fija antes de que los hijos coloquen sus rasgos)
   const head = useMemo(() => {
@@ -824,13 +836,43 @@ export default function Face({
     const wa = walkAdv.current
     const wrap = (v) => ((v + 540) % 360) - 180
     const turning = !!control && control.current.turn !== 0
-    const driven = walking || turning   // el avatar se mueve por sí mismo (camina o lo giran con el teclado): el estado lo sigue
+    const facing = !!turnTo && !walking && !turning
+    // soporte móvil (isla flotante): el avatar viaja con la superficie que lo sostiene (Body2 anota cuál en lift.userData.supId)
+    let carried = false
+    const sid = lift.current.userData.supId
+    if (grounded && supportFn?.shift && sid >= 0 && wa.prevT != null && t > wa.prevT) {
+      const s = supportFn.shift(sid, wa.prevT, t)
+      if (s && (s.dx || s.dz)) { c.x = Math.max(-60, Math.min(60, c.x + s.dx)); c.y = Math.max(-60, Math.min(60, c.y - s.dz)); carried = true }
+    }
+    wa.prevT = t
+    const driven = walking || turning || facing || carried   // el avatar se mueve por sí mismo (camina, lo giran con el teclado o lo lleva una isla): el estado lo sigue
     const round2 = (v) => Math.round(v * 100) / 100
     if (driven) {
       // al caminar el avatar avanza lo que le pide el pie de apoyo (Body2) y no se acerca a la posición del estado: es el estado quien lo sigue
       if (walking) { c.x = Math.max(-60, Math.min(60, c.x + wa.x)); c.y = Math.max(-60, Math.min(60, c.y - wa.z)) }
+      const seek = goTo && walking && !turning
+      if (seek) {
+        const dx = goTo.x - c.x, dy = goTo.y - c.y
+        if (Math.hypot(dx, dy) < GOTO_RADIUS) {
+          if (!wa.arrived) { wa.arrived = true; onArrive?.() }
+        } else {
+          wa.arrived = false
+          const want = (Math.atan2(dx, -dy) * 180) / Math.PI   // rumbo hacia el destino (adelante = (sin yaw, cos yaw) en el mundo; y del escenario = −z)
+          c.yaw = wrap(c.yaw + wrap(want - c.yaw) * (1 - Math.exp(-Math.min(dt, 0.05) * 8)))
+          wa.turned = true
+        }
+      } else wa.arrived = false
+      if (facing) {
+        const want = (Math.atan2(turnTo.x - c.x, -(turnTo.y - c.y)) * 180) / Math.PI, diff = wrap(want - c.yaw)
+        if (Math.abs(diff) < 1.5) { if (!wa.faced) { wa.faced = true; c.yaw = want; onTurned?.() } }
+        else {
+          wa.faced = false; wa.turned = true
+          const step = diff * (1 - Math.exp(-Math.min(dt, 0.05) * 6))
+          c.yaw = wrap(c.yaw + Math.sign(step) * Math.min(Math.abs(step) + 20 * Math.min(dt, 0.05), Math.abs(diff), TURN_FACE_DEG_S * Math.min(dt, 0.05)))
+        }
+      } else wa.faced = false
       if (turning) { c.yaw = wrap(c.yaw + control.current.turn * TURN_DEG_S * Math.min(dt, 0.05)); wa.turned = true }
-      else c.yaw += wrap(avatarYaw - c.yaw) * kp   // caminando y girando con el deslizador: el giro sigue al estado
+      else if (!seek && !facing) c.yaw += wrap(avatarYaw - c.yaw) * kp   // caminando y girando con el deslizador: el giro sigue al estado
       if (onWalkMove && state.clock.elapsedTime - wa.tReport > 0.25) { wa.tReport = state.clock.elapsedTime; onWalkMove(round2(c.x), round2(c.y), wa.turned ? round2(c.yaw) : undefined) }
       wa.wasDriven = true; wa.settle = state.clock.elapsedTime + 1
     } else {
@@ -846,6 +888,7 @@ export default function Face({
     place.current.position.set(c.x, 0, -c.y)
     place.current.rotation.y = (c.yaw * Math.PI) / 180
     if (!grounded) lift.current.position.y = 0
+    if (lift.current.userData.supported) safe.current = { x: c.x, y: c.y }
     const T = bendRef.current
     headHip.current.position.set(T.px || 0, 0, T.pz || 0)   // la cabeza acompaña la cintura, sin heredar el giro de la cadera
     headBend.current.rotation.set(T.bend + (T.gl || 0), T.twist, T.lean, 'YXZ')
@@ -866,6 +909,8 @@ export default function Face({
           anchorRef={lift}
           groundY={grounded ? GROUND_Y : null}
           supportFn={supportFn}
+          canFall={grounded && gravity}
+          onFell={() => onFell?.(safe.current.x, safe.current.y)}
           bottom={head.bottom}
           neckRadius={features.neckRadius}
           skin={skin}

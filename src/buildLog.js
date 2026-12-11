@@ -1,4 +1,4 @@
-import { OBJECT_TYPES, MAX_OBJECTS, isPiece, sanitizeObjects } from './objects.js'
+import { OBJECT_TYPES, MAX_OBJECTS, isPiece, isStatue, sanitizeObjects } from './objects.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Registro de construcción (spec: docs/derecha/mundo/objetos.md, «Registro de construcción»).
@@ -6,8 +6,8 @@ import { OBJECT_TYPES, MAX_OBJECTS, isPiece, sanitizeObjects } from './objects.j
 // diferencia entre la lista de antes y la de después (así sirve para cualquier botón, deslizador o arrastre):
 //   { op: 'add', obj }                    objeto nuevo
 //   { op: 'del', id }                     objeto quitado
-//   { op: 'set', id, patch }              campos cambiados de un objeto (x, y, lift, yaw, scale, visible,
-//                                         color, color2, color3, params, piece)
+//   { op: 'set', id, patch }              campos cambiados de un objeto (x, y, lift, yaw, scale, visible, fixed,
+//                                         color, color2, color3, params, piece, statue)
 // Este módulo es puro (sin React): lo usa state/useBuildLog.js y se puede probar con node.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -15,8 +15,8 @@ export const LOG_VERSION = 1
 export const MAX_LOG_ENTRIES = 20000   // pasos de un registro (un arrastre largo son muchos)
 export const MAX_OPS_PER_ENTRY = 400
 
-const SIMPLE = ['x', 'y', 'lift', 'yaw', 'scale', 'visible', 'color', 'color2', 'color3']
-const PATCH_KEYS = [...SIMPLE, 'params', 'piece']
+const SIMPLE = ['x', 'y', 'lift', 'yaw', 'scale', 'visible', 'color', 'color2', 'color3', 'fixed']
+const PATCH_KEYS = [...SIMPLE, 'params', 'piece', 'statue']
 
 /** Operaciones que llevan la lista `prev` a la lista `next` (vacío si no hay diferencia). */
 export function diffOps(prev, next) {
@@ -33,6 +33,7 @@ export function diffOps(prev, next) {
     for (const k of SIMPLE) if (p[k] !== o[k]) patch[k] = o[k]
     if (p.params !== o.params && JSON.stringify(p.params) !== JSON.stringify(o.params)) patch.params = o.params
     if (p.piece !== o.piece && JSON.stringify(p.piece) !== JSON.stringify(o.piece)) patch.piece = o.piece
+    if (p.statue !== o.statue && JSON.stringify(p.statue) !== JSON.stringify(o.statue)) patch.statue = o.statue
     if (Object.keys(patch).length) ops.push({ op: 'set', id: o.id, patch })
   }
   return ops
@@ -62,7 +63,7 @@ export function applyOps(list, ops) {
   return out
 }
 
-const typeName = (o) => (isPiece(o) ? 'pieza' : (OBJECT_TYPES[o.type]?.label ?? o.type).toLowerCase())
+const typeName = (o) => (isPiece(o) ? 'pieza' : isStatue(o) ? 'estatua' : (OBJECT_TYPES[o.type]?.label ?? o.type).toLowerCase())
 
 /** Nombre corto de lo que hizo una operación o un grupo de ellas («Mover», «Añadir bloque»…). */
 export function labelOf(ops) {
@@ -94,9 +95,10 @@ export function coalesceKey(ops) {
 // ── Archivo del registro ─────────────────────────────────────────────────────
 
 /** { v, type: 'build-log', name, start, entries: [{ ms, label, ops }], durationMs } */
-export function makeLog(name, start, entries) {
+export function makeLog(name, start, entries, extra = {}) {
   return {
     v: LOG_VERSION, type: 'build-log', name: (name || 'construccion').slice(0, 60), start, entries,
+    ...(extra.objGravity === false ? { objGravity: false } : {}),   // grabado con la gravedad de los objetos apagada
     durationMs: entries.length ? entries[entries.length - 1].ms : 0,
   }
 }
@@ -110,5 +112,5 @@ export function parseLog(obj) {
     entries.push({ ms: Math.max(0, Math.round(e.ms)), label: typeof e.label === 'string' ? e.label.slice(0, 60) : '', ops: e.ops.slice(0, MAX_OPS_PER_ENTRY) })
   }
   entries.sort((a, b) => a.ms - b.ms)
-  return makeLog(typeof obj.name === 'string' ? obj.name : '', sanitizeObjects(obj.start), entries)
+  return makeLog(typeof obj.name === 'string' ? obj.name : '', sanitizeObjects(obj.start), entries, { objGravity: obj.objGravity })
 }

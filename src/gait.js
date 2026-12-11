@@ -191,6 +191,12 @@ const JUMP_KEYS = [
   [JUMP.total,                          0,     0,    0,    0,    0,    0],
 ]
 
+/** Andar sigiloso (gait = 'sneak'): flexión extra de cadera, rodilla y tronco (rad) sobre la marcha de caminar; Stage.jsx lo ralentiza. */
+export const SNEAK_HIP = 0.5, SNEAK_KNEE = 0.95, SNEAK_LEAN = 0.3
+
+/** Trote: no tiene claves propias, es una mezcla de caminar y correr (`runW` de Body2.jsx apunta a este valor con gait = 'jog'). */
+export const JOG_RUNW = 0.6
+
 /** Pose del salto en el instante `t` (s desde el inicio): { hip, knee, shoulder, elbow, bend, w, h } (h: altura del arco, u). */
 export function jumpAt(t) {
   const K = JUMP_KEYS

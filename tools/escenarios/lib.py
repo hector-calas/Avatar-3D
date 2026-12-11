@@ -248,7 +248,7 @@ def escribir_registro(nombre, objs, etapas=None, raiz=RAIZ, paso=260, pausa=1100
     """Registro de construcción de una lista de objetos (los de una escena, en su orden): un paso por objeto o pieza.
     `etapas` = {índice del primer objeto: nombre}; sin etapas, hay una pausa corta cada vez que cambia el tipo."""
     etapas = etapas or {}
-    nom = lambda o: ('pieza ' + str(o.get('piece', {}).get('name', '')).lower()).strip() if o['type'] == 'piece' else CAT['objetos'].get(o['type'], {}).get('label', o['type']).lower()
+    nom = lambda o: ('pieza ' + str(o.get('piece', {}).get('name', '')).lower()).strip() if o['type'] == 'piece' else 'estatua' if o['type'] == 'statue' else CAT['objetos'].get(o['type'], {}).get('label', o['type']).lower()
     entries, ms, etapa, previo = [], 600, '', None
     for i, o in enumerate(objs):
         if i in etapas: etapa = etapas[i]; ms += pausa

@@ -24,7 +24,7 @@ $remoto = @(
   'set -e',
   'S=; if [ $(id -u) -ne 0 ]; then S=sudo; fi',
   "mkdir -p $dir",
-  "rm -rf $dir/web",
+  "rm -rf $dir/web $dir/backend",
   "tar -xf - -C $dir",
   "cd $dir",
   "`$S env PUERTO=$puerto ENLACE=$enlace docker compose up -d --force-recreate",
@@ -34,7 +34,7 @@ $remoto = @(
 
 Write-Host "Subiendo a ${usuario}@${ip} (puerto $puerto, $(if ($publico) { 'público' } else { 'privado' })). Te pedirá la clave una vez..."
 # La tubería va por cmd para que tar -> ssh sea binaria (la de PowerShell 5.1 la estropearía)
-cmd /c "tar -cf - -C `"$aqui`" web docker-compose.yml nginx.conf | ssh ${usuario}@${ip} `"$remoto`""
+cmd /c "tar -cf - -C `"$aqui`" web backend docker-compose.yml nginx.conf | ssh ${usuario}@${ip} `"$remoto`""
 if ($LASTEXITCODE -ne 0) { throw "Falló la subida (código $LASTEXITCODE)" }
 
 if ($publico) { Write-Host "`nListo: http://${ip}:$puerto  y  http://${ip}:$puerto/datos/" }

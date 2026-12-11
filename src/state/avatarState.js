@@ -55,19 +55,23 @@ export const makeDefaults = () => ({
   // posición en el escenario (X, Y sobre el suelo y giro; la altura Z la calcula el anclaje)
   avatarX: 0, avatarY: 0, avatarYaw: 0,
   visible: true,   // false: el avatar sigue en el reparto pero no se dibuja
+  gravity: true,   // cae si no hay suelo bajo los pies (fuera del piso); false: el suelo no se acaba
+  dead: false,     // cayó al vacío (por debajo de DEATH_Y): sigue en el reparto, sin dibujar, hasta «Revivir»
 
   // acciones en curso (no se guardan en el archivo del avatar)
-  walking: false, walkSpeed: 1, gait: 'walk', jump: 0,   // jump: marca de tiempo del último salto pedido (Espacio); // gait: 'walk' | 'run' (qué marcha hace mientras walking)
+  walking: false, walkSpeed: 1, gait: 'walk', jump: 0, turnTo: null, route: [], routeI: 0, routeLoop: false, routing: false,   // ruta: lista de puntos {x, y} (hasta MAX_ROUTE); routeI = el punto al que va; routing = sigue la ruta mientras walking
+    // jump: marca de tiempo del último salto pedido (Espacio); // gait: 'walk' | 'run' (qué marcha hace mientras walking)
   waving: false, waveMode: 'continuo', waveCycles: 3,
   wavingLeft: false, waveLeftMode: 'continuo', waveLeftCycles: 3,
 })
 
 /** Versión de los archivos .json. v2: el codo va en grados (v1: 0–1, donde 1 = 90°). */
 export const FILE_VERSION = 2
+export const MAX_ROUTE = 10   // puntos de una ruta
 
 const DEFAULTS = makeDefaults()
 const ACTION_KEYS = new Set([
-  'walking', 'walkSpeed', 'gait', 'jump', 'waving', 'waveMode', 'waveCycles',
+  'walking', 'walkSpeed', 'gait', 'jump', 'turnTo', 'route', 'routeI', 'routeLoop', 'routing', 'waving', 'waveMode', 'waveCycles',
   'wavingLeft', 'waveLeftMode', 'waveLeftCycles',
 ])
 /** Claves que se guardan en el archivo del avatar. */

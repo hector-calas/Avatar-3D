@@ -47,12 +47,40 @@ export function stageStyle(id, { color }) {
   return { background: bd.css }
 }
 
+/**
+ * Cuerpo del piso cuando el borde es «Isla»: la losa que le da grosor y la roca que cuelga debajo (cono invertido en el disco,
+ * tres escalones en el cuadrado), la misma receta que la isla flotante (objectTypes/floating.js). Solo es aspecto: el soporte
+ * sigue siendo la cara superior (supports.js) y por debajo del piso no hay nada que pisar.
+ */
+function IslandBody({ R, square, rock, depth, thick }) {
+  const y0 = GROUND_Y - 0.05   // justo bajo la cara superior, sin pelearse con ella
+  const mat = <meshStandardMaterial color={rock} roughness={0.95} flatShading />
+  if (square) {
+    const steps = [[1, 0], [0.7, 1], [0.45, 2], [0.2, 3]]   // [fracción del lado, escalón]
+    const hs = depth / 3
+    return (
+      <>
+        <mesh position={[0, y0 - thick / 2, 0]}><boxGeometry args={[2 * R, thick, 2 * R]} />{mat}</mesh>
+        {steps.slice(1).map(([f, k]) => (
+          <mesh key={k} position={[0, y0 - thick - hs * (k - 0.5), 0]}><boxGeometry args={[2 * R * f, hs, 2 * R * f]} />{mat}</mesh>
+        ))}
+      </>
+    )
+  }
+  return (
+    <>
+      <mesh position={[0, y0 - thick / 2, 0]}><cylinderGeometry args={[R, R, thick, 96]} />{mat}</mesh>
+      <mesh position={[0, y0 - thick - depth / 2, 0]}><cylinderGeometry args={[R * 0.97, R * 0.1, depth, 48]} />{mat}</mesh>
+    </>
+  )
+}
+
 /** Piso: forma, tamaño, material (textura procedural de floors.js), borde y sombra proyectada. */
 function Floor({ floor }) {
-  const { size: R, shape, edge, roughness, shadow, color } = floor.params
+  const { size: R, shape, edge, roughness, shadow, color, rock, depth, thick } = floor.params
   const square = shape === 'square'
-  // la textura solo se rehace si cambia algo que la afecta (no la forma del borde, la aspereza ni la sombra)
-  const texKey = JSON.stringify([floor.type, { ...floor.params, edge: 0, roughness: 0, shadow: 0, shape: 0 }])
+  // la textura solo se rehace si cambia algo que la afecta (no la forma del borde, la aspereza, la sombra ni la roca)
+  const texKey = JSON.stringify([floor.type, { ...floor.params, edge: 0, roughness: 0, shadow: 0, shape: 0, rock: 0, depth: 0, thick: 0 }])
   const map = useMemo(() => makeFloorTexture(floor), [texKey])   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => map && map.dispose(), [map])
   // difuminado del borde: radial para el disco, por distancia al borde para el cuadrado
@@ -84,6 +112,7 @@ function Floor({ floor }) {
         <meshStandardMaterial key={(map ? 'm' : 'c') + (fade ? 'f' : 'n')} map={map} color={map ? '#ffffff' : color}
           roughness={roughness} transparent={!!fade} alphaMap={fade} depthWrite={!fade} />
       </mesh>
+      {edge === 'island' && <IslandBody R={R} square={square} rock={rock} depth={depth} thick={thick} />}
       {/* sombra: ShadowMaterial solo pinta la sombra proyectada por la luz de abajo */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y + 0.004, 0]} receiveShadow>
         {geo}

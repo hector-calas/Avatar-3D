@@ -20,25 +20,32 @@ import { emptyScript } from './script.js'
 import { randomOutfit, randomBody, ringSlots, ringObjects } from './scriptActions.js'
 import ScriptTab from './panels/ScriptTab.jsx'
 import { toWorld } from './cameras.js'
+import { WILD_DEFAULT } from './state/sceneFile.js'
 import { MAX_AVATARS, newActor, slotX, parseActor, emptySeq } from './state/castFile.js'
 import EmotionsPanel from './panels/EmotionsPanel.jsx'
 import PosturesPanel from './panels/PosturesPanel.jsx'
 import ActionsPanel from './panels/ActionsPanel.jsx'
 import { useBuildLog } from './state/useBuildLog.js'
 import { useWalkKeys } from './state/useWalkKeys.js'
-import { useAvatar, serializeAvatar, parseAvatar, makeDefaults } from './state/avatarState.js'
+import { useAvatar, serializeAvatar, parseAvatar, makeDefaults, MAX_ROUTE } from './state/avatarState.js'
 import { useEmotions, roundPose } from './state/useEmotions.js'
 import { useCastPlayer } from './state/useCastPlayer.js'
+import { useGestures } from './state/useGestures.js'
+import { GESTURES } from './gestures.js'
 import { useReactionPlayer } from './state/useReactionPlayer.js'
 import { randomAvatar } from './state/randomize.js'
 import { OUTFIT_PRESETS } from './clothes.js'
 import { emotionPose } from './emotions.js'
-import { sanitizeObjects } from './objects.js'
+import { sanitizeObjects, makeStatue, keepOffFloor, MAX_OBJECTS } from './objects.js'
 import { useSequence, placeSteps } from './state/sequenceState.js'
 import { postureToPatch } from './state/postureFile.js'
 import SequencePanel from './panels/SequencePanel.jsx'
 import IconRail, { PanelHead } from './ui/IconRail.jsx'
+import NoAvatar from './ui/NoAvatar.jsx'
+import { onFloor, makeSupportFn } from './supports.js'
+import { releaseSet, snapshotObjects, countFalls } from './gravity.js'
 import { downloadJson, readJsonFile } from './state/storage.js'
+import { useInventory, newUid } from './state/useInventory.js'
 
 // Pestañas por grupos (docs/transversal/interfaz.md): la izquierda es para los personajes y la derecha para todo lo demás.
 // Los grupos son solo rótulos en la barra; la jerarquía sigue siendo pestaña → sección.
@@ -77,8 +84,15 @@ export default function App() {
   const [background, setBackground] = useState(() => defaultBackground())
   const [floor, setFloor] = useState(() => defaultFloor())   // piso: tipo + parámetros (floors.js)
   const [light, setLight] = useState(() => ({ ...LIGHT_DEFAULT }))   // iluminación (lights.js)
-  const build = useBuildLog()                                // objetos del escenario (objects.js) con deshacer y registro de construcción
+  const [wild, setWild] = useState(() => ({ ...WILD_DEFAULT }))      // islas del vacío (wildIslands.js): si aparecen y su semilla; van en el archivo de escena
+  const [arsenal, setArsenal, arsenalStatus] = useInventory()          // islas capturadas: { uid, creator, owner, params, color, color2 }; viven en el servidor (state/useInventory.js)
+  const [objGravity, setObjGravity] = useState(true)             // gravedad de los objetos (gravity.js): apagada se puede montar en el aire; va en el archivo de escena
+  const [release, setRelease] = useState(null)                  // ids que se sueltan al volver a encender la gravedad (un solo paso)
+  const offSnap = useRef(null)                                   // foto de los objetos al apagarla (gravity.releaseSet)
+  const build = useBuildLog({ objGravity })                                // objetos del escenario (objects.js) con deshacer y registro de construcción
   const { objects, setObjects } = build
+  // gravedad de los objetos (gravity.js): lo que cae se aplica sin historia; lo que cae al vacío sale de la lista
+  const onGravity = useCallback(({ lands, lost }) => build.settleObjects((l) => l.filter((o) => !lost.has(o.id)).map((o) => (lands.has(o.id) ? { ...o, lift: lands.get(o.id) } : o))), [build.settleObjects])
   const [selObj, setSelObj] = useState(null)                 // id del objeto seleccionado
   const [avatars, setAvatars] = useState([{ id: 'a1', ...newActor() }])   // el reparto (state/castFile.js)
   const [selId, setSelId] = useState('a1')                   // avatar seleccionado: el que editan los paneles
@@ -86,13 +100,16 @@ export default function App() {
   const [castError, setCastError] = useState('')
   const [leftTab, setLeftTab] = useState('rostro')
   const [rightTab, setRightTab] = useState('scene')
+  const [showRoute, setShowRoute] = useState(true)   // dibujar la trayectoria (aros y línea) cuando no se está marcando
+  const [markRoute, setMarkRoute] = useState(false)   // modo «marcar puntos»: cada clic en el suelo añade un punto a la ruta del avatar seleccionado
   const [marked, setMarked] = useState([])                   // objetos marcados con Mayús+clic para agruparlos
   const pickObject = useCallback((id, add = false) => {      // clic en el lienzo
     setSelObj(id); if (id) setLeftTab('objects')
     setMarked((m) => (add && id ? (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]) : []))
   }, [])
+  const stashIsland = useCallback((it) => setArsenal((l) => [...l, { uid: newUid(), ...it }]), [setArsenal])   // captura una isla: pasa al arsenal
   const liftObject = useCallback((id, lift) => setObjects((l) => l.map((o) => (o.id === id ? { ...o, lift } : o))), [])
-  const moveObject = useCallback((id, x, y) => setObjects((l) => l.map((o) => (o.id === id ? { ...o, x, y } : o))), [])
+  const moveObject = useCallback((id, x, y) => setObjects((l) => l.map((o) => (o.id === id ? keepOffFloor({ ...o, x, y }, floor.params.size, floor.params.shape) : o))), [floor.params.size, floor.params.shape])
   // Ctrl+Z / Ctrl+Y (o Ctrl+Mayús+Z): deshacer y rehacer los cambios de objetos, en la pestaña Objetos.
   // Se ignora al escribir en un campo de texto (ahí Ctrl+Z es del propio campo); con un deslizador enfocado sí vale.
   const { undo, redo } = build
@@ -112,9 +129,9 @@ export default function App() {
   // Teclado para caminar y girar el avatar seleccionado (W/↑ camina, A/D o ←/→ giran); ver state/useWalkKeys.js
   const [walkKeys, setWalkKeys] = useState(true)
   const walkCtl = useRef({ turn: 0 })
-  const setWalkingSel = useCallback((v, run = false) => patch(v ? { walking: true, gait: run ? 'run' : 'walk' } : { walking: false }), [patch])
+  const setWalkingSel = useCallback((v, run = false) => patch(v ? { walking: true, gait: run ? 'run' : 'walk', routing: false } : { walking: false, routing: false }), [patch])
   const jumpSel = useCallback(() => patch({ jump: Date.now() }), [patch])
-  useWalkKeys({ enabled: walkKeys, avatarId: selId, setWalking: setWalkingSel, control: walkCtl, onJump: jumpSel })
+  useWalkKeys({ enabled: walkKeys && !a.dead, avatarId: selId, setWalking: setWalkingSel, control: walkCtl, onJump: jumpSel })
   const [leftOpen, setLeftOpen] = useState(true)
   const [rightOpen, setRightOpen] = useState(true)
   const [avatarName, setAvatarName] = useState('')
@@ -123,6 +140,7 @@ export default function App() {
 
   // El avatar seleccionado vive en los editores (`a`, `emo`, `avatarName`); los demás, en la lista.
   // `cast` junta todos con el estado vivo del seleccionado, para dibujarlos y guardarlos.
+  const none = avatars.length === 0   // la escena puede no tener avatares (selId es null); los editores quedan como plantilla sin dibujar
   const cast = useMemo(() => avatars.map((e) => (e.id === selId
     ? { ...e, name: avatarName, a, emo: { pose: emo.pose, emotionId: emo.emotionId, intensity: emo.intensity, speaking: emo.speaking },
         seq: { name: sequence.name, loop: sequence.loop, relative: sequence.relative, steps: sequence.steps } }
@@ -150,15 +168,32 @@ export default function App() {
     enter([...cast, entry], entry)
   }
   const addAvatar = () => addActor(newActor())
+  /** Estatua: congela el avatar seleccionado (su postura y su cara de ahora) como objeto, a su lado. */
+  const freezeAvatar = () => {
+    const cur = cast.find((e) => e.id === selId)
+    if (!cur || objects.length >= MAX_OBJECTS) return
+    const st = makeStatue(objects, cur, Math.min(60, cur.a.avatarX + 2), cur.a.avatarY, cur.a.avatarYaw)
+    setObjects((l) => [...l, st]); setSelObj(st.id)
+  }
+  /** Da vida a una estatua: vuelve a ser un avatar en su sitio y el objeto desaparece. */
+  const animateStatue = (st) => {
+    const actor = parseActor(st.statue.actor)
+    if (!actor || cast.length >= MAX_AVATARS) return
+    const entry = { id: nextId(cast), ...actor, a: { ...actor.a, avatarX: st.x, avatarY: st.y, avatarYaw: st.yaw } }
+    enter([...cast, entry], entry)
+    setObjects((l) => l.filter((o) => o.id !== st.id)); setSelObj(null)
+  }
   const duplicateAvatar = () => {
     const cur = cast.find((e) => e.id === selId)
+    if (!cur) return
     addActor({ name: cur.name ? cur.name + ' (copia)' : '', a: { ...cur.a, walking: false, waving: false, wavingLeft: false }, emo: { ...cur.emo, pose: { ...cur.emo.pose } }, seq: { ...cur.seq } })
   }
   const deleteAvatar = () => {
-    if (cast.length < 2) return
+    if (!selId) return
     const rest = cast.filter((e) => e.id !== selId)
     castPlayer.forget(selId); reactionPlayer.stop(selId)
-    enter(rest, rest[0])
+    if (rest.length) enter(rest, rest[0])
+    else { setAvatars([]); setSelId(null) }   // escena sin avatares: los editores conservan el último como plantilla, sin dibujarlo
   }
   const loadNewAvatar = (obj) => {
     const actor = obj && parseActor(obj)
@@ -170,6 +205,18 @@ export default function App() {
     if (id === selId) patch(p)
     else setAvatars((l) => l.map((e) => (e.id === id ? { ...e, a: { ...e.a, ...p } } : e)))
   }
+  /** Muerte por caída (o por el guion): deja de dibujarse y de actuar, pero sigue en el reparto hasta «Revivir». x, y = dónde reaparecerá. */
+  const killAvatar = (id, x, y) => {
+    castPlayer.stop(id); reactionPlayer.stop(id)
+    patchAvatar(id, { dead: true, walking: false, routing: false, turnTo: null, waving: false, wavingLeft: false, jump: 0, ...(Number.isFinite(x) && Number.isFinite(y) ? { avatarX: x, avatarY: y } : {}) })
+  }
+  /** Revive: reaparece donde cayó (el último sitio con suelo); si ese punto está fuera del piso, en el centro. */
+  const reviveAvatar = (id) => {
+    const e = cast.find((q) => q.id === id)
+    const outside = e && e.a.gravity !== false && grounded && !onFloor({ size: floor.params.size - 1, shape: floor.params.shape }, e.a.avatarX, e.a.avatarY)
+    patchAvatar(id, { dead: false, ...(outside ? { avatarX: 0, avatarY: 0 } : {}) })
+  }
+  const gestures = useGestures((id) => cast.find((e) => e.id === id)?.a, patchAvatar)   // gestos y cambios de posición del avatar (gestures.js)
   /** Cambia partes de la expresión de un avatar (el seleccionado pasa por su editor, los demás por la lista). */
   const applyFace = (id, f) => {
     if (id === selId) emo.setFace(f)
@@ -221,8 +268,23 @@ export default function App() {
       case 'avatar.outfit': ids(c.target).forEach((id) => patchAvatar(id, c.preset in OUTFIT_PRESETS ? { garmentP: {}, ...OUTFIT_PRESETS[c.preset] } : randomOutfit())); break
       case 'avatar.set': { const { avatarX, avatarY, avatarYaw, ...p } = parseAvatar({ v: 2, ...c.patch }); ids(c.target).forEach((id) => patchAvatar(id, p)); break }
       case 'avatar.face': { const e = emo.library[c.emotion]; if (e) ids(c.target).forEach((id) => applyFace(id, { pose: emotionPose(e, c.intensity ?? 1), emotionId: c.emotion, intensity: c.intensity ?? 1 })); break }
+      case 'avatar.die': ids(c.target).forEach((id) => killAvatar(id)); break
+      case 'avatar.revive': ids(c.target).forEach((id) => reviveAvatar(id)); break
+      case 'avatar.speak': ids(c.target).forEach((id) => applyFace(id, { speaking: c.on !== false })); break
       case 'avatar.play': ids(c.target).forEach((id) => { const e = cast.find((q) => q.id === id); if (e?.seq.steps.length) castPlayer.play(id, { id: 'sequence', steps: stepsFor(e, e.seq, 0), loop: e.seq.loop, from: 0, intervalMs: (st) => st.hold }) }); break
       case 'avatar.stop': ids(c.target).forEach((id) => castPlayer.stop(id)); break
+      case 'avatar.walk': {
+        const pts = (Array.isArray(c.points) ? c.points : [{ x: c.x, y: c.y }]).filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.y)).slice(0, MAX_ROUTE).map((p) => ({ x: p.x, y: p.y }))
+        if (pts.length) ids(c.target).forEach((id) => patchAvatar(id, { route: pts, routeI: 0, routeLoop: c.loop === true, routing: true, gait: ['walk', 'jog', 'run', 'sneak'].includes(c.gait) ? c.gait : 'walk', walkSpeed: Number.isFinite(c.speed) ? c.speed : 1, walking: true }))
+        break
+      }
+      case 'avatar.gesture': ids(c.target).forEach((id) => { if (c.gesture === 'wave') patchAvatar(id, { waving: true, waveMode: 'ciclos', waveCycles: c.cycles ?? 3 }); else if (c.gesture in GESTURES) gestures.run(id, c.gesture) }); break
+      case 'avatar.turn': {
+        const to = Number.isFinite(c.toward) ? cast[c.toward]?.a : null
+        const p = to ? { x: to.avatarX, y: to.avatarY } : Number.isFinite(c.x) && Number.isFinite(c.y) ? { x: c.x, y: c.y } : null
+        if (p) ids(c.target).forEach((id) => patchAvatar(id, { turnTo: p }))
+        break
+      }
       case 'world.set': {
         if (c.floor in FLOOR_PRESETS) setFloor(sanitizeFloor({ type: FLOOR_PRESETS[c.floor].type, params: { ...FLOOR_PRESETS[c.floor].params } }))
         const withLight = (name) => { const l = LIGHT_FOR[name]; if (l) setLight({ ...LIGHT_DEFAULT, ...LIGHT_PRESETS[l] }) }
@@ -238,6 +300,7 @@ export default function App() {
       case 'objects.clear': setObjects([]); break
       case 'cast.ring': {
         const main = cast[0], n = Math.max(0, Math.min(MAX_AVATARS - 1, c.n ?? 5))
+        if (!main) break   // sin avatar principal no hay alrededor de quién colocar el círculo
         castPlayer.stopAll(); if (selId !== main.id) selectAvatar(main.id)
         const slots = ringSlots(n, c.radius ?? 6, main.a.avatarX, main.a.avatarY, c.phase ?? 0)
         const made = slots.map((sl, k) => {
@@ -250,7 +313,7 @@ export default function App() {
         if (main.seq.steps.length) castPlayer.play(main.id, { id: 'sequence', steps: main.seq.steps, loop: main.seq.loop, from: 0, intervalMs: (st) => st.hold })
         break
       }
-      case 'cast.clear': { const main = cast[0]; if (cast.length > 1) { castPlayer.stopAll(); if (selId !== main.id) selectAvatar(main.id); setAvatars([main]) } break }
+      case 'cast.clear': { const main = cast[0]; if (main && cast.length > 1) { castPlayer.stopAll(); if (selId !== main.id) selectAvatar(main.id); setAvatars([main]) } break }
       case 'camera.orbit': {
         const rig = rigRef.current; if (!rig) break
         if (c.off) { rig.orbit(null); break }
@@ -279,16 +342,30 @@ export default function App() {
   }
 
   const grounded = STAGES[stage]?.type === 'floor'
+  /** Enciende o apaga la gravedad de los objetos. Al encender avisa de lo que va a caer (lo montado con ella apagada) y deja cancelar. */
+  const toggleObjGravity = (on) => {
+    if (!on) { offSnap.current = snapshotObjects(objects); setObjGravity(false); return }
+    const fn = makeSupportFn(objects, grounded && floor.params.size ? { size: floor.params.size, shape: floor.params.shape } : null)
+    const rel = releaseSet(objects, offSnap.current)
+    const { lands, lost } = countFalls(objects, fn, rel)
+    if (lands + lost > 0 && !window.confirm(`Al encender la gravedad, ${lands} objeto(s) bajarán hasta su apoyo y ${lost} caerán al vacío.
+(Los marcados como «Fijo» se quedan.)
+
+¿Encenderla?`)) return
+    setObjGravity(true); setRelease(rel)
+  }
   // la escena (piso, fondo…) como un objeto, para guardarla y cargarla de una vez
-  const scene = { stage, floor, backdrop, bgColor, background, light, objects, avatars: cast, camera: cam, script }
+  const scene = { stage, floor, backdrop, bgColor, background, light, objects, avatars: cast, camera: cam, script, wild, objGravity }
   const loadScene = (s, opts = {}) => {
     castPlayer.stopAll(); reactionPlayer.stopAll(); camTrack.stop(); scriptPlayer.stop(); rigRef.current?.orbit(null)
     setCam(s.camera ?? emptyCamera()); setScript(s.script ?? emptyScript())
-    setStage(s.stage); setFloor(s.floor); setBackdrop(s.backdrop); setBgColor(s.bgColor); setBackground(s.background); setLight(s.light)
+    setStage(s.stage); setFloor(s.floor); setBackdrop(s.backdrop); setBgColor(s.bgColor); setBackground(s.background); setLight(s.light); setWild(s.wild ?? { ...WILD_DEFAULT, on: false })
+    setObjGravity(s.objGravity !== false); setRelease(null); offSnap.current = s.objGravity === false ? snapshotObjects(s.objects ?? []) : null
     build.loadObjects(s.objects ?? []); setSelObj(null)
     if (s.avatars) {   // la escena trae su reparto: sustituye al actual; sin él se conservan los avatares
       const list = s.avatars.map((actor, i) => ({ id: 'a' + (i + 1), ...actor }))
-      enter(list, list[0])
+      if (list.length) enter(list, list[0])
+      else { setAvatars([]); setSelId(null) }   // la escena no tiene avatares
     }
     if (opts.shot) {   // escena nueva: la cámara va al encuadre pedido (cuando ya hay lienzo con ese piso)
       const shot = (s.camera?.shots ?? []).find((q) => q.name === opts.shot)
@@ -303,7 +380,7 @@ export default function App() {
     setAvatars([{ id: 'a1', ...newActor() }]); setSelId('a1'); setAvatarName(''); sequence.load(emptySeq())
     setStage(DEFAULT_STAGE)
     setFloor(defaultFloor())
-    setLight({ ...LIGHT_DEFAULT })
+    setLight({ ...LIGHT_DEFAULT }); setWild({ ...WILD_DEFAULT }); setObjGravity(true); setRelease(null)
     setBackdrop('dark')
     build.loadObjects([]); setSelObj(null)
   }
@@ -330,7 +407,7 @@ export default function App() {
     if (typeof obj.name === 'string') setAvatarName(obj.name)
     // el archivo guarda también la posición en el escenario; al personalizar el avatar seleccionado se
     // conserva la que tiene ahora (la posición solo se toma al añadir un avatar nuevo desde archivo)
-    const { avatarX, avatarY, avatarYaw, visible, ...custom } = parseAvatar(obj)
+    const { avatarX, avatarY, avatarYaw, visible, dead, ...custom } = parseAvatar(obj)
     patch(custom)
     if (typeof obj.intensity === 'number') emo.setIntensity(obj.intensity)
     if (obj.pose && typeof obj.pose === 'object') emo.loadPose(obj.pose)
@@ -351,9 +428,11 @@ export default function App() {
           <Accordion key={leftTab}>
           {leftTab === 'avatars' ? (
             <AvatarsTab cast={cast} selId={selId} onSelect={selectAvatar} onAdd={addAvatar} onDuplicate={duplicateAvatar}
-              onDelete={deleteAvatar} onLoadNew={loadNewAvatar} runningIds={ensemble.items.filter((x) => x.running).map((x) => x.id)} name={avatarName} setName={setAvatarName}
+              onDelete={deleteAvatar} onRevive={() => reviveAvatar(selId)} onFreeze={freezeAvatar} canFreeze={objects.length < MAX_OBJECTS} onLoadNew={loadNewAvatar} runningIds={ensemble.items.filter((x) => x.running).map((x) => x.id)} name={avatarName} setName={setAvatarName}
               showRing={showRing} setShowRing={setShowRing} error={castError}
               a={a} S={S} patch={patch} grounded={grounded} headZ={headZ} floorSize={floor.params.size} />
+          ) : none ? (
+            <NoAvatar onGoCast={() => setLeftTab('avatars')} />
           ) : leftTab === 'body2' ? (
             <BodyTab a={a} S={S} />
           ) : leftTab === 'clothes' ? (
@@ -371,16 +450,16 @@ export default function App() {
       </aside>
 
       {/* ── Canvas central ── */}
-      <Stage cast={cast} selectedId={selId} onPatch={patchAvatar} rigRef={rigRef} showHelpers={helpers} showRing={showRing && rightTab !== 'objects'} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
-        objects={objects} selectedObject={rightTab === 'objects' ? [...new Set([selObj, ...marked])].filter(Boolean) : null} onSelectObject={pickObject} onMoveObject={moveObject} onLiftObject={liftObject} onSelectAvatar={selectAvatar} onMoveAvatar={(id, x, y) => patchAvatar(id, { avatarX: x, avatarY: y })} walkControl={walkCtl} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
+      <Stage onGravity={onGravity} loadRev={build.loadRev} objGravity={objGravity} release={release} onReleased={() => setRelease(null)} cast={cast} selectedId={selId} onPatch={patchAvatar} onFell={killAvatar} rigRef={rigRef} showHelpers={helpers} showRing={showRing && rightTab !== 'objects'} backdrop={backdrop} stage={stage} floor={floor} light={light} bgColor={bgColor}
+        objects={objects} selectedObject={rightTab === 'objects' ? [...new Set([selObj, ...marked])].filter(Boolean) : null} onSelectObject={pickObject} onMoveObject={moveObject} onLiftObject={liftObject} wild={wild} onCapture={stashIsland} onSelectAvatar={selectAvatar} onMoveAvatar={(id, x, y) => patchAvatar(id, { avatarX: x, avatarY: y })} walkControl={walkCtl} routeMark={markRoute && rightTab === 'acciones' && !none} routeShow={showRoute} onRoutePoint={(x, y) => { if ((a.route?.length ?? 0) < MAX_ROUTE) patch({ route: [...(a.route || []), { x, y }] }) }} background={background} viewMode={viewMode} grounded={grounded} onHeadZ={setHeadZ}>
         <FileMenu avatarName={avatarName} setAvatarName={setAvatarName} onSaveAvatar={saveAvatar}
           onLoadAvatar={onLoadFile} loadError={loadError} emo={emo}
           a={a} patch={patch} stopSequences={stopSequences}
-          sequence={sequence} stopSeq={seqPlayer.stop} onSequenceAll={cast.length > 1 ? applyToAll : undefined} scene={scene} loadScene={loadScene} />
-        <div className="badge">
+          sequence={sequence} stopSeq={seqPlayer.stop} onSequenceAll={cast.length > 1 ? applyToAll : undefined} scene={scene} loadScene={loadScene} noAvatar={none} />
+        {!none && <div className="badge">
           {emo.emotionId ? emo.library[emo.emotionId]?.label : 'Pose manual'}
           {emoView.running && <span className="dot" />}
-        </div>
+        </div>}
         {(build.recording || build.replaying) && (
           <button className="rec-badge" onClick={() => (build.recording ? build.stopRec('') : build.stopPlay())}
             title={build.recording ? 'Parar la grabación' : 'Parar la reproducción'}>
@@ -393,11 +472,11 @@ export default function App() {
             onClick={() => setViewMode((v) => VIEW_ORDER[(VIEW_ORDER.indexOf(v) + 1) % VIEW_ORDER.length])}>
             {VIEW_LABEL[viewMode]}
           </button>
-          <div className="random-group">
+          {!none && <div className="random-group">
             <button className="random-btn" onClick={() => randomize(1)} title="Distribución normal, sin elementos faltantes">Típico</button>
             <button className="random-btn" onClick={() => randomize(2)} title="Distribución normal, pueden faltar elementos">Variado</button>
             <button className="random-btn" onClick={() => randomize(3)} title="Completamente aleatorio">Libre</button>
-          </div>
+          </div>}
         </div>
       </Stage>
 
@@ -408,11 +487,13 @@ export default function App() {
         <div className="sidebar-body">
           <Accordion key={rightTab}>
           {rightTab === 'objects' ? (
-            <ObjectsTab build={build} objects={objects} setObjects={setObjects} sel={selObj} setSel={setSelObj} marked={marked} setMarked={setMarked} floorSize={floor.params.size} />
+            <ObjectsTab build={build} objGravity={objGravity} onToggleGravity={toggleObjGravity} onAnimate={animateStatue} objects={objects} setObjects={setObjects} arsenal={arsenal} setArsenal={setArsenal} arsenalStatus={arsenalStatus} sel={selObj} setSel={setSelObj} marked={marked} setMarked={setMarked} floorSize={floor.params.size} floorShape={floor.params.shape} />
           ) : rightTab === 'camera' ? (
             <CameraTab cam={cam} setCam={setCam} helpers={helpers} setHelpers={setHelpers} rigRef={rigRef} onView={setViewMode} track={camTrack} scene={sceneShot} />
+          ) : none && (rightTab === 'acciones' || rightTab === 'secuencias') ? (
+            <NoAvatar onGoCast={() => { setLeftTab('avatars'); setLeftOpen(true) }} />
           ) : rightTab === 'acciones' ? (
-            <ActionsPanel a={a} S={S} walkKeys={walkKeys} setWalkKeys={setWalkKeys} />
+            <ActionsPanel a={a} S={S} patch={patch} markRoute={markRoute} setMarkRoute={setMarkRoute} showRoute={showRoute} setShowRoute={setShowRoute} onGesture={(g) => gestures.run(selId, g)} others={cast.filter((e) => e.id !== selId).map((e) => ({ id: e.id, name: e.name, x: e.a.avatarX, y: e.a.avatarY }))} walkKeys={walkKeys} setWalkKeys={setWalkKeys} />
           ) : rightTab === 'secuencias' ? (
             <SequencePanel a={a} face={face} sequence={sequence} player={seqPlayer} ensemble={ensemble} />
           ) : rightTab === 'script' ? (
@@ -421,7 +502,7 @@ export default function App() {
           ) : (
             <SceneTab stage={stage} setStage={setStage} backdrop={backdrop} setBackdrop={setBackdrop}
               bgColor={bgColor} setBgColor={setBgColor} background={background} setBackground={setBackground}
-              floor={floor} setFloor={setFloor} scene={scene} loadScene={loadScene} light={light} setLight={setLight} />
+              floor={floor} setFloor={setFloor} scene={scene} loadScene={loadScene} light={light} setLight={setLight} wild={wild} setWild={setWild} />
           )}
           </Accordion>
         </div>

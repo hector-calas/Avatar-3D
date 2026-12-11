@@ -1,6 +1,6 @@
 Despliegue de prueba (sin dominio, sin producción).
 
-Viajan: docker-compose.yml, nginx.conf y web/ (index.html + datos/ con Avatars, Escena, Piezas, Postura y posicion,
+Viajan: docker-compose.yml, nginx.conf, backend/ (el servidor de inventarios: solo código) y web/ (index.html + datos/ con Avatars, Escena, Piezas, Postura y posicion,
 Registros y ropa). NO se suben los vídeos, la documentación (docs/), el código ni las herramientas; los datos del
 servidor no se guardan en este repositorio. Los archivos de datos se listan y descargan en http://<host>/datos/ y la propia aplicación los ofrece en los botones «☁ Biblioteca» (índice web/datos/indice.json, que genera preparar.ps1).
 
@@ -14,3 +14,9 @@ de eso se guarda). Los pasos siguientes son lo mismo hecho a mano.
 4) Ver (privado): ssh -L 8082:localhost:<PUERTO> <usuario>@<IP>   y abrir http://localhost:8082
    Para abrirlo al público: ENLACE=0.0.0.0 y ufw allow <PUERTO>/tcp
 5) Quitar:        docker compose down
+
+INVENTARIOS: el contenedor avatar3d-api guarda lo de cada jugador en /opt/apps/avatar3d/datos_jugadores/<jugador>/ (volumen: no se pierde al recrear
+el contenedor, y subir.ps1 NO lo toca). Haz copia de esa carpeta. Sin cuentas todavia: no abrir al publico (ver docs/transversal/inventario.md).
+
+Modo administrador: la pagina de inicio solo lo ofrece si el servidor arranca con AVATAR3D_ADMIN=1.
+El docker-compose NO la pone, asi que en el VPS el boton no aparece. No la anadas mientras no haya cuentas.

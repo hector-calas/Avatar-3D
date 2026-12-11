@@ -12,3 +12,6 @@ deploy/web/
 
 # datos del servidor (IP, puertos, accesos): no van al repositorio
 docs/SSH/
+backend/datos/
+deploy/backend/
+deploy/datos_jugadores/

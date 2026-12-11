@@ -3,9 +3,16 @@
 #   PUERTO=8082            puerto del servidor (elegir uno libre)
 #   ENLACE=127.0.0.1       privado (túnel SSH);  ENLACE=0.0.0.0  público (además: ufw allow <PUERTO>/tcp)
 services:
+  avatar3d-api:
+    build: ./backend
+    container_name: avatar3d-api
+    restart: unless-stopped
+    volumes:
+      - ./datos_jugadores:/datos      # los inventarios viven aquí, fuera del contenedor (no se pierden al recrearlo)
   avatar3d:
     image: nginx:alpine
     container_name: avatar3d-web
+    depends_on: [avatar3d-api]
     restart: unless-stopped
     ports:
       - "${ENLACE:-127.0.0.1}:${PUERTO:-8082}:80"

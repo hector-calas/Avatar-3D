@@ -7,6 +7,11 @@ export const GROUND_Y = 0
 // la posición X, Y del panel va de −(STAGE_RADIUS − 5) a +(STAGE_RADIUS − 5).
 export const STAGE_RADIUS = 25
 
+// Caída (gravedad fuera del piso, docs/derecha/mundo/fisica_y_efectos.md §3): aceleración en unidades/s²
+// (≈ la del salto actual: 1,8 de altura en 0,62 s de vuelo) y altura por debajo de la cual el avatar «muere».
+export const GRAVITY = 38
+export const DEATH_Y = -100
+
 // Altura del centro de la cabeza cuando el avatar por defecto está de pie (cadera −2.55,
 // muslo 1.5, tibia 1.3, pie ≈ 0.08). Solo se usa para encuadrar la cámara en el escenario
 // «Suelo»; la altura real la calcula el anclaje.

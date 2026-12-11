@@ -1,0 +1,120 @@
+import { useSyncExternalStore } from 'react'
+
+// Idiomas de la interfaz: español, inglés y francés. De momento solo traducida la página de inicio (`home/`);
+// el resto de la aplicación sigue en español. Cada texto es una clave de `TEXTS` con una entrada por idioma;
+// si falta en un idioma se usa el español. La preferencia de idioma es una comodidad del navegador (no es
+// un dato del jugador), por eso va en localStorage; sin él se usa el idioma del navegador.
+
+export const LANGS = [['es', 'ES', 'Español'], ['en', 'EN', 'English'], ['fr', 'FR', 'Français']]
+const KEY = 'avatar3d.lang'
+
+const TEXTS = {
+  tagline: {
+    es: ['Crea personajes.', 'Construye mundos.', 'Cuenta historias.'],
+    en: ['Create characters.', 'Build worlds.', 'Tell stories.'],
+    fr: ['Crée des personnages.', 'Bâtis des mondes.', 'Raconte des histoires.'],
+  },
+  sub: {
+    es: 'Diseña tu avatar, levanta escenarios y dirígelos como una película. Todo en tu navegador.',
+    en: 'Design your avatar, raise whole stages and direct them like a film. All in your browser.',
+    fr: 'Dessine ton avatar, monte des décors et mets-les en scène comme un film. Tout dans ton navigateur.',
+  },
+  enter: { es: 'Entrar', en: 'Sign in', fr: 'Se connecter' },
+  create: { es: 'Crear cuenta', en: 'Create account', fr: 'Créer un compte' },
+  admin: { es: 'Modo administrador', en: 'Administrator mode', fr: 'Mode administrateur' },
+  adminHint: { es: 'Taller sin cuenta, solo en este equipo', en: 'Workshop without an account, on this machine only', fr: 'Atelier sans compte, uniquement sur cet appareil' },
+  back: { es: '← Volver', en: '← Back', fr: '← Retour' },
+  name: { es: 'Nombre de jugador', en: 'Player name', fr: 'Nom de joueur' },
+  password: { es: 'Contraseña', en: 'Password', fr: 'Mot de passe' },
+  password2: { es: 'Repite la contraseña', en: 'Repeat the password', fr: 'Répète le mot de passe' },
+  loginTitle: { es: 'Vuelve a tu mundo', en: 'Back to your world', fr: 'Retrouve ton monde' },
+  registerTitle: { es: 'Empieza tu mundo', en: 'Start your world', fr: 'Commence ton monde' },
+  registerNote: {
+    es: 'Recibirás un código de jugador y una carpeta propia en el servidor. Sin correo: guarda bien tu contraseña, no se puede recuperar.',
+    en: 'You will get a player code and a folder of your own on the server. No email: keep your password safe, it cannot be recovered.',
+    fr: 'Tu recevras un code de joueur et un dossier à toi sur le serveur. Pas d’e-mail : garde bien ton mot de passe, il ne peut pas être récupéré.',
+  },
+  errName: { es: 'El nombre debe tener de 3 a 24 letras, números, guion o guion bajo.', en: 'The name needs 3 to 24 letters, digits, hyphens or underscores.', fr: 'Le nom doit avoir de 3 à 24 lettres, chiffres, tirets ou tirets bas.' },
+  errPass: { es: 'La contraseña debe tener al menos 8 caracteres.', en: 'The password needs at least 8 characters.', fr: 'Le mot de passe doit avoir au moins 8 caractères.' },
+  errSame: { es: 'Las contraseñas no coinciden.', en: 'The passwords do not match.', fr: 'Les mots de passe ne correspondent pas.' },
+  errCreds: { es: 'Nombre o contraseña incorrectos.', en: 'Wrong name or password.', fr: 'Nom ou mot de passe incorrect.' },
+  errTaken: { es: 'Ese nombre ya está en uso.', en: 'That name is already taken.', fr: 'Ce nom est déjà pris.' },
+  errWait: { es: 'Demasiados intentos. Espera un momento.', en: 'Too many attempts. Please wait a moment.', fr: 'Trop de tentatives. Patiente un instant.' },
+  errServer: { es: 'Las cuentas todavía no están disponibles en este servidor.', en: 'Accounts are not available on this server yet.', fr: 'Les comptes ne sont pas encore disponibles sur ce serveur.' },
+  errNet: { es: 'No se pudo conectar con el servidor.', en: 'Could not reach the server.', fr: 'Impossible de joindre le serveur.' },
+  working: { es: 'Un momento…', en: 'One moment…', fr: 'Un instant…' },
+  feat1t: { es: 'Tu avatar', en: 'Your avatar', fr: 'Ton avatar' },
+  feat1: { es: 'Cara y cuerpo a tu medida: formas, peinados, ropa y emociones.', en: 'Face and body made to measure: shapes, hair, clothes and emotions.', fr: 'Visage et corps sur mesure : formes, coiffures, tenues et émotions.' },
+  feat2t: { es: 'Tus mundos', en: 'Your worlds', fr: 'Tes mondes' },
+  feat2: { es: 'Más de 40 tipos de objetos, islas flotantes y escenarios de cualquier época.', en: 'Over 40 kinds of objects, floating islands and stages from any era.', fr: 'Plus de 40 types d’objets, des îles flottantes et des décors de toutes les époques.' },
+  feat3t: { es: 'Tus historias', en: 'Your stories', fr: 'Tes histoires' },
+  feat3: { es: 'Camina, salta, gesticula, dirige la cámara y ponle guion.', en: 'Walk, jump, gesture, direct the camera and script it.', fr: 'Marche, saute, gesticule, dirige la caméra et écris le scénario.' },
+  feat4t: { es: 'Tu taller', en: 'Your workshop', fr: 'Ton atelier' },
+  feat4: { es: 'Misiones que te enseñan, planos para construir y un mercado entre jugadores.', en: 'Missions that teach you, blueprints to build from and a market between players.', fr: 'Des missions qui t’apprennent, des plans à construire et un marché entre joueurs.' },
+  acts: { es: ['Forma de la cabeza', 'Peinado', 'Ropa', 'Emociones', 'Cuerpo', 'Postura'], en: ['Head shape', 'Hairstyle', 'Clothes', 'Emotions', 'Body', 'Pose'], fr: ['Forme de la tête', 'Coiffure', 'Tenue', 'Émotions', 'Corps', 'Posture'] },
+  building: { es: 'Ejecutando el plano', en: 'Running the blueprint', fr: 'Exécution du plan' },
+  soon: { es: 'Próximamente', en: 'Coming soon', fr: 'Bientôt' },
+  home: { es: '← Inicio', en: '← Home', fr: '← Accueil' },
+  // la exposición de cada tarjeta de abajo (Home.jsx): titular, introducción y cuatro puntos. Solo lo que ya existe en el juego,
+  // salvo el taller, que está marcado «próximamente» porque todavía es un diseño (docs/transversal/creaciones_y_misiones.md)
+  topics: {
+    es: {
+      avatar: { head: 'Hazlo exactamente a tu medida', intro: 'Cada avatar se construye pieza a pieza. Lo que ves cambiar aquí se controla con deslizadores.',
+        points: ['10 formas de cabeza, 7 peinados y rasgos sueltos: nariz, orejas, cejas, ojos, boca, bigote y barba.', 'Un cuerpo articulado, con ropa, colores y proporciones propias.', 'Emociones, parpadeo y habla: la cara reacciona.', 'Posturas, secuencias de movimiento y hasta seis avatares en la misma escena.'] },
+      worlds: { head: 'Levanta mundos enteros', intro: 'Cada mundo se levanta desde un piso vacío, objeto a objeto. Mira cómo se construyen.',
+        points: ['Más de 40 escenarios listos: bosques, ciudades antiguas, templos, puertos, interiores…', 'Más de 40 tipos de objetos —muebles, vehículos, animales, fuego y agua que se mueve— que se apoyan, caen y dan luz.', 'Islas flotantes que se desplazan solas y llevan a quien va encima.', 'Cada construcción queda grabada como un plano que se reproduce paso a paso, como lo que ves ahora; también puedes agrupar en piezas y deshacer.'] },
+      stories: { head: 'Dirígelo como una película', intro: 'Tus avatares se mueven; tú decides cómo contarlo.',
+        points: ['Caminan, trotan, corren, saltan o van con sigilo, por rutas que marcas con el ratón.', 'Gestos, giros hacia otros personajes y bocas que cantan.', 'Un guion con eventos en el tiempo y una cámara con encuadres y recorridos.', 'Tus tomas se exportan a vídeo (de momento con una herramienta aparte).'] },
+      workshop: { head: 'Un taller con recompensas', intro: 'Lo que viene: aprender jugando y crear cosas con valor propio.',
+        points: ['Misiones que te enseñan a jugar y te dan recompensas.', 'Planos para construir objetos complejos con materiales.', 'Todo lo que crees lleva tu código de creador.', 'Un mercado para vender tus diseños y tratos directos entre jugadores.'] },
+    },
+    en: {
+      avatar: { head: 'Make it exactly yours', intro: 'Every avatar is built piece by piece. Everything you see changing here is driven by sliders.',
+        points: ['10 head shapes, 7 hairstyles and separate features: nose, ears, brows, eyes, mouth, moustache and beard.', 'An articulated body with its own clothes, colours and proportions.', 'Emotions, blinking and speech: the face reacts.', 'Poses, movement sequences and up to six avatars in the same scene.'] },
+      worlds: { head: 'Raise whole worlds', intro: 'Every world rises from an empty floor, object by object. Watch them being built.',
+        points: ['Over 40 ready-made stages: forests, ancient cities, temples, harbours, interiors…', 'Over 40 kinds of objects —furniture, vehicles, animals, fire and moving water— that rest on each other, fall and give light.', 'Floating islands that drift on their own and carry whoever stands on them.', 'Every build is recorded as a blueprint that replays step by step, like what you see now; you can also group into pieces and undo.'] },
+      stories: { head: 'Direct it like a film', intro: 'Your avatars move; you decide how to tell it.',
+        points: ['They walk, jog, run, jump or sneak, along routes you mark with the mouse.', 'Gestures, turning towards other characters and mouths that sing.', 'A script of timed events and a camera with shots and tracks.', 'Export your takes to video (for now with a separate tool).'] },
+      workshop: { head: 'A workshop with rewards', intro: 'What is coming: learn by playing and make things with value of their own.',
+        points: ['Missions that teach you to play and give you rewards.', 'Blueprints to build complex objects from materials.', 'Everything you make carries your creator code.', 'A market to sell your designs and direct deals between players.'] },
+    },
+    fr: {
+      avatar: { head: 'Fais-le entièrement à ton image', intro: 'Chaque avatar se construit pièce par pièce. Tout ce que tu vois changer ici se règle avec des curseurs.',
+        points: ['10 formes de tête, 7 coiffures et des traits à part : nez, oreilles, sourcils, yeux, bouche, moustache et barbe.', 'Un corps articulé, avec ses vêtements, ses couleurs et ses proportions.', 'Émotions, clignement et parole : le visage réagit.', 'Postures, séquences de mouvement et jusqu’à six avatars dans la même scène.'] },
+      worlds: { head: 'Bâtis des mondes entiers', intro: 'Chaque monde sort d’un sol vide, objet par objet. Regarde-les se construire.',
+        points: ['Plus de 40 décors prêts : forêts, cités antiques, temples, ports, intérieurs…', 'Plus de 40 types d’objets —meubles, véhicules, animaux, feu et eau en mouvement— qui se posent, tombent et éclairent.', 'Des îles flottantes qui dérivent seules et portent ceux qui s’y tiennent.', 'Chaque construction est enregistrée comme un plan qui se rejoue pas à pas, comme ce que tu vois ; tu peux aussi regrouper en pièces et annuler.'] },
+      stories: { head: 'Mets-le en scène comme un film', intro: 'Tes avatars bougent ; toi, tu décides comment le raconter.',
+        points: ['Ils marchent, trottent, courent, sautent ou avancent furtivement, sur des trajets tracés à la souris.', 'Gestes, demi-tours vers d’autres personnages et bouches qui chantent.', 'Un scénario d’événements chronométrés et une caméra avec cadrages et travellings.', 'Exporte tes prises en vidéo (pour l’instant avec un outil à part).'] },
+      workshop: { head: 'Un atelier avec des récompenses', intro: 'À venir : apprendre en jouant et créer des choses qui ont leur propre valeur.',
+        points: ['Des missions qui t’apprennent à jouer et te récompensent.', 'Des plans pour construire des objets complexes avec des matériaux.', 'Tout ce que tu crées porte ton code de créateur.', 'Un marché pour vendre tes créations et des échanges directs entre joueurs.'] },
+    },
+  },
+  version: { es: 'Versión de prueba', en: 'Test version', fr: 'Version d’essai' },
+  now: { es: 'En pantalla', en: 'Now showing', fr: 'À l’écran' },
+  loading: { es: 'Preparando el escenario…', en: 'Setting the stage…', fr: 'Mise en place du décor…' },
+}
+
+const norm = (l) => (LANGS.some(([k]) => k === l) ? l : null)
+function initial() {
+  try { const s = norm(localStorage.getItem(KEY)); if (s) return s } catch { /* sin almacenamiento */ }
+  return norm((navigator.language || 'es').slice(0, 2).toLowerCase()) ?? 'es'
+}
+
+let current = initial()
+const listeners = new Set()
+export function setLang(l) {
+  const n = norm(l); if (!n || n === current) return
+  current = n
+  try { localStorage.setItem(KEY, n) } catch { /* sin almacenamiento */ }
+  listeners.forEach((f) => f())
+}
+const subscribe = (f) => { listeners.add(f); return () => listeners.delete(f) }
+
+/** Texto `key` en el idioma `lang` (el español si falta). Las listas (p. ej. `tagline`) se devuelven tal cual. */
+export const tr = (key, lang = current) => TEXTS[key]?.[lang] ?? TEXTS[key]?.es ?? key
+
+/** Idioma actual y funciones: `{ lang, setLang, t }`; se vuelve a dibujar al cambiar de idioma. */
+export function useLang() {
+  const lang = useSyncExternalStore(subscribe, () => current)
+  return { lang, setLang, t: (key) => tr(key, lang) }
+}

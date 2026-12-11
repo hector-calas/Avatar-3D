@@ -485,3 +485,14 @@ textarea {
 .lib { margin-top: 6px; }
 .lib-box { margin-top: 6px; }
 .lib-list { max-height: 260px; overflow-y: auto; margin-top: 6px; padding-right: 2px; }
+
+/* ruta de puntos (pestaña Acciones) */
+.route-list { margin-top: 6px; max-height: 190px; overflow: auto; }
+.route-row { display: flex; align-items: center; gap: 8px; padding: 2px 6px; font-size: 12px; border-radius: 4px; }
+.route-row.on { background: rgba(255, 210, 74, 0.15); }
+.route-row b { width: 16px; color: #7fb2ff; }
+.route-row span { flex: 1; color: var(--muted, #9aa4b8); }
+.route-row .mini { background: none; border: 0; color: #9aa4b8; cursor: pointer; padding: 0 4px; }
+.route-row .mini:hover { color: #ff7b7b; }
+.wp { background: #4a9dff; color: #fff; font: 700 11px/1 sans-serif; padding: 3px 6px; border-radius: 10px; }
+.wp.on { background: #ffd24a; color: #222; }

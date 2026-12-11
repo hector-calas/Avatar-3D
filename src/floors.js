@@ -14,7 +14,10 @@ import { isVisible } from './backgrounds.js'
 export const FLOOR_COMMON = {
   size:      { label: 'Tamaño (radio)', type: 'range', min: 8, max: 40, step: 1, default: 25 },
   shape:     { label: 'Forma', type: 'select', options: ['disc', 'square'], optionLabels: { disc: 'Disco', square: 'Cuadrado' }, default: 'disc' },
-  edge:      { label: 'Borde', type: 'select', options: ['fade', 'cut'], optionLabels: { fade: 'Difuminado', cut: 'Cortado' }, default: 'fade' },
+  edge:      { label: 'Borde', type: 'select', options: ['fade', 'cut', 'island'], optionLabels: { fade: 'Difuminado (bruma)', cut: 'Cortado', island: 'Isla (con roca)' }, default: 'fade' },
+  rock:      { label: 'Color de la roca', type: 'color', default: '#7d6e60', showIf: { edge: ['island'] } },
+  depth:     { label: 'Profundidad de la roca', type: 'range', min: 2, max: 30, step: 0.5, default: 10, showIf: { edge: ['island'] } },
+  thick:     { label: 'Grosor de la losa', type: 'range', min: 0.3, max: 3, step: 0.1, default: 1, showIf: { edge: ['island'] } },
   roughness: { label: 'Aspereza', type: 'range', min: 0.1, max: 1, step: 0.01, default: 0.9 },
   shadow:    { label: 'Sombra', type: 'range', min: 0, max: 1, step: 0.01, default: 0.6 },
 }

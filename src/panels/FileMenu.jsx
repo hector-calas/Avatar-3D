@@ -28,7 +28,7 @@ function FileRow({ title, saveLabel = '↓ Guardar', loadLabel = '↑ Cargar', o
  * Menú «Archivo»: todo lo que se guarda en disco o se carga de él, en un solo sitio.
  * (La postura también se puede guardar y cargar desde su pestaña «Posturas».)
  */
-export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLoadAvatar, loadError, emo, a, patch, stopSequences, sequence, stopSeq, onSequenceAll, scene, loadScene }) {
+export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLoadAvatar, loadError, emo, a, patch, stopSequences, sequence, stopSeq, onSequenceAll, scene, loadScene, noAvatar = false }) {
   const [open, setOpen] = useState(false)
   const box = useRef(null)
 
@@ -47,6 +47,8 @@ export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLo
       <button className="base-btn" onClick={() => setOpen((v) => !v)} aria-expanded={open}>☰ Archivo</button>
       {open && (
         <div className="file-pop">
+          {noAvatar && <div className="fine-title">No hay ningún avatar en la escena: los archivos de avatar, postura, secuencia, ropa y emoción se activan al añadir uno (pestaña Avatares).</div>}
+          {!noAvatar && (<>
           <FileRow title="Avatar" onSave={onSaveAvatar} onLoad={onLoadAvatar} library="avatar">
             <input type="text" value={avatarName} placeholder="nombre del avatar"
               onChange={(e) => setAvatarName(e.target.value)} />
@@ -60,10 +62,12 @@ export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLo
             <div className="fine-title">Secuencia de posturas</div>
             <SequenceFile sequence={sequence} stopPlayer={stopSeq} onLoadAll={onSequenceAll} />
           </div>
+          </>)}
           <div className="file-group">
             <div className="fine-title">Escena (piso, fondo, luz, objetos y avatares con sus secuencias)</div>
             <SceneFile scene={scene} onLoad={loadScene} />
           </div>
+          {!noAvatar && (<>
           <div className="file-group">
             <div className="fine-title">Ropa</div>
             <OutfitFile a={a} patch={patch} />
@@ -72,6 +76,7 @@ export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLo
             <div className="fine-title">Emoción (expresión actual)</div>
             <EmotionFile emo={emo} />
           </div>
+          </>)}
         </div>
       )}
     </div>

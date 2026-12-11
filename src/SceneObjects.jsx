@@ -2,9 +2,14 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { OBJECT_TYPES, POS_MAX, isPiece, expandObjects } from './objects.js'
+import { OBJECT_TYPES, POS_MAX, isPiece, isStatue, expandObjects } from './objects.js'
+import { parseActor } from './state/castFile.js'
+import Face from './Face.jsx'
 import { LIGHT_DEFAULT } from './lights.js'
 import { useGroundDrag } from './useGroundDrag.js'
+import { sceneClock } from './sceneClock.js'
+import { wildFade } from './wildIslands.js'
+import { fallOffset } from './fallStore.js'
 
 // Dibujo de los objetos del escenario (spec: docs/derecha/mundo/objetos.md §6 y §11). Va dentro del <Canvas>.
 // Todas las piezas son geometrías unitarias compartidas y escaladas por malla, así que cambiar un
@@ -37,7 +42,17 @@ const cylGeo = (top) => {
   if (!cylCache.has(key)) cylCache.set(key, new THREE.CylinderGeometry(0.5 * top, 0.5, 1, 40))
   return cylCache.get(key)
 }
-const geoOf = (p) => (p.k === 'cyl' ? cylGeo(p.top ?? 1) : GEO[p.k])
+// Torno: el perfil [altura, radio] (0–1) gira alrededor del eje en una geometría unitaria (radio 0,5, altura 1, centrada); se cachea por su clave
+const latheCache = new Map()
+const latheGeo = (p) => {
+  if (!latheCache.has(p.key)) {
+    const g = new THREE.LatheGeometry(p.pts.map(([h, r]) => new THREE.Vector2(r * 0.5, h - 0.5)), p.seg ?? 32)
+    g.computeVertexNormals()
+    latheCache.set(p.key, g)
+  }
+  return latheCache.get(p.key)
+}
+const geoOf = (p) => (p.k === 'cyl' ? cylGeo(p.top ?? 1) : p.k === 'lathe' ? latheGeo(p) : GEO[p.k])
 
 const matCache = new Map()
 function matFor(color, selected, g = 0) {
@@ -153,7 +168,34 @@ function ScenePiece({ o, selected, interact }) {
   )
 }
 
-function SceneObject({ o, selected, interact }) {
+/**
+ * Estatua: un avatar congelado (postura y cara fijas, sin parpadeo). Se dibuja con el mismo componente del avatar,
+ * que se apoya en `lift` (su altura sobre el suelo); el clic y el arrastre son los de cualquier objeto.
+ */
+function SceneStatue({ o, selected, interact, supportFn }) {
+  const json = JSON.stringify(o.statue.actor)
+  const actor = useMemo(() => parseActor(JSON.parse(json)), [json])
+  const drag = useGroundDrag(o.id, o.x, o.y, interact, POS_MAX, o.lift)
+  // el suelo de la estatua está a `lift`; sobre él se apoya en los objetos de debajo (una silla, una tarima)
+  const support = useMemo(() => (x, z, g) => (supportFn ? supportFn(x, z, g + o.lift) : g + o.lift), [o.lift, supportFn])
+  if (!actor) return null
+  const { a, emo } = actor
+  return (
+    <>
+      <Face {...a} widthProfile={a.wAdj} pose={emo.pose} speaking={false} still grounded supportFn={support}
+        avatarX={o.x} avatarY={o.y} avatarYaw={o.yaw} pointer={drag} />
+      {selected && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[o.x, o.lift + 0.03, -o.y]} renderOrder={5}>
+          <ringGeometry args={[1.55, 1.8, 56]} />
+          <meshBasicMaterial color="#4a9dff" transparent opacity={0.85} depthWrite={false} />
+        </mesh>
+      )}
+    </>
+  )
+}
+
+function SceneObject({ o, selected, interact, supportFn }) {
+  if (isStatue(o)) return <SceneStatue o={o} selected={selected} interact={interact} supportFn={supportFn} />
   if (isPiece(o)) return <ScenePiece o={o} selected={selected} interact={interact} />
   return <PlainObject o={o} selected={selected} interact={interact} />
 }
@@ -163,9 +205,17 @@ function PlainObject({ o, selected, interact }) {
   const pj = JSON.stringify(o.params)
   const parts = useMemo(() => t.build(o.params), [t, pj])   // eslint-disable-line react-hooks/exhaustive-deps
   const drag = useGroundDrag(o.id, o.x, o.y, interact, POS_MAX, o.lift)
-  return (
+  const mover = useRef(), bodyRef = useRef()
+  // lo que se mueve solo (isla flotante): el desplazamiento sale del reloj de la escena, el mismo que usa el apoyo (supports.js)
+  useFrame(({ clock }) => {
+    if (!t.motion || !mover.current) return
+    const m = t.motion(o.params, clock.elapsedTime)
+    mover.current.position.set(m.x, m.lift, -m.y)
+    if (o.wild && bodyRef.current) bodyRef.current.scale.setScalar(o.scale * wildFade(o, clock.elapsedTime))   // las islas del vacío crecen al llegar y se encogen al irse
+  })
+  const body = (
     // X → x, Y (hacia dentro) → −z, Z (arriba) → y
-    <group position={[o.x, o.lift, -o.y]} rotation={[0, (o.yaw * Math.PI) / 180, 0]} scale={o.scale} {...drag}>
+    <group ref={bodyRef} position={[o.x, o.lift, -o.y]} rotation={[0, (o.yaw * Math.PI) / 180, 0]} scale={o.scale} {...drag}>
       {parts.map((p, i) => {
         const color = p.r && p.r[0] === '#' ? p.r : o[p.r ?? 'color']
         if (p.k === 'water') return <Water key={i} p={p} color={color} />
@@ -178,6 +228,13 @@ function PlainObject({ o, selected, interact }) {
       })}
     </group>
   )
+  return t.motion ? <group ref={mover}>{body}</group> : body
+}
+
+/** Copia el reloj de three.js a `sceneClock` al principio de cada fotograma (prioridad más baja), para que el apoyo y el avatar vean el mismo instante que el dibujo. */
+function ClockSync() {
+  useFrame(({ clock }) => { sceneClock.t = clock.elapsedTime }, -1000)
+  return null
 }
 
 /** Emisores de luz de los objetos visibles, en coordenadas del mundo: [{ pos, color, i, d, fl, ph }]. */
@@ -219,11 +276,20 @@ function Emitters({ objects, light }) {
   return Array.from({ length: n }, (_, k) => <pointLight key={k} ref={(el) => { refs.current[k] = el }} intensity={0} decay={2} />)
 }
 
+/** Sube o baja el dibujo de un objeto mientras cae (fallStore.js); sin caída no hace nada. */
+function Fall({ id, children }) {
+  const ref = useRef()
+  useFrame(() => { const g = ref.current; if (!g) return; const d = fallOffset(id, sceneClock.t); if (g.position.y !== d) g.position.y = d })
+  return <group ref={ref}>{children}</group>
+}
+
 /** Todos los objetos visibles de la escena y sus luces; el seleccionado se tiñe de azul. */
-export default function SceneObjects({ objects = [], selected = null, light = LIGHT_DEFAULT, interact = null }) {
+export default function SceneObjects({ objects = [], selected = null, light = LIGHT_DEFAULT, interact = null, supportFn = null, ghosts = [] }) {
+  const shown = ghosts.length ? [...objects, ...ghosts] : objects   // los fantasmas son objetos que acaban de caer al vacío: solo se dibujan
   return (
     <>
-      {objects.filter((o) => o.visible && (isPiece(o) || o.type in OBJECT_TYPES)).map((o) => <SceneObject key={o.id} o={o} selected={Array.isArray(selected) ? selected.includes(o.id) : o.id === selected} interact={interact} />)}
+      {shown.filter((o) => o.visible && (isPiece(o) || isStatue(o) || o.type in OBJECT_TYPES)).map((o) => <Fall key={o.id} id={o.id}><SceneObject o={o} selected={Array.isArray(selected) ? selected.includes(o.id) : o.id === selected} interact={o.wild || o.ghost ? null : interact} supportFn={supportFn} /></Fall>)}
+      <ClockSync />
       <Emitters objects={objects} light={light} />
     </>
   )

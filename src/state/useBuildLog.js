@@ -13,6 +13,7 @@ const now = () => performance.now()
  * calculan las operaciones por diferencia, así que no importa qué botón, deslizador o arrastre lo hizo.
  *
  *  objects, setObjects      la lista y su cambio (con historia). Mientras se reproduce un registro se ignora.
+ *  settleObjects(u)         cambio SIN historia ni registro (lo que cae por gravedad: gravity.js)
  *  loadObjects(list)        sustituye la lista SIN historia y la vacía (cargar escena, empezar de nuevo)
  *  undo(), redo()           y `canUndo`, `canRedo`, `undoLabel`, `redoLabel`, `recent` (últimos pasos, el más nuevo primero)
  *  startRec(), stopRec()    grabar (parte de la lista de ese momento); `recording`, `recCount`, `log` (el último, listo para guardar)
@@ -20,8 +21,9 @@ const now = () => performance.now()
  *  play(log, speed), stopPlay()  reproduce un registro desde su lista inicial; `replaying`, `progress` {index, total}
  *  El final de una reproducción queda como un paso de deshacer: Ctrl+Z devuelve la escena de antes.
  */
-export function useBuildLog() {
-  const objRef = useRef([])
+export function useBuildLog(meta = {}) {   // `meta`: { objGravity } se anota en la cabecera de lo que se graba (buildLog.makeLog)
+  const metaRef = useRef(meta); metaRef.current = meta
+  const objRef = useRef([]), loadRev = useRef(0)
   const [objects, setObj] = useState([])
   const past = useRef([]), future = useRef([])
   const rec = useRef(null)      // { start, t0, entries } mientras se graba
@@ -49,9 +51,15 @@ export function useBuildLog() {
     show(next); bump()
   }, [])
 
+  // cambio que no es de quien construye (la gravedad de gravity.js): ni deshacer, ni registro; se vuelve a derivar solo
+  const settleObjects = useCallback((u) => {
+    const prev = objRef.current, next = typeof u === 'function' ? u(prev) : u
+    if (next !== prev) show(next)
+  }, [])
+
   const loadObjects = useCallback((list) => {
     if (playing.current) { clearTimeout(playing.current.timer); playing.current = null }
-    rec.current = null
+    rec.current = null; loadRev.current++
     past.current = []; future.current = []
     show(list); bump()
   }, [])
@@ -84,7 +92,7 @@ export function useBuildLog() {
     const r = rec.current
     if (!r) return null
     rec.current = null
-    const lg = makeLog(name, r.start, r.entries)
+    const lg = makeLog(name, r.start, r.entries, metaRef.current)
     if (!lg.entries.length) { bump(); return null }   // no se grabó nada: no hay registro que guardar
     setLogState(lg); bump()
     return lg
@@ -123,7 +131,7 @@ export function useBuildLog() {
 
   const topPast = past.current[past.current.length - 1], topFuture = future.current[future.current.length - 1]
   return {
-    objects, setObjects, loadObjects,
+    objects, setObjects, loadObjects, settleObjects, loadRev: loadRev.current,
     undo, redo, canUndo: !!topPast, canRedo: !!topFuture, undoLabel: topPast?.label ?? '', redoLabel: topFuture?.label ?? '',
     recent: past.current.slice(-8).reverse().map((e) => e.label),
     startRec, stopRec, recording: !!rec.current, recCount: rec.current?.entries.length ?? 0,

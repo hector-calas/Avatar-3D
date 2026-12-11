@@ -1,13 +1,16 @@
-import { gaitAt, stanceWeight, stanceTravel, hopAt, jumpAt, GAITS, GAIT_BLEND_S, JUMP } from './gait.js'
+import { SNEAK_HIP, SNEAK_KNEE, SNEAK_LEAN, JOG_RUNW, gaitAt, stanceWeight, stanceTravel, hopAt, jumpAt, GAITS, GAIT_BLEND_S, JUMP } from './gait.js'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { TOPS, BOTTOMS, SHOES, garment, resolveTop, resolveBottom } from './clothes.js'
+import { GRAVITY, DEATH_Y } from './ground.js'
 
 // Puntos de la suela en el sistema local del pie, [y, z] en unidades del radio del tobillo
 // (talón, bola, dedos, punta). Sirven para hallar el punto más bajo del pie.
+const STEP_REACH = 1.4   // lo máximo que una pierna se estira para llegar a un escalón más bajo (u)
 const SOLE_PTS = [[-1.3, -0.5], [-1.52, 1.5], [-1.4, 3.0], [-1.15, 4.0]]
 const _sole = new THREE.Vector3()
+const _supOut = { id: -1 }   // salida de supportFn: qué superficie sostiene el punto
 const _fwd = new THREE.Vector3()
 const _wp = new THREE.Vector3(), _q = new THREE.Quaternion()
 const GROUND_SOFT = 0.08   // «dureza» del punto de apoyo: cuánto cuenta un punto de la suela según su cercanía al suelo (unidades)
@@ -191,7 +194,9 @@ export default function Body2({
   anchorRef     = null,   // grupo que se desplaza en Y (lo posee Face)
   groundY       = null,
   onAdvance     = null,   // (dx, dz): cuánto avanza el avatar en el mundo este fotograma al caminar (lo recibe Face)
-  supportFn     = null,   // (x, z, groundY) → altura del soporte bajo ese punto (objetos del escenario); null = solo el suelo
+  supportFn     = null,   // (x, z, groundY, fall) → altura del soporte bajo ese punto (objetos y borde del piso); null = solo el suelo
+  canFall       = false,  // gravedad: sin soporte bajo ningún punto de contacto (fuera del piso) el avatar cae; false = el suelo no se acaba
+  onFell        = null,   // () se llama una vez cuando la caída pasa de DEATH_Y (el avatar «muere»)
 }) {
   // ── posiciones Y ────────────────────────────────────────────────────────────
   const neckCY    = bottom - neckLen / 2
@@ -448,8 +453,11 @@ export default function Body2({
   // marcha con los pies fijos al suelo: velocidad suavizada del cuerpo, qué pies están plantados y dónde (z en el cuerpo)
   const stepLens       = useMemo(() => ({ walk: stanceTravel(thighLen, shinLen, SOLE_PTS, shR2, GAITS.walk), run: stanceTravel(thighLen, shinLen, SOLE_PTS, shR2, GAITS.run) }), [thighLen, shinLen, shR2])   // largo del paso (lo que retrocede el pie de apoyo en el cuerpo)
   const runW           = useRef(0)         // mezcla 0–1 entre caminar y correr (cambia suave al pasar de una a otra)
+  const stepDrop       = useRef([0, 0])   // cuánto se estira cada pierna plantada para llegar a SU escalón (u, suavizado)
+  const sneakW         = useRef(0)   // 0–1: cuánto está agachado al andar sigiloso (gait = 'sneak')
   const jumpSt         = useRef({ t: Infinity, last: jump })   // salto en curso: segundos desde que empezó (Infinity = ninguno)
   const hopPrev        = useRef(0)         // lo que el salto de la carrera subió el avatar el fotograma anterior
+  const fall           = useRef({ v: 0, fell: false, frames: 0 })   // velocidad de caída (u/s) y si ya se avisó de la muerte
   const walkLock       = useRef({ v: 0, planted: [false, false], zt: [0, 0] })
   const poseSt         = useRef([{}, {}])  // ángulos de la POSTURA (sin la marcha) de cada lado: la marcha se mezcla encima
   const wavePhase      = useRef(0)
@@ -578,7 +586,8 @@ export default function Body2({
 
   useFrame((_, dt) => {
     // caminar o correr: `runW` pasa suavemente de uno a otro (y salta de golpe si no se está moviendo)
-    runW.current += ((gait === 'run' ? 1 : 0) - runW.current) * (walking || gaitW.current > 0.001 ? 1 - Math.exp(-dt * 6) : 1)
+    runW.current += ((gait === 'run' ? 1 : gait === 'jog' ? JOG_RUNW : 0) - runW.current) * (walking || gaitW.current > 0.001 ? 1 - Math.exp(-dt * 6) : 1)
+    sneakW.current += ((gait === 'sneak' && walking ? 1 : 0) - sneakW.current) * (1 - Math.exp(-dt * 5))
     const J = jumpSt.current
     if (J.t < JUMP.total) J.t += Math.min(dt, 0.05)
     const jp = J.t < JUMP.total ? jumpAt(J.t) : null
@@ -655,6 +664,11 @@ export default function Body2({
         if (hip)  hip.rotation.x  = gl ? ps.hip  * (1 - gw) + gl.hip  * gw : ps.hip
         if (knee) knee.rotation.x = gl ? ps.knee * (1 - gw) + gl.knee * gw : ps.knee
         if (foot) foot.rotation.x = gl ? ps.foot * (1 - gw) + gl.foot * gw : ps.foot
+        if (sneakW.current > 0.001) {   // sigiloso: cadera y rodillas flexionadas encima de la marcha
+          if (hip)  hip.rotation.x  -= SNEAK_HIP * sneakW.current
+          if (knee) knee.rotation.x += SNEAK_KNEE * sneakW.current
+          if (foot) foot.rotation.x += (SNEAK_HIP - SNEAK_KNEE) * 0.8 * sneakW.current
+        }
         if (jp) {   // el salto manda sobre la postura y la marcha
           if (hip)  hip.rotation.x  += (jp.hip  - hip.rotation.x)  * jp.w
           if (knee) knee.rotation.x += (jp.knee - knee.rotation.x) * jp.w
@@ -722,7 +736,7 @@ export default function Body2({
     // inclinación del tronco: se acerca a la pedida; la cabeza (en Face) lee el mismo valor
     const T = torsoCur.current
     const d2r = Math.PI / 180
-    T.bend   += (poseTorsoBend  * d2r - T.bend)   * k
+    T.bend   += (poseTorsoBend  * d2r + SNEAK_LEAN * sneakW.current - T.bend)   * k
     T.twist  += (poseTorsoTwist * d2r - T.twist)  * k
     T.lean   += (-poseTorsoLean * d2r - T.lean)   * k   // rotation.z positivo lleva la cabeza a −x: se niega para que + sea el lado R
     T.hipYaw += (poseHipYaw     * d2r - T.hipYaw) * k
@@ -751,8 +765,19 @@ export default function Body2({
         const ym = Math.min(...ys)
         let sw = 0, z = 0
         ys.forEach((y, j) => { const w = Math.exp(-(y - ym) / GROUND_SOFT); sw += w; z += w * zs[j] })
-        return { ankle, hipP, cz: z / sw, s: stanceWeight(phase + (i === 1 ? 0 : 0.5), G) }
+        // cuánto tendría que subir el cuerpo para apoyar esta suela en su soporte (suelo, escalón u objeto)
+        let nF = -Infinity
+        if (groundY != null) {
+          for (const [py, pz] of SOLE_PTS) {
+            _sole.set(0, py * shR2, pz * shR2); f.localToWorld(_sole)
+            const n = (supportFn ? supportFn(_sole.x, _sole.z, groundY) : groundY) - _sole.y
+            if (n > nF) nF = n
+          }
+        }
+        return { ankle, hipP, cz: z / sw, s: stanceWeight(phase + (i === 1 ? 0 : 0.5), G), nF }
       })
+      // pies a distinta altura (escaleras, objetos): el cuerpo sube hasta apoyar el pie más alto y el otro estira la pierna hasta su escalón
+      const R = Math.max(info[0].nF, info[1].nF)
       // pies que se plantan o se levantan (en el salto, ninguno: el cuerpo sigue avanzando por el aire)
       info.forEach((q, i) => {
         if (jp) L.planted[i] = false
@@ -768,7 +793,9 @@ export default function Body2({
         L.zt[i] -= dz                                               // el cuerpo avanzó dz: el punto fijo del suelo retrocede dz en el cuerpo
         const w = Math.min(1, q.s * gw)
         if (w < 0.01) return
-        const ty = q.ankle.y - q.hipP.y, tz = q.ankle.z + (L.zt[i] - q.cz) - q.hipP.z   // el tobillo desplazado lo que falta al punto de apoyo
+        const want = Number.isFinite(R) && Number.isFinite(q.nF) && !jp ? Math.min(STEP_REACH, Math.max(0, R - q.nF)) : 0
+        stepDrop.current[i] += (want - stepDrop.current[i]) * (1 - Math.exp(-Math.min(dt, 0.05) * 18))
+        const ty = q.ankle.y - q.hipP.y - stepDrop.current[i], tz = q.ankle.z + (L.zt[i] - q.cz) - q.hipP.z   // el tobillo desplazado lo que falta al punto de apoyo
         const dMax = (TH + SH) * 0.999, dMin = Math.abs(TH - SH) + 0.02
         const D = Math.max(dMin, Math.min(dMax, Math.hypot(ty, tz)))
         const ck = Math.max(-1, Math.min(1, (D * D - TH * TH - SH * SH) / (2 * TH * SH)))
@@ -802,9 +829,11 @@ export default function Body2({
       // Cada punto de contacto exige subir lo necesario para quedar sobre SU soporte (el suelo o la
       // cara superior de un objeto): `need` es el mayor de esos desplazamientos. Sin objetos, el
       // soporte es siempre groundY y esto equivale a «la suela más baja toca el suelo».
-      const supportAt = (x, z) => (supportFn ? supportFn(x, z, groundY) : groundY)
-      let need = -Infinity
-      const consider = (r) => { const n = supportAt(_sole.x, _sole.z) - (_sole.y - r); if (n > need) need = n }
+      // en los primeros fotogramas el avatar aún no está a su altura (la cabeza parte de 0): sin límite de altura para lo que se mueve
+      const warm = fall.current.frames++ < 3
+      const supportAt = (x, z, y) => (supportFn ? supportFn(x, z, groundY, canFall, _supOut, warm ? NaN : y) : groundY)
+      let need = -Infinity, supId = -1   // supId: la superficie que sostiene al avatar (la del punto que más lo sube); −1 = el suelo
+      const consider = (r) => { const n = supportAt(_sole.x, _sole.z, _sole.y - r) - (_sole.y - r); if (n > need) { need = n; supId = supportFn ? _supOut.id : -1 } }
       for (let i = 0; i < 2; i++) {
         const foot = footRefs.current[i]
         if (!foot) continue
@@ -830,7 +859,18 @@ export default function Body2({
         touch(shoulderRefs.current[i], 0, 0, 0, uaR0)                              // hombro
       }
       let delta = 0
-      if (Number.isFinite(need)) { delta = need; lift.position.y += delta }
+      // durante un salto se conserva la superficie de la que se salió: el avatar sigue su movimiento en el aire (inercia)
+      if (!jp) lift.userData.supId = Number.isFinite(need) ? supId : -1
+      if (Number.isFinite(need)) { delta = need; lift.position.y += delta; fall.current.v = 0; lift.userData.supported = true }
+      else {
+        lift.userData.supported = false
+        if (canFall && !jp) {   // ningún punto de contacto tiene soporte: cae (v += g·dt); pasada DEATH_Y avisa una vez. En pleno salto no: el arco del salto sigue su curva
+          const h = Math.min(dt, 0.05)
+          fall.current.v += GRAVITY * h
+          lift.position.y -= fall.current.v * h
+          if (lift.position.y < DEATH_Y && !fall.current.fell) { fall.current.fell = true; onFell?.() }
+        }
+      }
       // vuelo de la carrera: entre el despegue de un pie y el aterrizaje del otro el avatar se eleva en arco sobre el anclaje
       hopPrev.current = (gw > 0.001 && rw > 0.5 && !jp ? hopAt(walkPhase.current / (Math.PI * 2), GAITS.run) * gw * (rw - 0.5) * 2 : 0) + (jp ? jp.h : 0)
       lift.position.y += hopPrev.current

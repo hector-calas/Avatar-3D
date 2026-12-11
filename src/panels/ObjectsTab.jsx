@@ -6,19 +6,27 @@ import Slider from '../ui/Slider.jsx'
 import { ColorRow } from '../ui/Chips.jsx'
 import BackgroundPanel from '../BackgroundPanel.jsx'
 import { downloadJson, readJsonFile } from '../state/storage.js'
+import { newUid } from '../state/useInventory.js'
 import {
-  OBJECT_CATS, OBJECT_TYPES, MAX_OBJECTS, SCALE_MIN, SCALE_MAX, LIFT_MAX,
-  createObject, cloneObject, hasParams, isPiece, makePiece, ungroupPiece, sanitizeObjects, nextId, MAX_PIECE_ITEMS,
+  OBJECT_CATS, OBJECT_TYPES, MAX_OBJECTS, SCALE_MIN, SCALE_MAX, LIFT_MAX, POS_MAX,
+  createObject, keepOffFloor, cloneObject, hasParams, isPiece, isStatue, makePiece, ungroupPiece, sanitizeObjects, nextId, MAX_PIECE_ITEMS,
 } from '../objects.js'
 
 /** Nombre visible de un objeto: «Banco 2» (el número cuenta los del mismo tipo). */
 const nameOf = (list, o) => {
   const same = list.filter((q) => q.type === o.type)
-  return (isPiece(o) ? o.piece.name : OBJECT_TYPES[o.type].label) + ' ' + (same.indexOf(o) + 1)
+  return (isPiece(o) ? o.piece.name : isStatue(o) ? (o.statue.actor.name?.trim() ? 'Estatua ' + o.statue.actor.name.trim() : 'Estatua') : OBJECT_TYPES[o.type].label) + ' ' + (same.indexOf(o) + 1)
 }
 
 /** Pestaña «Objetos»: lo que hay en el espacio 3D además del piso (spec: docs/derecha/mundo/objetos.md §7). */
-export default function ObjectsTab({ build, objects, setObjects, sel, setSel, marked = [], setMarked = () => {}, floorSize }) {
+const STATUS_TXT = {
+  cargando: 'Cargando el inventario del servidor…',
+  ok: 'Inventario guardado en el servidor.',
+  pendiente: 'Guardando en el servidor…',
+  'sin-servidor': 'Sin conexión con el servidor: tus islas se guardan en este navegador y se enviarán solas al volver la conexión.',
+}
+
+export default function ObjectsTab({ build, objGravity = true, onToggleGravity = () => {}, onAnimate, objects, setObjects, sel, setSel, marked = [], setMarked = () => {}, floorSize, floorShape, arsenal = [], setArsenal = () => {}, arsenalStatus = 'ok' }) {
   const [cat, setCat] = useState('structures')
   const [pieceName, setPieceName] = useState('Mi edificio')
   const [pieceMsg, setPieceMsg] = useState('')
@@ -28,26 +36,49 @@ export default function ObjectsTab({ build, objects, setObjects, sel, setSel, ma
   const fileRef = useRef(null)
   const types = Object.entries(OBJECT_TYPES).filter(([, t]) => t.cat === cat)
   const cur = objects.find((o) => o.id === sel)
-  const range = Math.max(10, floorSize)
+  const rest = cur?.type === 'island' ? -cur.params.thick : 0   // altura «en el suelo»: la isla, con su cara superior a ras del piso
+  const range = cur && OBJECT_TYPES[cur.type]?.motion && floorSize >= 36 ? POS_MAX : 40   // el piso más grande tiene radio 40: el control llega hasta el borde del mayor piso y las islas pueden estar sobre el vacío
+
+  // ── arsenal: las islas capturadas (lo único que da islas; no se crean libremente) ──
+  const [arsMsg, setArsMsg] = useState('')
+  const arsRef = useRef(null)
+  const place = (it) => {
+    if (objects.length >= MAX_OBJECTS) { setArsMsg(`La escena ya tiene ${MAX_OBJECTS} objetos.`); return }
+    const base = createObject('island', objects, floorSize)
+    // nace con la cara superior al nivel del piso (lift = −grosor) y quieta: lo que se ponga encima no se queda atrás ni queda enterrado
+    const o = keepOffFloor({ ...base, lift: -it.params.thick, color: it.color, color2: it.color2, ref: { uid: it.uid, ...(it.creator ? { creator: it.creator } : {}), ...(it.owner ? { owner: it.owner } : {}) }, params: { ...it.params, moves: false } }, floorSize, floorShape)
+    setObjects((l) => [...l, o]); setArsenal((l) => l.filter((q) => q.uid !== it.uid)); setSel(o.id); setArsMsg('')
+  }
+  const saveArsenal = () => downloadJson('arsenal.json', { v: 1, type: 'arsenal', items: arsenal.map(({ params, color, color2 }) => ({ type: 'island', params, color, color2 })) })
+  const loadArsenal = (e) => readJsonFile(e, (obj) => {
+    if (obj?.type !== 'arsenal') { setArsMsg('Ese archivo no es un arsenal.'); return }
+    const items = sanitizeObjects(obj.items).filter((o) => o.type === 'island')
+    setArsenal((l) => [...l, ...items.map((o) => ({ uid: newUid(), params: o.params, color: o.color, color2: o.color2 }))])
+    setArsMsg(`${items.length} islas cargadas.`)
+  }, () => setArsMsg('Archivo no válido.'))
 
   const add = (typeId) => {
     if (objects.length >= MAX_OBJECTS) return
-    const o = createObject(typeId, objects)
+    const o = keepOffFloor(createObject(typeId, objects, floorSize), floorSize, floorShape)
     setObjects((l) => [...l, o]); setSel(o.id)
   }
-  const upd = (patch) => setObjects((l) => l.map((o) => (o.id === sel ? { ...o, ...patch } : o)))
+  const upd = (patch) => setObjects((l) => l.map((o) => (o.id === sel ? keepOffFloor({ ...o, ...patch }, floorSize, floorShape) : o)))
   const dup = () => {
-    if (!cur || objects.length >= MAX_OBJECTS) return
+    if (!cur || cur.type === 'island' || objects.length >= MAX_OBJECTS) return   // una isla no se duplica: solo las capturadas
     const c = cloneObject(cur, objects)
     setObjects((l) => [...l, c]); setSel(c.id)
   }
-  const del = () => { setObjects((l) => l.filter((o) => o.id !== sel)); setSel(null) }
+  const del = () => {
+    if (cur?.type === 'island') setArsenal((l) => [...l, { uid: cur.ref?.uid ?? newUid(), ...(cur.ref?.creator ? { creator: cur.ref.creator } : {}), ...(cur.ref?.owner ? { owner: cur.ref.owner } : {}), params: { ...cur.params }, color: cur.color, color2: cur.color2 }])   // quitar una isla la devuelve al arsenal
+    setObjects((l) => l.filter((o) => o.id !== sel)); setSel(null)
+  }
 
   // ── piezas (grupos guardables) ──
   const group = () => {
-    const p = makePiece(objects, marked, pieceName)
+    const ids = marked.filter((id) => !isStatue(objects.find((o) => o.id === id)))   // las estatuas no se agrupan
+    const p = makePiece(objects, ids, pieceName)
     if (!p) return
-    setObjects((l) => [...l.filter((o) => !marked.includes(o.id)), p]); setSel(p.id); setMarked([])
+    setObjects((l) => [...l.filter((o) => !ids.includes(o.id)), p]); setSel(p.id); setMarked([])
     setPieceMsg(`Pieza «${p.piece.name}» con ${p.piece.items.length} objetos.`)
   }
   const ungroup = () => {
@@ -77,18 +108,43 @@ export default function ObjectsTab({ build, objects, setObjects, sel, setSel, ma
         </div>
         {types.length ? (
           <div className="chips">
-            {types.map(([id, t]) => (
+            {types.map(([id, t]) => id === 'island' ? (
+              // la isla no se crea: sale del arsenal (solo hay las capturadas)
+              <button key={id} className="chip" disabled={!arsenal.length} onClick={() => place(arsenal[0])}>+ {t.label} ×{arsenal.length}</button>
+            ) : (
               <button key={id} className="chip" onClick={() => add(id)}>+ {t.label}</button>
             ))}
           </div>
         ) : (
           <div className="fine-title">Todavía no hay tipos en esta categoría.</div>
         )}
-        <div className="fine-title">Cada objeto aparece junto al avatar. Hasta {MAX_OBJECTS} objetos por escena.</div>
+        <div className="fine-title">Cada objeto aparece junto al avatar. Hasta {MAX_OBJECTS} objetos por escena.{cat === 'floating' ? ' Las islas no se crean: hay que capturarlas (Entorno → Islas del vacío) y salen del arsenal.' : ''}</div>
+      </Section>
+
+      <Section title="Arsenal">
+        <div className="fine-title">{arsenal.length ? `${arsenal.length} islas capturadas. «Colocar» la pone fuera del piso, sobre el vacío; quitar una isla de la escena la devuelve aquí.` : 'Sin islas. Acércate a una isla que pase al alcance de un salto y mantén C para capturarla.'}</div>
+        <div className="fine-title" style={{ color: arsenalStatus === 'ok' ? undefined : '#e0a040' }}>{STATUS_TXT[arsenalStatus] ?? ''}</div>
+        <div className="chips">
+          {arsenal.map((it) => (
+            <button key={it.uid} className="chip" onClick={() => place(it)}>
+              Colocar isla {it.params.shape === 'square' ? `${it.params.size.toFixed(1)} × ${it.params.size.toFixed(1)}` : `Ø ${it.params.size.toFixed(1)}`}{it.params.moves ? ' · se mueve' : ''}
+            </button>
+          ))}
+        </div>
+        <div className="chips" style={{ marginTop: 6 }}>
+          <button className="chip" disabled={!arsenal.length} onClick={saveArsenal}>Guardar arsenal…</button>
+          <button className="chip" onClick={() => arsRef.current?.click()}>Cargar arsenal…</button>
+        </div>
+        <input ref={arsRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={loadArsenal} />
+        {arsMsg && <div className="fine-title">{arsMsg}</div>}
       </Section>
 
       {/* los títulos de sección son fijos: el acordeón identifica la sección abierta por su título */}
       <Section title="En la escena">
+        <label className="check" title="Apagada, nada cae: puedes montar piezas en el aire. Al encenderla caerá lo que no tenga apoyo (salvo lo marcado «Fijo»).">
+          <input type="checkbox" checked={objGravity} onChange={(e) => onToggleGravity(e.target.checked)} />
+          Gravedad de los objetos
+        </label>
         <div className="fine-title">{objects.length === 0 ? 'La escena no tiene objetos.' : `${objects.length} de ${MAX_OBJECTS} objetos. Pulsa uno para seleccionarlo; con Mayús marcas varios para agruparlos.`}</div>
         <div className="chips">
           {objects.map((o) => (
@@ -105,7 +161,8 @@ export default function ObjectsTab({ build, objects, setObjects, sel, setSel, ma
         {cur && (
           <div className="chips" style={{ marginTop: 8 }}>
             <button className="chip" onClick={() => upd({ visible: !cur.visible })}>{cur.visible ? 'Ocultar' : 'Mostrar'}</button>
-            <button className="chip" onClick={dup}>Duplicar</button>
+            {!isStatue(cur) && cur.type !== 'island' && <button className={'chip' + (cur.fixed ? ' on' : '')} title="Un objeto fijo no cae aunque no tenga nada debajo (un avión volando, un letrero colgado)" onClick={() => upd({ fixed: cur.fixed ? undefined : true })}>{cur.fixed ? '📌 Fijo' : 'Fijar'}</button>}
+            <button className="chip" disabled={cur.type === 'island'} onClick={dup}>Duplicar</button>
             <button className="chip" onClick={del}>Borrar</button>
           </div>
         )}
@@ -136,19 +193,23 @@ export default function ObjectsTab({ build, objects, setObjects, sel, setSel, ma
           <Slider label="X (derecha)" value={cur.x} onChange={(x) => upd({ x })} min={-range} max={range} step={0.1} />
           <Slider label="Y (hacia dentro)" value={cur.y} onChange={(y) => upd({ y })} min={-range} max={range} step={0.1} />
           <Slider label="Giro" value={cur.yaw} onChange={(yaw) => upd({ yaw })} min={-180} max={180} step={1} unit="°" />
-          <Slider label="Tamaño" value={cur.scale} onChange={(scale) => upd({ scale })} min={SCALE_MIN} max={SCALE_MAX} step={0.05}
-            format={(v) => Math.round(v * 100) + '%'} />
-          <Slider label="Altura sobre el suelo" value={cur.lift} onChange={(lift) => upd({ lift })} min={0} max={LIFT_MAX} step={0.1} />
-          <button className="chip" disabled={cur.lift === 0} onClick={() => upd({ lift: 0 })}>Apoyar en el suelo</button>
-          {isPiece(cur) ? <div className="fine-title">Pieza de {cur.piece.items.length} objetos. Para cambiar el contenido, desagrúpala y vuelve a agrupar.</div> : (<>
+          {cur.type === 'island' && <div className="fine-title">Tamaño: {cur.params.size.toFixed(1)}{cur.params.shape === 'square' ? ` × ${cur.params.size.toFixed(1)}` : ' (diámetro)'}, el de la isla capturada: no se puede cambiar.</div>}
+          {!isStatue(cur) && cur.type !== 'island' && <Slider label="Tamaño" value={cur.scale} onChange={(scale) => upd({ scale })} min={SCALE_MIN} max={SCALE_MAX} step={0.05}
+            format={(v) => Math.round(v * 100) + '%'} />}
+          <Slider label="Altura sobre el suelo" value={cur.lift} onChange={(lift) => upd({ lift })} min={OBJECT_TYPES[cur.type]?.liftMin ?? 0} max={LIFT_MAX} step={0.1} />
+          <button className="chip" disabled={cur.lift === rest} onClick={() => upd({ lift: rest })}>Apoyar en el suelo</button>
+          {isStatue(cur) ? (<>
+            <div className="fine-title">Avatar congelado: su postura y su cara no cambian, no parpadea ni se mueve. Cuenta como 1 objeto y no se agrupa en piezas. Su tamaño es el del avatar.</div>
+            <button className="chip" onClick={() => onAnimate(cur)}>Dar vida (volver a avatar)</button>
+          </>) : isPiece(cur) ? <div className="fine-title">Pieza de {cur.piece.items.length} objetos. Para cambiar el contenido, desagrúpala y vuelve a agrupar.</div> : (<>
           <div className="fine-title">Colores</div>
           {Object.entries(OBJECT_TYPES[cur.type].colors).map(([k, [label]]) => (
             <ColorRow key={k} label={label} value={cur[k]} onChange={(v) => upd({ [k]: v })} />
           ))}</>)}
-          {!isPiece(cur) && hasParams(cur.type) && (
+          {!isPiece(cur) && !isStatue(cur) && hasParams(cur.type) && (
             <>
               <div className="fine-title">Forma</div>
-              <BackgroundPanel defs={OBJECT_TYPES[cur.type].params} params={cur.params}
+              <BackgroundPanel defs={cur.type === 'island' ? Object.fromEntries(Object.entries(OBJECT_TYPES.island.params).filter(([k]) => k !== 'size')) : OBJECT_TYPES[cur.type].params} params={cur.params}
                 onChange={(params) => upd({ params })} />
             </>
           )}

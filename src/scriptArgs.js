@@ -34,6 +34,17 @@ export const ACTION_META = {
     target, emotion: { label: 'Emoción', type: 'select', options: (ctx) => ctx.emotions, default: 'happy' },
     intensity: { label: 'Intensidad', type: 'range', min: 0, max: 1.4, step: 0.05, default: 1 } } },
   'avatar.play': { label: 'Empezar su secuencia', args: { target } },
+  'avatar.speak': { label: 'Hablar o cantar (boca)', args: { target, on: { label: 'Moviendo la boca', type: 'bool', default: true } } },
+  'avatar.die': { label: 'Morir (desaparece)', args: { target } },
+  'avatar.revive': { label: 'Revivir', args: { target } },
+  'avatar.walk': { label: 'Caminar hasta un punto', args: {
+    target, x: { label: 'Destino X', type: 'range', min: -60, max: 60, step: 0.5, default: 0 }, y: { label: 'Destino Y', type: 'range', min: -60, max: 60, step: 0.5, default: 0 },
+    gait: { label: 'Cómo', type: 'select', options: [['walk', 'Caminar'], ['jog', 'Trotar'], ['run', 'Correr'], ['sneak', 'Sigiloso']], default: 'walk' },
+    speed: { label: 'Velocidad', type: 'range', min: 0.3, max: 2, step: 0.05, default: 1 } } },
+  'avatar.gesture': { label: 'Hacer un gesto', args: {
+    target, gesture: { label: 'Gesto', type: 'select', options: [['wave', 'Saludar'], ['bow', 'Reverencia'], ['nod', 'Asentir'], ['shake', 'Negar'], ['point', 'Señalar'], ['crouch', 'Agacharse'], ['sit', 'Sentarse'], ['rise', 'Levantarse']], default: 'wave' } } },
+  'avatar.turn': { label: 'Girarse hacia', args: {
+    target, toward: { label: 'Hacia el avatar', type: 'select', options: TARGETS.slice(0, 6), default: 1 } } },
   'avatar.stop': { label: 'Parar su secuencia', args: { target } },
   'world.set': { label: 'Cambiar el escenario', args: {
     floor: { label: 'Piso', type: 'select', options: names(FLOOR_PRESETS), blank: 'No cambiar', default: '' },

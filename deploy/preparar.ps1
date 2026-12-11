@@ -11,6 +11,9 @@ try {
   Get-ChildItem "$PSScriptRoot\web" | Remove-Item -Recurse -Force
   New-Item -ItemType Directory -Force "$PSScriptRoot\web\datos" | Out-Null
   Copy-Item "$raiz\dist\index.html" "$PSScriptRoot\web\index.html"
+  # servidor de inventarios: solo el código (los datos de los jugadores se quedan en el servidor)
+  New-Item -ItemType Directory -Force "$PSScriptRoot\backend" | Out-Null
+  Copy-Item "$raiz\backend\servidor.py", "$raiz\backend\requirements.txt", "$raiz\backend\Dockerfile" "$PSScriptRoot\backend"
   foreach ($c in 'Avatars', 'Escena', 'Piezas', 'Postura y posicion', 'Registros', 'ropa') {
     Copy-Item "$raiz\$c" "$PSScriptRoot\web\datos\$c" -Recurse
   }
