@@ -2,19 +2,22 @@
 # y SSH pregunta la clave UNA sola vez: todo viaja en una única conexión (tar por la tubería + los comandos del servidor).
 # Qué se sube: docker-compose.yml, nginx.conf y web/ (index.html + datos/). Nada de vídeos, documentación ni código.
 #   Uso:  powershell -File deploy\subir.ps1
+# Sin parámetros pregunta todo; deploy\publicar.ps1 lo llama ya con los datos (-Ip, -Usuario, -Puerto, -Dominio, -NoCompilar).
+param([string]$Ip, [string]$Usuario, [string]$Puerto, [string]$Dominio, [switch]$Publico, [switch]$NoCompilar)
 $ErrorActionPreference = 'Stop'
 
-$ip = Read-Host 'IP o nombre del servidor'
+$ip = if ($Ip) { $Ip } else { Read-Host 'IP o nombre del servidor' }
 if (-not $ip) { throw 'Falta la IP' }
-$usuario = Read-Host 'Usuario (Enter = root)'
+$usuario = if ($Usuario) { $Usuario } else { Read-Host 'Usuario (Enter = root)' }
 if (-not $usuario) { $usuario = 'root' }
-$puerto = Read-Host 'Puerto de la aplicación en el servidor (Enter = 8082; que esté libre)'
+$puerto = if ($Puerto) { $Puerto } else { Read-Host 'Puerto de la aplicación en el servidor (Enter = 8082; que esté libre)' }
 if (-not $puerto) { $puerto = '8082' }
 if ($puerto -notmatch '^\d{2,5}$') { throw 'Puerto no válido' }
-$publico = (Read-Host '¿Abrirla al público para pruebas externas? (s/N; N = solo por túnel SSH)') -match '^[sSyY]'
-$dominio = Read-Host 'Dominio para HTTPS con Caddy (Enter = sin HTTPS; debe apuntar ya a la IP, con los puertos 80 y 443 libres)'
+$interactivo = -not $PSBoundParameters.ContainsKey('Ip')   # con parámetros no se pregunta nada que falte: se usan los valores por defecto
+$publico = if (-not $interactivo) { [bool]$Publico } else { (Read-Host '¿Abrirla al público para pruebas externas? (s/N; N = solo por túnel SSH)') -match '^[sSyY]' }
+$dominio = if (-not $interactivo) { $Dominio } else { Read-Host 'Dominio para HTTPS con Caddy (Enter = sin HTTPS; debe apuntar ya a la IP, con los puertos 80 y 443 libres)' }
 if ($dominio -and $dominio -notmatch '^[A-Za-z0-9.-]+\.[A-Za-z]{2,}$') { throw 'Dominio no válido' }
-$prep = (Read-Host '¿Compilar de nuevo antes de subir? (S/n)') -notmatch '^[nN]'
+$prep = if (-not $interactivo) { -not $NoCompilar } else { (Read-Host '¿Compilar de nuevo antes de subir? (S/n)') -notmatch '^[nN]' }
 
 $aqui = $PSScriptRoot
 if ($prep) { & "$aqui\preparar.ps1" | Out-Null; Write-Host 'Compilado.' }

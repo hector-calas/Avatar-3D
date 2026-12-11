@@ -4,6 +4,8 @@ Viajan: docker-compose.yml, nginx.conf, Caddyfile, backend/ (el servidor de cuen
 Registros y ropa). NO se suben los vídeos, la documentación (docs/), el código ni las herramientas; los datos del
 servidor no se guardan en este repositorio. Los archivos de datos se listan y descargan en http://<host>/datos/ y la propia aplicación los ofrece en los botones «☁ Biblioteca» (índice web/datos/indice.json, que genera preparar.ps1).
 
+Todo de una vez con dominio: powershell -File deploy\publicar.ps1 [-Dominio x.com] [-ProbarCuenta]  (comprueba puertos 80/443 por SSH, espera al DNS, sube con subir.ps1 y verifica HTTPS, HSTS, www, administrador cerrado y API; el DNS de Hostinger se cambia a mano).
+
 Atajo: powershell -File deploy\subir.ps1  (pregunta IP, usuario, puerto y la clave; compila, sube y arranca; nada
 de eso se guarda). Los pasos siguientes son lo mismo hecho a mano.
 
