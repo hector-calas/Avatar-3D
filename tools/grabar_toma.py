@@ -44,6 +44,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.clock.install(time=0)                                   # reloj falso (de momento corre solo, para cargar)
+    pg.add_init_script("sessionStorage.setItem('avatar3d.session', 'admin')")    # entra en modo administrador (si no, sale la página de inicio)
     pg.goto((RAIZ / 'dist' / 'index.html').as_uri()); pg.wait_for_timeout(2000)
     pg.get_by_role('tab', name='Entorno').click(); pg.locator('.section-head', has_text='Guardar').first.click()
     pg.locator('input[type=file]').first.set_input_files(str(escena)); pg.wait_for_timeout(4500)

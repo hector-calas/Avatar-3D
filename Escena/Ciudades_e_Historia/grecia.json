@@ -12,7 +12,7 @@
    "groutW": 0.05,
    "variance": 0.1,
    "bond": true,
-   "size": 32,
+   "size": 36,
    "shape": "disc",
    "edge": "fade",
    "roughness": 0.8

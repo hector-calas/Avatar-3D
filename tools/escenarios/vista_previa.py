@@ -31,6 +31,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 1500, 'height': 900}); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+    pg.add_init_script("sessionStorage.setItem('avatar3d.session', 'admin')")    # entra en modo administrador (si no, sale la página de inicio)
     pg.goto((RAIZ / 'dist' / 'index.html').as_uri()); pg.wait_for_timeout(1500)
     for f in archivos:
         pg.get_by_role('tab', name='Entorno').click()

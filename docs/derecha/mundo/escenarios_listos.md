@@ -26,6 +26,8 @@ python tools/escenarios/vista_previa.py Interiores  # hoja de contactos de una c
 
 `lib.py` ofrece `Escena` (piso, cielo, sala, degradado, luz, objetos y cámaras), `fila`, `anillo`, `disperso` (reparto aleatorio por coronas sin solapar y dejando libre el sector por donde mira la cámara de «Avatares»), `casa`, `meseta` y `mirar`, y valida rangos, el tope de objetos y el centro libre.
 
+**Nada fuera del piso (2026-12-12).** Un objeto con el centro fuera del piso cae al vacío por la gravedad de los objetos. `lib.ajustar_al_piso` (se aplica sola en `Escena.a_dict()`; para escenas hechas a mano, un script igual sobre el `.json`) lo evita: agranda el piso lo justo (máximo 40, el tope de la aplicación) y, si aun así algo queda fuera, comprime solo la corona exterior (desde el 75 % del radio útil), conservando el orden y los apilados. En un piso pequeño (radio ≤ 16, la plataforma del espacio) lo de fuera se marca «Fijo»: flota a propósito. Arreglados así: egipto, parque_europeo, montana_valle, desierto, templo_budista, autocine, persecucion_noche, pista_aterrizaje, puerto_deportivo (y `puerto_deportivo1`), ribera_lago, templo_japones, plaza_skatepark, jardin_zen, grecia y grecia1, construccion_base_1 y plataforma_espacio. `comprobar.py` avisa de lo que quede fuera. Efecto secundario: los fondos lejanos (montañas, pirámides, edificios) quedan más cerca.
+
 Para una escena ya escrita (a mano o de otra herramienta): `python tools/escenarios/comprobar.py Escena/<carpeta>/<archivo>.json [--arreglar]` mide el centro libre con la huella real de cada objeto y, con `--arreglar`, aleja a los infractores (hay que revisar a mano lo que va apilado, como un busto sobre su pedestal).
 
 ## 3. Catálogo

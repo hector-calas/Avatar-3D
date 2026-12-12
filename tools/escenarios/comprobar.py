@@ -27,6 +27,9 @@ for f in args:
         if dist >= LIBRE: continue
         if dist == 0 and o['type'] in ('platform', 'block') and full.get('height', full.get('sy', 9)) <= 4: continue     # base llana bajo los avatares
         malos.append((o, dist))
+    fl = (d.get('floor') or {}).get('params', {}); tam = min(40, max(8, fl.get('size', 25))); cuad = fl.get('shape', 'disc') == 'square'
+    fuera = [o for o in d.get('objects', []) if not o.get('fixed') and (max(abs(o['x']), abs(o['y'])) if cuad else math.hypot(o['x'], o['y'])) > tam]
+    if fuera: print(f'{p.name}: ¡{len(fuera)} objeto(s) con el centro FUERA del piso (radio {tam}) y caerán! Usa lib.ajustar_al_piso o regenera la escena')
     print(f'{p.name}: {len(d.get("objects", []))} objetos, {len(malos)} invaden el centro libre')
     for o, dist in malos:
         print(f'   {o["type"]} en ({o["x"]}, {o["y"]}) a {dist:.1f}')

@@ -7,7 +7,7 @@
     "v": 1,
     "type": "tiles",
     "params": {
-      "size": 32,
+      "size": 36,
       "shape": "disc",
       "edge": "fade",
       "roughness": 0.8,

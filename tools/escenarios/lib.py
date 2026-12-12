@@ -72,6 +72,36 @@ def _dist_rect(x, y, yaw, L, W):
     return math.hypot(max(abs(u) - L / 2, 0), max(abs(w) - W / 2, 0))
 
 
+def ajustar_al_piso(d, margen=1.0):
+    """Que ningún objeto de la escena `d` (un dict de archivo de escena) tenga su centro fuera del piso: lo que está fuera cae al vacío
+    (gravedad de los objetos, docs/derecha/mundo/objetos.md). 1) Si el piso es menor que 40 (el máximo de la aplicación) se agranda lo
+    justo. 2) Si aun así algo queda fuera, se comprime solo la corona exterior (a partir del 75 % del radio útil), conservando el orden y
+    los apilados (misma x, y → misma posición nueva). 3) Pisos pequeños (radio ≤ 16: plataformas en el vacío) no se tocan: lo de fuera se
+    marca `fixed` (objetos que flotan a propósito). Cambia `d` en sitio y devuelve la lista de lo hecho (vacía si no hizo nada)."""
+    fl = d.get('floor') or {}; pr = fl.setdefault('params', {}) if fl else {}
+    objs = d.get('objects') or []
+    if not objs or not fl: return []
+    size = min(40, max(8, pr.get('size', 25))); cuadrado = pr.get('shape', 'disc') == 'square'
+    dist = lambda o: max(abs(o['x']), abs(o['y'])) if cuadrado else math.hypot(o['x'], o['y'])
+    dmax = max(dist(o) for o in objs); hecho = []
+    if dmax <= size: return hecho     # nada estrictamente fuera del piso
+    if size <= 16:
+        fuera = [o for o in objs if dist(o) > size]
+        for o in fuera: o['fixed'] = True
+        return [f'{len(fuera)} objeto(s) fuera del piso pequeño, marcados «Fijo» (flotan a propósito)']
+    if size < 40:
+        nuevo = min(40, math.ceil(dmax + margen)); pr['size'] = nuevo; hecho.append(f'piso {size} → {nuevo}'); size = nuevo
+    limite = size - margen
+    if dmax > limite:
+        r0 = limite * 0.75; k = (limite - r0) / (dmax - r0); n = 0
+        for o in objs:
+            r = dist(o)
+            if r <= r0: continue
+            f = (r0 + (r - r0) * k) / r; o['x'] = round(o['x'] * f, 2); o['y'] = round(o['y'] * f, 2); n += 1
+        hecho.append(f'{n} objeto(s) de la corona exterior acercados (de {dmax:.0f} a {limite:.0f})')
+    return hecho
+
+
 class Escena:
     def __init__(self, nombre, carpeta, titulo=None):
         self.nombre, self.carpeta, self.titulo = nombre, carpeta, titulo or nombre.replace('_', ' ').capitalize()
@@ -223,8 +253,11 @@ class Escena:
         ids = [s['id'] for s in shots]
         gira = [ids[0], ids[2] if len(ids) > 2 else ids[0], ids[1] if len(ids) > 1 else ids[0], ids[3] if len(ids) > 3 else ids[0], ids[0]]
         track = [{'shot': s, 'move': 0 if i == 0 else 3500, 'hold': 2500 if i < len(gira) - 1 else 2000} for i, s in enumerate(gira)]
-        return {'v': 1, 'type': 'scene', 'name': self.titulo, 'stage': 'floor', 'floor': self._floor, 'light': self._light, 'backdrop': self._backdrop,
-                'objects': self.objetos, 'camera': {'shots': shots, 'track': track, 'loop': False, 'move': 2000}}
+        import copy
+        d = {'v': 1, 'type': 'scene', 'name': self.titulo, 'stage': 'floor', 'floor': copy.deepcopy(self._floor), 'light': self._light, 'backdrop': self._backdrop,
+             'objects': copy.deepcopy(self.objetos), 'camera': {'shots': shots, 'track': track, 'loop': False, 'move': 2000}}
+        self.ajustes_piso = ajustar_al_piso(d)     # nada fuera del piso (ver ajustar_al_piso)
+        return d
 
     def guardar_registro(self, raiz=RAIZ, paso=260, pausa=1100):
         """Escribe Registros/<nombre>.json: un registro de construcción (spec docs/derecha/mundo/objetos.md) que pone los objetos
