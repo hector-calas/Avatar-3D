@@ -49,7 +49,7 @@ $remoto = @(
   "mkdir -p datos_jugadores; `$S chown 1000:1000 datos_jugadores",   # el contenedor del servidor corre como el usuario 1000
   "[ -s bd_clave ] || (umask 077; head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > bd_clave)",   # clave de la base: se crea una vez y se conserva (la base ya la tiene guardada)
   "[ -f smtp.env ] || (umask 077; touch smtp.env)",   # datos del correo: se rellenan a mano una vez (LEEME.txt); vacío = los correos solo se anotan en el registro del servidor
-  "`$S env BD_CLAVE=`$(cat bd_clave) AVATAR3D_URL=$(if ($dominio) { 'https://' + $dominio }) PUERTO=$puerto ENLACE=$enlace DOMINIO=$dominio CADDYFILE=$caddyfile HTTP80=$http80 docker compose $(if ($dominio) { '--profile https ' })up -d --force-recreate",
+  "`$S env BD_CLAVE=`$(cat bd_clave) AVATAR3D_URL=$(if ($dominio) { 'https://' + $dominio }) PUERTO=$puerto ENLACE=$enlace DOMINIO=$dominio CADDYFILE=$caddyfile HTTP80=$http80 docker compose $(if ($dominio) { '--profile https ' })up -d --build --force-recreate",
   $(if ($dominio) { "if command -v ufw >/dev/null 2>&1; then $(if (-not $Solo443) { '$S ufw allow 80/tcp; ' })`$S ufw allow 443/tcp; fi" } else { 'true' }),
   $(if ($publico) { "if command -v ufw >/dev/null 2>&1; then `$S ufw allow $puerto/tcp; fi" } else { 'true' }),
   "`$S docker ps --filter name=avatar3d-web --format '{{.Names}} {{.Status}} {{.Ports}}'"

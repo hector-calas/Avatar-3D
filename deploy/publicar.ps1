@@ -72,6 +72,8 @@ function Prueba($t, [bool]$ok, $det = '') { if ($ok) { Bien $t } else { Falla "$
 $salud = (& curl.exe -s "$base/api/salud") | ConvertFrom-Json
 Prueba 'HTTPS con certificado válido (sin -k)' ($salud.ok -eq $true)
 Prueba 'Modo administrador cerrado (admin = false)' ($salud.admin -eq $false) "(admin=$($salud.admin))"
+$verLocal = (Get-Content "$aqui\backend\VERSION" -Raw -ErrorAction SilentlyContinue)
+Prueba 'El servidor corre la version recien subida' ($verLocal -and $salud.version -eq $verLocal.Trim()) "(servidor: $($salud.version); subida: $($verLocal.Trim()); si no coinciden, la imagen no se reconstruyo)"
 # recién recreados los contenedores, la primera respuesta puede ser un error de paso: se reintenta unos segundos hasta ver un 200
 $cab = ''
 for ($i = 0; $i -lt 10; $i++) {
