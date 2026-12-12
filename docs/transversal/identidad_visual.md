@@ -1,6 +1,6 @@
 # Identidad visual
 
-> Estado: 📝 **especificación** (2026-12-12). Define la identidad; **no hay código cambiado**. Base: la página de inicio (`src/home/home.css`), que es la referencia. La aplicación (`src/styles.css`) todavía usa otra paleta y habrá que migrarla (§9).
+> Estado: 🔶 **aplicada a la aplicación** (2026-12-12, sin commit aún): `src/tokens.css` (tokens) + `src/styles.css` migrado; falta la página de inicio (sigue con sus colores escritos a mano, idénticos a los tokens) y Ajustes/confirmación. Base: la página de inicio (`src/home/home.css`), que es la referencia. La aplicación (`src/styles.css`) todavía usa otra paleta y habrá que migrarla (§9).
 > Los valores marcados «real» están sacados del código actual; los marcados «propuesto» son decisiones por confirmar.
 
 ## 1. Idea
@@ -125,7 +125,10 @@ Desenfoque del fondo (`backdrop-filter`): 8 px en elementos pequeños, 10 px en 
 | Separador con texto | línea de 1 px a cada lado («o») |
 | Aviso | del color del estado (§2.4) con texto |
 
-## 9. Lo que cambia en la aplicación (por hacer; nada tocado aún)
+## 9. Migración de la aplicación
+**Hecho (2026-12-12):** `src/tokens.css` con todas las variables (nombres en español, más los alias antiguos `--bg`, `--panel`, `--line`, `--text`, `--muted`, `--accent`, que ahora apuntan a los nuevos valores); `styles.css` usa los tokens: paneles `#0c101c`, barras de iconos `#090d17`, chips en píldora con el degradado de marca al activarse, campos con foco coral, botones flotantes de cristal con desenfoque, anillo de foco amarillo global, estados unificados (errores, avisos, éxito), clase `.base-btn.primary`. Verificado con capturas a 1400×820 (rostro, objetos, entorno, ajustes) sin errores de consola. **Pendiente:** la página de inicio debe leer los tokens (hoy los repite a mano); revisar el resto de pestañas y el móvil.
+
+Plan original:
 Hoy la aplicación usa `--bg #12151c`, `--panel #1a1e28`, `--line #2b3140`, `--accent #6aa8ff` y unos 94 hexadecimales sueltos; la página de inicio no usa variables. Para unificarlas:
 1. **Un archivo de tokens** (`src/tokens.css` con las variables de §2) cargado por la página de inicio y por la aplicación; la página de inicio deja de tener colores sueltos.
 2. **Aplicación**: paneles de cristal sobre el lienzo (cuidado en móvil, el desenfoque cuesta rendimiento: alternativa opaca `#0c101c` en dispositivos lentos); acento coral en lugar del azul; el azul pasa a información.

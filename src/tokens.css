@@ -1,0 +1,69 @@
+/* Identidad visual (docs/transversal/identidad_visual.md): una sola fuente de colores, formas y movimiento.
+   Los valores salen de la página de inicio. Más adelante la apariencia será configurable: bastará con
+   sustituir estas variables (por tema o por usuario). */
+:root {
+  color-scheme: dark;
+
+  /* fundamentos */
+  --fondo: #070a12;
+  --fondo-2: #0c101c;             /* paneles laterales (cristal sin transparencia) */
+  --fondo-3: #090d17;             /* barras de iconos */
+  --cristal: rgba(12, 16, 28, 0.72);
+  --cristal-suave: rgba(12, 16, 28, 0.55);
+  --cristal-hover: rgba(30, 38, 62, 0.7);
+  --cristal-activo: rgba(40, 30, 40, 0.78);
+  --elevado: #141a2b;             /* chips, campos y relieves sobre un panel */
+  --borde: rgba(255, 255, 255, 0.12);
+  --borde-fuerte: rgba(255, 255, 255, 0.28);
+  --campo: rgba(255, 255, 255, 0.08);
+
+  /* texto */
+  --texto: #f3f5fb;
+  --texto-2: #cfd6e8;
+  --texto-3: #aab4cc;
+  --texto-4: #98a3bd;
+  --texto-5: #8d97b0;
+  --texto-6: #6f7a94;
+
+  /* marca y acento */
+  --marca-1: #ffd9a8;
+  --marca-2: #ff9a6a;
+  --marca-3: #ff7f9a;
+  --marca-4: #d9577a;
+  --degradado-marca: linear-gradient(135deg, #ffd9a8, #ff9a6a 60%, #ff7f9a);
+  --brillo-marca: rgba(255, 130, 100, 0.4);
+  --acento-texto: #ffb084;
+  --acento-claro: #ffcba0;
+  --sobre-marca: #1a0f0a;         /* texto sobre el degradado */
+  --foco: #ffd24a;                /* anillo de foco e insignias */
+
+  /* estados */
+  --info: #8fb4ff;
+  --error-texto: #ffd0d0;
+  --error-fondo: rgba(220, 60, 70, 0.22);
+  --error-borde: rgba(255, 110, 120, 0.4);
+  --ok-texto: #aef0c8;
+  --ok-fondo: rgba(30, 120, 70, 0.85);
+  --ok-borde: rgba(110, 230, 160, 0.5);
+  --aviso-texto: #ffe9d0;
+  --aviso-fondo: rgba(150, 90, 20, 0.85);
+  --aviso-borde: rgba(255, 190, 110, 0.5);
+  --grabando: #ff5a5a;
+
+  /* forma y movimiento */
+  --radio-pildora: 999px;
+  --radio-tarjeta: 14px;
+  --radio-campo: 10px;
+  --radio-chico: 8px;
+  --sombra-tarjeta: 0 20px 60px rgba(0, 0, 0, 0.45);
+  --sombra-marca: 0 8px 28px rgba(255, 130, 100, 0.4);
+  --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* nombres que ya usa la aplicación (alias de los de arriba) */
+  --bg: var(--fondo);
+  --panel: var(--fondo-2);
+  --line: var(--borde);
+  --text: var(--texto);
+  --muted: var(--texto-5);
+  --accent: var(--marca-2);
+}
