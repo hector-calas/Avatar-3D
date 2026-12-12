@@ -1,0 +1,705 @@
+{
+ "v": 1,
+ "type": "scene",
+ "name": "Pasarela de moda",
+ "stage": "floor",
+ "floor": {
+  "type": "tiles",
+  "params": {
+   "color": "#16171d",
+   "grout": "#0b0b0f",
+   "tile": 2.4,
+   "groutW": 0.07,
+   "variance": 0.18,
+   "bond": true,
+   "size": 36,
+   "shape": "disc",
+   "edge": "fade"
+  }
+ },
+ "light": {
+  "ambient": 0.75,
+  "skyColor": "#ffffff",
+  "groundColor": "#8a7f78",
+  "keyInt": 1.9,
+  "keyColor": "#ffffff",
+  "keyAz": 149,
+  "keyEl": 34,
+  "keyShadow": true,
+  "fillInt": 0.55,
+  "fillColor": "#8fb0ff",
+  "fillAz": 233,
+  "fillEl": 11,
+  "emitOn": true,
+  "emitInt": 1
+ },
+ "backdrop": {
+  "id": "param",
+  "color": "#3a5a8c",
+  "background": {
+   "v": 1,
+   "type": "gradient",
+   "params": {
+    "colorA": "#7a1a5a",
+    "colorB": "#07040f",
+    "scale": 0.95
+   }
+  }
+ },
+ "objects": [
+  {
+   "id": "o1",
+   "type": "platform",
+   "x": 0,
+   "y": 0,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 18,
+    "width": 18,
+    "height": 0.8
+   },
+   "color": "#f2f0ee"
+  },
+  {
+   "id": "o2",
+   "type": "platform",
+   "x": 0,
+   "y": 19,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 20,
+    "width": 5,
+    "height": 0.8
+   },
+   "color": "#f2f0ee"
+  },
+  {
+   "id": "o3",
+   "type": "platform",
+   "x": 0,
+   "y": 30,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 12,
+    "width": 4,
+    "height": 0.8
+   },
+   "color": "#f2f0ee"
+  },
+  {
+   "id": "o4",
+   "type": "chair",
+   "x": -5.4,
+   "y": 13,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o5",
+   "type": "chair",
+   "x": -8.4,
+   "y": 13,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o6",
+   "type": "chair",
+   "x": 5.4,
+   "y": 13,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o7",
+   "type": "chair",
+   "x": 8.4,
+   "y": 13,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o8",
+   "type": "chair",
+   "x": -5.4,
+   "y": 17,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o9",
+   "type": "chair",
+   "x": -8.4,
+   "y": 17,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o10",
+   "type": "chair",
+   "x": 5.4,
+   "y": 17,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o11",
+   "type": "chair",
+   "x": 8.4,
+   "y": 17,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o12",
+   "type": "chair",
+   "x": -5.4,
+   "y": 21,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o13",
+   "type": "chair",
+   "x": -8.4,
+   "y": 21,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o14",
+   "type": "chair",
+   "x": 5.4,
+   "y": 21,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o15",
+   "type": "chair",
+   "x": 8.4,
+   "y": 21,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o16",
+   "type": "chair",
+   "x": -5.4,
+   "y": 25,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o17",
+   "type": "chair",
+   "x": -8.4,
+   "y": 25,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o18",
+   "type": "chair",
+   "x": 5.4,
+   "y": 25,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o19",
+   "type": "chair",
+   "x": 8.4,
+   "y": 25,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o20",
+   "type": "chair",
+   "x": -5.4,
+   "y": 29,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o21",
+   "type": "chair",
+   "x": -8.4,
+   "y": 29,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o22",
+   "type": "chair",
+   "x": 5.4,
+   "y": 29,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o23",
+   "type": "chair",
+   "x": 8.4,
+   "y": 29,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#d8d0c8",
+   "color2": "#8a8a90"
+  },
+  {
+   "id": "o24",
+   "type": "lamp",
+   "x": -14,
+   "y": 8,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 2.6,
+    "shadeH": 1.6
+   },
+   "color": "#ffffff",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o25",
+   "type": "lamp",
+   "x": 14,
+   "y": 8,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 2.6,
+    "shadeH": 1.6
+   },
+   "color": "#ffffff",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o26",
+   "type": "lamp",
+   "x": -14,
+   "y": -8,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 2.6,
+    "shadeH": 1.6
+   },
+   "color": "#ffffff",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o27",
+   "type": "lamp",
+   "x": 14,
+   "y": -8,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 2.6,
+    "shadeH": 1.6
+   },
+   "color": "#ffffff",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o28",
+   "type": "lamp",
+   "x": -14,
+   "y": 24,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 2.6,
+    "shadeH": 1.6
+   },
+   "color": "#ffffff",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o29",
+   "type": "lamp",
+   "x": 14,
+   "y": 24,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 2.6,
+    "shadeH": 1.6
+   },
+   "color": "#ffffff",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o30",
+   "type": "column",
+   "x": -7,
+   "y": 34,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "radius": 0.5,
+    "shaft": "round",
+    "ends": false
+   },
+   "color": "#e8e0e8",
+   "color2": "#e8e0e8"
+  },
+  {
+   "id": "o31",
+   "type": "column",
+   "x": 7,
+   "y": 34,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "radius": 0.5,
+    "shaft": "round",
+    "ends": false
+   },
+   "color": "#e8e0e8",
+   "color2": "#e8e0e8"
+  }
+ ],
+ "camera": {
+  "shots": [
+   {
+    "id": "c1",
+    "name": "Avatares",
+    "pos": [
+     0,
+     -22,
+     5.2
+    ],
+    "target": [
+     0,
+     0,
+     3.4
+    ],
+    "fov": 44
+   },
+   {
+    "id": "c2",
+    "name": "General",
+    "pos": [
+     0,
+     -44,
+     16
+    ],
+    "target": [
+     0,
+     10,
+     4
+    ],
+    "fov": 54
+   },
+   {
+    "id": "c3",
+    "name": "Esquina",
+    "pos": [
+     28,
+     -26,
+     10
+    ],
+    "target": [
+     0,
+     4,
+     3.6
+    ],
+    "fov": 50
+   },
+   {
+    "id": "c4",
+    "name": "Contrapicado",
+    "pos": [
+     0,
+     -15,
+     1.8
+    ],
+    "target": [
+     0,
+     0,
+     4.2
+    ],
+    "fov": 52
+   },
+   {
+    "id": "c5",
+    "name": "La pasarela",
+    "pos": [
+     0,
+     -9,
+     4
+    ],
+    "target": [
+     0,
+     28,
+     2
+    ],
+    "fov": 52
+   }
+  ],
+  "track": [
+   {
+    "shot": "c1",
+    "move": 0,
+    "hold": 2500
+   },
+   {
+    "shot": "c3",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c2",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c4",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c1",
+    "move": 3500,
+    "hold": 2000
+   }
+  ],
+  "loop": false,
+  "move": 2000
+ }
+}

@@ -31,10 +31,11 @@ import psycopg.types.json
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Response
 
 try:
-    from . import bd, correo as mail, micuenta, mundos
+    from . import bd, correo as mail, mercado, micuenta, mundos
 except ImportError:                                  # en el contenedor se arranca como `servidor:app`, sin paquete
     import bd
     import correo as mail
+    import mercado
     import micuenta
     import mundos
 
@@ -460,3 +461,4 @@ async def guardar_inventario(request: Request):
 # rutas de las demás fases de cuentas (recuperar contraseña, Google, gestión de la cuenta) y de mundos y archivos: comparten estos ayudantes
 micuenta.registrar(app, sys.modules[__name__])
 mundos.registrar(app, sys.modules[__name__])
+mercado.registrar(app, sys.modules[__name__])

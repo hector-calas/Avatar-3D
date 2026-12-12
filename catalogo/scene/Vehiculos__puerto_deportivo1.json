@@ -1,0 +1,947 @@
+{
+  "v": 1,
+  "type": "scene",
+  "name": "escena",
+  "stage": "floor",
+  "floor": {
+    "v": 1,
+    "type": "terrain",
+    "params": {
+      "size": 40,
+      "shape": "disc",
+      "edge": "fade",
+      "roughness": 0.9,
+      "shadow": 0.6,
+      "color": "#8c8c8c",
+      "color2": "#6f6f6f",
+      "grain": 6,
+      "detail": 4,
+      "contrast": 0.3,
+      "scale": 8,
+      "seed": 9
+    }
+  },
+  "light": {
+    "ambient": 0.55,
+    "skyColor": "#ffc9a0",
+    "groundColor": "#5a4448",
+    "keyInt": 2,
+    "keyColor": "#ffa860",
+    "keyAz": 140,
+    "keyEl": 12,
+    "keyShadow": true,
+    "fillInt": 0.45,
+    "fillColor": "#6a7ad8",
+    "fillAz": 230,
+    "fillEl": 20,
+    "emitOn": true,
+    "emitInt": 1
+  },
+  "objects": [
+    {
+      "id": "o1",
+      "type": "water",
+      "visible": true,
+      "x": 0.04,
+      "y": 34.32,
+      "lift": 0,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#2f7fa8",
+      "color2": "#f0f4f2",
+      "color3": "#ffffff",
+      "params": {
+        "width": 60,
+        "depth": 36,
+        "waves": 0.06,
+        "freq": 0.9,
+        "speed": 0.8,
+        "flow": 90,
+        "foam": true,
+        "opacity": 0.88
+      }
+    },
+    {
+      "id": "o2",
+      "type": "block",
+      "visible": true,
+      "x": -21.96,
+      "y": 24.71,
+      "lift": 0.7,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#8a6a3f",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "box",
+        "sx": 2.4,
+        "sy": 0.3,
+        "sz": 20,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o3",
+      "type": "block",
+      "visible": true,
+      "x": -11.95,
+      "y": 26.88,
+      "lift": 0.7,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#8a6a3f",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "box",
+        "sx": 2.4,
+        "sy": 0.3,
+        "sz": 20,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o4",
+      "type": "block",
+      "visible": true,
+      "x": 0,
+      "y": 27,
+      "lift": 0.7,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#8a6a3f",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "box",
+        "sx": 2.4,
+        "sy": 0.3,
+        "sz": 20,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o5",
+      "type": "block",
+      "visible": true,
+      "x": 11.95,
+      "y": 26.88,
+      "lift": 0.7,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#8a6a3f",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "box",
+        "sx": 2.4,
+        "sy": 0.3,
+        "sz": 20,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o6",
+      "type": "block",
+      "visible": true,
+      "x": 21.96,
+      "y": 24.71,
+      "lift": 0.7,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#8a6a3f",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "box",
+        "sx": 2.4,
+        "sy": 0.3,
+        "sz": 20,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o7",
+      "type": "block",
+      "visible": true,
+      "x": 0,
+      "y": 14.5,
+      "lift": 0.7,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#8a6a3f",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "box",
+        "sx": 20,
+        "sy": 0.3,
+        "sz": 3,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o8",
+      "type": "boat",
+      "visible": true,
+      "x": -14.91,
+      "y": 33.96,
+      "lift": 0.2,
+      "yaw": 174,
+      "scale": 1,
+      "color": "#f2f0e8",
+      "color2": "#c43b2f",
+      "color3": "#5a3a20",
+      "params": {
+        "kind": "sail",
+        "length": 24
+      }
+    },
+    {
+      "id": "o9",
+      "type": "boat",
+      "visible": true,
+      "x": -5.0,
+      "y": 35.07,
+      "lift": 0.2,
+      "yaw": 178,
+      "scale": 1,
+      "color": "#e8b02a",
+      "color2": "#2c6fb7",
+      "color3": "#5a3a20",
+      "params": {
+        "kind": "motor",
+        "length": 16
+      }
+    },
+    {
+      "id": "o10",
+      "type": "boat",
+      "visible": true,
+      "x": 4.96,
+      "y": 35.02,
+      "lift": 0.2,
+      "yaw": -178,
+      "scale": 1,
+      "color": "#2c6fb7",
+      "color2": "#f2ead0",
+      "color3": "#5a3a20",
+      "params": {
+        "kind": "sail",
+        "length": 21
+      }
+    },
+    {
+      "id": "o11",
+      "type": "boat",
+      "visible": true,
+      "x": 15.38,
+      "y": 35.01,
+      "lift": 0.2,
+      "yaw": -174,
+      "scale": 1,
+      "color": "#a8441f",
+      "color2": "#f2ead0",
+      "color3": "#5a3a20",
+      "params": {
+        "kind": "row",
+        "length": 12
+      }
+    },
+    {
+      "id": "o12",
+      "type": "boat",
+      "visible": true,
+      "x": 29.96,
+      "y": 24.97,
+      "lift": 0.2,
+      "yaw": -120,
+      "scale": 1,
+      "color": "#2c6fb7",
+      "color2": "#f2ead0",
+      "color3": "#5a3a20",
+      "params": {
+        "kind": "sail",
+        "length": 24
+      }
+    },
+    {
+      "id": "o13",
+      "type": "boat",
+      "visible": true,
+      "x": -31.81,
+      "y": 21.77,
+      "lift": 0.2,
+      "yaw": 80,
+      "scale": 1,
+      "color": "#f2f0e8",
+      "color2": "#c43b2f",
+      "color3": "#5a3a20",
+      "params": {
+        "kind": "motor",
+        "length": 18
+      }
+    },
+    {
+      "id": "o14",
+      "type": "lamp",
+      "visible": true,
+      "x": -28.73,
+      "y": 11.49,
+      "lift": 0,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#fff0c8",
+      "color2": "#2a2a2e",
+      "color3": "#ffffff",
+      "params": {
+        "height": 7,
+        "shadeW": 1.3,
+        "shadeH": 0.9,
+        "on": true,
+        "power": 1
+      }
+    },
+    {
+      "id": "o15",
+      "type": "lamp",
+      "visible": true,
+      "x": -18,
+      "y": 12,
+      "lift": 0,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#fff0c8",
+      "color2": "#2a2a2e",
+      "color3": "#ffffff",
+      "params": {
+        "height": 7,
+        "shadeW": 1.3,
+        "shadeH": 0.9,
+        "on": true,
+        "power": 1
+      }
+    },
+    {
+      "id": "o16",
+      "type": "lamp",
+      "visible": true,
+      "x": -6,
+      "y": 12,
+      "lift": 0,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#fff0c8",
+      "color2": "#2a2a2e",
+      "color3": "#ffffff",
+      "params": {
+        "height": 7,
+        "shadeW": 1.3,
+        "shadeH": 0.9,
+        "on": true,
+        "power": 1
+      }
+    },
+    {
+      "id": "o17",
+      "type": "lamp",
+      "visible": true,
+      "x": 6,
+      "y": 12,
+      "lift": 0,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#fff0c8",
+      "color2": "#2a2a2e",
+      "color3": "#ffffff",
+      "params": {
+        "height": 7,
+        "shadeW": 1.3,
+        "shadeH": 0.9,
+        "on": true,
+        "power": 1
+      }
+    },
+    {
+      "id": "o18",
+      "type": "lamp",
+      "visible": true,
+      "x": 18,
+      "y": 12,
+      "lift": 0,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#fff0c8",
+      "color2": "#2a2a2e",
+      "color3": "#ffffff",
+      "params": {
+        "height": 7,
+        "shadeW": 1.3,
+        "shadeH": 0.9,
+        "on": true,
+        "power": 1
+      }
+    },
+    {
+      "id": "o19",
+      "type": "lamp",
+      "visible": true,
+      "x": 28.73,
+      "y": 11.49,
+      "lift": 0,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#fff0c8",
+      "color2": "#2a2a2e",
+      "color3": "#ffffff",
+      "params": {
+        "height": 7,
+        "shadeW": 1.3,
+        "shadeH": 0.9,
+        "on": true,
+        "power": 1
+      }
+    },
+    {
+      "id": "o20",
+      "type": "block",
+      "visible": true,
+      "x": 30.77,
+      "y": 0.0,
+      "lift": 0,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#d6d2c6",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "box",
+        "sx": 12,
+        "sy": 7,
+        "sz": 8,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o21",
+      "type": "block",
+      "visible": true,
+      "x": 28.8,
+      "y": 0,
+      "lift": 7,
+      "yaw": -90,
+      "scale": 1,
+      "color": "#a8441f",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "wedge",
+        "sx": 9,
+        "sy": 3.4,
+        "sz": 6.4,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o22",
+      "type": "block",
+      "visible": true,
+      "x": 32.54,
+      "y": 0.0,
+      "lift": 7,
+      "yaw": 90,
+      "scale": 1,
+      "color": "#a8441f",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "wedge",
+        "sx": 9,
+        "sy": 3.4,
+        "sz": 6.4,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o23",
+      "type": "car",
+      "visible": true,
+      "x": -16.8,
+      "y": -13.5,
+      "lift": 0,
+      "yaw": 90,
+      "scale": 1,
+      "color": "#2c7be5",
+      "color2": "#f2efe6",
+      "color3": "#1a1a1c",
+      "params": {
+        "kind": "sedan",
+        "length": 15,
+        "lights": false
+      }
+    },
+    {
+      "id": "o24",
+      "type": "bicycle",
+      "visible": true,
+      "x": -31.55,
+      "y": 0.19,
+      "lift": 0,
+      "yaw": 30,
+      "scale": 1,
+      "color": "#2b6cc4",
+      "color2": "#222226",
+      "color3": "#1a1a1c",
+      "params": {
+        "size": 1
+      }
+    },
+    {
+      "id": "o25",
+      "type": "bicycle",
+      "visible": true,
+      "x": -27.7,
+      "y": 1.85,
+      "lift": 0,
+      "yaw": 50,
+      "scale": 1,
+      "color": "#2b6cc4",
+      "color2": "#222226",
+      "color3": "#1a1a1c",
+      "params": {
+        "size": 1
+      }
+    },
+    {
+      "id": "o26",
+      "type": "block",
+      "visible": true,
+      "x": 24,
+      "y": 8,
+      "lift": 0,
+      "yaw": -6.5,
+      "scale": 1,
+      "color": "#8a6a3f",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "box",
+        "sx": 2,
+        "sy": 1.6,
+        "sz": 2,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o27",
+      "type": "block",
+      "visible": true,
+      "x": 27,
+      "y": 10,
+      "lift": 0,
+      "yaw": 6.2000000000000455,
+      "scale": 1,
+      "color": "#8a6a3f",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "box",
+        "sx": 2,
+        "sy": 1.6,
+        "sz": 2,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o28",
+      "type": "block",
+      "visible": true,
+      "x": 22,
+      "y": 11,
+      "lift": 0,
+      "yaw": -14.100000000000023,
+      "scale": 1,
+      "color": "#8a6a3f",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "box",
+        "sx": 2,
+        "sy": 1.6,
+        "sz": 2,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o29",
+      "type": "bird",
+      "visible": true,
+      "x": -10,
+      "y": 16,
+      "lift": 0,
+      "yaw": -81.80000000000001,
+      "scale": 1,
+      "color": "#f6f6f2",
+      "color2": "#9a9a9a",
+      "color3": "#e0a53a",
+      "params": {
+        "size": 1,
+        "beak": 1,
+        "tail": 1
+      }
+    },
+    {
+      "id": "o30",
+      "type": "bird",
+      "visible": true,
+      "x": 4,
+      "y": 15,
+      "lift": 0,
+      "yaw": 137.20000000000005,
+      "scale": 1,
+      "color": "#f6f6f2",
+      "color2": "#9a9a9a",
+      "color3": "#e0a53a",
+      "params": {
+        "size": 1,
+        "beak": 1,
+        "tail": 1
+      }
+    },
+    {
+      "id": "o31",
+      "type": "bird",
+      "visible": true,
+      "x": 14,
+      "y": 16,
+      "lift": 0,
+      "yaw": -45.89999999999998,
+      "scale": 1,
+      "color": "#f6f6f2",
+      "color2": "#9a9a9a",
+      "color3": "#e0a53a",
+      "params": {
+        "size": 1,
+        "beak": 1,
+        "tail": 1
+      }
+    },
+    {
+      "id": "o32",
+      "type": "bird",
+      "visible": true,
+      "x": 27.8,
+      "y": 16.68,
+      "lift": 0,
+      "yaw": 57.799999999999955,
+      "scale": 1,
+      "color": "#f6f6f2",
+      "color2": "#9a9a9a",
+      "color3": "#e0a53a",
+      "params": {
+        "size": 1,
+        "beak": 1,
+        "tail": 1
+      }
+    }
+  ],
+  "avatars": [
+    {
+      "v": 2,
+      "name": "",
+      "shape": "sphere",
+      "rounding": 0.35,
+      "wAdj": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "headW": 1,
+      "headH": 1,
+      "eyeSpacing": 1,
+      "eyeLift": 0,
+      "mouthLift": 0,
+      "mouthW": 1,
+      "sex": 0,
+      "skin": "#e8b494",
+      "hair": "short",
+      "hairColor": "#2b1d17",
+      "topWear": "none",
+      "bottomWear": "none",
+      "shoes": "none",
+      "beltOn": false,
+      "garmentP": {},
+      "clothColor": "#f2f2ee",
+      "pantsColor": "#f2f2ee",
+      "shoeColor": "#2a2a2e",
+      "beltColor": "#141414",
+      "buttonColor": "#2b2b2b",
+      "noseP": {
+        "size": 1,
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "lift": 0,
+        "tipY": 0,
+        "tipZ": 1,
+        "bridge": 1,
+        "alae": 1,
+        "nostril": 1,
+        "smooth": 1
+      },
+      "hairP": {
+        "vol": 0.12,
+        "top": 0.2,
+        "topFront": 1,
+        "front": 0.46,
+        "side": 0.3,
+        "back": -0.8,
+        "sideburn": 0.6,
+        "sideburnW": 0.2,
+        "part": 0.6,
+        "partX": 0,
+        "wings": 1,
+        "wingSpread": 0.8,
+        "wingY": 0.86,
+        "wingDrop": 0.3,
+        "wingCurl": 0.12,
+        "wingSweep": 0,
+        "shine": 1.4,
+        "length": 0,
+        "flare": 0.12,
+        "wave": 0,
+        "jitter": 0.5
+      },
+      "eyes": "normal",
+      "eyeColor": "#607d54",
+      "brows": "natural",
+      "mouth": "normal",
+      "lipColor": "#c46269",
+      "nose": "normal",
+      "ears": "normal",
+      "mustache": "none",
+      "beard": "none",
+      "facialHairColor": "#2b1d17",
+      "shoulderW": 0.75,
+      "shoulderD": 0.38,
+      "chestD": 0.42,
+      "waistW": 0.44,
+      "waistD": 0.26,
+      "hipW": 0.65,
+      "hipD": 0.38,
+      "torsoLen": 0.85,
+      "neckLen": 0.22,
+      "bodyType": 0.4,
+      "bustSize": 0,
+      "bustSag": 0,
+      "bustSep": 0.5,
+      "bustHeight": 0.5,
+      "pectSize": 0,
+      "glutSize": 0,
+      "glutRound": 0.5,
+      "glutSep": 0.5,
+      "glutHeight": 0.5,
+      "bellySize": 0,
+      "bellyLow": 0,
+      "upperArmLen": 0.9,
+      "forearmLen": 0.8,
+      "thighLen": 1.5,
+      "shinLen": 1.3,
+      "upperArmThick": 1,
+      "forearmThick": 1,
+      "thighThick": 1,
+      "shinThick": 1,
+      "poseArmRaiseR": 0,
+      "poseArmRaiseL": 0,
+      "poseArmFwdR": 0,
+      "poseArmFwdL": 0,
+      "poseElbowR": 0,
+      "poseElbowL": 0,
+      "poseArmTwistR": 0,
+      "poseArmTwistL": 0,
+      "poseLegFwdR": 0,
+      "poseLegFwdL": 0,
+      "poseLegAbdR": 0,
+      "poseLegAbdL": 0,
+      "poseKneeR": 0,
+      "poseKneeL": 0,
+      "poseLegTwistR": 0,
+      "poseLegTwistL": 0,
+      "poseBodyYaw": 0,
+      "poseTorsoBend": 0,
+      "poseTorsoLean": 0,
+      "poseTorsoTwist": 0,
+      "poseHipYaw": 0,
+      "poseHeadTurn": 0,
+      "poseHeadNod": 0,
+      "poseHeadTilt": 0,
+      "poseSpeed": 1,
+      "avatarX": 0,
+      "avatarY": 0,
+      "avatarYaw": 0,
+      "pose": {
+        "eyeOpen": 0.72,
+        "squint": 0,
+        "pupil": 1,
+        "browHeight": 0,
+        "browTilt": 0,
+        "smile": 0.2,
+        "asym": 0,
+        "mouthOpen": 0,
+        "mouthWidth": 0,
+        "blush": 0,
+        "headPitch": 0,
+        "headYaw": 0,
+        "headRoll": 0,
+        "gazeX": 0,
+        "gazeY": 0
+      },
+      "emotionId": "neutral",
+      "intensity": 1
+    }
+  ],
+  "camera": {
+    "shots": [
+      {
+        "id": "c1",
+        "name": "Avatares",
+        "pos": [
+          0,
+          -22,
+          5.2
+        ],
+        "target": [
+          0,
+          0,
+          3.4
+        ],
+        "fov": 44
+      },
+      {
+        "id": "c2",
+        "name": "General",
+        "pos": [
+          0,
+          -58,
+          22
+        ],
+        "target": [
+          0,
+          22,
+          3
+        ],
+        "fov": 50
+      },
+      {
+        "id": "c3",
+        "name": "Esquina",
+        "pos": [
+          -44,
+          -36,
+          20
+        ],
+        "target": [
+          4,
+          24,
+          3
+        ],
+        "fov": 54
+      },
+      {
+        "id": "c4",
+        "name": "Contrapicado",
+        "pos": [
+          0,
+          -15,
+          1.8
+        ],
+        "target": [
+          0,
+          0,
+          4.2
+        ],
+        "fov": 52
+      },
+      {
+        "id": "c5",
+        "name": "Los pantalanes",
+        "pos": [
+          0,
+          8,
+          6
+        ],
+        "target": [
+          0,
+          32,
+          2
+        ],
+        "fov": 60
+      }
+    ],
+    "track": [
+      {
+        "shot": "c1",
+        "move": 0,
+        "hold": 2500
+      },
+      {
+        "shot": "c3",
+        "move": 3500,
+        "hold": 2500
+      },
+      {
+        "shot": "c2",
+        "move": 3500,
+        "hold": 2500
+      },
+      {
+        "shot": "c4",
+        "move": 3500,
+        "hold": 2500
+      },
+      {
+        "shot": "c1",
+        "move": 3500,
+        "hold": 2000
+      }
+    ],
+    "loop": false,
+    "move": 2000
+  },
+  "backdrop": {
+    "id": "param",
+    "color": "#3a5a8c",
+    "background": {
+      "v": 1,
+      "type": "sky",
+      "params": {
+        "speed": 1,
+        "intensity": 1,
+        "animate": true,
+        "zenith": "#3b4a86",
+        "horizon": "#f2a65a",
+        "ground": "#8a8a90",
+        "haze": 0.7,
+        "sunAz": 20,
+        "sunEl": 6,
+        "sunSize": 0.06,
+        "sunColor": "#ffb066",
+        "sunGlow": 0.9,
+        "clouds": 0.3,
+        "cloudColor": "#ffd2a6",
+        "stars": 0,
+        "silhouette": "none",
+        "silLayers": 3,
+        "silHeight": 0.14,
+        "silDetail": 14,
+        "silColor": "#2b3a52",
+        "silFog": 0.6,
+        "windows": 0,
+        "silSeed": 7
+      }
+    }
+  }
+}

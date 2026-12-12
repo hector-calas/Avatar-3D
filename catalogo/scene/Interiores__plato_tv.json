@@ -1,0 +1,429 @@
+{
+ "v": 1,
+ "type": "scene",
+ "name": "Plató de televisión",
+ "stage": "floor",
+ "floor": {
+  "type": "plain",
+  "params": {
+   "size": 28,
+   "shape": "square",
+   "edge": "cut"
+  }
+ },
+ "light": {
+  "ambient": 0.75,
+  "skyColor": "#ffffff",
+  "groundColor": "#8a7f78",
+  "keyInt": 1.9,
+  "keyColor": "#ffffff",
+  "keyAz": 149,
+  "keyEl": 34,
+  "keyShadow": true,
+  "fillInt": 0.55,
+  "fillColor": "#8fb0ff",
+  "fillAz": 233,
+  "fillEl": 11,
+  "emitOn": true,
+  "emitInt": 1
+ },
+ "backdrop": {
+  "id": "param",
+  "color": "#3a5a8c",
+  "background": {
+   "v": 1,
+   "type": "room",
+   "params": {
+    "material": "plain",
+    "colorA": "#2b2f3a",
+    "colorB": "#14161c",
+    "dado": 0,
+    "sides": "back",
+    "baseColor": "#14161c",
+    "distance": 28,
+    "height": 30
+   }
+  }
+ },
+ "objects": [
+  {
+   "id": "o1",
+   "type": "platform",
+   "x": 0,
+   "y": 19,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 20,
+    "width": 7,
+    "height": 0.5
+   },
+   "color": "#2a2e3a"
+  },
+  {
+   "id": "o2",
+   "type": "table",
+   "x": 0,
+   "y": 18,
+   "lift": 0.5,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 9,
+    "width": 2.6,
+    "height": 2.4,
+    "legs": "block"
+   },
+   "color": "#d8d8de",
+   "color2": "#2a2e3a"
+  },
+  {
+   "id": "o3",
+   "type": "chair",
+   "x": -3,
+   "y": 20.5,
+   "lift": 0.5,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.6,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "pedestal"
+   },
+   "color": "#2a2e3a",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o4",
+   "type": "chair",
+   "x": 0,
+   "y": 20.5,
+   "lift": 0.5,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.6,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "pedestal"
+   },
+   "color": "#2a2e3a",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o5",
+   "type": "chair",
+   "x": 3,
+   "y": 20.5,
+   "lift": 0.5,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.6,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "pedestal"
+   },
+   "color": "#2a2e3a",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o6",
+   "type": "tv",
+   "x": -11,
+   "y": 27.4,
+   "lift": 5,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "mount": "wall",
+    "width": 7
+   }
+  },
+  {
+   "id": "o7",
+   "type": "tv",
+   "x": 0,
+   "y": 27.4,
+   "lift": 6,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "mount": "wall",
+    "width": 8
+   }
+  },
+  {
+   "id": "o8",
+   "type": "tv",
+   "x": 11,
+   "y": 27.4,
+   "lift": 5,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "mount": "wall",
+    "width": 7
+   }
+  },
+  {
+   "id": "o9",
+   "type": "column",
+   "x": -17,
+   "y": 23,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 15,
+    "radius": 0.5,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#1e1e22",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o10",
+   "type": "column",
+   "x": 17,
+   "y": 23,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 15,
+    "radius": 0.5,
+    "shaft": "square",
+    "ends": false
+   },
+   "color": "#1e1e22",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o11",
+   "type": "sofa",
+   "x": 15,
+   "y": 7,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "seats": 2,
+    "height": 1.3,
+    "backH": 1.8,
+    "arms": true
+   },
+   "color": "#8a3a4a",
+   "color2": "#4a2a2a"
+  },
+  {
+   "id": "o12",
+   "type": "sofa",
+   "x": 15,
+   "y": -2,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "seats": 1,
+    "height": 1.3,
+    "backH": 1.8,
+    "arms": true
+   },
+   "color": "#3a4a8a",
+   "color2": "#2a2a4a"
+  },
+  {
+   "id": "o13",
+   "type": "table",
+   "x": 11,
+   "y": 3,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 3,
+    "width": 2,
+    "height": 1.5,
+    "legs": "pedestal"
+   },
+   "color": "#d8d8de",
+   "color2": "#2a2e3a"
+  },
+  {
+   "id": "o14",
+   "type": "lamp",
+   "x": -20,
+   "y": 6,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 2.4,
+    "shadeH": 1.6
+   },
+   "color": "#ffffff",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o15",
+   "type": "lamp",
+   "x": -20,
+   "y": -8,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 2.4,
+    "shadeH": 1.6
+   },
+   "color": "#ffffff",
+   "color2": "#1e1e22"
+  },
+  {
+   "id": "o16",
+   "type": "lamp",
+   "x": 20,
+   "y": -12,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 2.4,
+    "shadeH": 1.6
+   },
+   "color": "#ffffff",
+   "color2": "#1e1e22"
+  }
+ ],
+ "camera": {
+  "shots": [
+   {
+    "id": "c1",
+    "name": "Avatares",
+    "pos": [
+     0,
+     -22,
+     5.2
+    ],
+    "target": [
+     0,
+     0,
+     3.4
+    ],
+    "fov": 44
+   },
+   {
+    "id": "c2",
+    "name": "General",
+    "pos": [
+     0,
+     -40,
+     13
+    ],
+    "target": [
+     0,
+     8,
+     5
+    ],
+    "fov": 56
+   },
+   {
+    "id": "c3",
+    "name": "Esquina",
+    "pos": [
+     28,
+     -26,
+     10
+    ],
+    "target": [
+     0,
+     4,
+     3.6
+    ],
+    "fov": 50
+   },
+   {
+    "id": "c4",
+    "name": "Contrapicado",
+    "pos": [
+     0,
+     -15,
+     1.8
+    ],
+    "target": [
+     0,
+     0,
+     4.2
+    ],
+    "fov": 52
+   },
+   {
+    "id": "c5",
+    "name": "La mesa",
+    "pos": [
+     0,
+     2,
+     5
+    ],
+    "target": [
+     0,
+     19,
+     4
+    ],
+    "fov": 58
+   }
+  ],
+  "track": [
+   {
+    "shot": "c1",
+    "move": 0,
+    "hold": 2500
+   },
+   {
+    "shot": "c3",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c2",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c4",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c1",
+    "move": 3500,
+    "hold": 2000
+   }
+  ],
+  "loop": false,
+  "move": 2000
+ }
+}

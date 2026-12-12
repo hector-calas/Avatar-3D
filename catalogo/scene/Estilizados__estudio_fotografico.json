@@ -1,0 +1,275 @@
+{
+ "v": 1,
+ "type": "scene",
+ "name": "Estudio fotográfico",
+ "stage": "floor",
+ "floor": {
+  "type": "plain",
+  "params": {
+   "color": "#f2f2f4",
+   "size": 34,
+   "shape": "disc",
+   "edge": "fade"
+  }
+ },
+ "light": {
+  "ambient": 0.95,
+  "skyColor": "#ffffff",
+  "groundColor": "#8a7f78",
+  "keyInt": 1.6,
+  "keyColor": "#ffffff",
+  "keyAz": 149,
+  "keyEl": 34,
+  "keyShadow": true,
+  "fillInt": 0.55,
+  "fillColor": "#8fb0ff",
+  "fillAz": 233,
+  "fillEl": 11,
+  "emitOn": true,
+  "emitInt": 1
+ },
+ "backdrop": {
+  "id": "param",
+  "color": "#3a5a8c",
+  "background": {
+   "v": 1,
+   "type": "gradient",
+   "params": {
+    "colorA": "#ffffff",
+    "colorB": "#b8bec8",
+    "scale": 1.1
+   }
+  }
+ },
+ "objects": [
+  {
+   "id": "o1",
+   "type": "lamp",
+   "x": -15,
+   "y": -2,
+   "lift": 0,
+   "yaw": 60,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 3,
+    "shadeH": 2
+   },
+   "color": "#ffffff",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o2",
+   "type": "lamp",
+   "x": 15,
+   "y": -4,
+   "lift": 0,
+   "yaw": -60,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 3,
+    "shadeH": 2
+   },
+   "color": "#ffffff",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o3",
+   "type": "lamp",
+   "x": -8,
+   "y": 17,
+   "lift": 0,
+   "yaw": 20,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 9,
+    "shadeW": 3,
+    "shadeH": 2
+   },
+   "color": "#ffffff",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o4",
+   "type": "block",
+   "x": -12,
+   "y": 10,
+   "lift": 0,
+   "yaw": 40,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 5,
+    "sy": 6.5,
+    "sz": 0.25
+   },
+   "color": "#f4f4f6"
+  },
+  {
+   "id": "o5",
+   "type": "block",
+   "x": 12,
+   "y": 10,
+   "lift": 0,
+   "yaw": -40,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 5,
+    "sy": 6.5,
+    "sz": 0.25
+   },
+   "color": "#f4f4f6"
+  },
+  {
+   "id": "o6",
+   "type": "chair",
+   "x": -12,
+   "y": 16,
+   "lift": 0,
+   "yaw": 36.9,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.8,
+    "width": 1.4,
+    "backH": 0.8,
+    "legs": "pedestal"
+   },
+   "color": "#2a2a2e",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o7",
+   "type": "table",
+   "x": 13,
+   "y": 15,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 3,
+    "width": 2,
+    "height": 1.6,
+    "legs": "pedestal"
+   },
+   "color": "#e8e8ea",
+   "color2": "#3a3a40"
+  }
+ ],
+ "camera": {
+  "shots": [
+   {
+    "id": "c1",
+    "name": "Avatares",
+    "pos": [
+     0,
+     -22,
+     5.2
+    ],
+    "target": [
+     0,
+     0,
+     3.4
+    ],
+    "fov": 44
+   },
+   {
+    "id": "c2",
+    "name": "General",
+    "pos": [
+     0,
+     -44,
+     16
+    ],
+    "target": [
+     0,
+     6,
+     4
+    ],
+    "fov": 54
+   },
+   {
+    "id": "c3",
+    "name": "Esquina",
+    "pos": [
+     28,
+     -26,
+     10
+    ],
+    "target": [
+     0,
+     4,
+     3.6
+    ],
+    "fov": 50
+   },
+   {
+    "id": "c4",
+    "name": "Contrapicado",
+    "pos": [
+     0,
+     -15,
+     1.8
+    ],
+    "target": [
+     0,
+     0,
+     4.2
+    ],
+    "fov": 52
+   },
+   {
+    "id": "c5",
+    "name": "Las luces",
+    "pos": [
+     0,
+     -10,
+     4
+    ],
+    "target": [
+     -15,
+     -2,
+     5
+    ],
+    "fov": 58
+   }
+  ],
+  "track": [
+   {
+    "shot": "c1",
+    "move": 0,
+    "hold": 2500
+   },
+   {
+    "shot": "c3",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c2",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c4",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c1",
+    "move": 3500,
+    "hold": 2000
+   }
+  ],
+  "loop": false,
+  "move": 2000
+ }
+}

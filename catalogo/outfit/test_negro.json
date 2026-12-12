@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "type": "outfit",
+  "name": "test_negro",
+  "outfit": {
+    "topWear": "tshirt",
+    "bottomWear": "baggy",
+    "shoes": "none",
+    "beltOn": false,
+    "garmentP": {
+      "tshirt": {
+        "openDepth": 0,
+        "openWidth": 0.14,
+        "buttons": 4,
+        "collarH": 0.125,
+        "collarFold": 1,
+        "loose": 1.275,
+        "cinch": 0,
+        "hem": 0.12,
+        "collar": 1.55,
+        "bare": 0,
+        "sleeveL": 1.88,
+        "sleeveLoose": 1.12,
+        "cuff": 1.16
+      }
+    },
+    "clothColor": "#151514",
+    "pantsColor": "#27271b",
+    "shoeColor": "#2a2a2e",
+    "beltColor": "#141414",
+    "buttonColor": "#e10e0e"
+  }
+}

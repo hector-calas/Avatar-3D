@@ -1,0 +1,653 @@
+{
+ "v": 1,
+ "type": "scene",
+ "name": "Biblioteca",
+ "stage": "floor",
+ "floor": {
+  "type": "boards",
+  "params": {
+   "color": "#6b4426",
+   "color2": "#46301b",
+   "boardW": 1.1,
+   "grain": 0.6,
+   "seed": 21,
+   "size": 24,
+   "shape": "square",
+   "edge": "cut"
+  }
+ },
+ "light": {
+  "ambient": 0.5,
+  "skyColor": "#fff1dc",
+  "groundColor": "#7a6a5a",
+  "keyInt": 1.6,
+  "keyColor": "#ffe6c4",
+  "keyAz": 150,
+  "keyEl": 62,
+  "keyShadow": true,
+  "fillInt": 0.4,
+  "fillColor": "#ffd8b0",
+  "fillAz": 230,
+  "fillEl": 15,
+  "emitOn": true,
+  "emitInt": 1
+ },
+ "backdrop": {
+  "id": "param",
+  "color": "#3a5a8c",
+  "background": {
+   "v": 1,
+   "type": "room",
+   "params": {
+    "material": "wood",
+    "colorA": "#b98a5a",
+    "colorB": "#6b4426",
+    "dado": 0,
+    "panel": 1.4,
+    "sides": "three",
+    "height": 30,
+    "distance": 24,
+    "ceiling": true,
+    "ceilColor": "#8b5e3c",
+    "baseColor": "#46301b"
+   }
+  }
+ },
+ "objects": [
+  {
+   "id": "o1",
+   "type": "shelf",
+   "x": -16,
+   "y": 23.1,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.3,
+    "boards": 7
+   },
+   "color": "#7a5a3a"
+  },
+  {
+   "id": "o2",
+   "type": "shelf",
+   "x": -8,
+   "y": 23.1,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.3,
+    "boards": 7
+   },
+   "color": "#7a5a3a"
+  },
+  {
+   "id": "o3",
+   "type": "shelf",
+   "x": 0,
+   "y": 23.1,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.3,
+    "boards": 7
+   },
+   "color": "#7a5a3a"
+  },
+  {
+   "id": "o4",
+   "type": "shelf",
+   "x": 8,
+   "y": 23.1,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.3,
+    "boards": 7
+   },
+   "color": "#7a5a3a"
+  },
+  {
+   "id": "o5",
+   "type": "shelf",
+   "x": 16,
+   "y": 23.1,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.3,
+    "boards": 7
+   },
+   "color": "#7a5a3a"
+  },
+  {
+   "id": "o6",
+   "type": "shelf",
+   "x": -23.1,
+   "y": -12,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.3,
+    "boards": 7
+   },
+   "color": "#7a5a3a"
+  },
+  {
+   "id": "o7",
+   "type": "shelf",
+   "x": 23.1,
+   "y": -12,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.3,
+    "boards": 7
+   },
+   "color": "#7a5a3a"
+  },
+  {
+   "id": "o8",
+   "type": "shelf",
+   "x": -23.1,
+   "y": -4,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.3,
+    "boards": 7
+   },
+   "color": "#7a5a3a"
+  },
+  {
+   "id": "o9",
+   "type": "shelf",
+   "x": 23.1,
+   "y": -4,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.3,
+    "boards": 7
+   },
+   "color": "#7a5a3a"
+  },
+  {
+   "id": "o10",
+   "type": "shelf",
+   "x": -23.1,
+   "y": 4,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.3,
+    "boards": 7
+   },
+   "color": "#7a5a3a"
+  },
+  {
+   "id": "o11",
+   "type": "shelf",
+   "x": 23.1,
+   "y": 4,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.3,
+    "boards": 7
+   },
+   "color": "#7a5a3a"
+  },
+  {
+   "id": "o12",
+   "type": "shelf",
+   "x": -23.1,
+   "y": 12,
+   "lift": 0,
+   "yaw": 90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.3,
+    "boards": 7
+   },
+   "color": "#7a5a3a"
+  },
+  {
+   "id": "o13",
+   "type": "shelf",
+   "x": 23.1,
+   "y": 12,
+   "lift": 0,
+   "yaw": -90,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 10,
+    "width": 6,
+    "depth": 1.3,
+    "boards": 7
+   },
+   "color": "#7a5a3a"
+  },
+  {
+   "id": "o14",
+   "type": "table",
+   "x": -13,
+   "y": 10,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 7,
+    "width": 3,
+    "height": 1.7,
+    "legs": "four"
+   },
+   "color": "#9a7a4a",
+   "color2": "#3b2f25"
+  },
+  {
+   "id": "o15",
+   "type": "lamp",
+   "x": -13,
+   "y": 10,
+   "lift": 1.7,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 2.4,
+    "shadeW": 1.3,
+    "shadeH": 0.9
+   },
+   "color": "#2f6a4a",
+   "color2": "#c9a84a"
+  },
+  {
+   "id": "o16",
+   "type": "chair",
+   "x": -15,
+   "y": 12.6,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#6a3a2a",
+   "color2": "#3a2a22"
+  },
+  {
+   "id": "o17",
+   "type": "chair",
+   "x": -15,
+   "y": 7.4,
+   "lift": 0,
+   "yaw": -180,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#6a3a2a",
+   "color2": "#3a2a22"
+  },
+  {
+   "id": "o18",
+   "type": "chair",
+   "x": -11,
+   "y": 12.6,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#6a3a2a",
+   "color2": "#3a2a22"
+  },
+  {
+   "id": "o19",
+   "type": "chair",
+   "x": -11,
+   "y": 7.4,
+   "lift": 0,
+   "yaw": -180,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#6a3a2a",
+   "color2": "#3a2a22"
+  },
+  {
+   "id": "o20",
+   "type": "table",
+   "x": 13,
+   "y": 10,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 7,
+    "width": 3,
+    "height": 1.7,
+    "legs": "four"
+   },
+   "color": "#9a7a4a",
+   "color2": "#3b2f25"
+  },
+  {
+   "id": "o21",
+   "type": "lamp",
+   "x": 13,
+   "y": 10,
+   "lift": 1.7,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 2.4,
+    "shadeW": 1.3,
+    "shadeH": 0.9
+   },
+   "color": "#2f6a4a",
+   "color2": "#c9a84a"
+  },
+  {
+   "id": "o22",
+   "type": "chair",
+   "x": 11,
+   "y": 12.6,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#6a3a2a",
+   "color2": "#3a2a22"
+  },
+  {
+   "id": "o23",
+   "type": "chair",
+   "x": 11,
+   "y": 7.4,
+   "lift": 0,
+   "yaw": -180,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#6a3a2a",
+   "color2": "#3a2a22"
+  },
+  {
+   "id": "o24",
+   "type": "chair",
+   "x": 15,
+   "y": 12.6,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#6a3a2a",
+   "color2": "#3a2a22"
+  },
+  {
+   "id": "o25",
+   "type": "chair",
+   "x": 15,
+   "y": 7.4,
+   "lift": 0,
+   "yaw": -180,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 1.4,
+    "width": 1.6,
+    "backH": 2.2,
+    "legs": "four"
+   },
+   "color": "#6a3a2a",
+   "color2": "#3a2a22"
+  },
+  {
+   "id": "o26",
+   "type": "lamp",
+   "x": -20,
+   "y": 20,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 8,
+    "shadeW": 1.6,
+    "shadeH": 1.1
+   },
+   "color": "#f6e7b0",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o27",
+   "type": "lamp",
+   "x": 20,
+   "y": 20,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "height": 8,
+    "shadeW": 1.6,
+    "shadeH": 1.1
+   },
+   "color": "#f6e7b0",
+   "color2": "#2a2a2e"
+  },
+  {
+   "id": "o28",
+   "type": "sofa",
+   "x": 0,
+   "y": 19.3,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "seats": 2,
+    "height": 1.3,
+    "backH": 1.8,
+    "arms": true
+   },
+   "color": "#7a3a3a",
+   "color2": "#4a2a2a"
+  }
+ ],
+ "camera": {
+  "shots": [
+   {
+    "id": "c1",
+    "name": "Avatares",
+    "pos": [
+     0,
+     -22,
+     5.2
+    ],
+    "target": [
+     0,
+     0,
+     3.4
+    ],
+    "fov": 44
+   },
+   {
+    "id": "c2",
+    "name": "General",
+    "pos": [
+     0,
+     -34,
+     12
+    ],
+    "target": [
+     0,
+     8,
+     5
+    ],
+    "fov": 58
+   },
+   {
+    "id": "c3",
+    "name": "Esquina",
+    "pos": [
+     28,
+     -26,
+     10
+    ],
+    "target": [
+     0,
+     4,
+     3.6
+    ],
+    "fov": 50
+   },
+   {
+    "id": "c4",
+    "name": "Contrapicado",
+    "pos": [
+     0,
+     -15,
+     1.8
+    ],
+    "target": [
+     0,
+     0,
+     4.2
+    ],
+    "fov": 52
+   },
+   {
+    "id": "c5",
+    "name": "Estantes",
+    "pos": [
+     0,
+     8,
+     5
+    ],
+    "target": [
+     0,
+     23,
+     5
+    ],
+    "fov": 60
+   }
+  ],
+  "track": [
+   {
+    "shot": "c1",
+    "move": 0,
+    "hold": 2500
+   },
+   {
+    "shot": "c3",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c2",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c4",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c1",
+    "move": 3500,
+    "hold": 2000
+   }
+  ],
+  "loop": false,
+  "move": 2000
+ }
+}

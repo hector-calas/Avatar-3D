@@ -1,0 +1,522 @@
+{
+  "v": 2,
+  "type": "piece",
+  "name": "Templo griego",
+  "items": [
+    {
+      "id": "o1",
+      "type": "stairs",
+      "visible": true,
+      "x": -0.09999999999999964,
+      "y": -4.699999999999999,
+      "lift": 0,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#e1d6bf",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "steps": 2,
+        "rise": 0.4,
+        "run": 1.2,
+        "width": 8
+      }
+    },
+    {
+      "id": "o2",
+      "type": "column",
+      "visible": true,
+      "x": -15.75,
+      "y": -1.3999999999999986,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o3",
+      "type": "column",
+      "visible": true,
+      "x": -15.75,
+      "y": 4.600000000000001,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o4",
+      "type": "column",
+      "visible": true,
+      "x": -11.25,
+      "y": -1.3999999999999986,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o5",
+      "type": "column",
+      "visible": true,
+      "x": -11.25,
+      "y": 4.600000000000001,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o6",
+      "type": "column",
+      "visible": true,
+      "x": -6.75,
+      "y": -1.3999999999999986,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o7",
+      "type": "column",
+      "visible": true,
+      "x": -6.75,
+      "y": 4.600000000000001,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o8",
+      "type": "column",
+      "visible": true,
+      "x": -2.25,
+      "y": -1.3999999999999986,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o9",
+      "type": "column",
+      "visible": true,
+      "x": -2.25,
+      "y": 4.600000000000001,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o10",
+      "type": "column",
+      "visible": true,
+      "x": 2.25,
+      "y": -1.3999999999999986,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o11",
+      "type": "column",
+      "visible": true,
+      "x": 2.25,
+      "y": 4.600000000000001,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o12",
+      "type": "column",
+      "visible": true,
+      "x": 6.75,
+      "y": -1.3999999999999986,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o13",
+      "type": "column",
+      "visible": true,
+      "x": 6.75,
+      "y": 4.600000000000001,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o14",
+      "type": "column",
+      "visible": true,
+      "x": 11.25,
+      "y": -1.3999999999999986,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o15",
+      "type": "column",
+      "visible": true,
+      "x": 11.25,
+      "y": 4.600000000000001,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o16",
+      "type": "column",
+      "visible": true,
+      "x": 15.75,
+      "y": -1.3999999999999986,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o17",
+      "type": "column",
+      "visible": true,
+      "x": 15.75,
+      "y": 4.600000000000001,
+      "lift": 1.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#efe6d3",
+      "color2": "#dccfb6",
+      "color3": "#ffffff",
+      "params": {
+        "height": 14,
+        "radius": 1,
+        "shaft": "round",
+        "ends": true
+      }
+    },
+    {
+      "id": "o18",
+      "type": "block",
+      "visible": true,
+      "x": 8.5,
+      "y": 1.6000000000000014,
+      "lift": 15.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#e6dcc6",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "box",
+        "sx": 20,
+        "sy": 1.4,
+        "sz": 10,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o19",
+      "type": "block",
+      "visible": true,
+      "x": -10.2,
+      "y": 1.6000000000000014,
+      "lift": 16.599999999999998,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#d9ccb0",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "box",
+        "sx": 16.9,
+        "sy": 0.7,
+        "sz": 11.2,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o20",
+      "type": "block",
+      "visible": true,
+      "x": -9.2,
+      "y": 1.6000000000000014,
+      "lift": 17.3,
+      "yaw": -90,
+      "scale": 1,
+      "color": "#c9a98a",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "wedge",
+        "sx": 11,
+        "sy": 4.6,
+        "sz": 18.4,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o21",
+      "type": "block",
+      "visible": true,
+      "x": 9.2,
+      "y": 1.6000000000000014,
+      "lift": 17.3,
+      "yaw": 90,
+      "scale": 1,
+      "color": "#c9a98a",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "wedge",
+        "sx": 11,
+        "sy": 4.6,
+        "sz": 18.4,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o22",
+      "type": "block",
+      "visible": true,
+      "x": 10.3,
+      "y": 1.6000000000000014,
+      "lift": 16.599999999999998,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#d9ccb0",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "box",
+        "sx": 16.9,
+        "sy": 0.7,
+        "sz": 11.2,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o23",
+      "type": "block",
+      "visible": true,
+      "x": -8.4,
+      "y": 1.6000000000000014,
+      "lift": 15.2,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#e6dcc6",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "shape": "box",
+        "sx": 20,
+        "sy": 1.4,
+        "sz": 10,
+        "glow": 0
+      }
+    },
+    {
+      "id": "o24",
+      "type": "platform",
+      "visible": true,
+      "x": 7.050000000000001,
+      "y": 1.3500000000000014,
+      "lift": 0.4,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#e1d6bf",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "length": 20,
+        "width": 9.5,
+        "height": 0.8
+      }
+    },
+    {
+      "id": "o25",
+      "type": "platform",
+      "visible": true,
+      "x": -7.25,
+      "y": 1.200000000000001,
+      "lift": 0,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#e1d6bf",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "length": 20,
+        "width": 9.5,
+        "height": 0.8
+      }
+    },
+    {
+      "id": "o26",
+      "type": "platform",
+      "visible": true,
+      "x": 7,
+      "y": 1.3500000000000014,
+      "lift": 0,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#e1d6bf",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "length": 20,
+        "width": 9.5,
+        "height": 0.8
+      }
+    },
+    {
+      "id": "o27",
+      "type": "platform",
+      "visible": true,
+      "x": -7.25,
+      "y": 1.200000000000001,
+      "lift": 0.4,
+      "yaw": 0,
+      "scale": 1,
+      "color": "#e1d6bf",
+      "color2": "#ffffff",
+      "color3": "#ffffff",
+      "params": {
+        "length": 20,
+        "width": 9.5,
+        "height": 0.8
+      }
+    }
+  ]
+}

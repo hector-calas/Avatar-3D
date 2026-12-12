@@ -1,0 +1,813 @@
+{
+ "v": 1,
+ "type": "scene",
+ "name": "Ribera de un lago",
+ "stage": "floor",
+ "floor": {
+  "type": "terrain",
+  "params": {
+   "color": "#8a7a58",
+   "color2": "#6e6244",
+   "grain": 4,
+   "detail": 4,
+   "contrast": 0.8,
+   "seed": 17,
+   "size": 40,
+   "shape": "disc",
+   "edge": "fade"
+  }
+ },
+ "light": {
+  "ambient": 0.55,
+  "skyColor": "#ffc9a0",
+  "groundColor": "#5a4448",
+  "keyInt": 2,
+  "keyColor": "#ffa860",
+  "keyAz": 140,
+  "keyEl": 12,
+  "keyShadow": true,
+  "fillInt": 0.45,
+  "fillColor": "#6a7ad8",
+  "fillAz": 230,
+  "fillEl": 20,
+  "emitOn": true,
+  "emitInt": 1
+ },
+ "backdrop": {
+  "id": "param",
+  "color": "#3a5a8c",
+  "background": {
+   "v": 1,
+   "type": "sky",
+   "params": {
+    "zenith": "#3b4a86",
+    "horizon": "#f2a65a",
+    "ground": "#6a7a4a",
+    "haze": 0.7,
+    "sunAz": 20,
+    "sunEl": 6,
+    "sunSize": 0.06,
+    "sunColor": "#ffb066",
+    "sunGlow": 0.9,
+    "clouds": 0.4,
+    "cloudColor": "#ffd2a6"
+   }
+  }
+ },
+ "objects": [
+  {
+   "id": "o1",
+   "type": "water",
+   "x": 0.0,
+   "y": 29.83,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "width": 60,
+    "depth": 28,
+    "waves": 0.07,
+    "freq": 0.9,
+    "speed": 0.8,
+    "flow": -90,
+    "foam": true,
+    "opacity": 0.88
+   },
+   "color": "#3a86a8",
+   "color2": "#f0f4f2"
+  },
+  {
+   "id": "o2",
+   "type": "block",
+   "x": 11,
+   "y": 14,
+   "lift": 0.9,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 3.4,
+    "sy": 0.3,
+    "sz": 16
+   },
+   "color": "#8a6a3f"
+  },
+  {
+   "id": "o3",
+   "type": "block",
+   "x": 9.5,
+   "y": 6.0,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 0.35,
+    "sy": 0.9,
+    "sz": 0.35
+   },
+   "color": "#5a4028"
+  },
+  {
+   "id": "o4",
+   "type": "block",
+   "x": 9.5,
+   "y": 9.6,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 0.35,
+    "sy": 0.9,
+    "sz": 0.35
+   },
+   "color": "#5a4028"
+  },
+  {
+   "id": "o5",
+   "type": "block",
+   "x": 9.5,
+   "y": 13.2,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 0.35,
+    "sy": 0.9,
+    "sz": 0.35
+   },
+   "color": "#5a4028"
+  },
+  {
+   "id": "o6",
+   "type": "block",
+   "x": 9.5,
+   "y": 16.8,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 0.35,
+    "sy": 0.9,
+    "sz": 0.35
+   },
+   "color": "#5a4028"
+  },
+  {
+   "id": "o7",
+   "type": "block",
+   "x": 9.5,
+   "y": 18.6,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "shape": "box",
+    "sx": 0.35,
+    "sy": 0.9,
+    "sz": 0.35
+   },
+   "color": "#5a4028"
+  },
+  {
+   "id": "o8",
+   "type": "boat",
+   "x": 14.6,
+   "y": 22,
+   "lift": 0.2,
+   "yaw": 170,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "row",
+    "length": 13
+   },
+   "color": "#a8441f",
+   "color2": "#f2ead0",
+   "color3": "#5a3a20"
+  },
+  {
+   "id": "o9",
+   "type": "boat",
+   "x": -9.62,
+   "y": 32.69,
+   "lift": 0.2,
+   "yaw": -30,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "kind": "sail",
+    "length": 22
+   },
+   "color": "#2c6fb7",
+   "color2": "#f2ead0",
+   "color3": "#5a3a20"
+  },
+  {
+   "id": "o10",
+   "type": "bush",
+   "x": -14,
+   "y": 17,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "width": 2.2,
+    "height": 2.2,
+    "masses": 4
+   },
+   "color": "#4a7a3a"
+  },
+  {
+   "id": "o11",
+   "type": "bush",
+   "x": -9,
+   "y": 16,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "width": 2.2,
+    "height": 2.2,
+    "masses": 4
+   },
+   "color": "#4a7a3a"
+  },
+  {
+   "id": "o12",
+   "type": "bush",
+   "x": -3,
+   "y": 16,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "width": 2.2,
+    "height": 2.2,
+    "masses": 4
+   },
+   "color": "#4a7a3a"
+  },
+  {
+   "id": "o13",
+   "type": "bush",
+   "x": 3,
+   "y": 16,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "width": 2.2,
+    "height": 2.2,
+    "masses": 4
+   },
+   "color": "#4a7a3a"
+  },
+  {
+   "id": "o14",
+   "type": "pine",
+   "x": -29.15,
+   "y": -3.21,
+   "lift": 0,
+   "yaw": 138.3,
+   "scale": 1.0140486814394558,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#35683f",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o15",
+   "type": "pine",
+   "x": -34.09,
+   "y": -4.23,
+   "lift": 0,
+   "yaw": -9.2,
+   "scale": 1.100795926437174,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#35683f",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o16",
+   "type": "pine",
+   "x": -30.74,
+   "y": -11.98,
+   "lift": 0,
+   "yaw": -86.9,
+   "scale": 1.3482918186973436,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#2a5a3a",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o17",
+   "type": "pine",
+   "x": -37.2,
+   "y": 3.36,
+   "lift": 0,
+   "yaw": 69.8,
+   "scale": 1.2882141555723048,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#2a5a3a",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o18",
+   "type": "pine",
+   "x": -27.85,
+   "y": -18.22,
+   "lift": 0,
+   "yaw": 128.9,
+   "scale": 1.2371420127475943,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#35683f",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o19",
+   "type": "pine",
+   "x": -29.09,
+   "y": 6.95,
+   "lift": 0,
+   "yaw": 23.1,
+   "scale": 1.024172653371896,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#2a5a3a",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o20",
+   "type": "pine",
+   "x": -22.32,
+   "y": -14.03,
+   "lift": 0,
+   "yaw": -19.5,
+   "scale": 1.2904734164261527,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#35683f",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o21",
+   "type": "pine",
+   "x": 29.75,
+   "y": 2.93,
+   "lift": 0,
+   "yaw": 6.2,
+   "scale": 1.1802511734643084,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#2a5a3a",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o22",
+   "type": "pine",
+   "x": 27.5,
+   "y": -16.47,
+   "lift": 0,
+   "yaw": 1.3,
+   "scale": 0.9322368118236168,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#35683f",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o23",
+   "type": "pine",
+   "x": 33.33,
+   "y": -20.25,
+   "lift": 0,
+   "yaw": 11.2,
+   "scale": 1.1832614896676064,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#35683f",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o24",
+   "type": "pine",
+   "x": 37.29,
+   "y": 2.69,
+   "lift": 0,
+   "yaw": 111.7,
+   "scale": 1.3464647919317887,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#35683f",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o25",
+   "type": "pine",
+   "x": 36.97,
+   "y": -8.74,
+   "lift": 0,
+   "yaw": -147.6,
+   "scale": 0.9273379144216969,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#35683f",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o26",
+   "type": "pine",
+   "x": 34.96,
+   "y": 8.48,
+   "lift": 0,
+   "yaw": -68.4,
+   "scale": 0.9351772864439492,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#2a5a3a",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o27",
+   "type": "pine",
+   "x": 30.28,
+   "y": -11.01,
+   "lift": 0,
+   "yaw": -140.7,
+   "scale": 1.3065920790388343,
+   "visible": true,
+   "params": {
+    "height": 16,
+    "width": 3.2,
+    "layers": 5
+   },
+   "color": "#35683f",
+   "color2": "#4a3a2a"
+  },
+  {
+   "id": "o28",
+   "type": "rock",
+   "x": 23.44,
+   "y": -16.96,
+   "lift": 0,
+   "yaw": -31.0,
+   "scale": 0.8526178344260503,
+   "visible": true,
+   "params": {
+    "size": 2.4,
+    "squash": 0.6,
+    "irreg": 0.6,
+    "seed": 8
+   },
+   "color": "#7a766a"
+  },
+  {
+   "id": "o29",
+   "type": "rock",
+   "x": 15.11,
+   "y": -9.39,
+   "lift": 0,
+   "yaw": -167.6,
+   "scale": 1.2173229697314711,
+   "visible": true,
+   "params": {
+    "size": 2.4,
+    "squash": 0.6,
+    "irreg": 0.6,
+    "seed": 8
+   },
+   "color": "#7a766a"
+  },
+  {
+   "id": "o30",
+   "type": "rock",
+   "x": 9.85,
+   "y": -10.82,
+   "lift": 0,
+   "yaw": -102.7,
+   "scale": 0.9582836460953668,
+   "visible": true,
+   "params": {
+    "size": 2.4,
+    "squash": 0.6,
+    "irreg": 0.6,
+    "seed": 8
+   },
+   "color": "#7a766a"
+  },
+  {
+   "id": "o31",
+   "type": "rock",
+   "x": 7.18,
+   "y": -21.51,
+   "lift": 0,
+   "yaw": 171.8,
+   "scale": 1.2989782979257822,
+   "visible": true,
+   "params": {
+    "size": 2.4,
+    "squash": 0.6,
+    "irreg": 0.6,
+    "seed": 8
+   },
+   "color": "#7a766a"
+  },
+  {
+   "id": "o32",
+   "type": "rock",
+   "x": -15.79,
+   "y": -19.76,
+   "lift": 0,
+   "yaw": 26.5,
+   "scale": 0.8101126565642767,
+   "visible": true,
+   "params": {
+    "size": 2.4,
+    "squash": 0.6,
+    "irreg": 0.6,
+    "seed": 8
+   },
+   "color": "#7a766a"
+  },
+  {
+   "id": "o33",
+   "type": "rock",
+   "x": -4.85,
+   "y": -15.84,
+   "lift": 0,
+   "yaw": 109.6,
+   "scale": 1.0738928848435152,
+   "visible": true,
+   "params": {
+    "size": 2.4,
+    "squash": 0.6,
+    "irreg": 0.6,
+    "seed": 8
+   },
+   "color": "#7a766a"
+  },
+  {
+   "id": "o34",
+   "type": "rock",
+   "x": -4.02,
+   "y": -18.93,
+   "lift": 0,
+   "yaw": 171.9,
+   "scale": 0.7518761234401361,
+   "visible": true,
+   "params": {
+    "size": 2.4,
+    "squash": 0.6,
+    "irreg": 0.6,
+    "seed": 8
+   },
+   "color": "#7a766a"
+  },
+  {
+   "id": "o35",
+   "type": "rock",
+   "x": -13.13,
+   "y": -26.18,
+   "lift": 0,
+   "yaw": 59.3,
+   "scale": 1.2942232285553206,
+   "visible": true,
+   "params": {
+    "size": 2.4,
+    "squash": 0.6,
+    "irreg": 0.6,
+    "seed": 8
+   },
+   "color": "#7a766a"
+  },
+  {
+   "id": "o36",
+   "type": "log",
+   "x": -13,
+   "y": 4,
+   "lift": 0,
+   "yaw": 20,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 5,
+    "radius": 0.6,
+    "pose": "lying"
+   },
+   "color": "#6e5035",
+   "color2": "#c9a56a"
+  },
+  {
+   "id": "o37",
+   "type": "campfire",
+   "x": -15,
+   "y": -5,
+   "lift": 0,
+   "yaw": 0,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "size": 1.0
+   },
+   "color": "#6a6a64",
+   "color2": "#5a3a22",
+   "color3": "#ff9a2e"
+  },
+  {
+   "id": "o38",
+   "type": "log",
+   "x": -12,
+   "y": -9,
+   "lift": 0,
+   "yaw": 100,
+   "scale": 1,
+   "visible": true,
+   "params": {
+    "length": 3.5,
+    "radius": 0.5,
+    "pose": "lying"
+   },
+   "color": "#6e5035",
+   "color2": "#c9a56a"
+  }
+ ],
+ "camera": {
+  "shots": [
+   {
+    "id": "c1",
+    "name": "Avatares",
+    "pos": [
+     0,
+     -22,
+     5.2
+    ],
+    "target": [
+     0,
+     0,
+     3.4
+    ],
+    "fov": 44
+   },
+   {
+    "id": "c2",
+    "name": "General",
+    "pos": [
+     0,
+     -60,
+     24
+    ],
+    "target": [
+     0,
+     8,
+     3
+    ],
+    "fov": 46
+   },
+   {
+    "id": "c3",
+    "name": "Esquina",
+    "pos": [
+     42,
+     -40,
+     22
+    ],
+    "target": [
+     0,
+     10,
+     3
+    ],
+    "fov": 48
+   },
+   {
+    "id": "c4",
+    "name": "Contrapicado",
+    "pos": [
+     0,
+     -15,
+     1.8
+    ],
+    "target": [
+     0,
+     0,
+     4.2
+    ],
+    "fov": 52
+   },
+   {
+    "id": "c5",
+    "name": "El embarcadero",
+    "pos": [
+     -8,
+     -4,
+     4
+    ],
+    "target": [
+     11,
+     18,
+     1.5
+    ],
+    "fov": 58
+   }
+  ],
+  "track": [
+   {
+    "shot": "c1",
+    "move": 0,
+    "hold": 2500
+   },
+   {
+    "shot": "c3",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c2",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c4",
+    "move": 3500,
+    "hold": 2500
+   },
+   {
+    "shot": "c1",
+    "move": 3500,
+    "hold": 2000
+   }
+  ],
+  "loop": false,
+  "move": 2000
+ }
+}

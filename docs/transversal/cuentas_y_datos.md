@@ -147,6 +147,7 @@ migraciones(version, aplicada)
 - **Cuenta y datos (C5, migración 006):** el registro exige `acepto: true` (se guarda `condiciones_version` y `condiciones_en`; `CONDICIONES = "2026-12-12"` en `micuenta.py`: subirla cuando cambien los textos); `cambiar-clave` y `cambiar-correo` piden la contraseña actual (el correo nuevo queda sin confirmar y se avisa al anterior); `exportar` descarga un `.json` sin contraseñas ni tokens; `borrar` pide la contraseña (o escribir el nombre si es cuenta de Google), borra objetos, mundos y archivos y deja `creador='borrado'` en lo que ya es de otros. Páginas `deploy/legal/condiciones.html` y `privacidad.html` (**borradores: edad mínima 14 y plazos son supuestos míos, a revisar antes de abrir al público**). CSP en `deploy/nginx.conf` (probada con nginx en Docker y el recorrido completo sin violaciones); `/api/yo/mundos` admite 5 MB.
 - **Activar Google en el VPS:** crear el Client ID (§6) y ejecutar `powershell -File deploy\google.ps1 -ClientId <id>.apps.googleusercontent.com`; lo escribe en `google.env` (aparte de `smtp.env`, que `correo.ps1` reescribe entero) y recrea el servidor.
 - Pruebas: `backend/probar_cuentas2.py` (C2–C5 sobre PostgreSQL real, Google simulado).
+- **Mercado (M0, migración 007, `backend/mercado.py`):** modelos, ejemplares con número de serie, traspasos y `cuentas.papel`; ver [mercado.md](mercado.md). Pruebas: `backend/probar_mercado.py`.
 
 C0 va primero porque todo lo demás se escribe contra la base nueva. C1–C3 pueden hacerse con el modo «correo al registro» sin esperar al proveedor de correo.
 
