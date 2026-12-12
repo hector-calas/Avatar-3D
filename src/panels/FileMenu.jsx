@@ -5,20 +5,17 @@ import OutfitFile from './OutfitFile.jsx'
 import SceneFile from './SceneFile.jsx'
 import SequenceFile from './SequenceFile.jsx'
 import Library from '../ui/Library.jsx'
-
+
+
 import { t, N_ } from '../i18n.js'
 /** Fila «↓ Guardar / ↑ Cargar» de un tipo de archivo. */
-function FileRow({ title, saveLabel = N_('↓ Guardar'), loadLabel = N_('↑ Cargar'), onSave, onLoad, canSave = true, library = null, children }) {
+function FileRow({ title, saveLabel = N_('☁ Guardar en mi cuenta'), onSave, onLoad, canSave = true, library = null, children }) {
   return (
     <div className="file-group">
       <div className="fine-title">{t(title)}</div>
       {children}
       <div className="save">
         <button className="chip on" onClick={onSave} disabled={!canSave}>{t(saveLabel)}</button>
-        <label className="chip" style={{ cursor: 'pointer' }}>
-          {t(loadLabel)}
-          <input type="file" accept=".json" style={{ display: 'none' }} onChange={onLoad} />
-        </label>
       </div>
       {library && <Library kind={library} onPick={onLoad} />}
     </div>
@@ -48,7 +45,7 @@ export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLo
       <button className="base-btn" onClick={() => setOpen((v) => !v)} aria-expanded={open}>{t('☰ Archivo')}</button>
       {open && (
         <div className="file-pop">
-          {noAvatar && <div className="fine-title">{t('No hay ningún avatar en la escena: los archivos de avatar, postura, secuencia, ropa y emoción se activan al añadir uno (pestaña Avatares).')}</div>}
+          {noAvatar && <div className="fine-title">{t('No hay ningún avatar en la escena: las opciones de avatar, postura, secuencia, ropa y emoción se activan al añadir uno (pestaña Avatares).')}</div>}
           {!noAvatar && (<>
           <FileRow title={t('Avatar')} onSave={onSaveAvatar} onLoad={onLoadAvatar} library="avatar">
             <input type="text" value={avatarName} placeholder={t('nombre del avatar')}

@@ -17,7 +17,7 @@ export default function SceneTab({ stage, setStage, backdrop, setBackdrop, bgCol
     <>
       <Section title={t('Guardar / cargar escena')}>
         <SceneFile scene={scene} onLoad={loadScene} />
-        <div className="fine-title">{t('Archivo .json aparte del avatar con todo el escenario: piso, luz, fondo, objetos y los avatares (cada uno con su postura, su emoción y su secuencia). La cámara se añadirá aquí.')}</div>
+        <div className="fine-title">{t('Aparte del avatar, todo el escenario: piso, luz, fondo, objetos y los avatares (cada uno con su postura, su emoción y su secuencia). La cámara se añadirá aquí.')}</div>
       </Section>
 
       <Section title={t('Piso')}>

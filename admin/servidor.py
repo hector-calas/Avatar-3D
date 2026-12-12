@@ -22,12 +22,14 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from . import conexion
+from backend import catalogo, mercado
 
 AQUI = Path(__file__).parent
 DOMINIO = os.environ.get("ADMIN_DOMINIO", "oriontales.com")
 CODIGO = re.compile(r"^J-[A-Z0-9]{8}$")
 UID = re.compile(r"^[A-Za-z0-9_-]{6,40}$")
 ACTOR = os.environ.get("USERNAME") or os.environ.get("USER") or "admin"
+CATALOGO = Path(os.environ.get("ADMIN_CATALOGO") or AQUI.parent / "catalogo")   # adonde baja AD5 lo de la nube (el de siempre; las pruebas usan otra)
 COPIAS = AQUI.parent / "copias"           # la misma carpeta (fuera del repositorio) que deploy\copia.ps1
 ESTADOS = ("activa", "suspendida")
 LIMITE = 200
@@ -203,6 +205,43 @@ def borrar_objeto(codigo: str, uid: str):
             raise HTTPException(404, "Ese objeto no es de esa cuenta")
         anotar(c, "borrar-objeto", codigo, u["nombre"], uid)
     return {"ok": True}
+
+
+# ── AD5 · creaciones: bajar a este PC lo que hay en la nube ───────────────────────────────────────────────────────────────────────
+
+@app.get("/api/modelos")
+def modelos(q: str = "", tipo: str = "", estado: str = ""):
+    """Los modelos de la base (los de catálogo y los borradores de los jugadores), con su autor y cuántos ejemplares hay. Sin contenido."""
+    if tipo and tipo not in mercado.PROPIOS or estado not in ("", "borrador", "publicado", "retirado"):
+        raise HTTPException(422, "filtro no válido")
+    q = q.strip()[:60]
+    patron = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+    with conexion.bd() as c:
+        filas = c.execute(
+            "SELECT m.id, m.tipo, m.nombre, m.version, m.estado, m.autor, COALESCE(a.nombre, m.autor), m.publicado, "
+            "(SELECT count(*) FROM ejemplares e WHERE e.modelo = m.id), pg_column_size(m.datos) "
+            "FROM modelos m LEFT JOIN cuentas a ON lower(a.codigo) = m.autor "
+            "WHERE (%s = '' OR m.tipo = %s) AND (%s = '' OR m.estado = %s) AND (%s = '' OR m.nombre ILIKE %s OR m.id ILIKE %s OR a.nombre ILIKE %s) "
+            "ORDER BY m.publicado DESC LIMIT %s", (tipo, tipo, estado, estado, q, patron, patron, patron, LIMITE * 2)).fetchall()
+    return {"modelos": [{"id": f[0], "tipo": f[1], "nombre": f[2], "version": f[3], "estado": f[4], "autor": f[5], "autor_nombre": f[6],
+                         "t": f[7], "ejemplares": f[8], "bytes": f[9]} for f in filas], "limite": LIMITE * 2}
+
+
+@app.post("/api/modelos/bajar")
+async def bajar_modelos(request: Request):
+    """Escribe en `catalogo/` de este PC los modelos pedidos (`{ids: [...]}`) como .json + ficha, con su mismo código. No toca la base."""
+    ids = (await request.json()).get("ids")
+    if not isinstance(ids, list) or not ids or len(ids) > 500 or not all(isinstance(i, str) and mercado.CODIGO.match(i) for i in ids):
+        raise HTTPException(422, "Faltan los códigos de los modelos")
+    hechos, no = [], []
+    with conexion.bd() as c:
+        for i in ids:
+            ms = catalogo.modelos_de(c, modelo=i, estados=("borrador", "publicado", "retirado"))
+            if not ms:
+                no.append(i); continue
+            hechos += catalogo.escribir_modelos(ms, CATALOGO)
+        anotar(c, "bajar-modelos", "-", "-", f"{len(hechos)} archivos a catalogo/")
+    return {"archivos": hechos, "carpeta": str(CATALOGO), "no_encontrados": no}
 
 
 # ── AD2 · sistema ────────────────────────────────────────────────────────────────────────────────────────────────────────────────

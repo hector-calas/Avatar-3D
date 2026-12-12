@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import Library from '../ui/Library.jsx'
 import { serializeSequence, parseSequence } from '../state/sequenceState.js'
-import { downloadJson, readJsonFile } from '../state/storage.js'
+import { readJsonFile } from '../state/storage.js'
+import { saveToAccount } from '../state/market.js'
 
 import { t } from '../i18n.js'
 /**
@@ -14,7 +15,7 @@ export default function SequenceFile({ sequence, stopPlayer, onLoadAll }) {
   const save = () => {
     if (!sequence.steps.length) { setMessage(t('La secuencia está vacía')); return }
     const data = serializeSequence(sequence)
-    downloadJson(data.name + '.json', data)
+    saveToAccount(data)
     setMessage('')
   }
 
@@ -41,19 +42,10 @@ export default function SequenceFile({ sequence, stopPlayer, onLoadAll }) {
       <input type="text" value={sequence.name} placeholder={t('nombre de la secuencia')}
         onChange={(e) => sequence.setName(e.target.value)} />
       <div className="save">
-        <button className="chip on" onClick={save}>{t('↓ Guardar')}</button>
-        <label className="chip" style={{ cursor: 'pointer' }}>
-          {t('↑ Cargar')}
-          <input type="file" accept=".json" style={{ display: 'none' }} onChange={load} />
-        </label>
-        {onLoadAll && (
-          <label className="chip" style={{ cursor: 'pointer' }} title={t('La misma secuencia para todos los avatares, con posiciones relativas')}>
-            {t('↑ Cargar en todos')}
-            <input type="file" accept=".json" style={{ display: 'none' }} onChange={loadAll} />
-          </label>
-        )}
+        <button className="chip on" onClick={save}>{t('☁ Guardar en mi cuenta')}</button>
       </div>
       <Library kind="sequence" onPick={load} />
+      {onLoadAll && <Library kind="sequence" onPick={loadAll} label={t('Mi colección: cargar en todos')} />}
       {message && <span className="err">{t(message)}</span>}
     </>
   )

@@ -1,17 +1,18 @@
 import BuildLogSection from './BuildLogSection.jsx'
 import Library from '../ui/Library.jsx'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import Section from '../ui/Section.jsx'
 import Slider from '../ui/Slider.jsx'
 import { ColorRow } from '../ui/Chips.jsx'
 import BackgroundPanel from '../BackgroundPanel.jsx'
-import { downloadJson, readJsonFile } from '../state/storage.js'
+import { readJsonFile } from '../state/storage.js'
+import { saveToAccount } from '../state/market.js'
 import { newUid } from '../state/useInventory.js'
 import {
   OBJECT_CATS, OBJECT_TYPES, MAX_OBJECTS, SCALE_MIN, SCALE_MAX, LIFT_MAX, POS_MAX,
   createObject, keepOffFloor, cloneObject, hasParams, isPiece, isStatue, makePiece, ungroupPiece, sanitizeObjects, nextId, MAX_PIECE_ITEMS,
 } from '../objects.js'
-
+
 import { t } from '../i18n.js'
 /** Nombre visible de un objeto: «Banco 2» (el número cuenta los del mismo tipo). */
 const nameOf = (list, o) => {
@@ -34,7 +35,6 @@ export default function ObjectsTab({ build, objGravity = true, onToggleGravity =
   const [speed, setSpeed] = useState(1)           // registro de construcción (BuildLogSection)
   const [logName, setLogName] = useState('construccion')
   const [logMsg, setLogMsg] = useState('')
-  const fileRef = useRef(null)
   const types = Object.entries(OBJECT_TYPES).filter(([, t]) => t.cat === cat)
   const cur = objects.find((o) => o.id === sel)
   const rest = cur?.type === 'island' ? -cur.params.thick : 0   // altura «en el suelo»: la isla, con su cara superior a ras del piso
@@ -42,7 +42,6 @@ export default function ObjectsTab({ build, objGravity = true, onToggleGravity =
 
   // ── arsenal: las islas capturadas (lo único que da islas; no se crean libremente) ──
   const [arsMsg, setArsMsg] = useState('')
-  const arsRef = useRef(null)
   const place = (it) => {
     if (objects.length >= MAX_OBJECTS) { setArsMsg(`La escena ya tiene ${MAX_OBJECTS} objetos.`); return }
     const base = createObject('island', objects, floorSize)
@@ -50,13 +49,6 @@ export default function ObjectsTab({ build, objGravity = true, onToggleGravity =
     const o = keepOffFloor({ ...base, lift: -it.params.thick, color: it.color, color2: it.color2, ref: { uid: it.uid, ...(it.creator ? { creator: it.creator } : {}), ...(it.owner ? { owner: it.owner } : {}) }, params: { ...it.params, moves: false } }, floorSize, floorShape)
     setObjects((l) => [...l, o]); setArsenal((l) => l.filter((q) => q.uid !== it.uid)); setSel(o.id); setArsMsg('')
   }
-  const saveArsenal = () => downloadJson('arsenal.json', { v: 1, type: 'arsenal', items: arsenal.map(({ params, color, color2 }) => ({ type: 'island', params, color, color2 })) })
-  const loadArsenal = (e) => readJsonFile(e, (obj) => {
-    if (obj?.type !== 'arsenal') { setArsMsg('Ese archivo no es un arsenal.'); return }
-    const items = sanitizeObjects(obj.items).filter((o) => o.type === 'island')
-    setArsenal((l) => [...l, ...items.map((o) => ({ uid: newUid(), params: o.params, color: o.color, color2: o.color2 }))])
-    setArsMsg(`${items.length} islas cargadas.`)
-  }, () => setArsMsg('Archivo no válido.'))
 
   const add = (typeId) => {
     if (objects.length >= MAX_OBJECTS) return
@@ -88,7 +80,7 @@ export default function ObjectsTab({ build, objGravity = true, onToggleGravity =
     if (objects.length - 1 + items.length > MAX_OBJECTS) { setPieceMsg(`No caben: la escena pasaría de ${MAX_OBJECTS} objetos.`); return }
     setObjects((l) => [...l.filter((o) => o.id !== cur.id), ...items]); setSel(null); setMarked([])
   }
-  const savePiece = () => downloadJson((cur.piece.name || 'pieza') + '.json', { v: 2, type: 'piece', name: cur.piece.name, items: cur.piece.items })
+  const savePiece = () => saveToAccount({ v: 2, type: 'piece', name: cur.piece.name, items: cur.piece.items }, cur.piece.name || 'pieza')
   const loadPiece = (e) => readJsonFile(e, (obj) => {
     const items = sanitizeObjects(obj?.items, MAX_PIECE_ITEMS, false)
     if (obj?.type !== 'piece' || !items.length) { setPieceMsg('Ese archivo no es una pieza.'); return }
@@ -132,11 +124,6 @@ export default function ObjectsTab({ build, objGravity = true, onToggleGravity =
             </button>
           ))}
         </div>
-        <div className="chips" style={{ marginTop: 6 }}>
-          <button className="chip" disabled={!arsenal.length} onClick={saveArsenal}>{t('Guardar arsenal…')}</button>
-          <button className="chip" onClick={() => arsRef.current?.click()}>{t('Cargar arsenal…')}</button>
-        </div>
-        <input ref={arsRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={loadArsenal} />
         {arsMsg && <div className="fine-title">{arsMsg}</div>}
       </Section>
 
@@ -175,15 +162,13 @@ export default function ObjectsTab({ build, objGravity = true, onToggleGravity =
       <BuildLogSection build={build} ui={{ speed, setSpeed, name: logName, setName: setLogName, msg: logMsg, setMsg: setLogMsg }} />
 
       <Section title={t('Piezas')}>
-        <div className="fine-title">{t('Agrupa varios objetos en una pieza: cuenta como 1, se mueve y gira entera y se guarda en un archivo para otras escenas.')}</div>
+        <div className="fine-title">{t('Agrupa varios objetos en una pieza: cuenta como 1, se mueve y gira entera y se guarda en tu cuenta para otras escenas.')}</div>
         <input value={pieceName} onChange={(e) => setPieceName(e.target.value)} maxLength={40} placeholder={t('Nombre de la pieza')} style={{ width: '100%', marginBottom: 6 }} />
         <div className="chips">
           <button className="chip" disabled={marked.length < 2} onClick={group}>{t('Agrupar marcados ({n})', { n: marked.length })}</button>
           <button className="chip" disabled={!cur || !isPiece(cur)} onClick={ungroup}>{t('Desagrupar')}</button>
-          <button className="chip" disabled={!cur || !isPiece(cur)} onClick={savePiece}>{t('Guardar pieza…')}</button>
-          <button className="chip" onClick={() => fileRef.current?.click()}>{t('Cargar pieza…')}</button>
+          <button className="chip" disabled={!cur || !isPiece(cur)} onClick={savePiece}>{t('☁ Guardar pieza en mi cuenta')}</button>
         </div>
-        <input ref={fileRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={loadPiece} />
         <Library kind="piece" onPick={loadPiece} />
         {pieceMsg && <div className="fine-title">{pieceMsg}</div>}
       </Section>

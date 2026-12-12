@@ -6,17 +6,6 @@ export const writeJson = (key, value) => {
   try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* noop */ }
 }
 
-/** Descarga un objeto como archivo .json. */
-export function downloadJson(name, data) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name.replace(/[^a-z0-9áéíóúñ._-]/gi, '_')
-  a.click()
-  URL.revokeObjectURL(url)
-}
-
 /** Lee un archivo elegido en un <input type="file"> y entrega el JSON parseado (o lanza error). */
 export function readJsonFile(event, onData, onError) {
   const f = event.target.files?.[0]

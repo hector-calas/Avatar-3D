@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import Library from '../ui/Library.jsx'
 import { serializePosture, parsePosture } from '../state/postureFile.js'
-import { downloadJson, readJsonFile } from '../state/storage.js'
+import { readJsonFile } from '../state/storage.js'
+import { saveToAccount } from '../state/market.js'
 
 import { t } from '../i18n.js'
 /** Guardar y cargar la postura (y, si se marca, la posición en el escenario) como archivo .json. */
@@ -12,7 +13,7 @@ export default function PostureFile({ a, patch, stopSequences }) {
 
   const save = () => {
     const data = serializePosture(a, name.trim(), withPos)
-    downloadJson(data.name + '.json', data)
+    saveToAccount(data)
     setMessage('')
   }
 
@@ -36,11 +37,7 @@ export default function PostureFile({ a, patch, stopSequences }) {
         <span>{t('Incluir posición en el escenario')}</span>
       </label>
       <div className="save">
-        <button className="chip on" onClick={save}>{t('↓ Guardar')}</button>
-        <label className="chip" style={{ cursor: 'pointer' }}>
-          {t('↑ Cargar')}
-          <input type="file" accept=".json" style={{ display: 'none' }} onChange={load} />
-        </label>
+        <button className="chip on" onClick={save}>{t('☁ Guardar en mi cuenta')}</button>
       </div>
       <Library kind="posture" onPick={load} />
       {message && <span className="err">{t(message)}</span>}

@@ -524,3 +524,6 @@ select { font: inherit; font-size: 12.5px; color: var(--texto); background: var(
 .section-head:hover, .section-head.open { color: var(--acento-texto); }
 @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } .dot { animation: none; } }
 .market-card { margin-top: 6px; }
+.save-toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 50; padding: 8px 16px; border-radius: 999px; background: var(--elevado); color: var(--texto); border: 1px solid var(--borde-fuerte); font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+.save-toast.err { border-color: var(--error-borde); background: var(--error-fondo); color: var(--error-texto); }
+.lib-item { display: inline-flex; gap: 2px; }

@@ -1,0 +1,26 @@
+{
+  "v": 2,
+  "type": "posture",
+  "name": "Ananku 28 Rei final se incorpora",
+  "pose": {
+    "arR": 3,
+    "arL": 3,
+    "afR": 3,
+    "afL": 3,
+    "eR": 6,
+    "eL": 6,
+    "lfR": 0,
+    "lfL": 0,
+    "abdR": 0,
+    "abdL": 0,
+    "kR": -2,
+    "kL": -2,
+    "tb": 0,
+    "yaw": -90
+  },
+  "pos": {
+    "x": 6.17,
+    "y": -0.0,
+    "yaw": 0
+  }
+}

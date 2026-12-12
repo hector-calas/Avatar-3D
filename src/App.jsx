@@ -44,7 +44,9 @@ import IconRail, { PanelHead } from './ui/IconRail.jsx'
 import NoAvatar from './ui/NoAvatar.jsx'
 import { onFloor, makeSupportFn } from './supports.js'
 import { releaseSet, snapshotObjects, countFalls } from './gravity.js'
-import { downloadJson, readJsonFile } from './state/storage.js'
+import { readJsonFile } from './state/storage.js'
+import { saveToAccount } from './state/market.js'
+import SaveToast from './ui/SaveToast.jsx'
 import { useInventory, newUid } from './state/useInventory.js'
 import EmailBanner from './ui/EmailBanner.jsx'
 import SettingsTab from './panels/SettingsTab.jsx'
@@ -401,7 +403,7 @@ export default function App({ session, onExit, notice, onDismissNotice }) {
       ...serializeAvatar(a, avatarName),
       pose: roundPose(emo.pose), emotionId: emo.emotionId, intensity: emo.intensity,
     }
-    downloadJson((avatarName || 'avatar') + '.json', data)
+    saveToAccount(data, avatarName || 'avatar')
   }
 
   const loadAvatar = (obj) => {
@@ -421,6 +423,7 @@ export default function App({ session, onExit, notice, onDismissNotice }) {
 
   return (
     <div className="app">
+      <SaveToast />
 
       {/* ── Barra izquierda: los personajes (Elenco y Avatar) ── */}
       <aside className={`sidebar sidebar-left${leftOpen ? '' : ' sidebar-closed'}`}>

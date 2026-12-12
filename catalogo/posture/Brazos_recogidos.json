@@ -1,0 +1,20 @@
+{
+  "v": 2,
+  "type": "posture",
+  "name": "Brazos recogidos",
+  "pose": {
+    "arR": 10,
+    "arL": 10,
+    "afR": -20,
+    "afL": -20,
+    "eR": 129,
+    "eL": 129,
+    "lfR": 0,
+    "lfL": 0,
+    "abdR": 0,
+    "abdL": 0,
+    "kR": 0,
+    "kL": 0,
+    "yaw": 0
+  }
+}

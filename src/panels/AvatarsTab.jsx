@@ -3,7 +3,8 @@ import Library from '../ui/Library.jsx'
 import PositionPanel from './PositionPanel.jsx'
 import { MAX_AVATARS } from '../state/castFile.js'
 import { readJsonFile } from '../state/storage.js'
-
+
+
 import { t } from '../i18n.js'
 /** Nombre visible de un avatar: el suyo o «Avatar 2» (por su posición en la lista). */
 export const actorLabel = (e, i) => e.name?.trim() || t('Avatar {n}', { n: i + 1 })
@@ -19,7 +20,7 @@ export default function AvatarsTab({ onRandomize, cast, selId, onSelect, onAdd, 
   return (
     <>
       <Section title={t('Reparto')}>
-        <div className="fine-title">{none ? t('Sin avatares (0 de {max}). Añade uno con «+ Nuevo» o cárgalo de un archivo.', { max: MAX_AVATARS }) : t('{n} de {max} avatares. El seleccionado es el que editan los demás paneles.', { n: cast.length, max: MAX_AVATARS })}</div>
+        <div className="fine-title">{none ? t('Sin avatares (0 de {max}). Añade uno con «+ Nuevo» o sácalo de tu colección.', { max: MAX_AVATARS }) : t('{n} de {max} avatares. El seleccionado es el que editan los demás paneles.', { n: cast.length, max: MAX_AVATARS })}</div>
         <div className="chips">
           {cast.map((e, i) => (
             <button key={e.id} className={'chip' + (e.id === selId ? ' on' : '')} onClick={() => onSelect(e.id)}>{e.a.dead ? '☠ ' : ''}{actorLabel(e, i)}{runningIds.includes(e.id) ? ' ▶' : ''}</button>
@@ -62,14 +63,9 @@ export default function AvatarsTab({ onRandomize, cast, selId, onSelect, onAdd, 
       {!none && <PositionPanel a={a} S={S} patch={patch} grounded={grounded} headZ={headZ} floorSize={floorSize} />}
 
       <Section title={t('Cargar avatar nuevo')}>
-        <label className="chip" style={{ cursor: full ? 'default' : 'pointer', opacity: full ? 0.5 : 1 }}>
-          {t('↑ Cargar archivo como avatar nuevo')}
-          <input type="file" accept=".json" style={{ display: 'none' }} disabled={full}
-            onChange={(e) => readJsonFile(e, onLoadNew, () => onLoadNew(null))} />
-        </label>
-        {!full && <Library kind="avatar" onPick={(e) => readJsonFile(e, onLoadNew, () => onLoadNew(null))} />}
+        {full ? <div className="fine-title">{t('El reparto está completo.')}</div> : <Library kind="avatar" onPick={(e) => readJsonFile(e, onLoadNew, () => onLoadNew(null))} label={t('Mi colección: añadir como avatar nuevo')} />}
         {error && <span className="err">{error}</span>}
-        <div className="fine-title">{t('Un archivo de avatar (.json) se añade al reparto con su postura y su emoción, en un sitio libre del escenario. Para cambiar el avatar seleccionado por el de un archivo, usa el menú Archivo.')}</div>
+        <div className="fine-title">{t('Un avatar de tu colección se añade al reparto con su postura y su emoción, en un sitio libre del escenario. Para cambiar el avatar seleccionado por otro de tu colección, usa el menú Archivo.')}</div>
       </Section>
     </>
   )

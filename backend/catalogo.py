@@ -9,9 +9,13 @@ base local y contra la del VPS: es una herramienta del operador, no una función
 
     python -m backend.catalogo importar [carpeta]      # por defecto «catalogo/» junto a backend/
     python -m backend.catalogo admin <nombre>          # concede el papel de administrador a una cuenta (imprime cualquier modelo gratis)
+    python -m backend.catalogo exportar <cuenta|código de modelo> [tipo] [carpeta]
+                                                       # BAJA a catalogo/ lo que una cuenta guardó en la nube (o un modelo) como .json + ficha
+La aplicación de administración (`admin/`, pestaña «Creaciones») hace lo mismo contra la base del VPS por el túnel SSH.
 Usa AVATAR3D_BD como el servidor.
 """
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -118,6 +122,44 @@ def importar(carpeta: Path = RAIZ) -> dict:
     return {"modelos": len(modelos), "nuevos": nuevos, "cambiados": cambiados}
 
 
+def _slug(nombre: str) -> str:
+    base = re.sub(r"[^A-Za-z0-9áéíóúñÁÉÍÓÚÑ._-]+", "_", nombre.strip()).strip("._") or "modelo"
+    return base[:60]
+
+
+def modelos_de(c, cuenta: str | None = None, modelo: str | None = None, tipo: str | None = None, estados=("borrador", "publicado")) -> list[dict]:
+    """Los modelos que cumplen el filtro, con su contenido: de una cuenta (nombre o código `J-…`), uno por código, y/o de un tipo."""
+    donde, p = ["m.estado = ANY(%s)"], [list(estados)]
+    if modelo:
+        donde.append("m.id = %s"); p.append(modelo)
+    if cuenta:
+        donde.append("m.autor = (SELECT lower(codigo) FROM cuentas WHERE lower(nombre) = lower(%s) OR lower(codigo) = lower(%s) LIMIT 1)"); p += [cuenta, cuenta]
+    if tipo:
+        donde.append("m.tipo = %s"); p.append(tipo)
+    filas = c.execute("SELECT m.id, m.tipo, m.version, m.nombre, m.descripcion, m.etiquetas, m.autor, m.datos, m.edicion, m.composable, m.precio, m.estado "
+                      f"FROM modelos m WHERE {' AND '.join(donde)} ORDER BY m.tipo, m.nombre, m.id", p).fetchall()
+    return [dict(zip(("id", "tipo", "version", "nombre", "descripcion", "etiquetas", "autor", "datos", "edicion", "composable", "precio", "estado"), f)) for f in filas]
+
+
+def escribir_modelos(modelos: list[dict], carpeta: Path = RAIZ) -> list[str]:
+    """Escribe cada modelo como `<carpeta>/<tipo>/<nombre>.json` con su ficha al lado, **con el mismo código** (volver a importarlo lo actualiza,
+    no lo duplica). Un archivo que ya tenía ese código se sobrescribe; si el nombre lo usa otro código, se le añade el código al nombre."""
+    hechos = []
+    for m in modelos:
+        d = carpeta / m["tipo"]
+        d.mkdir(parents=True, exist_ok=True)
+        base = _slug(m["nombre"])
+        fp = d / f"{base}.ficha.json"
+        if fp.exists() and _leer(fp).get("codigo") != m["id"]:
+            base = f"{base}_{m['id']}"
+            fp = d / f"{base}.ficha.json"
+        (d / f"{base}.json").write_text(json.dumps(m["datos"], ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        _escribir_ficha(fp, {"codigo": m["id"], "nombre": m["nombre"], "descripcion": m["descripcion"], "etiquetas": list(m["etiquetas"] or []),
+                             "autor": m["autor"], "edicion": m["edicion"], "composable": m["composable"], "precio": m["precio"]})
+        hechos.append(f"{m['tipo']}/{base}.json")
+    return hechos
+
+
 def conceder_admin(nombre: str) -> bool:
     with bd.conexion() as c:
         return c.execute("UPDATE cuentas SET papel = 'admin' WHERE lower(nombre) = lower(%s) RETURNING id", (nombre,)).fetchone() is not None
@@ -128,6 +170,14 @@ if __name__ == "__main__":
     orden = sys.argv[1] if len(sys.argv) > 1 else ""
     if orden == "importar":
         print(importar(Path(sys.argv[2]) if len(sys.argv) > 2 else RAIZ))
+    elif orden == "exportar" and 3 <= len(sys.argv) <= 5:
+        quien = sys.argv[2]
+        es_modelo = bool(mercado.CODIGO.match(quien.upper()))
+        with bd.conexion() as c:
+            ms = modelos_de(c, cuenta=None if es_modelo else quien, modelo=quien.upper() if es_modelo else None, tipo=sys.argv[3] if len(sys.argv) > 3 else None)
+        for f in escribir_modelos(ms, Path(sys.argv[4]) if len(sys.argv) > 4 else RAIZ):
+            print("  ", f)
+        print(f"{len(ms)} modelos escritos")
     elif orden == "admin" and len(sys.argv) == 3:
         print("papel concedido" if conceder_admin(sys.argv[2]) else "no existe esa cuenta")
     else:

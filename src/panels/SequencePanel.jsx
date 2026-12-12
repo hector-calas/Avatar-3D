@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Section from '../ui/Section.jsx'
+import Library from '../ui/Library.jsx'
 import SequenceFile from './SequenceFile.jsx'
 import { HOLD_MIN, HOLD_MAX } from '../state/sequenceState.js'
 import { parsePostureEntry } from '../state/postureFile.js'
@@ -164,12 +165,8 @@ export default function SequencePanel({ a, face, sequence, player, ensemble }) {
             title={t('Sustituye el paso seleccionado por la postura actual')}>{t('⟳ Actualizar paso')}</button>
           <button className="chip" disabled={!steps.length} onClick={edit(sequence.clear)}>{t('Vaciar')}</button>
         </div>
-        <div className="fine-title">{t('Desde posturas guardadas')}</div>
-        <label className="chip on" style={{ cursor: 'pointer', display: 'inline-block' }}
-          title={t('Elige uno o varios archivos de postura (.json); se añaden como pasos, en ese orden')}>
-          {t('↑ Añadir posturas de archivo…')}
-          <input type="file" accept=".json" multiple style={{ display: 'none' }} onChange={addFromFiles} />
-        </label>
+        <div className="fine-title">{t('Desde las posturas de tu colección')}</div>
+        <Library kind="posture" onPick={addFromFiles} label={t('Mi colección: añadir postura')} />
         {message && <span className="err" style={{ display: 'block', marginTop: 4 }}>{t(message)}</span>}
         <div className="fine-title">
           {t('Cada paso guarda la postura actual del avatar (⌖ si incluye posición, ☺ si incluye emoción). Al reproducir, el avatar pasa de uno a otro con suavidad; si un paso no lleva emoción, la cara no cambia.')}

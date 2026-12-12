@@ -2,6 +2,8 @@
 
 > **Estado: hecho (2026-12-06).** Menú **☰ Archivo** (`panels/FileMenu.jsx`) y los lectores y escritores de cada tipo (`state/*File.js`, `state/storage.js`, `panels/*File.jsx`). Esta spec es el **contrato único de los formatos**: antes solo había una tabla en el README. Los formatos serán el contrato de datos del backend ([arquitectura.md](arquitectura.md)).
 
+> **Cambio 2026-12-12 (recinto cerrado, mercado M1b):** el jugador ya no guarda ni abre archivos `.json` del ordenador. «Guardar» manda lo suyo a su cuenta (`POST /api/yo/guardar`, modelo `borrador` propio) y «Cargar» es «☁ Mi colección» (lo obtenido en el mercado y lo guardado). Los formatos de esta spec siguen siendo el contenido de cada modelo. Ver [mercado.md](mercado.md) §1b.
+
 **Criterio de aceptación:** todo lo que el usuario guarda en disco sale como un `.json` con versión, se valida al cargar (claves desconocidas, tipos y rangos incorrectos se descartan sin romper nada) y los archivos antiguos se siguen leyendo.
 
 ## 1. Reglas generales

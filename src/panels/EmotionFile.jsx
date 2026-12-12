@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import Library from '../ui/Library.jsx'
 import { serializeEmotion, parseEmotion } from '../state/emotionFile.js'
-import { downloadJson, readJsonFile } from '../state/storage.js'
+import { readJsonFile } from '../state/storage.js'
+import { saveToAccount } from '../state/market.js'
 
 import { t } from '../i18n.js'
 /** Guardar y cargar la expresión facial actual como archivo .json. */
@@ -10,7 +12,7 @@ export default function EmotionFile({ emo }) {
 
   const save = () => {
     const data = serializeEmotion(emo.pose, name.trim())
-    downloadJson(data.name + '.json', data)
+    saveToAccount(data)
     setMessage('')
   }
 
@@ -28,12 +30,9 @@ export default function EmotionFile({ emo }) {
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') save() }} />
       <div className="save">
-        <button className="chip on" onClick={save}>{t('↓ Guardar')}</button>
-        <label className="chip" style={{ cursor: 'pointer' }}>
-          {t('↑ Cargar')}
-          <input type="file" accept=".json" style={{ display: 'none' }} onChange={load} />
-        </label>
+        <button className="chip on" onClick={save}>{t('☁ Guardar en mi cuenta')}</button>
       </div>
+      <Library kind="emotion" onPick={load} />
       {message && <span className="err">{t(message)}</span>}
     </>
   )

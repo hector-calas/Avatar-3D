@@ -1,6 +1,7 @@
 import Section from '../ui/Section.jsx'
 import Library from '../ui/Library.jsx'
-import { downloadJson, readJsonFile } from '../state/storage.js'
+import { readJsonFile } from '../state/storage.js'
+import { saveToAccount } from '../state/market.js'
 import { parseLog } from '../buildLog.js'
 
 import { t } from '../i18n.js'
@@ -15,7 +16,7 @@ export default function BuildLogSection({ build, ui }) {
   const { log } = build
 
   const stop = () => { build.stopRec(name.trim()); setMsg('') }
-  const save = () => downloadJson((log.name || 'construccion') + '.json', log)
+  const save = () => saveToAccount(log, log.name || 'construccion')
   const load = (e) => readJsonFile(e, (obj) => {
     const lg = parseLog(obj)
     if (!lg) { setMsg(t('Ese archivo no es un registro de construcción.')); return }
@@ -51,17 +52,13 @@ export default function BuildLogSection({ build, ui }) {
             {[1, 2, 4].map((v) => <button key={v} className={'chip' + (speed === v ? ' on' : '')} onClick={() => setSpeed(v)}>{v}×</button>)}
           </div>
           <div className="chips" style={{ marginTop: 6 }}>
-            <button className="chip" onClick={save}>{t('↓ Guardar registro')}</button>
+            <button className="chip" onClick={save}>{t('☁ Guardar registro en mi cuenta')}</button>
             <button className="chip" disabled={build.replaying} onClick={() => { build.setLog(null); setMsg('') }}>{t('Descartar')}</button>
           </div>
           <div className="fine-title">{t('Al reproducir, la escena vuelve a su estado de partida y se construye paso a paso; con Ctrl+Z regresas a lo que tenías.')}</div>
         </>
       )}
-      <label className="chip" style={{ cursor: 'pointer', marginTop: 8, display: 'inline-block', opacity: build.recording || build.replaying ? 0.5 : 1 }}>
-        {t('↑ Cargar registro…')}
-        <input type="file" accept=".json,application/json" style={{ display: 'none' }} disabled={build.recording || build.replaying} onChange={load} />
-      </label>
-      <Library kind="build-log" onPick={load} title={t('Registros de ejemplo')} />
+      <Library kind="build-log" onPick={load} />
       {msg && <div className="fine-title">{t(msg)}</div>}
     </Section>
   )

@@ -1,0 +1,20 @@
+{
+  "v": 2,
+  "type": "posture",
+  "name": "Zenkutsu 2",
+  "pose": {
+    "arR": 10,
+    "arL": 6,
+    "afR": -20,
+    "afL": 85,
+    "eR": 129,
+    "eL": 0,
+    "lfR": 68,
+    "lfL": -50,
+    "abdR": 27,
+    "abdL": 14,
+    "kR": -74,
+    "kL": 0,
+    "yaw": 0
+  }
+}

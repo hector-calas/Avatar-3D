@@ -195,7 +195,33 @@ try:
     ok(cl.post("/api/publicar/cancelar", headers=H).status_code == 409, "cancelar sin nada en marcha → 409")
     time.sleep(0.5)
     ok(any(f["accion"] == "publicar" for f in cl.get("/api/auditoria", headers=H).json().get("filas", [])) or LOG.exists(), "la publicación queda en la auditoría")
+    print("creaciones (AD5)")
+    import json as _json, tempfile as _tf
+    servidor.CATALOGO = Path(_tf.mkdtemp())
+    mod = "ESC-" + "".join(secrets.choice("ABCDEFGHJKMNPQRSTUVWXYZ23456789") for _ in range(6))
+    cod_c = "J-" + secrets.token_hex(4).upper()
+    with conexion.bd() as c:
+        c.execute("INSERT INTO cuentas (codigo, nombre, correo, correo_verificado, creada) VALUES (%s, %s, %s, TRUE, %s)", (cod_c, f"{pre}_c", f"{pre}_c@ejemplo.com", int(time.time())))
+        c.execute("INSERT INTO modelos (id, tipo, nombre, autor, datos, estado, publicado) VALUES (%s, 'scene', %s, %s, %s, 'borrador', %s)",
+                  (mod, pre + " escena", cod_c.lower(), '{"v": 1, "type": "scene", "objects": []}', int(time.time())))
+        c.execute("INSERT INTO ejemplares (uid, modelo, propietario, impreso, origen) VALUES (%s, %s, %s, 0, 'creado')", (pre + "e1", mod, cod_c.lower()))
+    r = cl.get("/api/modelos", params={"q": pre}, headers=H).json()["modelos"]
+    ok(len(r) == 1 and r[0]["id"] == mod and r[0]["autor_nombre"] == f"{pre}_c" and r[0]["ejemplares"] == 1 and "datos" not in r[0], "lista las creaciones con su autor y sin el contenido")
+    ok(len(cl.get("/api/modelos", params={"q": f"{pre}_c", "estado": "borrador"}, headers=H).json()["modelos"]) == 1, "se busca también por el nombre de la cuenta")
+    ok(cl.get("/api/modelos", params={"estado": "mal"}, headers=H).status_code == 422, "un filtro no válido da 422")
+    ok(cl.post("/api/modelos/bajar", headers=H, json={"ids": ["x"]}).status_code == 422, "bajar pide códigos de modelo válidos")
+    r = cl.post("/api/modelos/bajar", headers=H, json={"ids": [mod, "ESC-AAAAAA"]})
+    ok(r.status_code == 200 and len(r.json()["archivos"]) == 1 and r.json()["no_encontrados"] == ["ESC-AAAAAA"], "bajar escribe lo que existe y avisa de lo que no")
+    fch = _json.loads(next(servidor.CATALOGO.rglob("*.ficha.json")).read_text(encoding="utf-8"))
+    ok(fch["codigo"] == mod and fch["nombre"] == pre + " escena", "con su ficha y el mismo código")
+    ok(cl.post("/api/modelos/bajar", json={"ids": [mod]}).status_code == 403, "sin el código de la sesión se rechaza")
+    ok(any(f["accion"] == "bajar-modelos" for f in cl.get("/api/auditoria", headers=H).json().get("filas", [])) or LOG.exists(), "queda en la auditoría")
 finally:
+    with conexion.bd() as c:
+        c.execute("DELETE FROM ejemplares WHERE uid LIKE %s", (pre + "%",))
+        c.execute("DELETE FROM modelos WHERE nombre LIKE %s", (pre + "%",))
+    import shutil as _sh
+    _sh.rmtree(servidor.CATALOGO, ignore_errors=True)
     limpiar()
     import shutil
     shutil.rmtree(Path(__file__).resolve().parent / "_copias_prueba", ignore_errors=True)

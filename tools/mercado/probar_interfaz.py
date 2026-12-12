@@ -63,6 +63,16 @@ with sync_playwright() as pw:
             pg.get_by_role('button', name=nombre).first.click(); pg.wait_for_timeout(2500)
             ok(pg.get_by_text('Galeón', exact=False).count() >= 2, 'al elegirlo, la pieza se carga en la escena')
             if a.capturas: pg.screenshot(path=os.path.join(a.capturas, 'mercado_cargado.png'))
+        # guardar lo propio en la cuenta (sin archivos)
+        pg.get_by_role('button', name='☁ Guardar pieza en mi cuenta').click(); pg.wait_for_timeout(1200)
+        ok(pg.get_by_text('Guardado «Galeón español» en tu cuenta.').count() == 1, 'guardar la pieza la deja en la cuenta (aviso «Guardado…»)')
+        ok(pg.get_by_role('button', name=re.compile(r'Mi colección \(2\)')).count() == 1, 'y «Mi colección» pasa a tener 2 (la obtenida y la propia)')
+        ok(pg.locator('input[type=file]').count() == 0, 'Objetos no tiene ningún selector de archivos')
+        pg.get_by_role('button', name='☰ Archivo').click(); pg.wait_for_timeout(300)
+        ok(pg.locator('input[type=file]').count() == 0, 'el menú Archivo tampoco')
+        ok(pg.get_by_role('button', name='☁ Guardar en mi cuenta').count() >= 1, 'y ofrece guardar en la cuenta')
+        if a.capturas: pg.screenshot(path=os.path.join(a.capturas, 'archivo_menu.png'))
+        pg.keyboard.press('Escape')
         ok(not errs, f'sin errores de consola ({errs[:2]})')
         # el otro jugador no ve esa pieza en su colección
         p2 = res['dos'].new_page(); p2.goto(URL); p2.wait_for_timeout(2500)
@@ -71,7 +81,7 @@ with sync_playwright() as pw:
         c2 = p2.get_by_role('button', name='☁ Mi colección', exact=False)
         if c2.count():
             c2.first.click(); p2.wait_for_timeout(300)
-            ok(p2.get_by_role('button', name=nombre).count() == 0, 'el otro jugador no tiene el galeón en su colección')
+            ok(p2.get_by_role('button', name=nombre).count() == 0, 'el otro jugador no tiene el galeón en su colección (ni el propio del primero)')
         else:
             ok(False, 'el otro jugador ve su propia «Mi colección» (vacía)')
     finally:

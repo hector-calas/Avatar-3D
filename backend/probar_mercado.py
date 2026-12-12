@@ -225,9 +225,66 @@ ok(anon.get(f"/api/mercado/{A}").status_code == 404 and A not in {i["id"] for i 
 ok(ua.get(f"/api/yo/modelo/{A}/datos").status_code == 200 and [i["id"] for i in ua.get("/api/yo/coleccion").json()["items"]] == [A], "quien ya lo tiene lo conserva y lo sigue usando")
 ok(crear(f"mg{SUF}").post("/api/yo/obtener", json={"modelo": A}).status_code == 404, "pero nadie nuevo lo obtiene")
 
+print("— guardar lo propio en la cuenta")
+pz = {"v": 2, "type": "piece", "name": "Mía", "items": []}
+ok(anon.post("/api/yo/guardar", json={"tipo": "piece", "nombre": "Mía", "datos": pz}).status_code == 401, "guardar exige sesión")
+ok(sin.post("/api/yo/guardar", json={"tipo": "piece", "nombre": "Mía", "datos": pz}).status_code == 403, "y el correo confirmado")
+ok(ua.post("/api/yo/guardar", json={"tipo": "piece", "nombre": "Mía", "datos": {**pz, "type": "scene"}}).status_code == 422, "el `type` del contenido tiene que ser el del tipo")
+ok(ua.post("/api/yo/guardar", json={"tipo": "avatar", "nombre": "Av", "datos": {"v": 2, "type": "piece"}}).status_code == 422, "un avatar no lleva `type`")
+ok(ua.post("/api/yo/guardar", json={"tipo": "mal", "nombre": "Mía", "datos": pz}).status_code == 422, "un tipo desconocido da 422")
+ok(ua.post("/api/yo/guardar", json={"tipo": "piece", "nombre": "  ", "datos": pz}).status_code == 422, "un nombre vacío da 422")
+ok(ua.post("/api/yo/guardar", json={"tipo": "piece", "nombre": "Mía", "datos": {"type": "piece"}}).status_code == 422, "sin versión `v` da 422")
+r = ua.post("/api/yo/guardar", json={"tipo": "piece", "nombre": "Mía " + SUF, "datos": pz})
+mio = r.json()["id"]
+ok(r.status_code == 200 and r.json()["nuevo"] is True and mercado.CODIGO.match(mio), f"se guarda como modelo propio ({mio})")
+col = {i["id"]: i for i in ua.get("/api/yo/coleccion", params={"tipo": "piece"}).json()["items"]}
+ok(mio in col and col[mio]["propio"] is True and col[mio]["origen"] == "creado", "aparece en mi colección como «propio»")
+ok(ua.get(f"/api/yo/modelo/{mio}/datos").json()["name"] == "Mía", "puedo abrirlo")
+r = ua.post("/api/yo/guardar", json={"tipo": "piece", "nombre": "mía " + SUF, "datos": {**pz, "name": "Mía 2"}})
+ok(r.json() == {"id": mio, "nuevo": False} and ua.get(f"/api/yo/modelo/{mio}/datos").json()["name"] == "Mía 2", "guardar con el mismo nombre sustituye el contenido")
+ok(fila("SELECT version FROM modelos WHERE id = %s", mio)[0] == 2, "y sube la versión")
+ok(ub.get(f"/api/yo/modelo/{mio}/datos").status_code == 403 and mio not in {i["id"] for i in ub.get("/api/yo/coleccion").json()["items"]}, "otro jugador no lo ve ni lo abre")
+ok(anon.get(f"/api/mercado/{mio}").status_code == 404 and ub.post("/api/yo/obtener", json={"modelo": mio}).status_code == 404, "no está en el catálogo ni se puede obtener")
+for tp in ("posture", "sequence", "emotion", "script", "build-log", "outfit", "scene"):
+    ok(ua.post("/api/yo/guardar", json={"tipo": tp, "nombre": "x " + tp, "datos": {"v": 1, "type": tp}}).status_code == 200, f"se puede guardar un «{tp}»")
+ok(ub.delete(f"/api/yo/coleccion/{mio}").status_code == 404, "otro jugador no puede borrarlo")
+ok(ua.delete(f"/api/yo/coleccion/{A}").status_code == 404, "lo obtenido del mercado no se borra por aquí")
+ok(ua.delete(f"/api/yo/coleccion/{mio}").status_code == 200 and ua.get(f"/api/yo/modelo/{mio}/datos").status_code == 403, "el dueño lo borra y desaparece")
+ok(fila("SELECT count(*) FROM ejemplares WHERE modelo = %s", mio)[0] == 0, "sin dejar ejemplares sueltos")
+
+print("— bajar lo de la nube a archivos (exportar)")
+r = ua.post("/api/yo/guardar", json={"tipo": "scene", "nombre": "Para bajar " + SUF, "datos": {"v": 1, "type": "scene", "name": "Bajar", "objects": []}})
+bj = r.json()["id"]
+dest = Path(tempfile.mkdtemp())
+with bd.conexion() as c:
+    ms = catalogo.modelos_de(c, modelo=bj)
+ok(len(ms) == 1 and ms[0]["estado"] == "borrador", "se encuentra el borrador por su código")
+hechos = catalogo.escribir_modelos(ms, dest)
+ok(hechos and (dest / "scene").is_dir() and len(list((dest / "scene").glob("*.json"))) == 2, f"se escriben el contenido y la ficha ({hechos})")
+ficha_b = json.loads(next((dest / "scene").glob("*.ficha.json")).read_text(encoding="utf-8"))
+ok(ficha_b["codigo"] == bj and ficha_b["nombre"] == "Para bajar " + SUF, "la ficha conserva el código y el nombre")
+ok(json.loads(next(p for p in (dest / "scene").glob("*.json") if not p.name.endswith(".ficha.json")).read_text(encoding="utf-8"))["name"] == "Bajar", "y el contenido es el guardado")
+with bd.conexion() as c:
+    ms2 = catalogo.modelos_de(c, cuenta=ua.get("/api/cuentas/yo").json()["codigo"], tipo="scene")
+ok(any(m["id"] == bj for m in ms2), "también se puede pedir todo lo de una cuenta por su código")
+# el mismo nombre con otro código no pisa el archivo
+otro = {**ms[0], "id": "ESC-AAAAAA"}
+h2 = catalogo.escribir_modelos([otro], dest)
+ok(h2[0] != hechos[0] and len(list((dest / "scene").glob("*.json"))) == 4, "un modelo distinto con el mismo nombre no sobrescribe el anterior")
+# volver a importar lo bajado (en la misma base) lo publica con el mismo código, sin duplicarlo
+(dest / "scene" / (h2[0].split("/")[1])).unlink(); (dest / "scene" / (h2[0].split("/")[1].replace(".json", ".ficha.json"))).unlink()
+r = catalogo.importar(dest)
+ok(r["nuevos"] == 0 and fila("SELECT estado FROM modelos WHERE id = %s", bj)[0] == "publicado", f"importar lo bajado lo publica con el mismo código, sin duplicarlo ({r})")
+with bd.conexion() as c:
+    c.execute("DELETE FROM modelos WHERE id = 'ESC-AAAAAA'")
+
 print("— limpieza")
 with bd.conexion() as c:
     ids = [A, B, C, N, S, L, K, AV]
+    ids.append(bj)
+    mios = [f[0] for f in c.execute("SELECT id FROM modelos WHERE estado = 'borrador' AND autor IN (SELECT lower(codigo) FROM cuentas WHERE lower(nombre) ~ %s)", (f"^(m[a-z]|mk[0-9]|ad){SUF}$",))]
+    c.execute("DELETE FROM ejemplares WHERE modelo = ANY(%s)", (mios,))
+    c.execute("DELETE FROM modelos WHERE id = ANY(%s)", (mios,))
     c.execute("DELETE FROM ejemplares WHERE modelo = ANY(%s)", (ids,))
     c.execute("DELETE FROM modelo_requiere WHERE modelo = ANY(%s)", (ids,))
     c.execute("DELETE FROM modelos WHERE id = ANY(%s)", (ids,))

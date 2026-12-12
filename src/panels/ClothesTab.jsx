@@ -4,7 +4,8 @@ import Slider from '../ui/Slider.jsx'
 import CatalogChips, { ColorRow } from '../ui/Chips.jsx'
 import OutfitFile from './OutfitFile.jsx'
 import { TOPS, BOTTOMS, SHOES, OUTFIT_PRESETS, TOP_CTRL, BOTTOM_CTRL } from '../clothes.js'
-
+
+
 import { t } from '../i18n.js'
 /** Pestaña «Ropa»: conjuntos, sastrería (diseño de cada prenda por parámetros), calzado y cinturón. */
 export default function ClothesTab({ a, S, patch }) {
@@ -29,7 +30,7 @@ export default function ClothesTab({ a, S, patch }) {
     <>
       <Section title={t('Guardar / cargar ropa')}>
         <OutfitFile a={a} patch={patch} />
-        <div className="fine-title">{t('Archivo .json aparte del avatar: prendas, ajustes de sastrería, calzado, cinturón y colores. Se puede cargar en otro avatar.')}</div>
+        <div className="fine-title">{t('Aparte del avatar: prendas, ajustes de sastrería, calzado, cinturón y colores. Se puede abrir en otro avatar.')}</div>
       </Section>
 
       <Section title={t('Conjuntos')}>

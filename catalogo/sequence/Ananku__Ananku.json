@@ -1,0 +1,1296 @@
+{
+  "v": 2,
+  "type": "sequence",
+  "name": "Ananku (propuesta)",
+  "loop": false,
+  "steps": [
+    {
+      "name": "01 Rei inicial firmes",
+      "holdMs": 900,
+      "pose": {
+        "arR": 3,
+        "arL": 3,
+        "afR": 3,
+        "afL": 3,
+        "eR": 6,
+        "eL": 6,
+        "lfR": 0,
+        "lfL": 0,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -2,
+        "kL": -2,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 6.17,
+        "y": 0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "neutral",
+        "intensity": 1,
+        "pose": {
+          "eyeOpen": 0.72,
+          "squint": 0,
+          "pupil": 1,
+          "browHeight": 0,
+          "browTilt": 0,
+          "smile": 0.2,
+          "asym": 0,
+          "mouthOpen": 0,
+          "mouthWidth": 0,
+          "blush": 0,
+          "headPitch": 0,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "02 Rei inicial reverencia",
+      "holdMs": 1500,
+      "pose": {
+        "arR": 3,
+        "arL": 3,
+        "afR": 33,
+        "afL": 33,
+        "eR": 6,
+        "eL": 6,
+        "lfR": 0,
+        "lfL": 0,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -2,
+        "kL": -2,
+        "tb": 30,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 6.17,
+        "y": 0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "neutral",
+        "intensity": 1,
+        "pose": {
+          "eyeOpen": 0.72,
+          "squint": 0,
+          "pupil": 1,
+          "browHeight": 0,
+          "browTilt": 0,
+          "smile": 0.2,
+          "asym": 0,
+          "mouthOpen": 0,
+          "mouthWidth": 0,
+          "blush": 0,
+          "headPitch": 0,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "03 Rei inicial se incorpora",
+      "holdMs": 800,
+      "pose": {
+        "arR": 3,
+        "arL": 3,
+        "afR": 3,
+        "afL": 3,
+        "eR": 6,
+        "eL": 6,
+        "lfR": 0,
+        "lfL": 0,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -2,
+        "kL": -2,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 6.17,
+        "y": 0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "neutral",
+        "intensity": 1,
+        "pose": {
+          "eyeOpen": 0.72,
+          "squint": 0,
+          "pupil": 1,
+          "browHeight": 0,
+          "browTilt": 0,
+          "smile": 0.2,
+          "asym": 0,
+          "mouthOpen": 0,
+          "mouthWidth": 0,
+          "blush": 0,
+          "headPitch": 0,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "04 Yoi",
+      "holdMs": 1200,
+      "pose": {
+        "arR": 5,
+        "arL": 5,
+        "afR": 5,
+        "afL": 5,
+        "eR": 10,
+        "eL": 10,
+        "lfR": 0,
+        "lfL": 0,
+        "abdR": 5,
+        "abdL": 5,
+        "kR": -3,
+        "kL": -3,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 6.17,
+        "y": 0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.3,
+        "pose": {
+          "eyeOpen": 0.74,
+          "squint": 0.14,
+          "pupil": 0.93,
+          "browHeight": -0.16,
+          "browTilt": -0.3,
+          "smile": -0.01,
+          "asym": 0,
+          "mouthOpen": 0.04,
+          "mouthWidth": 0.06,
+          "blush": 0.09,
+          "headPitch": 0.03,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "05 Ryote yoko-uke",
+      "holdMs": 700,
+      "pose": {
+        "arR": 55,
+        "arL": 55,
+        "afR": 25,
+        "afL": 25,
+        "eR": 45,
+        "eL": 45,
+        "lfR": 10,
+        "lfL": 10,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -18,
+        "kL": -20,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 6.17,
+        "y": 0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "06 Hikite",
+      "holdMs": 600,
+      "pose": {
+        "arR": 10,
+        "arL": 10,
+        "afR": -45,
+        "afL": -45,
+        "eR": 128,
+        "eL": 128,
+        "lfR": 10,
+        "lfL": 10,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -18,
+        "kL": -20,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 6.17,
+        "y": 0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.3,
+        "pose": {
+          "eyeOpen": 0.74,
+          "squint": 0.14,
+          "pupil": 0.93,
+          "browHeight": -0.16,
+          "browTilt": -0.3,
+          "smile": -0.01,
+          "asym": 0,
+          "mouthOpen": 0.04,
+          "mouthWidth": 0.06,
+          "blush": 0.09,
+          "headPitch": 0.03,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "07 A1 Gedan-barai izq.",
+      "holdMs": 700,
+      "pose": {
+        "arR": 10,
+        "arL": 10,
+        "afR": -45,
+        "afL": 15,
+        "eR": 128,
+        "eL": 30,
+        "lfR": -50,
+        "lfL": 68,
+        "abdR": 14,
+        "abdL": 27,
+        "kR": 0,
+        "kL": -74,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 4.03,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "08 A1 Gyaku-zuki",
+      "holdMs": 450,
+      "pose": {
+        "arR": 6,
+        "arL": 10,
+        "afR": 87,
+        "afL": -45,
+        "eR": 0,
+        "eL": 128,
+        "lfR": -50,
+        "lfL": 68,
+        "abdR": 14,
+        "abdL": 27,
+        "kR": 0,
+        "kL": -74,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 4.03,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "09 A2 Age-uke der.",
+      "holdMs": 700,
+      "pose": {
+        "arR": 15,
+        "arL": 10,
+        "afR": 50,
+        "afL": -45,
+        "eR": 125,
+        "eL": 128,
+        "lfR": 68,
+        "lfL": -50,
+        "abdR": 27,
+        "abdL": 14,
+        "kR": -74,
+        "kL": 0,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 0.63,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "10 A2 Gyaku-zuki",
+      "holdMs": 450,
+      "pose": {
+        "arR": 10,
+        "arL": 6,
+        "afR": -45,
+        "afL": 87,
+        "eR": 128,
+        "eL": 0,
+        "lfR": 68,
+        "lfL": -50,
+        "abdR": 27,
+        "abdL": 14,
+        "kR": -74,
+        "kL": 0,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 0.63,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "11 A3 Shuto-uke izq.",
+      "holdMs": 700,
+      "pose": {
+        "arR": 10,
+        "arL": 25,
+        "afR": -45,
+        "afL": 55,
+        "eR": 128,
+        "eL": 95,
+        "lfR": -50,
+        "lfL": 68,
+        "abdR": 14,
+        "abdL": 27,
+        "kR": 0,
+        "kL": -74,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": -2.77,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "12 A3 Gyaku-zuki",
+      "holdMs": 450,
+      "pose": {
+        "arR": 6,
+        "arL": 10,
+        "afR": 87,
+        "afL": -45,
+        "eR": 0,
+        "eL": 128,
+        "lfR": -50,
+        "lfL": 68,
+        "abdR": 14,
+        "abdL": 27,
+        "kR": 0,
+        "kL": -74,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": -2.77,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "13 A4 Oi-zuki der.",
+      "holdMs": 700,
+      "pose": {
+        "arR": 6,
+        "arL": 10,
+        "afR": 87,
+        "afL": -45,
+        "eR": 0,
+        "eL": 128,
+        "lfR": 68,
+        "lfL": -50,
+        "abdR": 27,
+        "abdL": 14,
+        "kR": -74,
+        "kL": 0,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": -6.17,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "14 A4 Zuki izq.",
+      "holdMs": 450,
+      "pose": {
+        "arR": 10,
+        "arL": 6,
+        "afR": -45,
+        "afL": 87,
+        "eR": 128,
+        "eL": 0,
+        "lfR": 68,
+        "lfL": -50,
+        "abdR": 27,
+        "abdL": 14,
+        "kR": -74,
+        "kL": 0,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": -6.17,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "15 Tenkan (giro 180°)",
+      "holdMs": 900,
+      "pose": {
+        "arR": 10,
+        "arL": 10,
+        "afR": -45,
+        "afL": -45,
+        "eR": 128,
+        "eL": 128,
+        "lfR": 10,
+        "lfL": 10,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -18,
+        "kL": -20,
+        "tb": 0,
+        "yaw": 90
+      },
+      "pos": {
+        "x": -6.17,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "16 B1 Gedan-barai izq.",
+      "holdMs": 700,
+      "pose": {
+        "arR": 10,
+        "arL": 10,
+        "afR": -45,
+        "afL": 15,
+        "eR": 128,
+        "eL": 30,
+        "lfR": -50,
+        "lfL": 68,
+        "abdR": 14,
+        "abdL": 27,
+        "kR": 0,
+        "kL": -74,
+        "tb": 0,
+        "yaw": 90
+      },
+      "pos": {
+        "x": -4.03,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "17 B1 Gyaku-zuki",
+      "holdMs": 450,
+      "pose": {
+        "arR": 6,
+        "arL": 10,
+        "afR": 87,
+        "afL": -45,
+        "eR": 0,
+        "eL": 128,
+        "lfR": -50,
+        "lfL": 68,
+        "abdR": 14,
+        "abdL": 27,
+        "kR": 0,
+        "kL": -74,
+        "tb": 0,
+        "yaw": 90
+      },
+      "pos": {
+        "x": -4.03,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "18 B2 Age-uke der.",
+      "holdMs": 700,
+      "pose": {
+        "arR": 15,
+        "arL": 10,
+        "afR": 50,
+        "afL": -45,
+        "eR": 125,
+        "eL": 128,
+        "lfR": 68,
+        "lfL": -50,
+        "abdR": 27,
+        "abdL": 14,
+        "kR": -74,
+        "kL": 0,
+        "tb": 0,
+        "yaw": 90
+      },
+      "pos": {
+        "x": -0.63,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "19 B2 Gyaku-zuki",
+      "holdMs": 450,
+      "pose": {
+        "arR": 10,
+        "arL": 6,
+        "afR": -45,
+        "afL": 87,
+        "eR": 128,
+        "eL": 0,
+        "lfR": 68,
+        "lfL": -50,
+        "abdR": 27,
+        "abdL": 14,
+        "kR": -74,
+        "kL": 0,
+        "tb": 0,
+        "yaw": 90
+      },
+      "pos": {
+        "x": -0.63,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "20 B3 Shuto-uke izq.",
+      "holdMs": 700,
+      "pose": {
+        "arR": 10,
+        "arL": 25,
+        "afR": -45,
+        "afL": 55,
+        "eR": 128,
+        "eL": 95,
+        "lfR": -50,
+        "lfL": 68,
+        "abdR": 14,
+        "abdL": 27,
+        "kR": 0,
+        "kL": -74,
+        "tb": 0,
+        "yaw": 90
+      },
+      "pos": {
+        "x": 2.77,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.5,
+        "pose": {
+          "eyeOpen": 0.75,
+          "squint": 0.23,
+          "pupil": 0.88,
+          "browHeight": -0.28,
+          "browTilt": -0.5,
+          "smile": -0.15,
+          "asym": 0,
+          "mouthOpen": 0.07,
+          "mouthWidth": 0.1,
+          "blush": 0.15,
+          "headPitch": 0.05,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "21 B3 Gyaku-zuki",
+      "holdMs": 450,
+      "pose": {
+        "arR": 6,
+        "arL": 10,
+        "afR": 87,
+        "afL": -45,
+        "eR": 0,
+        "eL": 128,
+        "lfR": -50,
+        "lfL": 68,
+        "abdR": 14,
+        "abdL": 27,
+        "kR": 0,
+        "kL": -74,
+        "tb": 0,
+        "yaw": 90
+      },
+      "pos": {
+        "x": 2.77,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "22 B4 Oi-zuki der.",
+      "holdMs": 700,
+      "pose": {
+        "arR": 6,
+        "arL": 10,
+        "afR": 87,
+        "afL": -45,
+        "eR": 0,
+        "eL": 128,
+        "lfR": 68,
+        "lfL": -50,
+        "abdR": 27,
+        "abdL": 14,
+        "kR": -74,
+        "kL": 0,
+        "tb": 0,
+        "yaw": 90
+      },
+      "pos": {
+        "x": 6.17,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "23 B4 Zuki izq.",
+      "holdMs": 450,
+      "pose": {
+        "arR": 10,
+        "arL": 6,
+        "afR": -45,
+        "afL": 87,
+        "eR": 128,
+        "eL": 0,
+        "lfR": 68,
+        "lfL": -50,
+        "abdR": 27,
+        "abdL": 14,
+        "kR": -74,
+        "kL": 0,
+        "tb": 0,
+        "yaw": 90
+      },
+      "pos": {
+        "x": 6.17,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.9,
+        "pose": {
+          "eyeOpen": 0.77,
+          "squint": 0.41,
+          "pupil": 0.78,
+          "browHeight": -0.5,
+          "browTilt": -0.9,
+          "smile": -0.43,
+          "asym": 0,
+          "mouthOpen": 0.13,
+          "mouthWidth": 0.18,
+          "blush": 0.27,
+          "headPitch": 0.09,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "24 Heiko hikite",
+      "holdMs": 700,
+      "pose": {
+        "arR": 10,
+        "arL": 10,
+        "afR": -45,
+        "afL": -45,
+        "eR": 128,
+        "eL": 128,
+        "lfR": 10,
+        "lfL": 10,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -18,
+        "kL": -20,
+        "tb": 0,
+        "yaw": 90
+      },
+      "pos": {
+        "x": 6.17,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "angry",
+        "intensity": 0.3,
+        "pose": {
+          "eyeOpen": 0.74,
+          "squint": 0.14,
+          "pupil": 0.93,
+          "browHeight": -0.16,
+          "browTilt": -0.3,
+          "smile": -0.01,
+          "asym": 0,
+          "mouthOpen": 0.04,
+          "mouthWidth": 0.06,
+          "blush": 0.09,
+          "headPitch": 0.03,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "25 Yame",
+      "holdMs": 1500,
+      "pose": {
+        "arR": 5,
+        "arL": 5,
+        "afR": 5,
+        "afL": 5,
+        "eR": 10,
+        "eL": 10,
+        "lfR": 0,
+        "lfL": 0,
+        "abdR": 5,
+        "abdL": 5,
+        "kR": -3,
+        "kL": -3,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 6.17,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "neutral",
+        "intensity": 1,
+        "pose": {
+          "eyeOpen": 0.72,
+          "squint": 0,
+          "pupil": 1,
+          "browHeight": 0,
+          "browTilt": 0,
+          "smile": 0.2,
+          "asym": 0,
+          "mouthOpen": 0,
+          "mouthWidth": 0,
+          "blush": 0,
+          "headPitch": 0,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "26 Rei final firmes",
+      "holdMs": 900,
+      "pose": {
+        "arR": 3,
+        "arL": 3,
+        "afR": 3,
+        "afL": 3,
+        "eR": 6,
+        "eL": 6,
+        "lfR": 0,
+        "lfL": 0,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -2,
+        "kL": -2,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 6.17,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "neutral",
+        "intensity": 1,
+        "pose": {
+          "eyeOpen": 0.72,
+          "squint": 0,
+          "pupil": 1,
+          "browHeight": 0,
+          "browTilt": 0,
+          "smile": 0.2,
+          "asym": 0,
+          "mouthOpen": 0,
+          "mouthWidth": 0,
+          "blush": 0,
+          "headPitch": 0,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "27 Rei final reverencia",
+      "holdMs": 1500,
+      "pose": {
+        "arR": 3,
+        "arL": 3,
+        "afR": 33,
+        "afL": 33,
+        "eR": 6,
+        "eL": 6,
+        "lfR": 0,
+        "lfL": 0,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -2,
+        "kL": -2,
+        "tb": 30,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 6.17,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "neutral",
+        "intensity": 1,
+        "pose": {
+          "eyeOpen": 0.72,
+          "squint": 0,
+          "pupil": 1,
+          "browHeight": 0,
+          "browTilt": 0,
+          "smile": 0.2,
+          "asym": 0,
+          "mouthOpen": 0,
+          "mouthWidth": 0,
+          "blush": 0,
+          "headPitch": 0,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    },
+    {
+      "name": "28 Rei final se incorpora",
+      "holdMs": 800,
+      "pose": {
+        "arR": 3,
+        "arL": 3,
+        "afR": 3,
+        "afL": 3,
+        "eR": 6,
+        "eL": 6,
+        "lfR": 0,
+        "lfL": 0,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -2,
+        "kL": -2,
+        "tb": 0,
+        "yaw": -90
+      },
+      "pos": {
+        "x": 6.17,
+        "y": -0.0,
+        "yaw": 0
+      },
+      "emotion": {
+        "id": "neutral",
+        "intensity": 1,
+        "pose": {
+          "eyeOpen": 0.72,
+          "squint": 0,
+          "pupil": 1,
+          "browHeight": 0,
+          "browTilt": 0,
+          "smile": 0.2,
+          "asym": 0,
+          "mouthOpen": 0,
+          "mouthWidth": 0,
+          "blush": 0,
+          "headPitch": 0,
+          "headYaw": 0,
+          "headRoll": 0,
+          "gazeX": 0,
+          "gazeY": 0
+        }
+      }
+    }
+  ]
+}

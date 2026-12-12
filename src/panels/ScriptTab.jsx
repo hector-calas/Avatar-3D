@@ -4,8 +4,10 @@ import CueForm from './CueForm.jsx'
 import { ACTIONS, sanitizeScript, sanitizeCue, serializeScript, scriptDuration, emptyScript } from '../script.js'
 import { ACTION_META, ACTION_GROUPS, cueSummary } from '../scriptArgs.js'
 import { toStage } from '../cameras.js'
-import { downloadJson, readJsonFile } from '../state/storage.js'
-
+import { readJsonFile } from '../state/storage.js'
+import { saveToAccount } from '../state/market.js'
+
+
 import { t, N_ } from '../i18n.js'
 const PAGE = 30
 const ICON = { padding: '1px 6px', minWidth: 0 }
@@ -83,7 +85,7 @@ export default function ScriptTab({ script, setScript, player, onPlay, onTest, c
   // ── Archivo ──────────────────────────────────────────────────────────────────
   const save = () => {
     if (!script.cues.length) { setMessage(t('El guion está vacío')); return }
-    downloadJson((name.trim() || 'guion') + '.json', serializeScript(script)); setMessage('')
+    saveToAccount(serializeScript(script), name.trim() || 'guion'); setMessage('')
   }
   const load = (e) => readJsonFile(e, (obj) => {
     if (!obj || obj.type !== 'script') throw new Error('formato')
@@ -205,15 +207,12 @@ export default function ScriptTab({ script, setScript, player, onPlay, onTest, c
       <Section title={t('Archivo')}>
         <input type="text" value={name} placeholder={t('nombre del guion')} onChange={(e) => setName(e.target.value)} />
         <div className="save">
-          <button className="chip on" onClick={save}>{t('↓ Guardar')}</button>
-          <label className="chip" style={{ cursor: 'pointer' }}>
-            {t('↑ Cargar')}
-            <input type="file" accept=".json" style={{ display: 'none' }} onChange={load} />
-          </label>
+          <button className="chip on" onClick={save}>{t('☁ Guardar en mi cuenta')}</button>
           <button className="chip" onClick={() => { player.stop(); setScript(emptyScript()); setSel(null); setPage(0); setMessage('') }}>{t('Nuevo')}</button>
         </div>
+        <Library kind="script" onPick={load} />
         {message && <span className="err">{t(message)}</span>}
-        <div className="fine-title">{t('Aquí se guarda y se carga solo el guion (un archivo con «type: script»), no la escena. El guion también va dentro del archivo de escena.')}</div>
+        <div className="fine-title">{t('Aquí se guarda y se abre solo el guion, no la escena. El guion también va dentro de la escena.')}</div>
       </Section>
 
       <Section title={t('Acciones')}>

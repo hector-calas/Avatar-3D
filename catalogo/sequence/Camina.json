@@ -1,0 +1,160 @@
+{
+  "v": 2,
+  "type": "sequence",
+  "name": "Camina",
+  "loop": true,
+  "steps": [
+    {
+      "name": "Camina 1",
+      "holdMs": 250,
+      "pose": {
+        "arR": 0,
+        "arL": 0,
+        "afR": -15,
+        "afL": 20,
+        "eR": 18,
+        "eL": 18,
+        "lfR": 25,
+        "lfL": -20,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -5,
+        "kL": -15,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Camina 2",
+      "holdMs": 250,
+      "pose": {
+        "arR": 0,
+        "arL": 0,
+        "afR": -8,
+        "afL": 12,
+        "eR": 18,
+        "eL": 18,
+        "lfR": 15,
+        "lfL": -15,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -25,
+        "kL": -45,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Camina 3",
+      "holdMs": 250,
+      "pose": {
+        "arR": 0,
+        "arL": 0,
+        "afR": 0,
+        "afL": 0,
+        "eR": 18,
+        "eL": 18,
+        "lfR": 0,
+        "lfL": 15,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -8,
+        "kL": -65,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Camina 4",
+      "holdMs": 250,
+      "pose": {
+        "arR": 0,
+        "arL": 0,
+        "afR": 10,
+        "afL": -10,
+        "eR": 18,
+        "eL": 18,
+        "lfR": -15,
+        "lfL": 25,
+        "abdR": 0,
+        "abdL": 0,
+        "kR": -10,
+        "kL": -20,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Camina 5",
+      "holdMs": 250,
+      "pose": {
+        "arL": 0,
+        "arR": 0,
+        "afL": -15,
+        "afR": 20,
+        "eL": 18,
+        "eR": 18,
+        "lfL": 25,
+        "lfR": -20,
+        "abdL": 0,
+        "abdR": 0,
+        "kL": -5,
+        "kR": -15,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Camina 6",
+      "holdMs": 250,
+      "pose": {
+        "arL": 0,
+        "arR": 0,
+        "afL": -8,
+        "afR": 12,
+        "eL": 18,
+        "eR": 18,
+        "lfL": 15,
+        "lfR": -15,
+        "abdL": 0,
+        "abdR": 0,
+        "kL": -25,
+        "kR": -45,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Camina 7",
+      "holdMs": 250,
+      "pose": {
+        "arL": 0,
+        "arR": 0,
+        "afL": 0,
+        "afR": 0,
+        "eL": 18,
+        "eR": 18,
+        "lfL": 0,
+        "lfR": 15,
+        "abdL": 0,
+        "abdR": 0,
+        "kL": -8,
+        "kR": -65,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "Camina 8",
+      "holdMs": 250,
+      "pose": {
+        "arL": 0,
+        "arR": 0,
+        "afL": 10,
+        "afR": -10,
+        "eL": 18,
+        "eR": 18,
+        "lfL": -15,
+        "lfR": 25,
+        "abdL": 0,
+        "abdR": 0,
+        "kL": -10,
+        "kR": -20,
+        "yaw": 0
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Library from '../ui/Library.jsx'
-import { serializeScene, parseScene, WILD_DEFAULT } from '../state/sceneFile.js'
-import { downloadJson, readJsonFile } from '../state/storage.js'
+import { parseScene, WILD_DEFAULT } from '../state/sceneFile.js'
+import { readJsonFile } from '../state/storage.js'
 import { BASE_SCENES } from '../baseScenes.js'
 import MyWorlds from './MyWorlds.jsx'
 
@@ -10,12 +10,6 @@ import { t } from '../i18n.js'
 export default function SceneFile({ scene, onLoad }) {
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
-
-  const save = () => {
-    const data = serializeScene(scene, name.trim())
-    downloadJson(data.name + '.json', data)
-    setMessage('')
-  }
 
   const load = (e) => readJsonFile(e, (obj) => {
     const r = parseScene(obj)
@@ -38,16 +32,6 @@ export default function SceneFile({ scene, onLoad }) {
       <div className="fine-title">{t('Escena nueva')}</div>
       <div className="chips">
         {BASE_SCENES.map((b) => <button key={b.id} className="chip" title={t(b.hint)} onClick={() => startNew(b)}>{t(b.label)}</button>)}
-      </div>
-      <input type="text" value={name} placeholder={t('nombre de la escena')}
-        onChange={(e) => setName(e.target.value)}
-        onKeyDown={(e) => { if (e.key === 'Enter') save() }} />
-      <div className="save">
-        <button className="chip on" onClick={save}>{t('↓ Guardar')}</button>
-        <label className="chip" style={{ cursor: 'pointer' }}>
-          {t('↑ Cargar')}
-          <input type="file" accept=".json" style={{ display: 'none' }} onChange={load} />
-        </label>
       </div>
       <Library kind="scene" onPick={load} />
       <MyWorlds scene={scene} onLoad={onLoad} setName={setName} />

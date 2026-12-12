@@ -1,0 +1,26 @@
+{
+  "v": 2,
+  "type": "posture",
+  "name": "Ananku 04 Yoi",
+  "pose": {
+    "arR": 5,
+    "arL": 5,
+    "afR": 5,
+    "afL": 5,
+    "eR": 10,
+    "eL": 10,
+    "lfR": 0,
+    "lfL": 0,
+    "abdR": 5,
+    "abdL": 5,
+    "kR": -3,
+    "kL": -3,
+    "tb": 0,
+    "yaw": -90
+  },
+  "pos": {
+    "x": 6.17,
+    "y": 0.0,
+    "yaw": 0
+  }
+}

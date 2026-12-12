@@ -9,18 +9,23 @@ Mercado: modelos, ejemplares con número de serie y dependencias — M0 de docs/
   cualquier modelo gratis y sin gastar la tirada (`origen = 'admin'`); por lo demás es un jugador.
 · Se registra en la aplicación con `registrar(app, h)` (como `mundos.py`); `imprimir`, `obtener` y `resolver` los usa también el importador (`catalogo.py`).
 """
+import json
 import re
 import secrets
 import time
 from collections import Counter
 
 import psycopg.errors
+import psycopg.types.json
 from fastapi import HTTPException, Request
 
-TIPOS = ("avatar", "outfit", "piece", "scene")
-PREFIJO = {"avatar": "AVA", "outfit": "VES", "piece": "PIE", "scene": "ESC"}
+TIPOS = ("avatar", "outfit", "piece", "scene", "posture", "sequence", "build-log")       # los que pueden estar en el catálogo
+PROPIOS = TIPOS + ("emotion", "script")                                                   # lo que un jugador guarda en su cuenta (emociones y guiones aún no se publican)
+PREFIJO = {"avatar": "AVA", "outfit": "VES", "piece": "PIE", "scene": "ESC", "posture": "POS", "sequence": "SEC", "build-log": "REG", "emotion": "EMO", "script": "GUI"}
+MAX_PROPIOS = 300                      # modelos propios por cuenta
+MAX_DATOS = 4_000_000                  # bytes de un modelo propio (como un mundo)
 ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
-CODIGO = re.compile(r"^(AVA|VES|PIE|ESC)-[A-HJKMNP-Z2-9]{6}$")
+CODIGO = re.compile(r"^(AVA|VES|PIE|ESC|POS|SEC|REG|EMO|GUI)-[A-HJKMNP-Z2-9]{6}$")
 MAX_DEPENDENCIAS = 200
 PAGINA = 48
 
@@ -130,6 +135,50 @@ def _ficha(f) -> dict:
     return d
 
 
+def validar_propio(tipo, nombre, datos):
+    """Comprueba lo que un jugador guarda: tipo conocido, nombre razonable y un JSON de aplicación (`type` igual al tipo; el avatar no lleva `type`)."""
+    if tipo not in PROPIOS:
+        raise HTTPException(422, "tipo")
+    if not isinstance(nombre, str) or not (1 <= len(nombre.strip()) <= 60) or re.search(r"[\x00-\x1f\x7f]", nombre):
+        raise HTTPException(422, "nombre")
+    if not isinstance(datos, dict) or isinstance(datos.get("v"), bool) or not isinstance(datos.get("v"), int):
+        raise HTTPException(422, "datos")
+    if tipo == "avatar":
+        if "type" in datos:
+            raise HTTPException(422, "datos")
+    elif datos.get("type") != tipo:
+        raise HTTPException(422, "datos")
+    return nombre.strip()
+
+
+def guardar_propio(c, jugador, tipo, nombre, datos) -> dict:
+    """Guarda una creación del jugador como modelo `borrador` suyo con un ejemplar a su nombre. Con el mismo tipo y nombre sustituye el contenido
+    (sube la versión), como al guardar otra vez un archivo."""
+    with c.transaction():
+        c.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 2))", (jugador,))
+        f = c.execute("SELECT id FROM modelos WHERE autor = %s AND estado = 'borrador' AND tipo = %s AND lower(nombre) = lower(%s)", (jugador, tipo, nombre)).fetchone()
+        if f:
+            c.execute("UPDATE modelos SET datos = %s, version = version + 1, nombre = %s WHERE id = %s", (psycopg.types.json.Jsonb(datos), nombre, f[0]))
+            return {"id": f[0], "nuevo": False}
+        if c.execute("SELECT count(*) FROM modelos WHERE autor = %s AND estado = 'borrador'", (jugador,)).fetchone()[0] >= MAX_PROPIOS:
+            raise HTTPException(409, "limite")
+        ahora = int(time.time())
+        for _ in range(8):
+            cod = codigo_nuevo(tipo)
+            try:
+                with c.transaction():
+                    c.execute("INSERT INTO modelos (id, tipo, nombre, autor, datos, composable, estado, publicado) VALUES (%s, %s, %s, %s, %s, TRUE, 'borrador', %s)",
+                              (cod, tipo, nombre, jugador, psycopg.types.json.Jsonb(datos), ahora))
+                break
+            except psycopg.errors.UniqueViolation:
+                continue
+        else:
+            raise HTTPException(500, "No se pudo crear el modelo")
+        c.execute("INSERT INTO ejemplares (uid, modelo, propietario, edicion_n, impreso, origen) VALUES (%s, %s, %s, NULL, %s, 'creado')",
+                  ("E-" + secrets.token_urlsafe(9), cod, jugador, ahora))
+    return {"id": cod, "nuevo": True}
+
+
 def registrar(app, h):
     bd = h.bd
 
@@ -199,12 +248,50 @@ def registrar(app, h):
     @app.get("/api/yo/coleccion")
     def coleccion(request: Request, tipo: str = ""):
         _, yo = jugador(request)
-        if tipo and tipo not in TIPOS:
+        if tipo and tipo not in PROPIOS:
             raise HTTPException(422, "tipo")
         with bd.conexion() as c:
             filas = c.execute(f"SELECT {FICHA}, e.serie, e.edicion_n, e.origen FROM ejemplares e JOIN modelos m ON m.id = e.modelo "
                               "WHERE e.propietario = %s AND (%s = '' OR m.tipo = %s) ORDER BY m.tipo, m.nombre, e.serie", (yo, tipo, tipo)).fetchall()
-        return {"items": [{**_ficha(f[:12]), "serie": f[12], "edicion_n": f[13], "origen": f[14], "tengo": True} for f in filas]}
+        return {"items": [{**_ficha(f[:12]), "serie": f[12], "edicion_n": f[13], "origen": f[14], "tengo": True, "propio": f[6] == yo} for f in filas]}
+
+    @app.post("/api/yo/guardar", status_code=200)
+    async def yo_guardar(request: Request):
+        """Guarda una creación del jugador en su cuenta (sustituye al «guardar archivo»). Cuerpo: { tipo, nombre, datos }."""
+        _, yo = jugador(request, escribe=True)
+        cuerpo = await request.body()
+        if len(cuerpo) > MAX_DATOS + 4096:
+            raise HTTPException(413, "Demasiado grande")
+        try:
+            d = json.loads(cuerpo)
+        except ValueError:
+            raise HTTPException(422, "JSON no válido")
+        if not isinstance(d, dict):
+            raise HTTPException(422, "JSON no válido")
+        nombre = validar_propio(d.get("tipo"), d.get("nombre"), d.get("datos"))
+        if len(json.dumps(d["datos"], ensure_ascii=False).encode("utf-8")) > MAX_DATOS:
+            raise HTTPException(413, "Demasiado grande")
+        if not h._limite("gua:" + yo, 600, 3600):
+            raise HTTPException(429, "Demasiadas peticiones")
+        with bd.conexion() as c:
+            return guardar_propio(c, yo, d["tipo"], nombre, d["datos"])
+
+    @app.delete("/api/yo/coleccion/{modelo}")
+    def borrar_propio(modelo: str, request: Request):
+        """Borra una creación propia (modelo borrador mío, sin ejemplares de nadie más). Lo obtenido del mercado no se borra: se traspasará (M3)."""
+        _, yo = jugador(request)
+        if not CODIGO.match(modelo):
+            raise HTTPException(404, "No existe")
+        with bd.conexion() as c:
+            with c.transaction():
+                f = c.execute("SELECT 1 FROM modelos WHERE id = %s AND autor = %s AND estado = 'borrador' AND NOT EXISTS "
+                              "(SELECT 1 FROM ejemplares e WHERE e.modelo = modelos.id AND e.propietario <> %s)", (modelo, yo, yo)).fetchone()
+                if not f:
+                    raise HTTPException(404, "No existe")
+                c.execute("DELETE FROM ejemplares WHERE modelo = %s", (modelo,))
+                c.execute("DELETE FROM modelo_requiere WHERE modelo = %s OR requiere = %s", (modelo, modelo))
+                c.execute("DELETE FROM modelos WHERE id = %s", (modelo,))
+        return {"ok": True}
 
     @app.get("/api/yo/modelo/{modelo}/datos")
     def datos(modelo: str, request: Request):

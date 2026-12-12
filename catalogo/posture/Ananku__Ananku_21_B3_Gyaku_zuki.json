@@ -1,0 +1,26 @@
+{
+  "v": 2,
+  "type": "posture",
+  "name": "Ananku 21 B3 Gyaku-zuki",
+  "pose": {
+    "arR": 6,
+    "arL": 10,
+    "afR": 87,
+    "afL": -45,
+    "eR": 0,
+    "eL": 128,
+    "lfR": -50,
+    "lfL": 68,
+    "abdR": 14,
+    "abdL": 27,
+    "kR": 0,
+    "kL": -74,
+    "tb": 0,
+    "yaw": 90
+  },
+  "pos": {
+    "x": 2.77,
+    "y": -0.0,
+    "yaw": 0
+  }
+}

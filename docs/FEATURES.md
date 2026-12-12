@@ -118,7 +118,6 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `state/avatarState.js` | [transversal/archivo.md](transversal/archivo.md), [transversal/arquitectura.md](transversal/arquitectura.md), [transversal/multijugador.md](transversal/multijugador.md), [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md) … |
 | `state/castFile.js` | [transversal/archivo.md](transversal/archivo.md), [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md) |
 | `state/emotionFile.js` | [transversal/archivo.md](transversal/archivo.md), [izquierda/avatar/emociones.md](izquierda/avatar/emociones.md) |
-| `state/library.js` | [transversal/despliegue.md](transversal/despliegue.md), [transversal/mercado.md](transversal/mercado.md), [derecha/mercado/mercado.md](derecha/mercado/mercado.md) |
 | `state/market.js` | [transversal/mercado.md](transversal/mercado.md), [derecha/mercado/mercado.md](derecha/mercado/mercado.md) |
 | `state/outfitFile.js` | [transversal/archivo.md](transversal/archivo.md), [izquierda/avatar/ropa.md](izquierda/avatar/ropa.md), [derecha/mundo/entorno.md](derecha/mundo/entorno.md) |
 | `state/postureFile.js` | [transversal/archivo.md](transversal/archivo.md), [izquierda/avatar/posturas.md](izquierda/avatar/posturas.md) |
@@ -143,6 +142,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `ui/Icons.jsx` | [transversal/interfaz.md](transversal/interfaz.md) |
 | `ui/Library.jsx` | [transversal/despliegue.md](transversal/despliegue.md), [transversal/mercado.md](transversal/mercado.md), [derecha/mercado/mercado.md](derecha/mercado/mercado.md) |
 | `ui/NoAvatar.jsx` | [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md) |
+| `ui/SaveToast.jsx` | [transversal/mercado.md](transversal/mercado.md) |
 | `ui/Section.jsx` | [transversal/interfaz.md](transversal/interfaz.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
 | `ui/Slider.jsx` | [transversal/interfaz.md](transversal/interfaz.md), [izquierda/avatar/tipos_de_cabeza.md](izquierda/avatar/tipos_de_cabeza.md) |
 | `useGroundDrag.js` | [transversal/lienzo.md](transversal/lienzo.md), [transversal/movil.md](transversal/movil.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |

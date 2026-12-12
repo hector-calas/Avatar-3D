@@ -1,0 +1,26 @@
+{
+  "v": 2,
+  "type": "posture",
+  "name": "Ananku 13 A4 Oi-zuki der.",
+  "pose": {
+    "arR": 6,
+    "arL": 10,
+    "afR": 87,
+    "afL": -45,
+    "eR": 0,
+    "eL": 128,
+    "lfR": 68,
+    "lfL": -50,
+    "abdR": 27,
+    "abdL": 14,
+    "kR": -74,
+    "kL": 0,
+    "tb": 0,
+    "yaw": -90
+  },
+  "pos": {
+    "x": -6.17,
+    "y": -0.0,
+    "yaw": 0
+  }
+}

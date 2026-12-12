@@ -63,5 +63,5 @@ cmd /c "tar -cf - -C `"$aqui`" web backend docker-compose.yml nginx.conf Caddyfi
 if ($LASTEXITCODE -ne 0) { throw "Falló la subida (código $LASTEXITCODE)" }
 
 if ($dominio) { Write-Host "`nListo: https://$dominio  (el certificado se pide al primer acceso; tarda unos segundos)" }
-elseif ($publico) { Write-Host "`nListo: http://${ip}:$puerto  y  http://${ip}:$puerto/datos/" }
+elseif ($publico) { Write-Host "`nListo: http://${ip}:$puerto" }
 else { Write-Host "`nListo (privado). Túnel:  ssh -L ${puerto}:localhost:${puerto} ${usuario}@${ip}   y abre http://localhost:$puerto" }

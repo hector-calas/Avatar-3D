@@ -58,7 +58,7 @@
 </header>
 <nav role="tablist" aria-label="Secciones">
   <button role="tab" data-v="cuentas" class="on">Cuentas</button><button role="tab" data-v="sistema">Sistema</button>
-  <button role="tab" data-v="auditoria">Auditoría</button><button role="tab" data-v="estadisticas">Estadísticas</button><button role="tab" data-v="publicar">Publicar</button>
+  <button role="tab" data-v="auditoria">Auditoría</button><button role="tab" data-v="estadisticas">Estadísticas</button><button role="tab" data-v="creaciones">Creaciones</button><button role="tab" data-v="publicar">Publicar</button>
 </nav>
 <main>
 <section class="vista on" id="v-cuentas">
@@ -96,6 +96,17 @@
   <h2>Objetos por tipo</h2>
   <div class="cards" id="est-tipos"></div>
 </section>
+<section class="vista" id="v-creaciones">
+  <div class="bar">
+    <input type="search" id="cr-q" placeholder="Buscar por nombre, código de modelo o nombre de cuenta…" aria-label="Buscar creaciones">
+    <select id="cr-tipo" aria-label="Tipo"><option value="">todos los tipos</option><option>avatar</option><option>outfit</option><option>piece</option><option>scene</option><option>posture</option><option>sequence</option><option>build-log</option><option>emotion</option><option>script</option></select>
+    <select id="cr-estado" aria-label="Estado"><option value="">todos</option><option value="borrador">borradores de jugadores</option><option value="publicado">publicados</option></select>
+    <button id="cr-bajar">Bajar las marcadas a catalogo/</button>
+  </div>
+  <p class="note">Escribe cada modelo marcado como <code>catalogo/&lt;tipo&gt;/&lt;nombre&gt;.json</code> con su ficha (mismo código: volver a importarlo lo actualiza). Es la copia en archivos de lo que se crea en la nube; no cambia nada en el servidor.</p>
+  <div class="tablewrap"><table><thead><tr><th></th><th>Nombre</th><th>Tipo</th><th>Código</th><th>Autor</th><th>Versión</th><th>Estado</th><th>Ejemplares</th><th>Tamaño</th></tr></thead><tbody id="cr-filas"></tbody></table></div>
+</section>
+
 <section class="vista" id="v-publicar">
   <div class="cards" id="pub-cards"></div>
   <p class="note" id="pub-nota"></p>
@@ -198,7 +209,21 @@ $('dlg-filas').addEventListener('click', async (ev) => {
 });
 
 // ── pestañas ──
-const cargas = { cuentas: () => { estado(); lista(); }, sistema: sistema, auditoria: auditoria, estadisticas: estadisticas, publicar: publicar };
+async function creaciones() {
+  try {
+    const d = await api('/api/modelos?q=' + encodeURIComponent($('cr-q').value) + '&tipo=' + $('cr-tipo').value + '&estado=' + $('cr-estado').value);
+    $('cr-filas').innerHTML = d.modelos.length ? d.modelos.map((m) => `<tr><td><input type="checkbox" class="cr-sel" value="${esc(m.id)}" aria-label="Marcar ${esc(m.nombre)}"></td><td>${esc(m.nombre)}</td><td>${esc(m.tipo)}</td><td><code>${esc(m.id)}</code></td><td>${esc(m.autor_nombre)}</td><td>${m.version}</td><td>${esc(m.estado)}</td><td>${m.ejemplares}</td><td>${Math.max(1, Math.round(m.bytes / 1024))} KB</td></tr>`).join('')
+      : '<tr><td colspan="9" class="empty">No hay creaciones con ese filtro.</td></tr>';
+  } catch (e) { toast(e.message, true); }
+}
+['cr-q', 'cr-tipo', 'cr-estado'].forEach((id) => $(id).addEventListener(id === 'cr-q' ? 'input' : 'change', () => { clearTimeout(window._crT); window._crT = setTimeout(creaciones, 250); }));
+$('cr-bajar').addEventListener('click', async () => {
+  const ids = [...document.querySelectorAll('.cr-sel:checked')].map((x) => x.value);
+  if (!ids.length) return toast('Marca al menos una creación.', true);
+  try { const d = await api('/api/modelos/bajar', { method: 'POST', body: JSON.stringify({ ids }) }); toast(`${d.archivos.length} archivos escritos en ${d.carpeta}`); }
+  catch (e) { toast(e.message, true); }
+});
+const cargas = { creaciones: creaciones, cuentas: () => { estado(); lista(); }, sistema: sistema, auditoria: auditoria, estadisticas: estadisticas, publicar: publicar };
 document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
   document.querySelectorAll('section.vista').forEach((v) => v.classList.toggle('on', v.id === 'v-' + b.dataset.v));
