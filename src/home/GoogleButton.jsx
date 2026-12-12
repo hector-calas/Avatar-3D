@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { googleLogin } from '../state/account.js'
+import { legalUrl } from '../i18n.js'
 
 // «Entrar con Google» (C3). El script de Google se carga solo si el servidor tiene Client ID (/api/salud → google) y solo al abrir el formulario.
 // El servidor verifica el token; si la cuenta es nueva responde { falta: 'nombre' } y aquí se pide el nombre y la aceptación de las condiciones.
@@ -46,7 +47,7 @@ export default function GoogleButton({ clientId, t, lang, onDone }) {
       <div className="home-google-new">
         <p className="home-note">{t('googleNew').replace('{email}', info?.correo ?? '')}</p>
         <label>{t('name')}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={24} autoFocus /></label>
-        <label className="home-check"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} /> <span>{t('acceptPre')} <a href="/condiciones.html" target="_blank" rel="noopener">{t('terms')}</a> {t('acceptAnd')} <a href="/privacidad.html" target="_blank" rel="noopener">{t('privacy')}</a></span></label>
+        <label className="home-check"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} /> <span>{t('acceptPre')} <a href={legalUrl('condiciones', lang)} target="_blank" rel="noopener">{t('terms')}</a> {t('acceptAnd')} <a href={legalUrl('privacidad', lang)} target="_blank" rel="noopener">{t('privacy')}</a></span></label>
         {err && <p className="home-err" role="alert">{t(err)}</p>}
         <button type="button" className="home-btn primary" disabled={busy || !ok || !name.trim()} onClick={() => send(cred, name.trim(), ok)}>{busy ? t('working') : t('create')}</button>
       </div>

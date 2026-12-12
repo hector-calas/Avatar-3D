@@ -11,7 +11,7 @@ import { EMOTIONS, emotionPose } from '../emotions.js'
 import { applyOps } from '../buildLog.js'
 import { fallStore } from '../fallStore.js'
 import { sceneClock } from '../sceneClock.js'
-import { LANGS, useLang, tr as trKey } from '../i18n.js'
+import { LANGS, useLang, tr as trKey, legalUrl } from '../i18n.js'
 import { NAME_RE, EMAIL_RE, MIN_PASS, serverInfo, register, login, forgotPassword, resetPassword } from '../state/account.js'
 import GoogleButton from './GoogleButton.jsx'
 import { HOME_SCENES, VISIBLE_SCENES, buildHomeScene, buildPresenter, buildFriend, buildDancer } from './homeScenes.js'
@@ -404,7 +404,7 @@ function AuthForm({ mode, t, lang, google, resetToken, onMode, onBack, onDone })
       {!forgot && <label>{t(reset ? 'newPassword' : 'password')}<input type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete={reg || reset ? 'new-password' : 'current-password'} autoFocus={reset} /></label>}
       {(reg || reset) && <label>{t('password2')}<input type="password" value={pass2} onChange={(e) => setPass2(e.target.value)} autoComplete="new-password" /></label>}
       {reg && <p className="home-note">{t('registerNote')}</p>}
-      {reg && <label className="home-check"><input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} /> <span>{t('acceptPre')} <a href="/condiciones.html" target="_blank" rel="noopener">{t('terms')}</a> {t('acceptAnd')} <a href="/privacidad.html" target="_blank" rel="noopener">{t('privacy')}</a></span></label>}
+      {reg && <label className="home-check"><input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} /> <span>{t('acceptPre')} <a href={legalUrl('condiciones', lang)} target="_blank" rel="noopener">{t('terms')}</a> {t('acceptAnd')} <a href={legalUrl('privacidad', lang)} target="_blank" rel="noopener">{t('privacy')}</a></span></label>}
       {err && <p className="home-err" role="alert">{t(err)}</p>}
       <button className="home-btn primary" type="submit" disabled={busy}>{busy ? t('working') : t(reg ? 'create' : forgot ? 'forgotSend' : reset ? 'resetSave' : 'enter')}</button>
       {mode === 'login' && <button type="button" className="home-link" onClick={() => onMode('forgot')}>{t('forgotLink')}</button>}
@@ -583,7 +583,7 @@ export default function Home({ onEnter, notice, onDismissNotice, resetToken }) {
             <button key={s.id} className={i === idx ? 'on' : ''} onClick={() => { if (i !== idx) { setTopic(null); go(i) } }} aria-label={s.name[lang]} />
           ))}
         </span>
-        <span className="home-legal"><a href="/condiciones.html" target="_blank" rel="noopener">{t('terms')}</a> · <a href="/privacidad.html" target="_blank" rel="noopener">{t('privacy')}</a></span>
+        <span className="home-legal"><a href={legalUrl('condiciones', lang)} target="_blank" rel="noopener">{t('terms')}</a> · <a href={legalUrl('privacidad', lang)} target="_blank" rel="noopener">{t('privacy')}</a></span>
         <span className="home-ver">{t('version')}</span>
       </footer>
     </div>

@@ -237,6 +237,9 @@ const subscribe = (f) => { listeners.add(f); return () => listeners.delete(f) }
 /** Texto `key` en el idioma `lang` (el español si falta). Las listas (p. ej. `tagline`) se devuelven tal cual. */
 export const tr = (key, lang = current) => TEXTS[key]?.[lang] ?? TEXTS[key]?.es ?? key
 
+/** Dirección de un texto legal (`condiciones` o `privacidad`) en el idioma `lang`; el servidor cae en español si ese idioma no la tiene (deploy/nginx.conf). */
+export const legalUrl = (page, lang = current) => `/legal/${lang}/${page}.html`
+
 /** Idioma actual y funciones: `{ lang, setLang, t }`; se vuelve a dibujar al cambiar de idioma. */
 export function useLang() {
   const lang = useSyncExternalStore(subscribe, () => current)

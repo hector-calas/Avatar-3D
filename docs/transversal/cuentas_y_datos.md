@@ -153,7 +153,7 @@ C0 va primero porque todo lo demás se escribe contra la base nueva. C1–C3 pue
 ## 6. Lo que tienes que preparar tú (en paralelo al código)
 1. **Proveedor de correo:** elegir uno (§2.6), verificar `oriontales.com` y añadir en Hostinger los registros DNS que indique (SPF, DKIM, DMARC). Me pasas el host, usuario y clave **por variables de entorno en el VPS**, nunca por el repositorio.
 2. **Google:** Google Cloud Console → proyecto nuevo → «APIs y servicios» → pantalla de consentimiento (usuario externo; nombre de la aplicación, correo de soporte, dominio `oriontales.com`) → Credenciales → «ID de cliente de OAuth» tipo *Aplicación web*, origen autorizado `https://oriontales.com` (y `http://localhost:5173` para desarrollo). Me pasas solo el **Client ID** (no es secreto). Mientras la pantalla de consentimiento esté en «pruebas», solo entran los usuarios de prueba que añadas; para público hay que pasarla a «producción» (para solo nombre y correo no exige verificación larga de Google).
-3. **Textos legales:** un aviso de privacidad y unas condiciones mínimas (yo dejo la estructura; el contenido final conviene que lo revises tú).
+3. **Textos legales** (desde 2026-12-12 en español, inglés y francés, en `deploy/legal/<idioma>/`; las traducciones son borradores pendientes de revisión): un aviso de privacidad y unas condiciones mínimas (yo dejo la estructura; el contenido final conviene que lo revises tú).
 
 ## 7. Límites y riesgos
 - Con correo, si el proveedor falla nadie puede verificar ni recuperar: hay que ver las entregas y tener un segundo camino (contacto de soporte).
