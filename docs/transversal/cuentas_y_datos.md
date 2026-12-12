@@ -8,7 +8,7 @@
 - `backend/servidor.py` (FastAPI) + `backend/bd.py` (pool `psycopg_pool`, migraciones numeradas con cerrojo) + `backend/migraciones/001_cuentas.sql` y `002_objetos.sql`. Tablas ya creadas: `cuentas`, `credenciales`, `identidades` (vacía hasta C3), `sesiones`, `tokens` (vacía hasta C1), `ritmo`, `objetos`. Todavía solo se entra con nombre y contraseña: el correo llega en C1.
 - Los límites de intentos viven en la tabla `ritmo` (sobreviven a reiniciar). Las cuentas se identifican por `codigo` (`J-XXXXXXXX`); el dueño de un objeto es ese código en minúsculas.
 - Compose: contenedor `avatar3d-db` (postgres:16-alpine, sin puertos publicados, volumen `bd_datos`, `healthcheck`); la clave la genera `subir.ps1` en el VPS (`bd_clave`). `deploy/copia.ps1` baja un `pg_dump`. En local, `iniciar.bat` levanta `avatar3d-bd-local` (puerto 55432).
-- `backend/probar.py` (25 comprobaciones contra una base real: cuentas, límites, aislamiento del inventario, persistencia al reiniciar, administrador) y `backend/importar.py` (pasa a la base `cuentas.db` e `inventario.json` antiguos; repetible).
+- `backend/probar.py` (25 comprobaciones contra una base real: cuentas, límites, aislamiento del inventario, persistencia al reiniciar, administrador). **SQLite eliminado (decidido 2026-12-12):** las cuentas del almacén antiguo (`cuentas.db`) eran solo de prueba; no se importan ni existe `importar.py`. Para borrar el archivo viejo del VPS: `rm /opt/apps/avatar3d/datos_jugadores/cuentas.db`.
 - Escenas, avatares, piezas y posturas siguen siendo `.json` en el PC del jugador (el «retablo»); los mundos en el servidor llegan con C4/A3.
 
 ## 1b. C1 hecho (2026-12-12): registro con correo
@@ -133,7 +133,7 @@ migraciones(version, aplicada)
 ## 5. Plan (cada paso se prueba antes del siguiente)
 | Fase | Contenido | Criterio |
 |---|---|---|
-| **C0** ✅ | `bd.py` + PostgreSQL en el compose + migraciones; las cuentas y sesiones actuales pasan a la base; límites de ritmo en la base; script de importación de `cuentas.db` e `inventario.json` | Todo lo de hoy funciona igual sobre Postgres; recrear contenedores no pierde datos; copia diaria con `pg_dump` |
+| **C0** ✅ | `bd.py` + PostgreSQL en el compose + migraciones; límites de ritmo, cuentas, sesiones y objetos en la base (las cuentas de prueba del SQLite antiguo se descartaron: no hay importación) | Todo lo de hoy funciona igual sobre Postgres; recrear contenedores no pierde datos; copia diaria con `pg_dump` |
 | **C1** ✅ | Registro con correo, verificación y `enviar_correo` (con modo «escribir en el registro») | Crear cuenta → llega el enlace → verificar → entrar con nombre o correo |
 | **C2** | Recuperar contraseña (`olvide` / `restablecer`) y aviso de cambio | Olvidar → enlace → nueva clave → las sesiones viejas dejan de valer; un token no sirve dos veces |
 | **C3** | Google (`/api/cuentas/google`, botón en la página de inicio, vinculación por correo verificado) | Entrar con Google crea o vincula la cuenta |

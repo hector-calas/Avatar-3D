@@ -25,7 +25,7 @@
 - El compose lleva un contenedor `avatar3d-db` (PostgreSQL 16) además de `avatar3d-api` y `avatar3d-web`. No publica ningún puerto; los datos están en el volumen con nombre `bd_datos`, que sobrevive a recrear los contenedores y que `subir.ps1` no toca.
 - La clave de la base la genera `subir.ps1` la primera vez en el VPS (`bd_clave`, solo legible por su usuario) y la pasa a compose como `BD_CLAVE`; el servidor espera a que la base responda y aplica solo las migraciones que falten.
 - **Copia de seguridad:** `deploy/copia.ps1` baja un `pg_dump` comprimido a `copias\` (carpeta fuera del repositorio). Hacerla antes de cada actualización. Pendiente: copia diaria automática en el VPS y comprobar una restauración completa. Restaurar: `gunzip -c copia.sql.gz | docker exec -i avatar3d-db psql -U avatar3d -d avatar3d`.
-- Cuentas anteriores a PostgreSQL: `docker exec avatar3d-api python importar.py /datos`. Detalle del modelo en [cuentas_y_datos.md](cuentas_y_datos.md).
+- Las cuentas anteriores a PostgreSQL (SQLite, solo de prueba) se descartaron: no se importan; el archivo viejo `datos_jugadores/cuentas.db` se puede borrar. Detalle del modelo en [cuentas_y_datos.md](cuentas_y_datos.md).
 
 ## 3. Propuesto
 
