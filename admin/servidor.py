@@ -11,6 +11,8 @@ si esa tabla aún no existe en el VPS, se anota en admin/auditoria.log (una lín
 import json
 import os
 import re
+import subprocess
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -296,3 +298,101 @@ def estadisticas():
         dias.append({"dia": d, "altas": altas.get(d, 0)})
     return {"altas_por_dia": dias, "cuentas": f[0], "confirmadas": f[1], "sin_confirmar": f[2], "sin_correo": f[3], "reserva_vencida": f[4], "suspendidas": f[5],
             "con_sesion": activos, "con_objetos": con_objetos, "objetos_por_tipo": [{"tipo": t[0], "n": t[1]} for t in tipos]}
+
+
+# ── AD4 · publicar una versión ───────────────────────────────────────────────────────────────────────────────────────────────────
+# Lanza deploy\publicar.ps1 (compila, sube, recrea los contenedores y verifica) y enseña su salida. Las contraseñas SSH, si no hay clave,
+# se piden en la ventana de la aplicación (el script hereda la consola), igual que en las demás acciones.
+REPO = AQUI.parent
+PUBLICAR = REPO / "deploy" / "publicar.ps1"
+_pub = {"proc": None, "lineas": [], "estado": None, "inicio": None, "commit": ""}    # estado: None | corriendo | ok | fallo | cancelado
+_pub_lock = threading.Lock()
+
+
+def _git(*args) -> str | None:
+    try:
+        r = subprocess.run(["git", *args], cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", timeout=20)
+        return r.stdout.strip() if r.returncode == 0 else None
+    except Exception:
+        return None
+
+
+def _comando_publicar(probar_cuenta: bool) -> list:
+    extra = " -ProbarCuenta" if probar_cuenta else ""
+    return ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
+            f"[Console]::OutputEncoding = [Text.Encoding]::UTF8; & '{PUBLICAR}'{extra}; exit $LASTEXITCODE"]
+
+
+@app.get("/api/publicar")
+def publicar_estado():
+    commit = _git("rev-parse", "--short", "HEAD")
+    sucios = [l for l in (_git("status", "--porcelain") or "").splitlines() if l.strip()]
+    salud = _version_servidor()
+    ver = (salud or {}).get("version")
+    srv = ver.split()[-1].rstrip("+") if isinstance(ver, str) and ver.split() else None
+    pendientes = None
+    if srv and re.fullmatch(r"[0-9a-f]{7,40}", srv) and _git("cat-file", "-e", srv + "^{commit}") is not None:
+        n = _git("rev-list", "--count", f"{srv}..HEAD")
+        pendientes = int(n) if n and n.isdigit() else None
+    return {"commit": commit, "rama": _git("rev-parse", "--abbrev-ref", "HEAD"), "mensaje": _git("log", "-1", "--format=%s"),
+            "sin_commit": len(sucios), "servidor": ver, "servidor_commit": srv, "servidor_responde": salud is not None,
+            "al_dia": bool(srv and commit and srv == commit and not sucios), "pendientes": pendientes, "corriendo": _pub["estado"] == "corriendo"}
+
+
+def _leer(proc):
+    for linea in proc.stdout:
+        with _pub_lock:
+            _pub["lineas"].append(linea.rstrip("\r\n"))
+    proc.wait()
+    with _pub_lock:
+        if _pub["estado"] == "corriendo":
+            _pub["estado"] = "ok" if proc.returncode == 0 else "fallo"
+    try:
+        with conexion.bd() as c:
+            anotar(c, "publicar-fin", "-", "-", f"{_pub['estado']} (código {proc.returncode}) · commit {_pub['commit']}")
+    except Exception:
+        pass
+
+
+@app.post("/api/publicar")
+async def publicar(request: Request):
+    """Cuerpo: { probar_cuenta?: bool, forzar?: bool }. Sin `forzar` no publica con cambios sin commitear (el commit que se ve en Ajustes
+    no describiría el código real)."""
+    try:
+        d = await request.json()
+    except Exception:
+        d = {}
+    with _pub_lock:
+        if _pub["estado"] == "corriendo":
+            raise HTTPException(409, "Ya hay una publicación en marcha")
+        sucios = [l for l in (_git("status", "--porcelain") or "").splitlines() if l.strip()]
+        if sucios and not d.get("forzar"):
+            raise HTTPException(409, f"Hay {len(sucios)} archivos sin commitear: haz commit primero (o marca «publicar igualmente»)")
+        commit = _git("rev-parse", "--short", "HEAD") or "?"
+        try:
+            proc = subprocess.Popen(_comando_publicar(bool(d.get("probar_cuenta"))), cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                    text=True, encoding="utf-8", errors="replace")
+        except OSError as e:
+            raise HTTPException(500, f"No se pudo lanzar PowerShell: {e}")
+        _pub.update(proc=proc, lineas=[], estado="corriendo", inicio=int(time.time()), commit=commit + ("+" if sucios else ""))
+    with conexion.bd() as c:
+        anotar(c, "publicar", "-", "-", f"commit {_pub['commit']}" + (" · con cambios sin commitear" if sucios else ""))
+    threading.Thread(target=_leer, args=(proc,), daemon=True).start()
+    return {"ok": True, "commit": _pub["commit"]}
+
+
+@app.get("/api/publicar/salida")
+def publicar_salida(desde: int = 0):
+    with _pub_lock:
+        return {"lineas": _pub["lineas"][max(desde, 0):], "n": len(_pub["lineas"]), "estado": _pub["estado"], "commit": _pub["commit"], "inicio": _pub["inicio"]}
+
+
+@app.post("/api/publicar/cancelar")
+def publicar_cancelar():
+    with _pub_lock:
+        p = _pub["proc"]
+        if _pub["estado"] != "corriendo" or p is None:
+            raise HTTPException(409, "No hay ninguna publicación en marcha")
+        _pub["estado"] = "cancelado"
+    subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return {"ok": True}

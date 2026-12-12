@@ -58,7 +58,7 @@
 </header>
 <nav role="tablist" aria-label="Secciones">
   <button role="tab" data-v="cuentas" class="on">Cuentas</button><button role="tab" data-v="sistema">Sistema</button>
-  <button role="tab" data-v="auditoria">Auditoría</button><button role="tab" data-v="estadisticas">Estadísticas</button>
+  <button role="tab" data-v="auditoria">Auditoría</button><button role="tab" data-v="estadisticas">Estadísticas</button><button role="tab" data-v="publicar">Publicar</button>
 </nav>
 <main>
 <section class="vista on" id="v-cuentas">
@@ -95,6 +95,18 @@
   <div class="bars" id="est-barras"></div>
   <h2>Objetos por tipo</h2>
   <div class="cards" id="est-tipos"></div>
+</section>
+<section class="vista" id="v-publicar">
+  <div class="cards" id="pub-cards"></div>
+  <p class="note" id="pub-nota"></p>
+  <div class="row">
+    <button id="b-publicar">Publicar esta versión</button>
+    <label class="note"><input type="checkbox" id="pub-cuenta"> crear una cuenta de prueba en producción para verificar el registro</label>
+    <label class="note"><input type="checkbox" id="pub-forzar"> publicar aunque haya cambios sin commit</label>
+    <button id="b-cancelar" class="danger" hidden>Cancelar</button>
+  </div>
+  <p class="note">Compila, sube al VPS, recrea los contenedores (aplica las migraciones nuevas) y verifica desde fuera. Si no tienes clave SSH, la contraseña se pide en la ventana negra de esta aplicación, varias veces.</p>
+  <pre class="inf" id="pub-salida" hidden style="max-height:420px;overflow:auto"></pre>
 </section>
 </main>
 <dialog id="dlg"><div class="row"><b id="dlg-t" style="flex:1"></b><button id="dlg-x">Cerrar</button></div><div class="tablewrap"><table><thead><tr><th>Tipo</th><th>uid</th><th>Creado</th><th>Datos</th><th></th></tr></thead><tbody id="dlg-filas"></tbody></table></div></dialog>
@@ -186,7 +198,7 @@ $('dlg-filas').addEventListener('click', async (ev) => {
 });
 
 // ── pestañas ──
-const cargas = { cuentas: () => { estado(); lista(); }, sistema: sistema, auditoria: auditoria, estadisticas: estadisticas };
+const cargas = { cuentas: () => { estado(); lista(); }, sistema: sistema, auditoria: auditoria, estadisticas: estadisticas, publicar: publicar };
 document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
   document.querySelectorAll('section.vista').forEach((v) => v.classList.toggle('on', v.id === 'v-' + b.dataset.v));
@@ -243,6 +255,42 @@ async function estadisticas() {
     $('est-tipos').innerHTML = d.objetos_por_tipo.length ? d.objetos_por_tipo.map((t) => card(t.tipo, t.n)).join('') : '<span class="note">No hay objetos.</span>';
   } catch (e) { toast(e.message, true); }
 }
+// ── publicar ──
+let pubDesde = 0, pubTimer = 0;
+async function publicar() {
+  try {
+    const d = await api('/api/publicar');
+    $('pub-cards').innerHTML = [card('Versión de este PC', (d.commit || '?') + (d.sin_commit ? '+' : '')), card('Rama', d.rama || '?'), card('Cambios sin commit', d.sin_commit),
+      card('En el servidor', d.servidor_responde ? (d.servidor || 'sin dato') : 'no responde'),
+      card('Estado', d.al_dia ? 'al día' : d.pendientes ? `${d.pendientes} commit(s) sin publicar` : d.sin_commit ? 'cambios sin commit' : 'distinta')].join('');
+    $('pub-nota').textContent = d.mensaje ? `Último commit: ${d.mensaje}` : '';
+    if (d.corriendo) seguir();
+  } catch (e) { toast(e.message, true); }
+}
+function seguir() {
+  clearTimeout(pubTimer);
+  $('b-publicar').disabled = true; $('b-cancelar').hidden = false; $('pub-salida').hidden = false;
+  const paso = async () => {
+    try {
+      const r = await api('/api/publicar/salida?desde=' + pubDesde);
+      pubDesde = r.n; const pre = $('pub-salida');
+      if (r.lineas.length) { pre.textContent += r.lineas.join('\n') + '\n'; pre.scrollTop = pre.scrollHeight; }
+      if (r.estado === 'corriendo') { pubTimer = setTimeout(paso, 1000); return; }
+      $('b-publicar').disabled = false; $('b-cancelar').hidden = true;
+      toast(r.estado === 'ok' ? 'Publicado.' : r.estado === 'cancelado' ? 'Publicación cancelada.' : 'La publicación falló: mira la salida.', r.estado !== 'ok');
+      publicar();
+    } catch (e) { pubTimer = setTimeout(paso, 2000); }
+  };
+  paso();
+}
+$('b-publicar').addEventListener('click', async () => {
+  if (!confirm('¿Publicar esta versión en el servidor real? Se recrean los contenedores (unos segundos sin servicio) y se aplican las migraciones.')) return;
+  try {
+    await api('/api/publicar', { method: 'POST', body: JSON.stringify({ probar_cuenta: $('pub-cuenta').checked, forzar: $('pub-forzar').checked }) });
+    pubDesde = 0; $('pub-salida').textContent = ''; seguir();
+  } catch (e) { toast(e.message, true); }
+});
+$('b-cancelar').addEventListener('click', async () => { if (confirm('¿Cancelar la publicación en curso? Puede dejar el servidor a medias.')) { try { await api('/api/publicar/cancelar', { method: 'POST', body: '{}' }); } catch (e) { toast(e.message, true); } } });
 $('q').addEventListener('input', () => { clearTimeout($('q')._t); $('q')._t = setTimeout(lista, 250); });
 $('recargar').addEventListener('click', () => { estado(); lista(); });
 estado(); lista();

@@ -177,6 +177,24 @@ try:
     e = cl.get("/api/estadisticas", headers=H).json()
     ok(len(e["altas_por_dia"]) == 30 and e["altas_por_dia"][-1]["altas"] >= 1 and e["cuentas"] >= 1, "estadísticas: 30 días, con las altas de hoy")
     ok(e["sin_confirmar"] >= 1 and "con_sesion" in e and isinstance(e["objetos_por_tipo"], list), "…sin confirmar, con sesión y objetos por tipo")
+    print("publicar (AD4)")
+    d = cl.get("/api/publicar", headers=H).json()
+    ok("commit" in d and "sin_commit" in d and d["servidor"] == "prueba abc1234" and d["corriendo"] is False, "estado de publicación: commit local, cambios sin commit y versión del servidor")
+    servidor._comando_publicar = lambda probar: [sys.executable, "-c", "import sys; print('paso 1'); print('paso 2 ' + str(%s)); sys.exit(3 if 'fallar' in sys.argv else 0)" % probar]
+    servidor._git = lambda *a: " M x.py" if a and a[0] == "status" else "abc1234"
+    r = cl.post("/api/publicar", headers=H, json={})
+    ok(r.status_code == 409 and "sin commitear" in r.json()["detail"], "con cambios sin commit no publica")
+    r = cl.post("/api/publicar", headers=H, json={"forzar": True, "probar_cuenta": True})
+    ok(r.status_code == 200 and r.json()["commit"] == "abc1234+", "con «forzar» sí, y marca el commit con +")
+    for _ in range(50):
+        s_ = cl.get("/api/publicar/salida", headers=H).json()
+        if s_["estado"] != "corriendo": break
+        time.sleep(0.2)
+    ok(s_["estado"] == "ok" and s_["lineas"][:2] == ["paso 1", "paso 2 True"], "la salida se recoge línea a línea y termina «ok»")
+    ok(cl.get("/api/publicar/salida?desde=1", headers=H).json()["lineas"][0] == "paso 2 True", "se puede pedir desde una línea")
+    ok(cl.post("/api/publicar/cancelar", headers=H).status_code == 409, "cancelar sin nada en marcha → 409")
+    time.sleep(0.5)
+    ok(any(f["accion"] == "publicar" for f in cl.get("/api/auditoria", headers=H).json().get("filas", [])) or LOG.exists(), "la publicación queda en la auditoría")
 finally:
     limpiar()
     import shutil
