@@ -70,6 +70,8 @@ docs/
 | Inventario del jugador en el servidor (hecho) | [transversal/inventario.md](transversal/inventario.md) | ✅ |
 | Cuentas con correo y Google, recuperar clave, base de datos y dónde viven los objetos | [transversal/cuentas_y_datos.md](transversal/cuentas_y_datos.md) | 📝 |
 | Aplicación de administración local (nunca se sube al servidor): cuentas, sistema, objetos y auditoría | [transversal/administracion.md](transversal/administracion.md) | 📝 |
+| Identidad visual: color, tipografía, forma y movimiento (base: página de inicio) | [transversal/identidad_visual.md](transversal/identidad_visual.md) | 📝 |
+| Móvil: aplicación propia y límites de la web | [transversal/movil.md](transversal/movil.md) | 📝 |
 | Página de inicio: escaparate vivo, idiomas, entrada y cuentas | [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md) | ✅ página; 📝 cuentas |
 | Creaciones con código, blueprints, materiales y misiones (diseño) | [transversal/creaciones_y_misiones.md](transversal/creaciones_y_misiones.md) | 📝 |
 | Arquitectura, backend y contratos | [transversal/arquitectura.md](transversal/arquitectura.md), [b0_puente_ws.md](transversal/b0_puente_ws.md) | 📝 |

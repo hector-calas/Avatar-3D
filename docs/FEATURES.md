@@ -110,7 +110,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `scriptArgs.js` | [derecha/produccion/guion.md](derecha/produccion/guion.md) |
 | `sexMorph.js` | [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md), [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md) |
 | `shapeGeometry.js` | [ROADMAP.md](ROADMAP.md), [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md) |
-| `Stage.jsx` | [ROADMAP.md](ROADMAP.md), [transversal/lienzo.md](transversal/lienzo.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md), [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md) … |
+| `Stage.jsx` | [ROADMAP.md](ROADMAP.md), [transversal/lienzo.md](transversal/lienzo.md), [transversal/movil.md](transversal/movil.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md) … |
 | `stances.js` | [izquierda/avatar/posturas.md](izquierda/avatar/posturas.md) |
 | `state/account.js` | [ROADMAP.md](ROADMAP.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md), [izquierda/ajustes/ajustes.md](izquierda/ajustes/ajustes.md) |
 | `state/avatarState.js` | [transversal/archivo.md](transversal/archivo.md), [transversal/arquitectura.md](transversal/arquitectura.md), [transversal/multijugador.md](transversal/multijugador.md), [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md) … |
@@ -131,7 +131,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `state/useInventory.js` | [ROADMAP.md](ROADMAP.md), [transversal/inventario.md](transversal/inventario.md) |
 | `state/useReactionPlayer.js` | [izquierda/avatar/emociones.md](izquierda/avatar/emociones.md), [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md) |
 | `state/useScriptPlayer.js` | [derecha/produccion/guion.md](derecha/produccion/guion.md) |
-| `state/useWalkKeys.js` | [transversal/lienzo.md](transversal/lienzo.md), [derecha/produccion/acciones.md](derecha/produccion/acciones.md) |
+| `state/useWalkKeys.js` | [transversal/lienzo.md](transversal/lienzo.md), [transversal/movil.md](transversal/movil.md), [derecha/produccion/acciones.md](derecha/produccion/acciones.md) |
 | `state/worlds.js` | [transversal/cuentas_y_datos.md](transversal/cuentas_y_datos.md), [derecha/mundo/entorno.md](derecha/mundo/entorno.md) |
 | `supports.js` | [ROADMAP.md](ROADMAP.md), [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md), [derecha/mundo/entorno.md](derecha/mundo/entorno.md), [derecha/mundo/fisica_y_efectos.md](derecha/mundo/fisica_y_efectos.md) … |
 | `ui/Chips.jsx` | [transversal/interfaz.md](transversal/interfaz.md) |
@@ -142,6 +142,6 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `ui/NoAvatar.jsx` | [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md) |
 | `ui/Section.jsx` | [transversal/interfaz.md](transversal/interfaz.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
 | `ui/Slider.jsx` | [transversal/interfaz.md](transversal/interfaz.md), [izquierda/avatar/tipos_de_cabeza.md](izquierda/avatar/tipos_de_cabeza.md) |
-| `useGroundDrag.js` | [transversal/lienzo.md](transversal/lienzo.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
+| `useGroundDrag.js` | [transversal/lienzo.md](transversal/lienzo.md), [transversal/movil.md](transversal/movil.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
 | `walls.js` | [derecha/mundo/entorno.md](derecha/mundo/entorno.md) |
 | `wildIslands.js` | [ROADMAP.md](ROADMAP.md), [derecha/mundo/entorno.md](derecha/mundo/entorno.md), [derecha/mundo/fisica_y_efectos.md](derecha/mundo/fisica_y_efectos.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
