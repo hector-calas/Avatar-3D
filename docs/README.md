@@ -74,6 +74,7 @@ docs/
 | Idiomas: sistema multilingüe nativo (un idioma = un JSON) | [transversal/idiomas.md](transversal/idiomas.md) | 📝 |
 | Móvil: aplicación propia y límites de la web | [transversal/movil.md](transversal/movil.md) | 📝 |
 | Página de inicio: escaparate vivo, idiomas, entrada y cuentas | [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md) | ✅ página; 📝 cuentas |
+| Mercado: modelos, ejemplares con número de serie y composiciones (diseño 2026-12-12) | [transversal/mercado.md](transversal/mercado.md) | 📝 |
 | Creaciones con código, blueprints, materiales y misiones (diseño) | [transversal/creaciones_y_misiones.md](transversal/creaciones_y_misiones.md) | 📝 |
 | Arquitectura, backend y contratos | [transversal/arquitectura.md](transversal/arquitectura.md), [b0_puente_ws.md](transversal/b0_puente_ws.md) | 📝 |
 | Avatar FLAME | [transversal/proyecto_flame.md](transversal/proyecto_flame.md) | 📝 |

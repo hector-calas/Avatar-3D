@@ -68,7 +68,7 @@ El código solo habla con una función `enviar_correo(a, asunto, texto, html)`; 
 - Contraseña: scrypt como hoy; mínimo 10 caracteres (hoy `MIN_CLAVE`) y rechazo de las más comunes.
 - Los límites de ritmo pasan de memoria a la base de datos (sobreviven a reiniciar y valen con varios procesos).
 - Cookie igual que hoy; añadir `Content-Security-Policy` ahora que hay inicio de sesión con un tercero.
-- **RGPD:** el correo es dato personal. Hace falta aviso de privacidad y condiciones (texto mínimo), **borrar la cuenta** (y todo lo suyo) y **descargar mis datos** desde la aplicación. Sin esto no se debería abrir el registro al público.
+- **RGPD:** el correo es dato personal. Hace falta aviso de privacidad y condiciones (texto mínimo), **borrar la cuenta** (y todo lo suyo) y **descargar mis datos**; **decisión 2026-12-12 (pendiente de cambiar el código):** se envían **por correo** al correo verificado, no se descargan en el navegador (ver [mercado.md](mercado.md) §1b, recinto cerrado). Sin esto no se debería abrir el registro al público.
 
 ## 3. Base de datos
 
