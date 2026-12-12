@@ -21,6 +21,12 @@
 - **Sin índice no aparece:** con la aplicación abierta como archivo local o en desarrollo, todo sigue funcionando con los botones de «Cargar».
 - **Límites:** solo lectura (guardar sigue siendo descargar un `.json`); sin subida de archivos propios; sin carpetas de usuario; no está en «Añadir posturas de archivo» de la pestaña Secuencias; las escenas con 100 objetos tardan en bajar si la conexión es lenta.
 
+## 2b. Base de datos y copias (desde 2026-12-12)
+- El compose lleva un contenedor `avatar3d-db` (PostgreSQL 16) además de `avatar3d-api` y `avatar3d-web`. No publica ningún puerto; los datos están en el volumen con nombre `bd_datos`, que sobrevive a recrear los contenedores y que `subir.ps1` no toca.
+- La clave de la base la genera `subir.ps1` la primera vez en el VPS (`bd_clave`, solo legible por su usuario) y la pasa a compose como `BD_CLAVE`; el servidor espera a que la base responda y aplica solo las migraciones que falten.
+- **Copia de seguridad:** `deploy/copia.ps1` baja un `pg_dump` comprimido a `copias\` (carpeta fuera del repositorio). Hacerla antes de cada actualización. Pendiente: copia diaria automática en el VPS y comprobar una restauración completa. Restaurar: `gunzip -c copia.sql.gz | docker exec -i avatar3d-db psql -U avatar3d -d avatar3d`.
+- Cuentas anteriores a PostgreSQL: `docker exec avatar3d-api python importar.py /datos`. Detalle del modelo en [cuentas_y_datos.md](cuentas_y_datos.md).
+
 ## 3. Propuesto
 
 ### D1 · Producción

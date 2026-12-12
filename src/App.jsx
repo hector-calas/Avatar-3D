@@ -46,6 +46,7 @@ import { onFloor, makeSupportFn } from './supports.js'
 import { releaseSet, snapshotObjects, countFalls } from './gravity.js'
 import { downloadJson, readJsonFile } from './state/storage.js'
 import { useInventory, newUid } from './state/useInventory.js'
+import EmailBanner from './ui/EmailBanner.jsx'
 
 // Pestañas por grupos (docs/transversal/interfaz.md): la izquierda es para los personajes y la derecha para todo lo demás.
 // Los grupos son solo rótulos en la barra; la jerarquía sigue siendo pestaña → sección.
@@ -58,7 +59,7 @@ const RIGHT_TABS = [
   ['Producción', [['acciones', 'Acciones', 'activity'], ['secuencias', 'Secuencias', 'film'], ['script', 'Guion', 'script']]],
 ]
 
-export default function App({ session, onExit }) {
+export default function App({ session, onExit, notice, onDismissNotice }) {
   const { a, S, patch, reset, load, applyPose } = useAvatar()
   const emo = useEmotions()
 
@@ -460,6 +461,7 @@ export default function App({ session, onExit }) {
           {emo.emotionId ? emo.library[emo.emotionId]?.label : 'Pose manual'}
           {emoView.running && <span className="dot" />}
         </div>}
+        <EmailBanner session={session} notice={notice} onDismiss={onDismissNotice} />
         {(build.recording || build.replaying) && (
           <button className="rec-badge" onClick={() => (build.recording ? build.stopRec('') : build.stopPlay())}
             title={build.recording ? 'Parar la grabación' : 'Parar la reproducción'}>

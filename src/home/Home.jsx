@@ -12,7 +12,7 @@ import { applyOps } from '../buildLog.js'
 import { fallStore } from '../fallStore.js'
 import { sceneClock } from '../sceneClock.js'
 import { LANGS, useLang, tr as trKey } from '../i18n.js'
-import { NAME_RE, MIN_PASS, serverInfo, register, login } from '../state/account.js'
+import { NAME_RE, EMAIL_RE, MIN_PASS, serverInfo, register, login } from '../state/account.js'
 import { HOME_SCENES, VISIBLE_SCENES, buildHomeScene, buildPresenter, buildFriend, buildDancer } from './homeScenes.js'
 import { BASE_OBJECTS, SHOWCASE_PIECES, baseObject } from './showcase.js'
 import { POSE_SHOW, ACTION_SEQS, DANCES, mainJoints } from './posturas.js'
@@ -348,25 +348,29 @@ function Backdrop({ idx, topic, chor, onChorDone, onReady, onAct, onBuild, onSho
 }
 
 function AuthForm({ mode, t, onBack, onDone }) {
-  const [name, setName] = useState(''), [pass, setPass] = useState(''), [pass2, setPass2] = useState('')
+  const [name, setName] = useState(''), [email, setEmail] = useState(''), [pass, setPass] = useState(''), [pass2, setPass2] = useState('')
   const [err, setErr] = useState(''), [busy, setBusy] = useState(false)
   const reg = mode === 'register'
   const submit = async (e) => {
     e.preventDefault()
-    if (!NAME_RE.test(name)) return setErr('errName')
-    if (pass.length < MIN_PASS) return setErr('errPass')
-    if (reg && pass !== pass2) return setErr('errSame')
+    if (reg) {
+      if (!NAME_RE.test(name)) return setErr('errName')
+      if (!EMAIL_RE.test(email.trim())) return setErr('errEmail')
+      if (pass.length < MIN_PASS) return setErr('errPass')
+      if (pass !== pass2) return setErr('errSame')
+    } else if ((!NAME_RE.test(name.trim()) && !EMAIL_RE.test(name.trim())) || !pass) return setErr('errCreds')
     setErr(''); setBusy(true)
-    const r = await (reg ? register : login)(name, pass)
+    const r = await (reg ? register(name, email.trim(), pass) : login(name.trim(), pass))
     setBusy(false)
-    if (r.ok) onDone({ mode: 'player', code: r.ok.codigo, name: r.ok.nombre })
-    else setErr({ creds: 'errCreds', taken: 'errTaken', name: 'errName', wait: 'errWait', net: 'errNet' }[r.error] ?? 'errServer')
+    if (r.ok) onDone({ mode: 'player', code: r.ok.codigo, name: r.ok.nombre, email: r.ok.correo, verified: r.ok.verificado })
+    else setErr({ creds: 'errCreds', taken: 'errTaken', takenMail: 'errTakenMail', name: 'errName', email: 'errEmail', pass: 'errPass', wait: 'errWait', net: 'errNet' }[r.error] ?? 'errServer')
   }
   return (
     <form className="home-card" onSubmit={submit} noValidate>
       <button type="button" className="home-link" onClick={onBack}>{t('back')}</button>
       <h2>{t(reg ? 'registerTitle' : 'loginTitle')}</h2>
-      <label>{t('name')}<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="username" maxLength={24} autoFocus /></label>
+      <label>{t(reg ? 'name' : 'nameOrEmail')}<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="username" maxLength={reg ? 24 : 254} autoFocus /></label>
+      {reg && <label>{t('email')}<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={254} /></label>}
       <label>{t('password')}<input type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete={reg ? 'new-password' : 'current-password'} /></label>
       {reg && <label>{t('password2')}<input type="password" value={pass2} onChange={(e) => setPass2(e.target.value)} autoComplete="new-password" /></label>}
       {reg && <p className="home-note">{t('registerNote')}</p>}
@@ -384,7 +388,7 @@ function techName(name, lang) {
 }
 const tr_words = (lang) => trKey('kataWords', lang)
 
-export default function Home({ onEnter }) {
+export default function Home({ onEnter, notice, onDismissNotice }) {
   const { lang, setLang, t } = useLang()
   const [gl3d, setGl3d] = useState(hasWebGL)   // false: sin WebGL (o el 3D falló): fondo fijo, sin fundidos ni cambio de escena
   const [loaded, setLoaded] = useState(false)   // la primera escena ya está lista
@@ -489,6 +493,12 @@ export default function Home({ onEnter }) {
         </div>
       </header>
 
+      {notice && (
+        <p className={'home-notice ' + notice.kind} role="status">
+          {t(notice.kind === 'verified' ? 'verifiedOk' : 'verifyBad')}
+          <button type="button" onClick={onDismissNotice} aria-label="×">×</button>
+        </p>
+      )}
       <main className={'home-hero' + (view === 'menu' ? '' : ' form')}>
         {view !== 'menu' ? (
           <>

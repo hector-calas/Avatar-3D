@@ -131,7 +131,7 @@ bundle/
 | `speech/` | TTS y *visemes* para sincronizar la boca | B2 |
 | `jobs/` | subida de fotos, cola y *worker* de la fábrica | B3 |
 
-Estado: sesiones en memoria al inicio; SQLite cuando haya historial persistente o varias personas. Un único proceso `uvicorn` basta mientras haya un solo worker de GPU.
+Estado: las sesiones de IA en memoria al inicio. Las cuentas, sesiones y objetos de los jugadores ya están en PostgreSQL ([cuentas_y_datos.md](cuentas_y_datos.md)); el historial persistente de la IA irá en esa misma base. Un único proceso `uvicorn` basta mientras haya un solo worker de GPU.
 
 **API HTTP mínima:**
 | Método | Ruta | Función |

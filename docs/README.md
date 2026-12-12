@@ -66,6 +66,7 @@ docs/
 | Multijugador | [transversal/multijugador.md](transversal/multijugador.md) | 📝 |
 | Asistente de IA con clave propia (BYOK) y agente de herramientas | [transversal/asistente_ia.md](transversal/asistente_ia.md) | 📝 |
 | Inventario del jugador en el servidor (hecho) | [transversal/inventario.md](transversal/inventario.md) | ✅ |
+| Cuentas con correo y Google, recuperar clave, base de datos y dónde viven los objetos | [transversal/cuentas_y_datos.md](transversal/cuentas_y_datos.md) | 📝 |
 | Página de inicio: escaparate vivo, idiomas, entrada y cuentas | [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md) | ✅ página; 📝 cuentas |
 | Creaciones con código, blueprints, materiales y misiones (diseño) | [transversal/creaciones_y_misiones.md](transversal/creaciones_y_misiones.md) | 📝 |
 | Arquitectura, backend y contratos | [transversal/arquitectura.md](transversal/arquitectura.md), [b0_puente_ws.md](transversal/b0_puente_ws.md) | 📝 |

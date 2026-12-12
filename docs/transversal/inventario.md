@@ -4,13 +4,10 @@
 
 **Criterio de aceptación:** capturar una isla, cerrar el navegador (o abrir desde otro navegador o equipo contra el mismo servidor) y ver la isla en el arsenal, sin tocar nada. Probado con Playwright: captura → archivo del servidor → navegador nuevo sin nada guardado → la isla aparece.
 
-## Carpetas del servidor
-```
-<DATOS>/jugadores/<jugador>/inventario.json   lo que tiene ahora
-<DATOS>/jugadores/<jugador>/capturas/         reservada (historial de capturas)
-<DATOS>/jugadores/<jugador>/creaciones/       reservada (lo que el jugador crea)
-```
-`<DATOS>` = variable de entorno `AVATAR3D_DATOS` (por defecto `backend/datos/`, fuera del repositorio; en el VPS, `deploy/datos_jugadores/` montada como volumen: sobrevive a recrear el contenedor). El nombre del jugador se valida (`^[a-z0-9_-]{1,32}$`), así que no hay rutas fuera de su carpeta. La escritura es atómica (archivo temporal + reemplazo) y con cerrojo.
+## Dónde se guarda (desde 2026-12-12: PostgreSQL)
+Los objetos están en la tabla **`objetos`** de la base de datos (`backend/migraciones/002_objetos.sql`): `uid` (clave), `tipo`, `creador`, `propietario` (código de la cuenta en minúsculas, o `local` en el modo administrador), `datos` (JSONB con los parámetros validados), `orden` y `creado`. El inventario de un jugador es `SELECT … WHERE propietario = <jugador> ORDER BY orden`. Antes eran `jugadores/<jugador>/inventario.json`; `backend/importar.py` pasa a la base lo que hubiera. Razones de la elección (carpetas o base de datos): [cuentas_y_datos.md](cuentas_y_datos.md) §4.
+
+Los archivos quedan para lo grande (miniaturas, vídeos): `<DATOS>/blobs/`, `AVATAR3D_DATOS` (por defecto `backend/datos/`; en el VPS, `deploy/datos_jugadores/` montada como volumen). La base se configura con `AVATAR3D_BD`. La lista se sustituye entera dentro de una transacción con un cerrojo por jugador; **un `uid` que ya es de otro jugador no se puede reclamar** (se descarta).
 
 ## Identidad de cada objeto
 | Campo | Quién lo pone | Cambia |

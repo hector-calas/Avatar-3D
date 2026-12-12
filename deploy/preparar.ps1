@@ -14,7 +14,11 @@ try {
   Copy-Item "$PSScriptRoot\assets\og.png" "$PSScriptRoot\web\og.png"   # imagen al compartir el enlace (tools/home/imagen_para_compartir.py)
   # servidor de inventarios: solo el código (los datos de los jugadores se quedan en el servidor)
   New-Item -ItemType Directory -Force "$PSScriptRoot\backend" | Out-Null
-  Copy-Item "$raiz\backend\servidor.py", "$raiz\backend\requirements.txt", "$raiz\backend\Dockerfile" "$PSScriptRoot\backend"
+  Copy-Item "$raiz\backend\servidor.py", "$raiz\backend\bd.py", "$raiz\backend\correo.py", "$raiz\backend\importar.py", "$raiz\backend\requirements.txt", "$raiz\backend\Dockerfile" "$PSScriptRoot\backend"
+  Copy-Item "$raiz\backend\migraciones" "$PSScriptRoot\backend" -Recurse -Force
+  # version que corre en el servidor (la devuelve /api/salud y la comprueba deploy\version.ps1): fecha, commit y + si hay cambios sin commitear
+  $hash = (git rev-parse --short HEAD 2>$null); $sucio = if (git status --porcelain 2>$null) { '+' } else { '' }
+  [IO.File]::WriteAllText("$PSScriptRoot\backend\VERSION", ("{0} {1}{2}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm'), $hash, $sucio), (New-Object Text.UTF8Encoding $false))
   foreach ($c in 'Avatars', 'Escena', 'Piezas', 'Postura y posicion', 'Registros', 'ropa') {
     Copy-Item "$raiz\$c" "$PSScriptRoot\web\datos\$c" -Recurse
   }

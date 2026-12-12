@@ -4,14 +4,36 @@
 #   ENLACE=127.0.0.1       privado (túnel SSH);  ENLACE=0.0.0.0  público (además: ufw allow <PUERTO>/tcp)
 #   DOMINIO + --profile https   Caddy delante con HTTPS automático (puertos 80 y 443; ver LEEME.txt). Con HTTPS dejar ENLACE=127.0.0.1
 services:
+  avatar3d-db:
+    image: postgres:16-alpine
+    container_name: avatar3d-db
+    restart: unless-stopped         # sin puertos publicados: solo lo ve el servidor, por la red interna de compose
+    environment:
+      POSTGRES_USER: avatar3d
+      POSTGRES_DB: avatar3d
+      POSTGRES_PASSWORD: ${BD_CLAVE:?subir.ps1 genera la clave de la base en el VPS (archivo bd_clave)}
+    volumes:
+      - bd_datos:/var/lib/postgresql/data       # cuentas y objetos de los jugadores: volumen con nombre, sobrevive a recrear
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U avatar3d -d avatar3d"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
   avatar3d-api:
     build: ./backend
     container_name: avatar3d-api
     restart: unless-stopped
+    depends_on:
+      avatar3d-db:
+        condition: service_healthy
     environment:
       AVATAR3D_PROXY: "1"           # detrás de nginx: la IP del cliente viene en X-Forwarded-For
+      AVATAR3D_BD: postgresql://avatar3d:${BD_CLAVE:?}@avatar3d-db:5432/avatar3d
+      AVATAR3D_URL: ${AVATAR3D_URL:-}          # dirección pública para los enlaces de los correos (la pone subir.ps1 con el dominio)
+    env_file:
+      - ./smtp.env                  # SMTP_HOST, SMTP_PUERTO, SMTP_USUARIO, SMTP_CLAVE, CORREO_DE: lo crea el administrador en el VPS (no va al repositorio)
     volumes:
-      - ./datos_jugadores:/datos      # los inventarios viven aquí, fuera del contenedor (no se pierden al recrearlo)
+      - ./datos_jugadores:/datos      # archivos grandes (miniaturas, vídeos) cuando los haya; las cuentas y los objetos van en la base
   avatar3d:
     image: nginx:alpine
     container_name: avatar3d-web
@@ -37,4 +59,5 @@ services:
       - ${CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro   # Caddyfile.apex añade la redirección de www
       - caddy_datos:/data             # certificados: no se pierden al recrear
 volumes:
+  bd_datos:
   caddy_datos:

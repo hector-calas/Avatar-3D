@@ -496,3 +496,12 @@ textarea {
 .route-row .mini:hover { color: #ff7b7b; }
 .wp { background: #4a9dff; color: #fff; font: 700 11px/1 sans-serif; padding: 3px 6px; border-radius: 10px; }
 .wp.on { background: #ffd24a; color: #222; }
+
+/* aviso del correo (ui/EmailBanner.jsx): confirmar el correo o añadirlo */
+.mail-banner { position: absolute; z-index: 30; top: 8px; left: 50%; transform: translateX(-50%); max-width: min(640px, calc(100% - 24px)); padding: 7px 34px 7px 12px; border-radius: 10px; font-size: 12px; line-height: 1.45; color: #ffeccc; background: rgba(120, 76, 12, 0.88); border: 1px solid rgba(255, 196, 110, 0.55); }
+.mail-banner.ok { color: #e9fff0; background: rgba(26, 108, 62, 0.88); border-color: rgba(110, 230, 160, 0.55); }
+.mail-banner form { display: inline; }
+.mail-banner input { width: 190px; max-width: 100%; padding: 2px 6px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.3); color: inherit; font-size: 12px; }
+.mail-banner button { margin-left: 4px; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.12); color: inherit; font-size: 12px; cursor: pointer; }
+.mail-banner button.x, .mail-banner > button[aria-label] { position: absolute; top: 3px; right: 6px; margin: 0; padding: 0 4px; border: 0; background: none; font-size: 17px; line-height: 1; }
+.mail-banner .mail-err { color: #ffd0d0; }

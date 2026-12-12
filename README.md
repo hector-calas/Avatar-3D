@@ -59,7 +59,7 @@ src/
 ├─ objects.js, objectTypes/ catálogo de objetos (muebles, estructuras, naturaleza, aparatos, animales, vehículos)
 ├─ SceneObjects.jsx, supports.js, useGroundDrag.js   dibujo de objetos, apoyo del avatar en ellos, mover (G) y elevar (Z)
 ├─ Root.jsx, home/, i18n.js, state/account.js   página de inicio (escenas vivas, ES/EN/FR, entrar, crear cuenta, modo administrador); la aplicación solo se monta con sesión
-├─ backend/servidor.py, state/useInventory.js   servidor de inventarios (FastAPI; una carpeta por jugador) y su cliente: el arsenal se guarda solo
+├─ backend/servidor.py, state/useInventory.js   servidor de cuentas e inventarios (FastAPI + PostgreSQL) y su cliente: el arsenal se guarda solo
 ├─ cameras.js               encuadres y recorrido de cámara
 ├─ script.js, scriptActions.js, scriptArgs.js   guion: eventos con tiempo que dirigen la aplicación
 ├─ buildLog.js              registro de construcción (operaciones, deshacer/rehacer, grabar y reproducir)

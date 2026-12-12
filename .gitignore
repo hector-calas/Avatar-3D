@@ -15,3 +15,9 @@ docs/SSH/
 backend/datos/
 deploy/backend/
 deploy/datos_jugadores/
+
+# copias de seguridad de la base (datos de jugadores)
+copias/
+
+# datos del correo del servidor (nunca al repositorio)
+smtp.env

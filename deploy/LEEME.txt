@@ -28,8 +28,17 @@ Caddy no abre el 80, pide el certificado por el 443 (TLS-ALPN) y no redirige htt
 Sin dominio NO abras el servidor al público: las contraseñas irían en claro. Probado en local con DOMINIO=localhost (certificado interno de Caddy).
 Si 80 o 443 ya los usa otra aplicación del VPS, hay que poner delante un solo proxy para todas; Caddy no puede compartirlos.
 
-CUENTAS E INVENTARIOS: el contenedor avatar3d-api guarda cuentas.db y la carpeta de cada jugador (jugadores/<codigo>/) en /opt/apps/avatar3d/datos_jugadores/ (volumen: no se pierde al recrear
-el contenedor, y subir.ps1 NO lo toca, solo le pone el dueño 1000 que necesita el contenedor). Haz copia de esa carpeta. cuentas.db lleva las contraseñas ya cifradas (scrypt), pero trátala como secreta.
+CUENTAS E INVENTARIOS: viven en PostgreSQL, en el contenedor avatar3d-db (volumen con nombre bd_datos: no se pierde al recrear
+los contenedores y subir.ps1 NO lo toca). La clave de la base la crea subir.ps1 la primera vez en /opt/apps/avatar3d/bd_clave (solo la ve el
+usuario del VPS; no se publica ningun puerto de la base). Las migraciones del esquema (backend/migraciones/*.sql) se aplican solas al arrancar.
+CORREO (verificar el correo de los jugadores, recuperar la contrasena): ejecuta en tu PC  powershell -File deploy\correo.ps1
+Pide la contrasena del buzon admin@oriontales.com EN OCULTO, la escribe en /opt/apps/avatar3d/smtp.env del VPS (permisos 600), recrea el
+contenedor del servidor (docker restart NO basta: el archivo se lee al crearlo) y comprueba la cuenta paso a paso (configuracion, conexion, autenticacion del buzon y envio de una prueba). -SoloProbar repite solo la comprobacion. Hostinger: smtp.hostinger.com, puerto 465.
+Mientras smtp.env este vacio, los correos NO salen: el enlace de cada uno queda en "docker logs avatar3d-api". Los enlaces usan AVATAR3D_URL
+(subir.ps1 pone https://<dominio>). Recomendado en el DNS de Hostinger: TXT _dmarc = v=DMARC1; p=none; rua=mailto:admin@oriontales.com
+COPIA DE SEGURIDAD: powershell -File deploy\copia.ps1 baja un volcado (pg_dump) a la carpeta copias\ de tu PC. Hazla antes de cada
+actualizacion importante. Restaurar: gunzip -c copia.sql.gz | docker exec -i avatar3d-db psql -U avatar3d -d avatar3d.
+Los volcados llevan correos y contrasenas ya cifradas (scrypt): trátalos como secretos. La carpeta datos_jugadores/ queda para archivos grandes.
 
 Modo administrador: la pagina de inicio solo lo ofrece si el servidor arranca con AVATAR3D_ADMIN=1.
 El docker-compose NO la pone, asi que en el VPS el boton no aparece y sin sesion la API de inventarios responde 401. No la anadas en el VPS.

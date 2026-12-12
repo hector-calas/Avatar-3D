@@ -3,7 +3,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt \
  && useradd -r -u 1000 avatar && mkdir /datos && chown avatar /datos
-COPY servidor.py .
+COPY servidor.py bd.py correo.py importar.py ./
+COPY migraciones ./migraciones
+COPY VERSION* ./
 USER avatar
 ENV AVATAR3D_DATOS=/datos
 EXPOSE 8000

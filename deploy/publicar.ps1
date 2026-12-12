@@ -4,10 +4,11 @@
 #   3) compila, sube y arranca (deploy\subir.ps1)
 #   4) espera al certificado y verifica desde fuera: HTTPS, HSTS, redirección de www, administrador cerrado, API protegida, imagen para compartir
 # Nada se guarda. SSH pide la clave dos veces (una para comprobar los puertos y otra para subir).
-#   Uso:  powershell -File deploy\publicar.ps1                       (dominio oriontales.com)
+#   Uso:  powershell -File deploy\publicar.ps1                       (dominio oriontales.com, VPS 72.62.177.15, usuario root, puerto interno 8082)
+#         -Ip, -Usuario y -Puerto cambian esos valores por defecto
 #         powershell -File deploy\publicar.ps1 -Dominio otro.com -ProbarCuenta
 # -ProbarCuenta crea una cuenta real «prueba_xxxx» en producción para comprobar que la cookie de sesión sale «Secure».
-param([string]$Dominio = 'oriontales.com', [switch]$ProbarCuenta, [switch]$NoCompilar, [int]$EsperaMin = 30)
+param([string]$Dominio = 'oriontales.com', [string]$Ip = '72.62.177.15', [string]$Usuario = 'root', [string]$Puerto = '8082', [switch]$ProbarCuenta, [switch]$NoCompilar, [int]$EsperaMin = 30)
 $ErrorActionPreference = 'Stop'
 $aqui = $PSScriptRoot
 if ($Dominio -notmatch '^[A-Za-z0-9.-]+\.[A-Za-z]{2,}$') { throw 'Dominio no válido' }
@@ -17,10 +18,8 @@ function Paso($n, $t) { Write-Host "`n[$n/4] $t" -ForegroundColor Cyan }
 function Falla($t) { Write-Host "  ✗ $t" -ForegroundColor Red }
 function Bien($t) { Write-Host "  ✓ $t" -ForegroundColor Green }
 
-$ip = Read-Host 'IP del VPS'
+$ip = $Ip; $usuario = $Usuario; $puerto = $Puerto   # por defecto: nuestro VPS (cambiar con -Ip, -Usuario y -Puerto)
 if ($ip -notmatch '^\d{1,3}(\.\d{1,3}){3}$') { throw 'Hace falta la IP numérica del VPS (es la que irá en el DNS)' }
-$usuario = Read-Host 'Usuario SSH (Enter = root)'; if (-not $usuario) { $usuario = 'root' }
-$puerto = Read-Host 'Puerto interno de la aplicación en el VPS (Enter = 8082; libre)'; if (-not $puerto) { $puerto = '8082' }
 
 # ── 1 · puertos ──
 Paso 1 'Puertos 80 y 443 del VPS (te pedirá la clave SSH)'
@@ -29,7 +28,7 @@ $salida = @(ssh "${usuario}@${ip}" $remoto)
 $propio = [bool]($salida | Where-Object { $_ -eq 'avatar3d-https' })
 $escucha = @($salida | Where-Object { $_ -match 'LISTEN' })
 $o80 = [bool]($escucha | Where-Object { $_ -match '[:.]80\s' }); $o443 = [bool]($escucha | Where-Object { $_ -match '[:.]443\s' })
-$caddy80 = [bool]($salida | Where-Object { $_ -match '^PUERTO 80/tcp' })     # nuestro Caddy anterior publicaba el 80
+$caddy80 = [bool]($salida | Where-Object { $_ -match '^PUERTO 80/tcp -> (0\.0\.0\.0|::|\[::\]):80\s*$' })     # solo cuenta si el 80 del VPS es nuestro (en modo solo-443 el 80 del contenedor va a 127.0.0.1:18080, que no lo ocupa)
 if ($o443 -and -not $propio) {
   Falla 'Hay algo escuchando en el 443:'; $escucha | Where-Object { $_ -match '[:.]443\s' } | ForEach-Object { Write-Host "    $_" }
   Write-Host '  Caddy necesita el 443. Hay que poner un solo proxy delante de todas las aplicaciones; no sigo.' -ForegroundColor Yellow
@@ -73,7 +72,13 @@ function Prueba($t, [bool]$ok, $det = '') { if ($ok) { Bien $t } else { Falla "$
 $salud = (& curl.exe -s "$base/api/salud") | ConvertFrom-Json
 Prueba 'HTTPS con certificado válido (sin -k)' ($salud.ok -eq $true)
 Prueba 'Modo administrador cerrado (admin = false)' ($salud.admin -eq $false) "(admin=$($salud.admin))"
-$cab = (& curl.exe -sI "$base/") -join "`n"
+# recién recreados los contenedores, la primera respuesta puede ser un error de paso: se reintenta unos segundos hasta ver un 200
+$cab = ''
+for ($i = 0; $i -lt 10; $i++) {
+  $cab = (& curl.exe -sI "$base/") -join "`n"
+  if ($cab -match '^HTTP/\S+ 200') { break }
+  Start-Sleep -Seconds 3
+}
 Prueba 'HSTS activo' ($cab -match '(?i)strict-transport-security')
 Prueba 'Cabeceras de seguridad (nosniff, X-Frame-Options)' ($cab -match '(?i)x-content-type-options: nosniff' -and $cab -match '(?i)x-frame-options')
 $cod = & curl.exe -s -o NUL -w '%{http_code}' "$base/api/yo/inventario"
@@ -88,11 +93,19 @@ if ($apex) {
 }
 $cod = & curl.exe -s -o NUL -w '%{http_code}' "$base/og.png"
 Prueba 'Imagen para compartir (og.png)' ($cod -eq '200') "(código $cod)"
-$cod = & curl.exe -s -o NUL -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"nombre":"nadie_xx","clave":"clavefalsa99"}' "$base/api/cuentas/entrar"
+# El JSON va por archivo: Windows PowerShell 5.1 pierde las comillas dobles al pasar argumentos a un programa externo (el servidor recibiría JSON roto)
+function PostJson($url, $objeto, $opciones) {
+  $tmp = New-TemporaryFile
+  try {
+    [IO.File]::WriteAllText($tmp.FullName, ($objeto | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+    return & curl.exe -s @opciones -X POST -H 'Content-Type: application/json' --data-binary "@$($tmp.FullName)" $url
+  } finally { Remove-Item $tmp.FullName -ErrorAction SilentlyContinue }
+}
+$cod = PostJson "$base/api/cuentas/entrar" @{ nombre = 'nadie_xx'; clave = 'clavefalsa99' } @('-o', 'NUL', '-w', '%{http_code}')
 Prueba 'Entrar con datos falsos da 401' ($cod -eq '401') "(código $cod)"
 if ($ProbarCuenta) {
   $n = 'prueba_' + (Get-Random -Maximum 99999)
-  $h = (& curl.exe -si -X POST -H 'Content-Type: application/json' -d "{`"nombre`":`"$n`",`"clave`":`"secreta-$(Get-Random)`"}" "$base/api/cuentas/registro") -join "`n"
+  $h = (PostJson "$base/api/cuentas/registro" @{ nombre = $n; clave = "secreta-$(Get-Random)" } @('-i')) -join "`n"
   Prueba "Cuenta $n creada" ($h -match '^HTTP/\S+ 201' -or $h -match 'HTTP/\S+ 201')
   Prueba 'Cookie de sesión HttpOnly + Secure + SameSite' ($h -match '(?i)set-cookie: avatar3d_sesion=[^\n]*HttpOnly' -and $h -match '(?i)set-cookie:[^\n]*Secure' -and $h -match '(?i)SameSite')
 }
