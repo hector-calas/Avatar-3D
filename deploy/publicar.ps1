@@ -23,11 +23,11 @@ if ($ip -notmatch '^\d{1,3}(\.\d{1,3}){3}$') { throw 'Hace falta la IP numérica
 
 # ── 1 · puertos ──
 Paso 1 'Puertos 80 y 443 del VPS (te pedirá la clave SSH)'
-$remoto = "ss -tln | grep -E '[:.](80|443)\s'; docker ps --format '{{.Names}}' 2>/dev/null | grep -x avatar3d-https; docker port avatar3d-https 2>/dev/null | sed 's/^/PUERTO /'"
+$remoto = "ss -tln | grep -E '[:.](80|443)\s'; docker ps --format '{{.Names}}' 2>/dev/null | grep -x avatar3d-https; docker port avatar3d-https 2>/dev/null | sed 's/^/PUERTO /'; docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | grep -E '(0\.0\.0\.0|\[::\]):80->' | grep -v '^avatar3d-https ' | sed 's/^/OTRO80 /'"
 $salida = @(ssh "${usuario}@${ip}" $remoto)
 $propio = [bool]($salida | Where-Object { $_ -eq 'avatar3d-https' })
 $escucha = @($salida | Where-Object { $_ -match 'LISTEN' })
-$o80 = [bool]($escucha | Where-Object { $_ -match '[:.]80\s' }); $o443 = [bool]($escucha | Where-Object { $_ -match '[:.]443\s' })
+$o80 = [bool]($escucha | Where-Object { $_ -match '[:.]80\s' }) -or [bool]($salida | Where-Object { $_ -match '^OTRO80 ' }); $o443 = [bool]($escucha | Where-Object { $_ -match '[:.]443\s' })
 $caddy80 = [bool]($salida | Where-Object { $_ -match '^PUERTO 80/tcp -> (0\.0\.0\.0|::|\[::\]):80\s*$' })     # solo cuenta si el 80 del VPS es nuestro (en modo solo-443 el 80 del contenedor va a 127.0.0.1:18080, que no lo ocupa)
 if ($o443 -and -not $propio) {
   Falla 'Hay algo escuchando en el 443:'; $escucha | Where-Object { $_ -match '[:.]443\s' } | ForEach-Object { Write-Host "    $_" }
