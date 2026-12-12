@@ -10,8 +10,8 @@
 
 | Sección | Qué hay |
 |---|---|
-| **Reparto** | «N de 6 avatares» (o «Sin avatares»; se puede borrar el último), la lista (el seleccionado es el que editan los demás paneles), `+ Nuevo`, `Duplicar`, `Borrar`, `Congelar como estatua` (deja el avatar como objeto del escenario, ver [objetos.md](../../derecha/mundo/objetos.md)), `Ocultar` / `Mostrar`, el nombre del seleccionado y «Aro azul bajo el seleccionado (si hay varios)» |
-| **Posición y coordenadas** | X, Y y giro del avatar en el escenario, `Centrar`, y la lectura de Z de la cabeza y del suelo ([coordenadas.md](../../transversal/coordenadas.md)) |
+| **Reparto** | «N de 6 avatares» (o «Sin avatares»; se puede borrar el último), la lista (el seleccionado es el que editan los demás paneles), `+ Nuevo`, `Duplicar`, `Borrar`, `Congelar como estatua` (deja el avatar como objeto del escenario, ver [objetos.md](../../derecha/mundo/objetos.md)), `Ocultar` / `Mostrar`, «Aspecto aleatorio» (Típico, Variado, Libre: antes estaban sobre el lienzo), el nombre del seleccionado y «Aro azul bajo el seleccionado (si hay varios)» |
+| **Posición y coordenadas** | X, Y, giro y **Tamaño** (×0,1 – ×4) del avatar en el escenario, `Centrar`, y la lectura de Z de la cabeza y del suelo ([coordenadas.md](../../transversal/coordenadas.md)) |
 | **Cargar avatar nuevo** | Añade al reparto un archivo de avatar (y «☁ Biblioteca»), en un sitio libre del escenario |
 
 ## 1. Enfoque: un reparto con un avatar seleccionado
@@ -62,6 +62,9 @@
 - **Emoción en los pasos (A6):** un paso puede llevar `emotion: { id, intensity, pose }`, la expresión facial completa (los 15 parámetros) más el id de la emoción para la etiqueta. Se guarda con la casilla «Incluir emoción» (junto a «Incluir posición»), que toma la expresión actual del avatar; en la lista de pasos se marca con ☺. Al reproducir, el paso aplica la expresión **al avatar al que pertenece**, esté o no seleccionado (`applyFace` en `App.jsx`). Un paso sin `emotion` no cambia la cara, y los archivos anteriores siguen valiendo. Como se guarda la pose completa, funciona con emociones propias y expresiones sin nombre. Va en el archivo de la secuencia y en el de escena.
 - **Reacciones por avatar (A6):** `state/useReactionPlayer.js` lleva un conjunto de temporizadores por avatar (`run`, `stop`, `stopAll`, y `running` por avatar). Una reacción lanzada en un avatar **sigue sonando al cambiar de selección** y termina en neutra. Tocar a mano la emoción del avatar (elegir una, cambiar la intensidad o un parámetro, cargar una pose o reiniciar) para la reacción de ese avatar. «Base», cargar una escena o borrar un avatar paran las suyas.
 - **Archivos:** la secuencia va dentro de cada avatar del archivo de escena (`sequence`, el formato de siempre). El archivo de avatar suelto no la lleva. Cargar una escena o pulsar «Base» para todas las secuencias.
+
+## 3b. Tamaño del avatar (2026-12-12)
+Parámetro `size` (1 = el de siempre; 0,1–4) para poner avatares a la escala de los objetos (barcos, un teatro romano…). Se guarda con el avatar y en la escena; la estatua lo conserva. Lo aplica `Face.jsx` con `root.scale` y el anclaje, que calcula los contactos en coordenadas del mundo, sigue apoyando los pies. Lo que se adapta: encuadres de cámara Cara/Busto/Completo (se escalan con el avatar seleccionado; «Escenario» no), aro de selección, avance al caminar (×`size`) con la frecuencia del paso dividida por √`size` (un gigante pisa más despacio), altura del salto (×`size`, duración ×√`size`) y alcance al bajar escalones. **Pendiente:** probarlo sobre cubiertas y gradas reales, la separación al repartir avatares, el guion con distancias (`avatar.walk` va en unidades del mundo), los gestos que apuntan a otro avatar y las colisiones (nada colisiona).
 
 ## 4. Límites
 

@@ -12,7 +12,7 @@ export const actorLabel = (e, i) => e.name?.trim() || t('Avatar {n}', { n: i + 1
  * Pestaña «Avatares»: el reparto de la escena (spec: docs/izquierda/elenco/avatares.md). Los paneles de Rostro,
  * Cuerpo, Ropa, Posturas, Emociones y Secuencias editan el avatar seleccionado aquí.
  */
-export default function AvatarsTab({ cast, selId, onSelect, onAdd, onDuplicate, onDelete, onRevive, onFreeze, canFreeze = true, onLoadNew, runningIds = [], name, setName, showRing, setShowRing, error, a, S, patch, grounded, headZ, floorSize }) {
+export default function AvatarsTab({ onRandomize, cast, selId, onSelect, onAdd, onDuplicate, onDelete, onRevive, onFreeze, canFreeze = true, onLoadNew, runningIds = [], name, setName, showRing, setShowRing, error, a, S, patch, grounded, headZ, floorSize }) {
   const full = cast.length >= MAX_AVATARS
   const sel = cast.findIndex((e) => e.id === selId)
   const none = cast.length === 0   // escena sin avatares: solo se puede añadir o cargar uno
@@ -44,6 +44,12 @@ export default function AvatarsTab({ cast, selId, onSelect, onAdd, onDuplicate, 
           <input type="checkbox" checked={a.gravity !== false} onChange={(e) => patch({ gravity: e.target.checked })} />
           {t('Gravedad: cae fuera del piso')}
         </label>
+        <div className="fine-title">{t('Aspecto aleatorio del seleccionado')}</div>
+        <div className="chips">
+          <button className="chip" onClick={() => onRandomize(1)} title={t('Distribución normal, sin elementos faltantes')}>{t('Típico')}</button>
+          <button className="chip" onClick={() => onRandomize(2)} title={t('Distribución normal, pueden faltar elementos')}>{t('Variado')}</button>
+          <button className="chip" onClick={() => onRandomize(3)} title={t('Completamente aleatorio')}>{t('Libre')}</button>
+        </div>
         <div className="fine-title">{t('Nombre del seleccionado')}</div>
         <input type="text" value={name} placeholder={t('Avatar {n}', { n: sel + 1 })} maxLength={40} onChange={(e) => setName(e.target.value)} />
         <label className="check" style={{ marginTop: 8 }}>

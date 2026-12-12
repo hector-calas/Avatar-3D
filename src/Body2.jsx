@@ -179,6 +179,7 @@ export default function Body2({
   // ── movimiento ────────────────────────────────────────────────────────────
   walking       = false,
   walkSpeed     = 1.0,
+  size          = 1,        // escala del avatar entero (la aplica Face al grupo raíz): alturas del salto en el mundo, tiempos más lentos si es grande
   jump          = 0,        // marca de tiempo del último salto pedido (cada valor nuevo dispara un salto)
   gait          = 'walk',   // 'walk' | 'run': qué marcha hace mientras `walking`
   waving        = false,
@@ -589,7 +590,7 @@ export default function Body2({
     runW.current += ((gait === 'run' ? 1 : gait === 'jog' ? JOG_RUNW : 0) - runW.current) * (walking || gaitW.current > 0.001 ? 1 - Math.exp(-dt * 6) : 1)
     sneakW.current += ((gait === 'sneak' && walking ? 1 : 0) - sneakW.current) * (1 - Math.exp(-dt * 5))
     const J = jumpSt.current
-    if (J.t < JUMP.total) J.t += Math.min(dt, 0.05)
+    if (J.t < JUMP.total) J.t += Math.min(dt, 0.05) / Math.sqrt(size)
     const jp = J.t < JUMP.total ? jumpAt(J.t) : null
     const rw = runW.current > 0.995 ? 1 : runW.current < 0.005 ? 0 : runW.current
     const G = rw > 0.5 ? GAITS.run : GAITS.walk                  // los parámetros del apoyo son los del modo más cercano
@@ -793,7 +794,7 @@ export default function Body2({
         L.zt[i] -= dz                                               // el cuerpo avanzó dz: el punto fijo del suelo retrocede dz en el cuerpo
         const w = Math.min(1, q.s * gw)
         if (w < 0.01) return
-        const want = Number.isFinite(R) && Number.isFinite(q.nF) && !jp ? Math.min(STEP_REACH, Math.max(0, R - q.nF)) : 0
+        const want = Number.isFinite(R) && Number.isFinite(q.nF) && !jp ? Math.min(STEP_REACH, Math.max(0, (R - q.nF) / size)) : 0
         stepDrop.current[i] += (want - stepDrop.current[i]) * (1 - Math.exp(-Math.min(dt, 0.05) * 18))
         const ty = q.ankle.y - q.hipP.y - stepDrop.current[i], tz = q.ankle.z + (L.zt[i] - q.cz) - q.hipP.z   // el tobillo desplazado lo que falta al punto de apoyo
         const dMax = (TH + SH) * 0.999, dMin = Math.abs(TH - SH) + 0.02
@@ -872,7 +873,7 @@ export default function Body2({
         }
       }
       // vuelo de la carrera: entre el despegue de un pie y el aterrizaje del otro el avatar se eleva en arco sobre el anclaje
-      hopPrev.current = (gw > 0.001 && rw > 0.5 && !jp ? hopAt(walkPhase.current / (Math.PI * 2), GAITS.run) * gw * (rw - 0.5) * 2 : 0) + (jp ? jp.h : 0)
+      hopPrev.current = ((gw > 0.001 && rw > 0.5 && !jp ? hopAt(walkPhase.current / (Math.PI * 2), GAITS.run) * gw * (rw - 0.5) * 2 : 0) + (jp ? jp.h : 0)) * size
       lift.position.y += hopPrev.current
       // brazos: no sostienen el cuerpo; si codo o mano atraviesan el suelo, el hombro los
       // separa lateralmente (como apoyar la mano junto a la cadera al sentarse)

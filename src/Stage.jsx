@@ -99,18 +99,19 @@ export const VIEW_ORDER = ['face', 'bust', 'full', 'wide']
 export const VIEW_LABEL = { face: '◎ Cara', bust: '◉ Busto', full: '⬜ Completo', wide: '▭ Escenario' }
 
 /** Coloca la cámara según la vista; `yOff` desplaza la vista cuando el avatar está sobre el suelo. */
-function CameraController({ viewMode, orbitRef, yOff = 0 }) {
+function CameraController({ viewMode, orbitRef, yOff = 0, size = 1 }) {
   const { camera } = useThree()
   useEffect(() => {
     const v = VIEWS[viewMode] ?? VIEWS.face
-    camera.position.set(v.pos[0], v.pos[1] + yOff, v.pos[2])
+    const k = viewMode === 'wide' ? 1 : size   // el encuadre sigue el tamaño del avatar seleccionado (no el de «Escenario»)
+    camera.position.set(v.pos[0] * k, (v.pos[1] + yOff) * k, v.pos[2] * k)
     camera.fov = v.fov
     camera.updateProjectionMatrix()
     if (orbitRef.current) {
-      orbitRef.current.target.set(v.target[0], v.target[1] + yOff, v.target[2])
+      orbitRef.current.target.set(v.target[0] * k, (v.target[1] + yOff) * k, v.target[2] * k)
       orbitRef.current.update()
     }
-  }, [viewMode, camera, orbitRef, yOff])
+  }, [viewMode, camera, orbitRef, yOff, size])
   return null
 }
 
@@ -254,9 +255,9 @@ function arrivePatch(a) {
 }
 
 /** Aro en el suelo bajo el avatar seleccionado (solo cuando hay varios avatares). */
-function SelectionRing({ x, y }) {
+function SelectionRing({ x, y, size = 1 }) {
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.03, -y]} renderOrder={5}>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.03, -y]} scale={size} renderOrder={5}>
       <ringGeometry args={[1.55, 1.8, 56]} />
       <meshBasicMaterial color="#4a9dff" transparent opacity={0.85} depthWrite={false} />
     </mesh>
@@ -283,6 +284,7 @@ export default function Stage({
   const interact = useMemo(() => (onSelectObject && onMoveObject ? { onSelect: onSelectObject, onMove: onMoveObject, onLift: onLiftObject, keyRef } : null), [onSelectObject, onMoveObject, onLiftObject, keyRef])
   const interactAv = useMemo(() => (onSelectAvatar && onMoveAvatar ? { onSelect: onSelectAvatar, onMove: onMoveAvatar, keyRef } : null), [onSelectAvatar, onMoveAvatar, keyRef])
   const yOff = grounded ? REST_HEAD_HEIGHT : 0
+  const selSize = cast.find((e) => e.id === selectedId)?.a.size ?? 1   // tamaño del avatar seleccionado: los encuadres lo siguen
   const floorSize = floor?.params?.size, floorShape = floor?.params?.shape
   // dónde puede apoyarse el avatar: los objetos y, con gravedad, el piso (su borde es el fin del suelo)
   // islas del vacío (wildIslands.js): salen de la semilla de la escena y del reloj; no son objetos de la escena
@@ -309,9 +311,9 @@ export default function Stage({
   }
   const supportFn = useMemo(() => makeSupportFn(allObjects, grounded && floorSize ? { size: floorSize, shape: floorShape } : null), [allObjects, grounded, floorSize, floorShape])
   const orbitTarget = useMemo(() => {
-    const t = VIEWS[viewMode].target
-    return [t[0], t[1] + yOff, t[2]]
-  }, [viewMode, yOff])
+    const t = VIEWS[viewMode].target, k = viewMode === 'wide' ? 1 : selSize
+    return [t[0] * k, (t[1] + yOff) * k, t[2] * k]
+  }, [viewMode, yOff, selSize])
 
   return (
     <div className="stage" style={stageStyle(backdrop, { color: bgColor })}>
@@ -323,7 +325,7 @@ export default function Stage({
         <CaptureController wildList={wildList} avatar={cast.find((e) => e.id === selectedId)?.a} supportFn={supportFn} onCaptured={captured} setHud={setHud} />
         {!noGravity && objGravity && <GravityController objects={objects} supportFn={supportFn} paused={keyHeld} rev={loadRev} onChange={onGravity} setGhosts={setGhosts} release={release} onReleased={onReleased} />}
         <SceneObjects objects={allObjects} ghosts={ghosts} selected={selectedObject} light={light} interact={interact} supportFn={supportFn} />
-        <CameraController viewMode={viewMode} orbitRef={orbitRef} yOff={yOff} />
+        <CameraController viewMode={viewMode} orbitRef={orbitRef} yOff={yOff} size={selSize} />
         {rigRef && <CameraRig rigRef={rigRef} orbitRef={orbitRef} />}
         {cast.filter((e) => e.a.visible !== false && !e.a.dead).map((e) => (
           <FaceDraggable key={e.id} id={e.id} x={e.a.avatarX} y={e.a.avatarY} interact={interactAv} {...e.a} widthProfile={e.a.wAdj} {...gaitOverrides(e.a)} pose={e.emo.pose} speaking={e.emo.speaking}
@@ -337,7 +339,7 @@ export default function Stage({
         })()}
         {showHelpers && showRing && cast.length > 1 && grounded && (() => {
           const sel = cast.find((e) => e.id === selectedId)
-          return sel && sel.a.visible !== false && !sel.a.dead ? <SelectionRing x={sel.a.avatarX} y={sel.a.avatarY} /> : null
+          return sel && sel.a.visible !== false && !sel.a.dead ? <SelectionRing x={sel.a.avatarX} y={sel.a.avatarY} size={sel.a.size ?? 1} /> : null
         })()}
         {showHelpers && (
           <GizmoHelper alignment="top-right" margin={[70, 70]}>
@@ -345,7 +347,7 @@ export default function Stage({
           </GizmoHelper>
         )}
         <OrbitControls ref={orbitRef} makeDefault enablePan zoomToCursor target={orbitTarget}
-          minDistance={3.6} maxDistance={200}
+          minDistance={3.6 * Math.min(1, selSize)} maxDistance={200}
           minPolarAngle={0} maxPolarAngle={Math.PI * 85 / 180} />
       </Canvas>
       {interact && (

@@ -14,7 +14,7 @@
 | **☰ Archivo** (arriba a la izquierda) | Menú de guardar y cargar ([archivo.md](archivo.md)) | `panels/FileMenu.jsx` |
 | **↺ Base** | Restaura el avatar, la expresión y el fondo por defecto, vuelve a un solo avatar, detiene secuencias, cámara y guion, y vacía cámara y guion | `App.jsx` (`resetToBase`) |
 | **Botón de vista** | Cicla entre `◎ Cara`, `◉ Busto`, `⬜ Completo` (por defecto) y `▭ Escenario` (abarca todo el suelo, para varios avatares); también en Cámara → «Vistas de fábrica» | `VIEWS` en `Stage.jsx` |
-| **Típico / Variado / Libre** | Generan un avatar aleatorio | `state/randomize.js` |
+| **Típico / Variado / Libre** (ahora en Avatares → Reparto) | Generan un avatar aleatorio | `state/randomize.js` |
 | **Pista de abajo** | «Mantén G y arrastra para mover · Z para subir o bajar» (cambia al mantener la tecla) | `Stage.jsx` |
 
 ## 2. Aleatorio

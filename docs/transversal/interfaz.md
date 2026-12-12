@@ -64,7 +64,7 @@ Con los rótulos de texto (I2) los tres niveles (grupo, pestaña, sección) se p
 2. **«Coordenadas» no es una sección propia:** es la lectura de la posición y la altura de la cabeza; se une a **Posición**.
 3. **Acciones se queda a la derecha** aunque hoy actúe sobre el avatar seleccionado: transcurre en el tiempo y con varios actores será el **ensayo**; las mismas acciones (caminar, correr, saltar, hablar) serán **eventos del guion con un `target`** (ya existe en `guion.md`: posición en el reparto, `all`, `others`). Un solo contrato para el ensayo y el guion.
 4. **La línea de tiempo** (G3, ver [guion.md](../derecha/produccion/guion.md)) no va en una barra lateral: es un **panel inferior ancho** bajo el lienzo, porque necesita anchura y sirve para todo lo de la derecha.
-5. **Se quedan donde están:** el menú **☰ Archivo** y los botones del lienzo (↺ Base, Típico, Variado, Libre, vistas Cara / Busto / Completo / Escenario). No son de un grupo.
+5. **Se quedan donde están:** el menú **☰ Archivo** y los botones del lienzo (↺ Base, vistas Cara / Busto / Completo / Escenario). No son de un grupo.
 6. **Una spec por pestaña**, con los mismos grupos que la interfaz (ver el índice en [../README.md](../README.md)).
 
 ## 5. Nombres: choques y propuesta

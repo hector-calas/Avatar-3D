@@ -428,7 +428,7 @@ export default function App({ session, onExit, notice, onDismissNotice }) {
         <div className="sidebar-body">
           <Accordion key={leftTab} initial={leftTab === 'settings' ? t('Cuenta') : null}>
           {leftTab === 'avatars' ? (
-            <AvatarsTab cast={cast} selId={selId} onSelect={selectAvatar} onAdd={addAvatar} onDuplicate={duplicateAvatar}
+            <AvatarsTab onRandomize={randomize} cast={cast} selId={selId} onSelect={selectAvatar} onAdd={addAvatar} onDuplicate={duplicateAvatar}
               onDelete={deleteAvatar} onRevive={() => reviveAvatar(selId)} onFreeze={freezeAvatar} canFreeze={objects.length < MAX_OBJECTS} onLoadNew={loadNewAvatar} runningIds={ensemble.items.filter((x) => x.running).map((x) => x.id)} name={avatarName} setName={setAvatarName}
               showRing={showRing} setShowRing={setShowRing} error={castError}
               a={a} S={S} patch={patch} grounded={grounded} headZ={headZ} floorSize={floor.params.size} />
@@ -480,11 +480,6 @@ export default function App({ session, onExit, notice, onDismissNotice }) {
             onClick={() => setViewMode((v) => VIEW_ORDER[(VIEW_ORDER.indexOf(v) + 1) % VIEW_ORDER.length])}>
             {t(VIEW_LABEL[viewMode])}
           </button>
-          {!none && <div className="random-group">
-            <button className="random-btn" onClick={() => randomize(1)} title={t('Distribución normal, sin elementos faltantes')}>{t('Típico')}</button>
-            <button className="random-btn" onClick={() => randomize(2)} title={t('Distribución normal, pueden faltar elementos')}>{t('Variado')}</button>
-            <button className="random-btn" onClick={() => randomize(3)} title={t('Completamente aleatorio')}>{t('Libre')}</button>
-          </div>}
         </div>
       </Stage>
 

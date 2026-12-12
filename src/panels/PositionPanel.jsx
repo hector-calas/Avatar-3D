@@ -11,6 +11,7 @@ export default function PositionPanel({ a, S, patch, grounded, headZ, floorSize 
     ['X', 'avatarX', -LIMIT, LIMIT, 0.05],
     ['Y', 'avatarY', -LIMIT, LIMIT, 0.05],
     ['Giro', 'avatarYaw', -180, 180, 1, '°'],
+    ['Tamaño', 'size', 0.1, 4, 0.05, '×'],
   ]
   return (
     <>

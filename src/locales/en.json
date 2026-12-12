@@ -1269,5 +1269,6 @@
  "Contraseña cambiada. Las demás sesiones se han cerrado.": "Password changed. Other sessions have been closed.",
  "Listo: te hemos enviado un enlace al correo nuevo. Hasta confirmarlo, la cuenta queda sin confirmar.": "Done: we have sent a link to the new email. Until you confirm it, the account stays unconfirmed.",
  "Cuenta eliminada.": "Account deleted.",
- "Se aplica al momento y se recuerda en este navegador. Las traducciones al inglés y al francés son borradores: lo que falte se ve en español.": "It applies immediately and is remembered in this browser. The English and French translations are drafts: anything missing is shown in Spanish."
+ "Se aplica al momento y se recuerda en este navegador. Las traducciones al inglés y al francés son borradores: lo que falte se ve en español.": "It applies immediately and is remembered in this browser. The English and French translations are drafts: anything missing is shown in Spanish.",
+ "Aspecto aleatorio del seleccionado": "Random look of the selected one"
 }

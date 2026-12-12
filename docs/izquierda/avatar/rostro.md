@@ -62,7 +62,7 @@ Todas las claves de §1 están en `makeDefaults()` de `state/avatarState.js` y s
 - **Nariz:** campo de alturas (sin voladizo bajo la punta), malla de 72×96 con bordes algo escalonados en las pirámides; las pirámides no se han probado en todas las formas de cabeza.
 - **Barba y bigote:** son estáticos (no acompañan a la boca al hablar o sonreír) y solo se han revisado a mano en unas pocas formas de cabeza.
 - **Sexo:** no cambia las orejas, la frente ni el peinado, y los coeficientes son estimaciones a afinar.
-- **Aleatorio** (botones Típico / Variado / Libre del lienzo): ver [lienzo.md](../../transversal/lienzo.md); no toca la barba, el bigote ni el cuerpo.
+- **Aleatorio** (botones Típico / Variado / Libre de Avatares → Reparto): ver [lienzo.md](../../transversal/lienzo.md); no toca la barba, el bigote ni el cuerpo.
 
 ## 5. Pendiente
 

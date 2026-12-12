@@ -691,6 +691,7 @@ export default function Face({
   still = false,      // estatua: sin parpadeo
   pointer = null,     // manejadores de ratón del avatar (clic para elegirlo, arrastre para moverlo; ver useGroundDrag.js)
   onHeadZ,
+  size = 1,           // escala del avatar entero
   gravity = false,    // cae si no hay soporte (fuera del piso); las estatuas no lo usan
   onFell,             // (x, y): cayó por debajo de DEATH_Y; x, y = el último sitio con suelo
   shoulderW = 0.75,
@@ -827,7 +828,7 @@ export default function Face({
       H.tilt + p.headRoll + Math.sin(t * 0.33) * 0.01,
       'YXZ',
     )
-    root.current.scale.setScalar(1 + Math.sin(t * 1.6) * 0.003)
+    root.current.scale.setScalar(size * (1 + Math.sin(t * 1.6) * 0.003))
     const kBody = 1 - Math.exp(-Math.min(dt, 0.05) * 6)
     root.current.rotation.y += (poseBodyYaw * Math.PI / 180 - root.current.rotation.y) * kBody
     // posición en el escenario: se acerca suavemente a la pedida (el giro por el camino corto)
@@ -954,10 +955,11 @@ export default function Face({
           thighThick={thighThick}
           shinThick={shinThick}
           walking={walking}
-          walkSpeed={walkSpeed}
+          walkSpeed={walkSpeed / Math.sqrt(size)}   // un avatar grande camina con pasos más lentos (la frecuencia baja con la raíz del tamaño)
+          size={size}
           gait={gait}
           jump={jump}
-          onAdvance={(dx, dz) => { walkAdv.current.x += dx; walkAdv.current.z += dz }}
+          onAdvance={(dx, dz) => { walkAdv.current.x += dx * size; walkAdv.current.z += dz * size }}
           waving={waving}
           waveMode={waveMode}
           waveCycles={waveCycles}

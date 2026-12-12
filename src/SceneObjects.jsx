@@ -214,7 +214,7 @@ function SceneStatue({ o, selected, interact, supportFn }) {
       <Face {...a} widthProfile={a.wAdj} pose={emo.pose} speaking={false} still grounded supportFn={support}
         avatarX={o.x} avatarY={o.y} avatarYaw={o.yaw} pointer={drag} />
       {selected && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[o.x, o.lift + 0.03, -o.y]} renderOrder={5}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[o.x, o.lift + 0.03, -o.y]} scale={a.size ?? 1} renderOrder={5}>
           <ringGeometry args={[1.55, 1.8, 56]} />
           <meshBasicMaterial color="#4a9dff" transparent opacity={0.85} depthWrite={false} />
         </mesh>

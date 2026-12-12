@@ -55,6 +55,7 @@ export const makeDefaults = () => ({
   // posición en el escenario (X, Y sobre el suelo y giro; la altura Z la calcula el anclaje)
   avatarX: 0, avatarY: 0, avatarYaw: 0,
   visible: true,   // false: el avatar sigue en el reparto pero no se dibuja
+  size: 1,         // escala del avatar entero (0,1 – 4): para ponerlo a la escala de barcos, teatros…
   gravity: true,   // cae si no hay suelo bajo los pies (fuera del piso); false: el suelo no se acaba
   dead: false,     // cayó al vacío (por debajo de DEATH_Y): sigue en el reparto, sin dibujar, hasta «Revivir»
 
