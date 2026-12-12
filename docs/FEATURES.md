@@ -26,6 +26,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | **Acciones** (`acciones`) |  | [derecha/produccion/acciones.md](derecha/produccion/acciones.md) | caminar, fases 1–2 de 6 y teclado; correr y saltar hechos (secciones p |
 | **Secuencias** (`secuencias`) |  | [derecha/produccion/secuencias.md](derecha/produccion/secuencias.md) | hecho (2026-12-06) |
 | **Guion** (`script`) |  | [derecha/produccion/guion.md](derecha/produccion/guion.md) | G1 (guion y reproductor) y G2 (editor por lista) hechos (2026-12-05);  |
+| **Mercado** (`market`) |  | [derecha/mercado/mercado.md](derecha/mercado/mercado.md) | hecho (2026-12-12, etapa M1) |
 
 ## Módulos de `src/` y dónde se documentan
 
@@ -85,6 +86,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `panels/EmotionsPanel.jsx` | [izquierda/avatar/emociones.md](izquierda/avatar/emociones.md) |
 | `panels/FaceTab.jsx` | [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md) |
 | `panels/FileMenu.jsx` | [transversal/archivo.md](transversal/archivo.md), [transversal/lienzo.md](transversal/lienzo.md) |
+| `panels/MarketTab.jsx` | [transversal/mercado.md](transversal/mercado.md), [derecha/mercado/mercado.md](derecha/mercado/mercado.md) |
 | `panels/MyWorlds.jsx` | [transversal/cuentas_y_datos.md](transversal/cuentas_y_datos.md), [derecha/mundo/entorno.md](derecha/mundo/entorno.md) |
 | `panels/ObjectsTab.jsx` | [transversal/archivo.md](transversal/archivo.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
 | `panels/OutfitFile.jsx` | [izquierda/avatar/ropa.md](izquierda/avatar/ropa.md) |
@@ -116,7 +118,8 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `state/avatarState.js` | [transversal/archivo.md](transversal/archivo.md), [transversal/arquitectura.md](transversal/arquitectura.md), [transversal/multijugador.md](transversal/multijugador.md), [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md) … |
 | `state/castFile.js` | [transversal/archivo.md](transversal/archivo.md), [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md) |
 | `state/emotionFile.js` | [transversal/archivo.md](transversal/archivo.md), [izquierda/avatar/emociones.md](izquierda/avatar/emociones.md) |
-| `state/library.js` | [transversal/despliegue.md](transversal/despliegue.md), [transversal/mercado.md](transversal/mercado.md) |
+| `state/library.js` | [transversal/despliegue.md](transversal/despliegue.md), [transversal/mercado.md](transversal/mercado.md), [derecha/mercado/mercado.md](derecha/mercado/mercado.md) |
+| `state/market.js` | [transversal/mercado.md](transversal/mercado.md), [derecha/mercado/mercado.md](derecha/mercado/mercado.md) |
 | `state/outfitFile.js` | [transversal/archivo.md](transversal/archivo.md), [izquierda/avatar/ropa.md](izquierda/avatar/ropa.md), [derecha/mundo/entorno.md](derecha/mundo/entorno.md) |
 | `state/postureFile.js` | [transversal/archivo.md](transversal/archivo.md), [izquierda/avatar/posturas.md](izquierda/avatar/posturas.md) |
 | `state/randomize.js` | [transversal/lienzo.md](transversal/lienzo.md) |
@@ -138,7 +141,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `ui/EmailBanner.jsx` | [ROADMAP.md](ROADMAP.md), [transversal/cuentas_y_datos.md](transversal/cuentas_y_datos.md), [izquierda/ajustes/ajustes.md](izquierda/ajustes/ajustes.md) |
 | `ui/IconRail.jsx` | [transversal/interfaz.md](transversal/interfaz.md) |
 | `ui/Icons.jsx` | [transversal/interfaz.md](transversal/interfaz.md) |
-| `ui/Library.jsx` | [transversal/despliegue.md](transversal/despliegue.md), [transversal/mercado.md](transversal/mercado.md) |
+| `ui/Library.jsx` | [transversal/despliegue.md](transversal/despliegue.md), [transversal/mercado.md](transversal/mercado.md), [derecha/mercado/mercado.md](derecha/mercado/mercado.md) |
 | `ui/NoAvatar.jsx` | [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md) |
 | `ui/Section.jsx` | [transversal/interfaz.md](transversal/interfaz.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
 | `ui/Slider.jsx` | [transversal/interfaz.md](transversal/interfaz.md), [izquierda/avatar/tipos_de_cabeza.md](izquierda/avatar/tipos_de_cabeza.md) |

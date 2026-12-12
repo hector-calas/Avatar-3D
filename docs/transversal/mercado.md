@@ -1,6 +1,6 @@
 # Spec — Mercado: modelos, ejemplares y composiciones
 
-> **Estado: diseño (2026-12-12); M0 hecha el mismo día (servidor: tablas, importador, obtener y colección; falta migrar las islas del arsenal y toda la interfaz).** Pide el jugador (Héctor): todas las piezas, avatares, vestuario y escenas salen del **servidor**, no del ordenador del jugador; cada cosa tiene un **número de modelo**, y lo que un jugador posee son **ejemplares impresos** con **número de serie** que se pueden traspasar. Por ahora sin precio; el diseño lo prevé.
+> **Estado: diseño (2026-12-12); M0 y M1 hechas el mismo día (servidor y pestaña Mercado con «Mi colección»; faltan las islas del arsenal, quitar los botones de archivo y las composiciones con marcadores).** Pide el jugador (Héctor): todas las piezas, avatares, vestuario y escenas salen del **servidor**, no del ordenador del jugador; cada cosa tiene un **número de modelo**, y lo que un jugador posee son **ejemplares impresos** con **número de serie** que se pueden traspasar. Por ahora sin precio; el diseño lo prevé.
 > Sustituye a la «biblioteca» actual (`state/library.js`, `ui/Library.jsx`, `datos/indice.json`), concreta la §4 de [economia.md](economia.md) y usa los códigos de diseño de [creaciones_y_misiones.md](creaciones_y_misiones.md) §1. Se apoya en [inventario.md](inventario.md) (`uid`, `creador`, `propietario`) y en [cuentas_y_datos.md](cuentas_y_datos.md).
 > Se construye **por etapas** (§9). Las decisiones marcadas **(P)** son propuestas a confirmar.
 
@@ -114,7 +114,7 @@ traspasos    id, serie, de, a, t, motivo        -- historial; nunca se borra
 | Etapa | Qué | Cómo se prueba |
 |---|---|---|
 | **M0 · base** ✅ (sin las islas) | migración con `modelos`, `modelo_requiere`, `ejemplares`, `traspasos`; importador de `catalogo/`; migrar las islas del arsenal a ejemplares; rutas de catálogo, obtener y colección; **dependencias calculadas** (aunque aún no se usen) | `probar.py`: obtener (idempotente, atómico), serie única bajo carga, colección solo de lo propio, dependencias de una escena de ejemplo |
-| **M1 · interfaz** | pestaña Mercado, «Mi colección» en lugar de las bibliotecas, marcadores para lo que falta, se retira `library.js`, `Library.jsx` y `datos/` del despliegue | Playwright: jugador nuevo ve el catálogo, obtiene una pieza, la coloca; otro jugador no la ve en su colección |
+| **M1 · interfaz** ✅ (parcial) | pestaña Mercado, «Mi colección» en lugar de las bibliotecas, marcadores para lo que falta, se retira `library.js`, `Library.jsx` y `datos/` del despliegue | Playwright: jugador nuevo ve el catálogo, obtiene una pieza, la coloca; otro jugador no la ve en su colección |
 | **M2 · composiciones** | publicar con dependencias, «incluye / te falta», paquete atómico, apertura con marcadores | escena con 3 piezas: comprador sin ellas → se imprimen; con una limitada → marcador y aviso |
 | **M3 · traspasos** | traspasar por número de serie, historial, límite de uso al ceder el último ejemplar | A cede a B: A ya no lo tiene (o conserva el otro), B sí; historial correcto; no se puede ceder dos veces el mismo |
 | **M4 · precio y ediciones limitadas** | precio en tokens, edición `k/N`, regalías a los autores de las dependencias, libro de operaciones | compra con saldo insuficiente no imprime; tirada agotada; reparto cuadra |
@@ -126,6 +126,11 @@ traspasos    id, serie, de, a, t, motivo        -- historial; nunca se borra
 - Un jugador no repite modelo salvo que lo reciba por traspaso (índice parcial `ejemplares_uno_por_modelo`).
 - **Pendiente de M0:** migrar las islas del arsenal (`objetos`) a ejemplares de un modelo `ISL-…`. Hoy el inventario sigue por `/api/yo/inventario`; moverlo exige reescribir su «sustituir la lista entera» y se hará con M1, cuando la interfaz deje de usar las dos vías.
 - Aún no hay miniaturas (`modelos.miniatura` queda vacío) ni despliegue del catálogo al VPS (el contenedor ya incluye `mercado.py` y `catalogo.py`; falta subir `catalogo/` y lanzar el importador).
+
+**M1 hecha (2026-12-12).** Pestaña **Mercado** (grupo propio de la barra derecha, `panels/MarketTab.jsx`, spec [derecha/mercado/mercado.md](../derecha/mercado/mercado.md)) y «☁ Mi colección» en lugar de «☁ Biblioteca» para avatar, ropa, piezas y escenas (`ui/Library.jsx`, `state/market.js`); el despliegue ya no sube `Avatars/`, `Escena/`, `Piezas/` ni `ropa/` como archivos: `preparar.ps1` mete `catalogo/` en la imagen del servidor y `subir.ps1` ejecuta `catalogo.py importar` (sin probar contra el VPS). Probado con `tools/mercado/probar_interfaz.py` (Playwright: obtener una pieza, verla en «Mi colección», cargarla en la escena y que otro jugador no la vea). **Decidido dejar para después:**
+- **Posturas, secuencias y registros** siguen con la biblioteca de ejemplos (`library.js`, `datos/`) hasta que sean la quinta categoría (§11.5); por eso `library.js` y `datos/` aún existen.
+- **Quitar «Guardar/Cargar archivo»** (§1b) no se ha hecho: antes hace falta **guardar lo propio en la cuenta** (un modelo `borrador` del jugador, §6) o el jugador perdería su trabajo. Es el siguiente paso lógico (M1b).
+- **Marcadores para lo que falta** necesitan composiciones que nombren sus dependencias: llega con M2.
 
 ## 10. Límites conocidos
 - Un `.json` se copia sin esfuerzo: la protección es **no entregar el contenido sin ejemplar** (§7). Quien ya lo haya visto puede quedárselo; lo que se vende es el acceso, las actualizaciones y la procedencia, no el secreto del archivo. Es un límite de cualquier mercado digital.

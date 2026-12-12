@@ -1,7 +1,6 @@
 Despliegue (de prueba sin dominio; con dominio, HTTPS automático).
 
-Viajan: docker-compose.yml, nginx.conf, Caddyfile, backend/ (el servidor de cuentas e inventarios: solo código) y web/ (index.html + datos/ con Avatars, Escena, Piezas, Postura y posicion,
-Registros y ropa). NO se suben los vídeos, la documentación (docs/), el código ni las herramientas; los datos del
+Viajan: docker-compose.yml, nginx.conf, Caddyfile, backend/ (el servidor de cuentas e inventarios: solo código) y web/ (index.html + datos/ con Postura y posicion y Registros; avatares, escenas, piezas y ropa viajan dentro de backend/catalogo y los carga el mercado). NO se suben los vídeos, la documentación (docs/), el código ni las herramientas; los datos del
 servidor no se guardan en este repositorio. Los archivos de datos se listan y descargan en http://<host>/datos/ y la propia aplicación los ofrece en los botones «☁ Biblioteca» (índice web/datos/indice.json, que genera preparar.ps1).
 
 Todo de una vez con dominio: powershell -File deploy\publicar.ps1 [-Dominio x.com] [-ProbarCuenta]  (comprueba puertos 80/443 por SSH, espera al DNS, sube con subir.ps1 y verifica HTTPS, HSTS, www, administrador cerrado y API; el DNS de Hostinger se cambia a mano).

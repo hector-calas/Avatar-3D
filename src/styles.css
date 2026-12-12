@@ -523,3 +523,4 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 select { font: inherit; font-size: 12.5px; color: var(--texto); background: var(--campo); border: 1px solid var(--borde-fuerte); border-radius: var(--radio-campo); padding: 6px 8px; }
 .section-head:hover, .section-head.open { color: var(--acento-texto); }
 @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } .dot { animation: none; } }
+.market-card { margin-top: 6px; }

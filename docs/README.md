@@ -50,6 +50,7 @@ docs/
 | Producción | Acciones | [derecha/produccion/acciones.md](derecha/produccion/acciones.md) (caminar, correr, saltar y catálogo de acciones previstas) | 🔶 |
 | Producción | Secuencias | [derecha/produccion/secuencias.md](derecha/produccion/secuencias.md) | ✅ |
 | Producción | Guion | [derecha/produccion/guion.md](derecha/produccion/guion.md) | ✅ G1–G2; falta G3 |
+| Mercado | Mercado | [derecha/mercado/mercado.md](derecha/mercado/mercado.md) (interfaz; diseño en [transversal/mercado.md](transversal/mercado.md)) | ✅ M1 |
 | Producción | *(propuestas)* | [produccion_de_video.md](derecha/produccion/produccion_de_video.md) (varios actores, voz, música), [combate.md](derecha/produccion/combate.md) | 📝 |
 
 ## Transversal (lo que no es una pestaña)

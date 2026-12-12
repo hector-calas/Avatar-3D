@@ -53,6 +53,7 @@ $remoto = @(
   "`$S env BD_CLAVE=`$(cat bd_clave) AVATAR3D_URL=$(if ($dominio) { 'https://' + $dominio }) PUERTO=$puerto ENLACE=$enlace DOMINIO=$dominio CADDYFILE=$caddyfile HTTP80=$http80 docker compose $(if ($dominio) { '--profile https ' })up -d --build --force-recreate",
   $(if ($dominio) { "if command -v ufw >/dev/null 2>&1; then $(if (-not $Solo443) { '$S ufw allow 80/tcp; ' })`$S ufw allow 443/tcp; fi" } else { 'true' }),
   $(if ($publico) { "if command -v ufw >/dev/null 2>&1; then `$S ufw allow $puerto/tcp; fi" } else { 'true' }),
+  "`$S docker exec avatar3d-api python catalogo.py importar /app/catalogo",   # carga o actualiza los modelos del mercado (idempotente)
   "`$S docker ps --filter name=avatar3d-web --format '{{.Names}} {{.Status}} {{.Ports}}'"
 ) -join '; '
 

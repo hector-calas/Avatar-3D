@@ -48,6 +48,7 @@ import { downloadJson, readJsonFile } from './state/storage.js'
 import { useInventory, newUid } from './state/useInventory.js'
 import EmailBanner from './ui/EmailBanner.jsx'
 import SettingsTab from './panels/SettingsTab.jsx'
+import MarketTab from './panels/MarketTab.jsx'
 
 import { t } from './i18n.js'
 // Pestañas por grupos (docs/transversal/interfaz.md): la izquierda es para los personajes y la derecha para todo lo demás.
@@ -60,6 +61,7 @@ const LEFT_TABS = [
 const RIGHT_TABS = [
   ['Mundo', [['scene', 'Entorno', 'mountain'], ['objects', 'Objetos', 'cube'], ['camera', 'Cámara', 'camera']]],
   ['Producción', [['acciones', 'Acciones', 'activity'], ['secuencias', 'Secuencias', 'film'], ['script', 'Guion', 'script']]],
+  ['Mercado', [['market', 'Mercado', 'store']]],
 ]
 
 export default function App({ session, onExit, notice, onDismissNotice }) {
@@ -491,6 +493,8 @@ export default function App({ session, onExit, notice, onDismissNotice }) {
           <Accordion key={rightTab}>
           {rightTab === 'objects' ? (
             <ObjectsTab build={build} objGravity={objGravity} onToggleGravity={toggleObjGravity} onAnimate={animateStatue} objects={objects} setObjects={setObjects} arsenal={arsenal} setArsenal={setArsenal} arsenalStatus={arsenalStatus} sel={selObj} setSel={setSelObj} marked={marked} setMarked={setMarked} floorSize={floor.params.size} floorShape={floor.params.shape} />
+          ) : rightTab === 'market' ? (
+            <MarketTab />
           ) : rightTab === 'camera' ? (
             <CameraTab cam={cam} setCam={setCam} helpers={helpers} setHelpers={setHelpers} rigRef={rigRef} onView={setViewMode} track={camTrack} scene={sceneShot} />
           ) : none && (rightTab === 'acciones' || rightTab === 'secuencias') ? (

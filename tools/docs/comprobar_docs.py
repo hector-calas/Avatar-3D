@@ -28,6 +28,7 @@ TABS = {
     'acciones':  ('derecha/produccion/acciones.md', ['ActionsPanel.jsx']),
     'secuencias': ('derecha/produccion/secuencias.md', ['SequencePanel.jsx']),
     'script':    ('derecha/produccion/guion.md', ['ScriptTab.jsx']),
+    'market':    ('derecha/mercado/mercado.md', ['MarketTab.jsx']),
 }
 # secciones que solo existen en ciertas condiciones o son de un componente compartido (no hace falta citarlas)
 IGNORAR = {'Guardar / cargar postura'}  # (se cita igualmente; lista de excepciones vacía a propósito)
