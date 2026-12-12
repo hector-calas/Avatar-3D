@@ -7,7 +7,7 @@
 #   Uso:  powershell -File deploy\publicar.ps1                       (dominio oriontales.com, VPS 72.62.177.15, usuario root, puerto interno 8082)
 #         -Ip, -Usuario y -Puerto cambian esos valores por defecto
 #         powershell -File deploy\publicar.ps1 -Dominio otro.com -ProbarCuenta
-# -ProbarCuenta crea una cuenta real «prueba_xxxx» en producción para comprobar que la cookie de sesión sale «Secure».
+# -ProbarCuenta crea una cuenta real «prueba_xxxx» en producción (con el correo admin+prueba_xxxx@<dominio>, que llega al buzón del administrador) para comprobar que la cookie de sesión sale «Secure». Se borra con deploy\cuentas.ps1 -Borrar prueba_.
 param([string]$Dominio = 'oriontales.com', [string]$Ip = '72.62.177.15', [string]$Usuario = 'root', [string]$Puerto = '8082', [switch]$ProbarCuenta, [switch]$NoCompilar, [int]$EsperaMin = 30)
 $ErrorActionPreference = 'Stop'
 $aqui = $PSScriptRoot
@@ -107,8 +107,8 @@ $cod = PostJson "$base/api/cuentas/entrar" @{ nombre = 'nadie_xx'; clave = 'clav
 Prueba 'Entrar con datos falsos da 401' ($cod -eq '401') "(código $cod)"
 if ($ProbarCuenta) {
   $n = 'prueba_' + (Get-Random -Maximum 99999)
-  $h = (PostJson "$base/api/cuentas/registro" @{ nombre = $n; clave = "secreta-$(Get-Random)" } @('-i')) -join "`n"
-  Prueba "Cuenta $n creada" ($h -match '^HTTP/\S+ 201' -or $h -match 'HTTP/\S+ 201')
+  $h = (PostJson "$base/api/cuentas/registro" @{ nombre = $n; correo = "admin+$n@$Dominio"; clave = "secreta-$(Get-Random)" } @('-i')) -join "`n"
+  Prueba "Cuenta $n creada" ($h -match 'HTTP/\S+ 201') "(respuesta: $(($h -split "`n")[0]))"
   Prueba 'Cookie de sesión HttpOnly + Secure + SameSite' ($h -match '(?i)set-cookie: avatar3d_sesion=[^\n]*HttpOnly' -and $h -match '(?i)set-cookie:[^\n]*Secure' -and $h -match '(?i)SameSite')
 }
 if ($fallos) { Write-Host "`n$fallos comprobación(es) fallaron." -ForegroundColor Red; exit 1 }

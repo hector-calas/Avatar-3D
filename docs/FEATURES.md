@@ -54,6 +54,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `ground.js` | [ROADMAP.md](ROADMAP.md), [historico/escenarios_fondo.md](historico/escenarios_fondo.md), [transversal/archivo.md](transversal/archivo.md), [transversal/coordenadas.md](transversal/coordenadas.md) … |
 | `hair.js` | [transversal/proyecto_flame.md](transversal/proyecto_flame.md), [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md) |
 | `headShapes.js` | [historico/escenarios_fondo.md](historico/escenarios_fondo.md), [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md), [izquierda/avatar/tipos_de_cabeza.md](izquierda/avatar/tipos_de_cabeza.md) |
+| `home/ConfirmGate.jsx` | [transversal/cuentas_y_datos.md](transversal/cuentas_y_datos.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md) |
 | `home/Home.jsx` | [ROADMAP.md](ROADMAP.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md), [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md) |
 | `home/homeScenes.js` | [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md) |
 | `home/posturas.js` | [README.md](README.md), [ROADMAP.md](ROADMAP.md), [transversal/archivo.md](transversal/archivo.md), [transversal/cuentas_y_datos.md](transversal/cuentas_y_datos.md) … |
@@ -102,7 +103,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `SceneBackground.jsx` | [ROADMAP.md](ROADMAP.md), [historico/escenarios_fondo.md](historico/escenarios_fondo.md), [derecha/mundo/entorno.md](derecha/mundo/entorno.md), [derecha/mundo/fondos_parametricos.md](derecha/mundo/fondos_parametricos.md) |
 | `sceneClock.js` | [ROADMAP.md](ROADMAP.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
 | `SceneObjects.jsx` | [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
-| `script.js` | [transversal/archivo.md](transversal/archivo.md), [transversal/arquitectura.md](transversal/arquitectura.md), [transversal/b0_puente_ws.md](transversal/b0_puente_ws.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md) … |
+| `script.js` | [transversal/archivo.md](transversal/archivo.md), [transversal/arquitectura.md](transversal/arquitectura.md), [transversal/b0_puente_ws.md](transversal/b0_puente_ws.md), [transversal/cuentas_y_datos.md](transversal/cuentas_y_datos.md) … |
 | `scriptActions.js` | [derecha/produccion/guion.md](derecha/produccion/guion.md) |
 | `scriptArgs.js` | [derecha/produccion/guion.md](derecha/produccion/guion.md) |
 | `sexMorph.js` | [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md), [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md) |

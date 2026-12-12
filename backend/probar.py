@@ -91,7 +91,14 @@ with TestClient(servidor.app, base_url="https://testserver") as ca, TestClient(s
     ok(cb.post("/api/cuentas/correo", json={"correo": ma}).status_code == 409, "añadir un correo que ya es de otra cuenta → 409")
     n0 = len(correo.ENVIADOS)
     ok(cb.post("/api/cuentas/correo", json={"correo": mb}).status_code == 200 and len(correo.ENVIADOS) == n0 + 1, "cuenta antigua: añadir correo envía el enlace")
-    ok(cb.post("/api/cuentas/correo", json={"correo": "otro_" + mb}).status_code == 409, "con correo puesto, no se cambia por aquí")
+    tok_mb = correo.ENVIADOS[-1]["texto"].split("/?verificar=")[1].split()[0]
+    n0 = len(correo.ENVIADOS)
+    ok(cb.post("/api/cuentas/correo", json={"correo": "otro_" + mb}).status_code == 200 and len(correo.ENVIADOS) == n0 + 1, "sin confirmar, el correo se puede corregir y llega otro enlace")
+    ok(cb.get("/api/cuentas/yo").json()["correo"] == "otro_" + mb, "yo: el correo corregido")
+    ok(TestClient(servidor.app).post("/api/cuentas/verificar", json={"token": tok_mb}).status_code == 400, "el enlace del correo equivocado ya no vale")
+    tok_nuevo = correo.ENVIADOS[-1]["texto"].split("/?verificar=")[1].split()[0]
+    ok(TestClient(servidor.app).post("/api/cuentas/verificar", json={"token": tok_nuevo}).status_code == 200, "el enlace del correo corregido confirma")
+    ok(cb.post("/api/cuentas/correo", json={"correo": mb}).status_code == 409, "con el correo confirmado ya no se cambia por aquí")
 
     print("liberar el correo sin confirmar (1 hora)")
     limpiar_ritmo()                                            # el límite de altas por IP (5 por hora) ya se ha probado: aquí interesa la lógica del correo

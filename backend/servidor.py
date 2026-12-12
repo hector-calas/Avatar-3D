@@ -320,13 +320,14 @@ def reenviar(request: Request, tareas: BackgroundTasks):
 
 @app.post("/api/cuentas/correo")
 async def poner_correo(request: Request, tareas: BackgroundTasks):
-    """Para las cuentas anteriores al correo: añade el correo a la cuenta de la sesión y envía el enlace de confirmación.
-    Si la cuenta ya tiene correo no se cambia aquí (cambiarlo exigirá la contraseña: fase C5)."""
+    """Pone el correo de la cuenta de la sesión y envía el enlace de confirmación: lo usan las cuentas sin correo y quien se equivocó al
+    escribirlo en el registro (mientras NO esté confirmado se puede sustituir; el enlace anterior deja de valer). Con el correo ya
+    confirmado no se cambia aquí (cambiarlo exigirá la contraseña: fase C5)."""
     s = _exigir(request)
     correo = _correo_valido((await _json(request)).get("correo"))
     if not correo:
         raise HTTPException(422, "correo")
-    if s["correo"]:
+    if s["correo"] and s["verificado"]:
         raise HTTPException(409, "ya")
     if not _limite("cor:" + s["codigo"], 5, 3600):
         raise HTTPException(429, "Demasiados intentos")

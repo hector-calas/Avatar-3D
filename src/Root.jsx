@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import App from './App.jsx'
 import Home from './home/Home.jsx'
+import ConfirmGate from './home/ConfirmGate.jsx'
 import { whoami, logout, verifyEmail } from './state/account.js'
 
 // Punto de entrada: sin sesión se ve la página de inicio; con sesión, la aplicación. La sesión de un jugador la guarda el
@@ -53,6 +54,10 @@ export default function Root() {
     try { sessionStorage.removeItem(KEY) } catch { /* sin almacenamiento */ }
     if (session.mode === 'player') await logout()
     setSession(null)
+  }
+  // un jugador con cuenta no entra hasta confirmar el correo (el modo administrador no tiene cuenta ni correo)
+  if (session.mode === 'player' && !session.verified) {
+    return <ConfirmGate session={session} onExit={exit} onSession={(s, confirmed) => { if (confirmed) setNotice({ kind: 'verified' }); setSession(s) }} />
   }
   return <App session={session} onExit={exit} notice={notice} onDismissNotice={() => setNotice(null)} />
 }
