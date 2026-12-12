@@ -33,6 +33,20 @@
   button:hover { border-color: var(--acc); color: var(--acc); }
   button.danger { color: var(--bad); } button.danger:hover { border-color: var(--bad); color: var(--bad); }
   .empty, .msg { padding: 22px; text-align: center; color: var(--mute); }
+  nav { display: flex; gap: 4px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+  nav button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 14px; font-size: 14px; }
+  nav button.on { border-bottom-color: var(--acc); color: var(--acc); }
+  section.vista { display: none; } section.vista.on { display: block; }
+  h2 { font-size: 15px; margin: 20px 0 8px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+  .note { color: var(--mute); font-size: 12px; }
+  pre.inf { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 12px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; margin: 8px 0; }
+  .bars { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .bars div { flex: 1; background: var(--acc); min-height: 2px; border-radius: 3px 3px 0 0; position: relative; }
+  .bars div:hover::after { content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); padding: 2px 6px; border-radius: 6px; font-size: 11px; white-space: nowrap; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; max-width: min(760px, 94vw); width: 100%; }
+  dialog::backdrop { background: rgba(0,0,0,.5); }
+  .banner { padding: 9px 12px; border: 1px solid var(--warn); color: var(--warn); border-radius: 8px; margin: 8px 0; font-size: 13px; }
   #toast { position: fixed; right: 18px; bottom: 18px; max-width: 420px; padding: 10px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 8px 28px rgba(0,0,0,.35); display: none; }
   #toast.err { border-color: var(--bad); }
 </style>
@@ -42,7 +56,12 @@
   <h1>Administración · Avatar 3D</h1>
   <span class="loc">Aplicación local: no está en el servidor. <span id="dom"></span></span>
 </header>
+<nav role="tablist" aria-label="Secciones">
+  <button role="tab" data-v="cuentas" class="on">Cuentas</button><button role="tab" data-v="sistema">Sistema</button>
+  <button role="tab" data-v="auditoria">Auditoría</button><button role="tab" data-v="estadisticas">Estadísticas</button>
+</nav>
 <main>
+<section class="vista on" id="v-cuentas">
   <section class="cards" id="cards" aria-label="Estado"></section>
   <div class="bar"><input type="search" id="q" placeholder="Buscar por nombre, correo o código…" aria-label="Buscar cuentas" autofocus><button id="recargar">Recargar</button></div>
   <div class="tablewrap">
@@ -51,7 +70,34 @@
       <tbody id="filas"></tbody>
     </table>
   </div>
+</section>
+
+<section class="vista" id="v-sistema">
+  <div class="cards" id="sis-cards"></div>
+  <h2>Correo</h2>
+  <div class="row"><button id="b-correo">Probar el correo del servidor</button><span class="note">Comprueba configuración, conexión, contraseña del buzón y envía un correo de prueba al propio buzón remitente. Pide la contraseña SSH en la ventana de la aplicación si no tienes clave.</span></div>
+  <pre class="inf" id="inf-correo" hidden></pre>
+  <h2>Copia de seguridad</h2>
+  <div class="row"><button id="b-copia">Hacer una copia ahora</button><span class="note" id="n-copia"></span></div>
+  <h2>Tablas</h2>
+  <div class="tablewrap"><table><thead><tr><th>Tabla</th><th>Filas (aprox.)</th><th>Tamaño</th></tr></thead><tbody id="sis-tablas"></tbody></table></div>
+  <p class="note" id="sis-migs"></p>
+</section>
+
+<section class="vista" id="v-auditoria">
+  <div id="aud-aviso"></div>
+  <div class="tablewrap"><table><thead><tr><th>Cuándo</th><th>Quién</th><th>Acción</th><th>Cuenta</th><th>Detalle</th></tr></thead><tbody id="aud-filas"></tbody></table></div>
+</section>
+
+<section class="vista" id="v-estadisticas">
+  <div class="cards" id="est-cards"></div>
+  <h2>Altas por día (últimos 30 días)</h2>
+  <div class="bars" id="est-barras"></div>
+  <h2>Objetos por tipo</h2>
+  <div class="cards" id="est-tipos"></div>
+</section>
 </main>
+<dialog id="dlg"><div class="row"><b id="dlg-t" style="flex:1"></b><button id="dlg-x">Cerrar</button></div><div class="tablewrap"><table><thead><tr><th>Tipo</th><th>uid</th><th>Creado</th><th>Datos</th><th></th></tr></thead><tbody id="dlg-filas"></tbody></table></div></dialog>
 <div id="toast" role="status"></div>
 <script>
 const TOKEN = '__TOKEN__';
@@ -89,6 +135,7 @@ async function lista() {
       const correo = c.correo ? `${esc(c.correo)} <span class="tag ${c.confirmado ? 'ok' : 'warn'}">${c.confirmado ? 'confirmado' : 'sin confirmar'}</span>` : '<span class="tag warn">sin correo</span>';
       const acts = [
         susp ? `<button data-a="reactivar" data-c="${c.codigo}">Reactivar</button>` : `<button data-a="suspender" data-c="${c.codigo}">Suspender</button>`,
+        c.objetos ? `<button data-a="ver-objetos" data-c="${c.codigo}">Objetos (${c.objetos})</button>` : '',
         c.sesiones ? `<button data-a="cerrar-sesiones" data-c="${c.codigo}">Cerrar sesiones</button>` : '',
         c.correo && !c.confirmado ? `<button data-a="confirmar-correo" data-c="${c.codigo}">Confirmar correo</button>` : '',
         susp ? `<button class="danger" data-a="borrar" data-c="${c.codigo}" data-n="${esc(c.nombre)}">Borrar…</button>` : '',
@@ -107,6 +154,7 @@ const textos = {
 $('filas').addEventListener('click', async (ev) => {
   const b = ev.target.closest('button[data-a]'); if (!b) return;
   const { a, c } = b.dataset; const nombre = b.closest('tr').querySelector('b').textContent;
+  if (a === 'ver-objetos') return verObjetos(c, nombre);
   let cuerpo;
   if (a === 'borrar') {
     const t = prompt(`BORRAR «${nombre}» (${c}) y todos sus objetos. No se puede deshacer.\n\nEscribe el nombre exacto para confirmar:`);
@@ -117,6 +165,84 @@ $('filas').addEventListener('click', async (ev) => {
   catch (e) { toast(e.message, true); }
   estado(); lista();
 });
+// ── objetos de un jugador ──
+let objDe = null;
+async function verObjetos(codigo, nombre) {
+  objDe = codigo;
+  try {
+    const d = await api(`/api/cuentas/${codigo}/objetos`);
+    $('dlg-t').textContent = `Objetos de ${nombre} (${d.objetos.length})`;
+    $('dlg-filas').innerHTML = d.objetos.length ? d.objetos.map((o) => `<tr><td>${esc(o.tipo)}</td><td><code>${esc(o.uid)}</code></td><td>${fecha(o.creado)}</td>` +
+      `<td><code>${esc(o.datos.slice(0, 120))}</code></td><td><button class="danger" data-u="${esc(o.uid)}">Borrar</button></td></tr>`).join('') : '<tr><td colspan="5" class="empty">Sin objetos.</td></tr>';
+    if (!$('dlg').open) $('dlg').showModal();
+  } catch (e) { toast(e.message, true); }
+}
+$('dlg-x').addEventListener('click', () => { $('dlg').close(); estado(); lista(); });
+$('dlg-filas').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button[data-u]'); if (!b) return;
+  if (!confirm('¿Borrar este objeto del jugador? No se puede deshacer.')) return;
+  try { await api(`/api/cuentas/${objDe}/objetos/${b.dataset.u}/borrar`, { method: 'POST', body: '{}' }); toast('Objeto borrado.'); verObjetos(objDe, $('dlg-t').textContent.replace(/^Objetos de | \(\d+\)$/g, '')); }
+  catch (e) { toast(e.message, true); }
+});
+
+// ── pestañas ──
+const cargas = { cuentas: () => { estado(); lista(); }, sistema: sistema, auditoria: auditoria, estadisticas: estadisticas };
+document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section.vista').forEach((v) => v.classList.toggle('on', v.id === 'v-' + b.dataset.v));
+  cargas[b.dataset.v]();
+}));
+const card = (k, v) => `<div class="card"><b>${esc(v)}</b><span>${esc(k)}</span></div>`;
+
+// ── sistema ──
+async function sistema() {
+  try {
+    const d = await api('/api/sistema');
+    $('sis-cards').innerHTML = [card('PostgreSQL', d.postgres), card('Conexiones', d.conexiones), card('Migraciones', d.migraciones.length),
+      card('Auditoría en la base', d.auditoria_en_bd ? 'sí' : 'pendiente de publicar'), card('Copias en este PC', d.copias),
+      card('Última copia', d.ultima_copia ? fecha(d.ultima_copia.t) : 'ninguna')].join('');
+    $('sis-tablas').innerHTML = d.tablas.map((t) => `<tr><td>${esc(t.nombre)}</td><td>${t.filas}</td><td>${esc(t.tamano)}</td></tr>`).join('');
+    $('sis-migs').textContent = 'Migraciones aplicadas: ' + d.migraciones.join(', ');
+    const u = d.ultima_copia;
+    $('n-copia').textContent = u ? `Última: ${u.archivo} (${u.kb} KB, ${fecha(u.t)}). Se guardan en la carpeta copias\\ del proyecto (fuera del repositorio).` : 'Aún no hay ninguna copia en este PC. Se guardan en la carpeta copias\\ del proyecto (fuera del repositorio).';
+  } catch (e) { toast(e.message, true); }
+}
+$('b-correo').addEventListener('click', async () => {
+  const b = $('b-correo'); b.disabled = true; b.textContent = 'Probando…';
+  try { const r = await api('/api/sistema/probar-correo', { method: 'POST', body: '{}' });
+    $('inf-correo').hidden = false; $('inf-correo').textContent = r.informe.join('\n'); toast(r.ok ? 'El correo funciona.' : 'El correo falla: mira el informe.', !r.ok); }
+  catch (e) { toast(e.message, true); }
+  b.disabled = false; b.textContent = 'Probar el correo del servidor';
+});
+$('b-copia').addEventListener('click', async () => {
+  const b = $('b-copia'); b.disabled = true; b.textContent = 'Copiando… (puede tardar)';
+  try { const r = await api('/api/sistema/copia', { method: 'POST', body: '{}' }); toast(`Copia hecha: ${r.archivo} (${r.kb} KB).`); sistema(); }
+  catch (e) { toast(e.message, true); }
+  b.disabled = false; b.textContent = 'Hacer una copia ahora';
+});
+
+// ── auditoría ──
+async function auditoria() {
+  try {
+    const d = await api('/api/auditoria');
+    $('aud-aviso').innerHTML = d.en_bd ? '' : '<div class="banner">La tabla <code>auditoria</code> aún no existe en el servidor (la crea la migración 004 al publicar una versión). Mientras tanto las acciones se anotan en un archivo local; esto es lo que hay en él.</div>';
+    const filas = d.en_bd ? d.filas.map((f) => ({ ...f, t: fecha(f.t) })) : d.archivo;
+    $('aud-filas').innerHTML = filas.length ? filas.map((f) => `<tr><td>${esc(f.t)}</td><td>${esc(f.actor)}</td><td>${esc(f.accion)}</td><td>${esc(f.nombre)} <code>${esc(f.codigo)}</code></td><td>${esc(f.detalle)}</td></tr>`).join('')
+      : '<tr><td colspan="5" class="empty">Todavía no se ha hecho ninguna acción.</td></tr>';
+  } catch (e) { toast(e.message, true); }
+}
+
+// ── estadísticas ──
+async function estadisticas() {
+  try {
+    const d = await api('/api/estadisticas');
+    $('est-cards').innerHTML = [card('Cuentas', d.cuentas), card('Con el correo confirmado', d.confirmadas), card('Sin confirmar', d.sin_confirmar), card('…con la reserva vencida', d.reserva_vencida),
+      card('Sin correo', d.sin_correo), card('Suspendidas', d.suspendidas), card('Con sesión abierta', d.con_sesion), card('Con objetos', d.con_objetos)].join('');
+    const max = Math.max(1, ...d.altas_por_dia.map((x) => x.altas));
+    $('est-barras').innerHTML = d.altas_por_dia.map((x) => `<div style="height:${Math.round(100 * x.altas / max)}%" data-t="${esc(x.dia)}: ${x.altas}"></div>`).join('');
+    $('est-tipos').innerHTML = d.objetos_por_tipo.length ? d.objetos_por_tipo.map((t) => card(t.tipo, t.n)).join('') : '<span class="note">No hay objetos.</span>';
+  } catch (e) { toast(e.message, true); }
+}
 $('q').addEventListener('input', () => { clearTimeout($('q')._t); $('q')._t = setTimeout(lista, 250); });
 $('recargar').addEventListener('click', () => { estado(); lista(); });
 estado(); lista();

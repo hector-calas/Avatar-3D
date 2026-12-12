@@ -59,7 +59,7 @@ src/
 ├─ objects.js, objectTypes/ catálogo de objetos (muebles, estructuras, naturaleza, aparatos, animales, vehículos)
 ├─ SceneObjects.jsx, supports.js, useGroundDrag.js   dibujo de objetos, apoyo del avatar en ellos, mover (G) y elevar (Z)
 ├─ Root.jsx, home/, i18n.js, state/account.js   página de inicio (escenas vivas, ES/EN/FR, entrar, crear cuenta, modo administrador); la aplicación solo se monta con sesión
-├─ backend/servidor.py, state/useInventory.js   servidor de cuentas e inventarios (FastAPI + PostgreSQL) y su cliente: el arsenal se guarda solo
+├─ backend/servidor.py, micuenta.py, mundos.py, state/useInventory.js, state/worlds.js   servidor de cuentas e inventarios (FastAPI + PostgreSQL) y su cliente: el arsenal se guarda solo
 ├─ cameras.js               encuadres y recorrido de cámara
 ├─ script.js, scriptActions.js, scriptArgs.js   guion: eventos con tiempo que dirigen la aplicación
 ├─ buildLog.js              registro de construcción (operaciones, deshacer/rehacer, grabar y reproducir)
@@ -225,7 +225,7 @@ La aplicación compilada es un sitio **estático** (un solo `index.html` con `SI
 | Guion de eventos con tiempo y vídeo fotograma a fotograma | ✅ editor por lista; falta la línea de tiempo visual (G3) ([guion.md](docs/derecha/produccion/guion.md)) |
 | Escenarios listos (47) | ✅ generados; falta la revisión de conjunto (T5) ([escenarios_listos.md](docs/derecha/mundo/escenarios_listos.md)) |
 | Caminar, correr y saltar, con teclado | 🔶 fases 1–2 de 6 de caminar; correr y saltar hechos; faltan destino (x, y), escaleras, guion y estilos ([acciones.md](docs/derecha/produccion/acciones.md)) |
-| Página de inicio (escenas vivas con avatares, ES/EN/FR, entrar, crear cuenta, modo administrador) | ✅ la página, el modo administrador y las cuentas (A0, A1, A2 y A4: scrypt, sesión por cookie, inventario por sesión, «Salir», HTTPS con Caddy); 📝 A3 ([pagina_de_inicio.md](docs/transversal/pagina_de_inicio.md)) |
+| Página de inicio (escenas vivas con avatares, ES/EN/FR, entrar, crear cuenta, modo administrador) | ✅ la página, el modo administrador y las cuentas (A0, A1, A2 y A4: scrypt, sesión por cookie, inventario por sesión, «Salir», HTTPS con Caddy; C2–C5: recuperar contraseña, Google, «Mis mundos», condiciones y privacidad, descargar y borrar la cuenta); 📝 A3 ([pagina_de_inicio.md](docs/transversal/pagina_de_inicio.md)) |
 | Despliegue de prueba en VPS y biblioteca de la nube | ✅ sin dominio ni HTTPS; ver «Despliegue» |
 | Kata y salsa | 🔶 solo datos (`ananku.js`, `salsa.js`); sin interfaz |
 | Pivote del giro (p. ej. sobre un pie) | 📝 pendiente |

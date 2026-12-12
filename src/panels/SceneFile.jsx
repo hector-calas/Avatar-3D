@@ -3,6 +3,7 @@ import Library from '../ui/Library.jsx'
 import { serializeScene, parseScene, WILD_DEFAULT } from '../state/sceneFile.js'
 import { downloadJson, readJsonFile } from '../state/storage.js'
 import { BASE_SCENES } from '../baseScenes.js'
+import MyWorlds from './MyWorlds.jsx'
 
 /** Guardar y cargar la escena (piso, fondo…) como archivo .json, independiente del avatar. */
 export default function SceneFile({ scene, onLoad }) {
@@ -48,6 +49,7 @@ export default function SceneFile({ scene, onLoad }) {
         </label>
       </div>
       <Library kind="scene" onPick={load} />
+      <MyWorlds scene={scene} onLoad={onLoad} setName={setName} />
       {message && <span className="err">{message}</span>}
     </>
   )

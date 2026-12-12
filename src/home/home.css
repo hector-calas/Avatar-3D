@@ -154,3 +154,11 @@
 .gate-card { animation: none; }
 .gate-text { font-size: 14px; color: #d8def0; }
 .gate-ok { color: #aef0c8; }
+.home-check { display: flex !important; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.4; color: #c4cbe0; }
+.home-check input { width: auto; margin-top: 2px; }
+.home-check a, .home-legal a { color: #ffd24a; }
+.home-legal { font-size: 11px; color: #6f7a94; margin-left: 14px; }
+.home-or { display: flex; align-items: center; gap: 10px; color: #8a94ad; font-size: 12px; margin: 4px 0; }
+.home-or::before, .home-or::after { content: ''; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.15); }
+.home-google-btn { min-height: 44px; display: flex; justify-content: center; }
+.home-google-new { display: grid; gap: 8px; }

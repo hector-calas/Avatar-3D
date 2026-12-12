@@ -32,6 +32,7 @@ services:
       AVATAR3D_URL: ${AVATAR3D_URL:-}          # dirección pública para los enlaces de los correos (la pone subir.ps1 con el dominio)
     env_file:
       - ./smtp.env                  # SMTP_HOST, SMTP_PUERTO, SMTP_USUARIO, SMTP_CLAVE, CORREO_DE: lo crea el administrador en el VPS (no va al repositorio)
+      - ./google.env                # GOOGLE_CLIENT_ID (no es secreto): lo escribe deploy\google.ps1; vacío = sin «Continuar con Google»
     volumes:
       - ./datos_jugadores:/datos      # archivos grandes (miniaturas, vídeos) cuando los haya; las cuentas y los objetos van en la base
   avatar3d:

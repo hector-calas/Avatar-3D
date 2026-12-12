@@ -21,6 +21,8 @@ from admin import conexion, servidor  # noqa: E402
 servidor.TOKEN = secrets.token_urlsafe(16)
 servidor.PUERTO = 5999
 conexion.abrir()
+with conexion.bd() as _c:          # la migración 004 la aplica el servidor al arrancar; en la base de pruebas se asegura aquí (es idempotente)
+    _c.execute((Path(__file__).resolve().parent.parent / "backend" / "migraciones" / "004_auditoria.sql").read_text(encoding="utf-8"))
 servidor._version_servidor = lambda: {"ok": True, "version": "prueba abc1234"}      # sin red
 LOG = servidor.AQUI / "auditoria.log"
 fallos = []
@@ -48,11 +50,14 @@ def sembrar():
         c.execute("INSERT INTO tokens (hash, cuenta, tipo, expira) VALUES (%s, %s, 'verificar', %s)", (pre + "t1", ida, int(time.time()) + 3600))
         c.execute("INSERT INTO objetos (uid, tipo, creador, propietario, datos, orden, creado) VALUES (%s, 'island', %s, %s, '{}', 0, 0)",
                   (pre + "o1", cods["a"].lower(), cods["a"].lower()))
+        c.execute("INSERT INTO objetos (uid, tipo, creador, propietario, datos, orden, creado) VALUES (%s, 'island', %s, %s, %s, 1, 0)",
+                  (pre + "o2", cods["a"].lower(), cods["a"].lower(), '{"seed": 7}'))
 
 
 def limpiar():
     with conexion.bd() as c:
         c.execute("DELETE FROM objetos WHERE uid LIKE %s", (pre + "%",))
+        c.execute("DELETE FROM auditoria WHERE nombre LIKE %s", (pre + "%",))
         c.execute("DELETE FROM cuentas WHERE nombre LIKE %s", (pre + "%",))
 
 
@@ -79,11 +84,21 @@ try:
     d = cl.get("/api/cuentas", params={"q": pre}, headers=H).json()
     ok(len(d["cuentas"]) == 2, "buscar por nombre encuentra las dos")
     a = next(x for x in d["cuentas"] if x["codigo"] == cods["a"])
-    ok(a["objetos"] == 1 and a["sesiones"] == 1 and a["confirmado"] is False and a["estado"] == "activa", "la lista trae objetos, sesiones, confirmado y estado")
+    ok(a["objetos"] == 2 and a["sesiones"] == 1 and a["confirmado"] is False and a["estado"] == "activa", "la lista trae objetos, sesiones, confirmado y estado")
     ok(len(cl.get("/api/cuentas", params={"q": cods["b"].lower()}, headers=H).json()["cuentas"]) == 1, "buscar por código (sin distinguir mayúsculas)")
     ok(len(cl.get("/api/cuentas", params={"q": f"{pre}_a@ejemplo"}, headers=H).json()["cuentas"]) == 1, "buscar por correo")
     ok(len(cl.get("/api/cuentas", params={"q": "%"}, headers=H).json()["cuentas"]) == 0, "un «%» se busca como texto, no como comodín")
     ok("password" not in str(d).lower() and "hash" not in str(d).lower(), "la lista no incluye claves ni hashes")
+
+    print("objetos de un jugador")
+    ca = cods["a"]
+    ob = cl.get(f"/api/cuentas/{ca}/objetos", headers=H).json()
+    ok(len(ob["objetos"]) == 2 and {o["uid"] for o in ob["objetos"]} == {pre + "o1", pre + "o2"}, "lista los objetos del jugador")
+    ok(cl.get(f"/api/cuentas/{cods['b']}/objetos", headers=H).json()["objetos"] == [], "otra cuenta: sin objetos")
+    ok(cl.post(f"/api/cuentas/{cods['b']}/objetos/{pre}o2/borrar", headers=H).status_code == 404, "no se borra el objeto de otro dueño → 404")
+    ok(cl.post(f"/api/cuentas/{ca}/objetos/mal!/borrar", headers=H).status_code == 422, "uid con mala forma → 422")
+    ok(cl.post(f"/api/cuentas/{ca}/objetos/{pre}o2/borrar", headers=H).status_code == 200, "borrar un objeto")
+    ok(len(cl.get(f"/api/cuentas/{ca}/objetos", headers=H).json()["objetos"]) == 1, "queda uno")
 
     print("acciones")
     ca = cods["a"]
@@ -107,12 +122,65 @@ try:
         ok(c.execute("SELECT count(*) FROM objetos WHERE uid = %s", (pre + "o1",)).fetchone()[0] == 0, "…y sus objetos también")
     ok(fila(cods["b"]) is not None, "la otra cuenta sigue intacta")
 
-    print("auditoría")
-    t = LOG.read_text(encoding="utf-8") if LOG.exists() else ""
-    ok(all(x in t for x in ("confirmar-correo", "cerrar-sesiones", "suspender", "reactivar", "borrar")), "cada acción queda anotada")
-    ok("@ejemplo.com" not in t, "el registro no guarda correos")
+    print("auditoría en la base")
+    with conexion.bd() as c:
+        acc = [f[0] for f in c.execute("SELECT accion FROM auditoria WHERE nombre = %s ORDER BY id", (f"{pre}_a",))]
+        fila_a = c.execute("SELECT actor, t, detalle FROM auditoria WHERE nombre = %s AND accion = 'borrar'", (f"{pre}_a",)).fetchone()
+    ok(acc == ["borrar-objeto", "confirmar-correo", "cerrar-sesiones", "suspender", "reactivar", "suspender", "borrar"], f"cada acción deja su fila, en orden ({acc})")
+    ok(fila_a and fila_a[0] and abs(fila_a[1] - time.time()) < 120 and fila_a[2] == "1 objetos", "con quién, cuándo y el detalle")
+    a = cl.get("/api/auditoria", headers=H).json()
+    ok(a["en_bd"] and a["filas"][0]["accion"] in ("borrar", "suspender", "reactivar") and all(k in a["filas"][0] for k in ("t", "actor", "accion", "codigo", "nombre", "detalle")), "GET /api/auditoria: lo más reciente primero")
+    with conexion.bd() as c:
+        t = str([f for f in c.execute("SELECT * FROM auditoria WHERE nombre LIKE %s", (pre + "%",))])
+    ok("@ejemplo.com" not in t, "la auditoría no guarda correos")
+    # sin la tabla (VPS aún sin la migración 004): la acción se hace y se anota en el archivo
+    with conexion.bd() as c:
+        c.execute("ALTER TABLE auditoria RENAME TO auditoria_x")
+    try:
+        ok(cl.post(f"/api/cuentas/{cods['b']}/suspender", headers=H).status_code == 200 and fila(cods["b"])[0] == "suspendida", "sin la tabla, la acción se hace igualmente")
+        ok(cl.get("/api/auditoria", headers=H).json()["en_bd"] is False, "…y /api/auditoria avisa de que no está en la base")
+        ok(pre in LOG.read_text(encoding="utf-8"), "…y queda en el archivo local")
+    finally:
+        with conexion.bd() as c:
+            c.execute("ALTER TABLE auditoria_x RENAME TO auditoria")
+    cl.post(f"/api/cuentas/{cods['b']}/reactivar", headers=H)
+
+    print("sistema y estadísticas")
+    s1 = cl.get("/api/sistema", headers=H).json()
+    ok(s1["postgres"] and s1["conexiones"] >= 1 and any(t["nombre"] == "cuentas" for t in s1["tablas"]), "estado del sistema: PostgreSQL, conexiones y tablas")
+    ok(s1["auditoria_en_bd"] is True and isinstance(s1["copias"], int), "…con la auditoría y las copias")
+    # correo: el SSH se sustituye; se comprueba la orden y cómo se interpreta el informe
+    visto = {}
+    def ssh_falso(remoto, entrada=None, timeout=120):
+        visto["remoto"], visto["entrada"] = remoto, entrada
+        return 0, "configuración: servidor smtp.ejemplo:465\nconexión: ok\nautenticación: ok\nenvío a x@y.z: ok\nRESULTADO: OK\n"
+    conexion.ssh_texto = ssh_falso
+    r = cl.post("/api/sistema/probar-correo", headers=H).json()
+    ok(r["ok"] is True and r["informe"][-1] == "RESULTADO: OK" and "avatar3d-api" in visto["remoto"] and "correo.diagnosticar" in visto["entrada"], "probar el correo: ejecuta el diagnóstico en el contenedor y lee el resultado")
+    conexion.ssh_texto = lambda remoto, entrada=None, timeout=120: (0, "autenticación: FALLO (535)\nRESULTADO: FALLO\n")
+    ok(cl.post("/api/sistema/probar-correo", headers=H).json()["ok"] is False, "un RESULTADO: FALLO no se da por bueno")
+    conexion.ssh_texto = lambda remoto, entrada=None, timeout=120: (124, "Sin respuesta")
+    ok(cl.post("/api/sistema/probar-correo", headers=H).json()["ok"] is False, "un SSH sin respuesta tampoco")
+    # copia: se sustituye la descarga por un archivo con contenido
+    servidor.COPIAS = Path(__file__).resolve().parent / "_copias_prueba"
+    def copia_falsa(remoto, ruta, timeout=600):
+        visto["copia"] = remoto
+        Path(ruta).write_bytes(b"x" * 4096)
+        return 0
+    conexion.ssh_a_archivo = copia_falsa
+    r = cl.post("/api/sistema/copia", headers=H)
+    ok(r.status_code == 200 and r.json()["kb"] == 4.0 and "pg_dump" in visto["copia"] and "avatar3d-db" in visto["copia"], "hacer una copia: pg_dump en el contenedor, guardado en copias")
+    ok(cl.get("/api/sistema", headers=H).json()["ultima_copia"]["archivo"].startswith("avatar3d_"), "la última copia aparece en el sistema")
+    conexion.ssh_a_archivo = lambda remoto, ruta, timeout=600: (Path(ruta).write_bytes(b""), 1)[1]
+    ok(cl.post("/api/sistema/copia", headers=H).status_code == 502, "una copia que falla da 502 y no deja archivo vacío")
+    ok(len(list(servidor.COPIAS.glob("*.sql.gz"))) == 1, "…ni basura en la carpeta")
+    e = cl.get("/api/estadisticas", headers=H).json()
+    ok(len(e["altas_por_dia"]) == 30 and e["altas_por_dia"][-1]["altas"] >= 1 and e["cuentas"] >= 1, "estadísticas: 30 días, con las altas de hoy")
+    ok(e["sin_confirmar"] >= 1 and "con_sesion" in e and isinstance(e["objetos_por_tipo"], list), "…sin confirmar, con sesión y objetos por tipo")
 finally:
     limpiar()
+    import shutil
+    shutil.rmtree(Path(__file__).resolve().parent / "_copias_prueba", ignore_errors=True)
     # quita del registro de la prueba solo lo suyo
     if LOG.exists():
         LOG.write_text("".join(l for l in LOG.read_text(encoding="utf-8").splitlines(True) if pre not in l), encoding="utf-8")

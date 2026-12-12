@@ -11,10 +11,11 @@ try {
   Get-ChildItem "$PSScriptRoot\web" | Remove-Item -Recurse -Force
   New-Item -ItemType Directory -Force "$PSScriptRoot\web\datos" | Out-Null
   Copy-Item "$raiz\dist\index.html" "$PSScriptRoot\web\index.html"
-  Copy-Item "$PSScriptRoot\assets\og.png" "$PSScriptRoot\web\og.png"   # imagen al compartir el enlace (tools/home/imagen_para_compartir.py)
+  Copy-Item "$PSScriptRoot\assets\og.png" "$PSScriptRoot\web\og.png"   # imagen al compartir el enlace (tools/home/imagen_para_compartir.py)
+  Copy-Item "$PSScriptRoot\legal\*.html" "$PSScriptRoot\web"   # condiciones y privacidad (borradores: revisar antes de abrir al público)
   # servidor de inventarios: solo el código (los datos de los jugadores se quedan en el servidor)
   New-Item -ItemType Directory -Force "$PSScriptRoot\backend" | Out-Null
-  Copy-Item "$raiz\backend\servidor.py", "$raiz\backend\bd.py", "$raiz\backend\correo.py", "$raiz\backend\requirements.txt", "$raiz\backend\Dockerfile" "$PSScriptRoot\backend"
+  Copy-Item "$raiz\backend\servidor.py", "$raiz\backend\bd.py", "$raiz\backend\correo.py", "$raiz\backend\micuenta.py", "$raiz\backend\mundos.py", "$raiz\backend\requirements.txt", "$raiz\backend\Dockerfile" "$PSScriptRoot\backend"
   Copy-Item "$raiz\backend\migraciones" "$PSScriptRoot\backend" -Recurse -Force
   # version que corre en el servidor (la devuelve /api/salud y la comprueba deploy\version.ps1): fecha, commit y + si hay cambios sin commitear
   $hash = (git rev-parse --short HEAD 2>$null); $sucio = if (git status --porcelain 2>$null) { '+' } else { '' }

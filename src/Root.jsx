@@ -11,6 +11,9 @@ const KEY = 'avatar3d.session'
 
 // Enlace de confirmación del correo (`/?verificar=<token>`): se gasta una sola vez por carga (el modo estricto de React ejecutaría el efecto dos veces)
 const VERIFY_TOKEN = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('verificar') : null
+// Enlace de recuperar la contraseña (`/?restablecer=<token>`): lo gasta el formulario de la página de inicio, no esta pantalla
+const RESET_TOKEN = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('restablecer') : null
+if (RESET_TOKEN) { try { history.replaceState(null, '', location.pathname + location.hash) } catch { /* sin historial */ } }
 let verifyPromise = null
 function verifyOnce() {
   if (!VERIFY_TOKEN) return Promise.resolve(null)
@@ -38,14 +41,14 @@ export default function Root() {
       if (v) setNotice({ kind: v.ok ? 'verified' : 'badLink' })
       const u = await whoami()
       if (!live) return
-      if (u) setSession({ mode: 'player', code: u.codigo, name: u.nombre, email: u.correo, verified: u.verificado })
+      if (u && !RESET_TOKEN) setSession({ mode: 'player', code: u.codigo, name: u.nombre, email: u.correo, verified: u.verificado, hasPass: u.clave })
       setChecking(false)
     })()
     return () => { live = false }
   }, [checking])
   if (checking) return <div className="boot" role="status" aria-label="…" />
   if (!session) {
-    return <Home notice={notice} onDismissNotice={() => setNotice(null)} onEnter={(s) => {
+    return <Home resetToken={RESET_TOKEN} notice={notice} onDismissNotice={() => setNotice(null)} onEnter={(s) => {
       try { if (s.mode === 'admin') sessionStorage.setItem(KEY, 'admin') } catch { /* sin almacenamiento */ }
       setSession(s)
     }} />

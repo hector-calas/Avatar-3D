@@ -12,7 +12,8 @@ import { applyOps } from '../buildLog.js'
 import { fallStore } from '../fallStore.js'
 import { sceneClock } from '../sceneClock.js'
 import { LANGS, useLang, tr as trKey } from '../i18n.js'
-import { NAME_RE, EMAIL_RE, MIN_PASS, serverInfo, register, login } from '../state/account.js'
+import { NAME_RE, EMAIL_RE, MIN_PASS, serverInfo, register, login, forgotPassword, resetPassword } from '../state/account.js'
+import GoogleButton from './GoogleButton.jsx'
 import { HOME_SCENES, VISIBLE_SCENES, buildHomeScene, buildPresenter, buildFriend, buildDancer } from './homeScenes.js'
 import { BASE_OBJECTS, SHOWCASE_PIECES, baseObject } from './showcase.js'
 import { POSE_SHOW, ACTION_SEQS, DANCES, mainJoints } from './posturas.js'
@@ -347,35 +348,67 @@ function Backdrop({ idx, topic, chor, onChorDone, onReady, onAct, onBuild, onSho
   )
 }
 
-function AuthForm({ mode, t, onBack, onDone }) {
+function AuthForm({ mode, t, lang, google, resetToken, onMode, onBack, onDone }) {
   const [name, setName] = useState(''), [email, setEmail] = useState(''), [pass, setPass] = useState(''), [pass2, setPass2] = useState('')
-  const [err, setErr] = useState(''), [busy, setBusy] = useState(false)
-  const reg = mode === 'register'
+  const [accept, setAccept] = useState(false)
+  const [err, setErr] = useState(''), [busy, setBusy] = useState(false), [sent, setSent] = useState(false)
+  const reg = mode === 'register', forgot = mode === 'forgot', reset = mode === 'reset'
   const submit = async (e) => {
     e.preventDefault()
+    if (forgot) {
+      if (!EMAIL_RE.test(email.trim())) return setErr('errEmail')
+      setErr(''); setBusy(true)
+      const r = await forgotPassword(email.trim())
+      setBusy(false)
+      if (r.ok) setSent(true); else setErr({ wait: 'errWait', net: 'errNet', email: 'errEmail' }[r.error] ?? 'errServer')
+      return
+    }
+    if (reset) {
+      if (pass.length < MIN_PASS) return setErr('errPass')
+      if (pass !== pass2) return setErr('errSame')
+      setErr(''); setBusy(true)
+      const r = await resetPassword(resetToken, pass)
+      setBusy(false)
+      if (r.ok) { setPass(''); setPass2(''); setSent(true) } else setErr({ badLink: 'errResetLink', pass: 'errPass', wait: 'errWait', net: 'errNet' }[r.error] ?? 'errServer')
+      return
+    }
     if (reg) {
       if (!NAME_RE.test(name)) return setErr('errName')
       if (!EMAIL_RE.test(email.trim())) return setErr('errEmail')
       if (pass.length < MIN_PASS) return setErr('errPass')
       if (pass !== pass2) return setErr('errSame')
+      if (!accept) return setErr('errTerms')
     } else if ((!NAME_RE.test(name.trim()) && !EMAIL_RE.test(name.trim())) || !pass) return setErr('errCreds')
     setErr(''); setBusy(true)
     const r = await (reg ? register(name, email.trim(), pass) : login(name.trim(), pass))
     setBusy(false)
     if (r.ok) onDone({ mode: 'player', code: r.ok.codigo, name: r.ok.nombre, email: r.ok.correo, verified: r.ok.verificado })
-    else setErr({ creds: 'errCreds', taken: 'errTaken', takenMail: 'errTakenMail', name: 'errName', email: 'errEmail', pass: 'errPass', wait: 'errWait', net: 'errNet' }[r.error] ?? 'errServer')
+    else setErr({ creds: 'errCreds', taken: 'errTaken', takenMail: 'errTakenMail', name: 'errName', email: 'errEmail', pass: 'errPass', terms: 'errTerms', wait: 'errWait', net: 'errNet' }[r.error] ?? 'errServer')
+  }
+  if ((forgot || reset) && sent) {
+    return (
+      <div className="home-card">
+        <h2>{t(forgot ? 'forgotTitle' : 'resetTitle')}</h2>
+        <p className="home-note" role="status">{t(forgot ? 'forgotSent' : 'resetDone')}</p>
+        <button type="button" className="home-btn primary" onClick={() => onMode('login')}>{t('enter')}</button>
+      </div>
+    )
   }
   return (
     <form className="home-card" onSubmit={submit} noValidate>
       <button type="button" className="home-link" onClick={onBack}>{t('back')}</button>
-      <h2>{t(reg ? 'registerTitle' : 'loginTitle')}</h2>
-      <label>{t(reg ? 'name' : 'nameOrEmail')}<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="username" maxLength={reg ? 24 : 254} autoFocus /></label>
-      {reg && <label>{t('email')}<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={254} /></label>}
-      <label>{t('password')}<input type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete={reg ? 'new-password' : 'current-password'} /></label>
-      {reg && <label>{t('password2')}<input type="password" value={pass2} onChange={(e) => setPass2(e.target.value)} autoComplete="new-password" /></label>}
+      <h2>{t(reg ? 'registerTitle' : forgot ? 'forgotTitle' : reset ? 'resetTitle' : 'loginTitle')}</h2>
+      {forgot && <p className="home-note">{t('forgotNote')}</p>}
+      {!forgot && !reset && <label>{t(reg ? 'name' : 'nameOrEmail')}<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="username" maxLength={reg ? 24 : 254} autoFocus /></label>}
+      {(reg || forgot) && <label>{t('email')}<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={254} autoFocus={forgot} /></label>}
+      {!forgot && <label>{t(reset ? 'newPassword' : 'password')}<input type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete={reg || reset ? 'new-password' : 'current-password'} autoFocus={reset} /></label>}
+      {(reg || reset) && <label>{t('password2')}<input type="password" value={pass2} onChange={(e) => setPass2(e.target.value)} autoComplete="new-password" /></label>}
       {reg && <p className="home-note">{t('registerNote')}</p>}
+      {reg && <label className="home-check"><input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} /> <span>{t('acceptPre')} <a href="/condiciones.html" target="_blank" rel="noopener">{t('terms')}</a> {t('acceptAnd')} <a href="/privacidad.html" target="_blank" rel="noopener">{t('privacy')}</a></span></label>}
       {err && <p className="home-err" role="alert">{t(err)}</p>}
-      <button className="home-btn primary" type="submit" disabled={busy}>{busy ? t('working') : t(reg ? 'create' : 'enter')}</button>
+      <button className="home-btn primary" type="submit" disabled={busy}>{busy ? t('working') : t(reg ? 'create' : forgot ? 'forgotSend' : reset ? 'resetSave' : 'enter')}</button>
+      {mode === 'login' && <button type="button" className="home-link" onClick={() => onMode('forgot')}>{t('forgotLink')}</button>}
+      {(mode === 'login' || reg) && google && <GoogleButton clientId={google} t={t} lang={lang} onDone={onDone} />}
     </form>
   )
 }
@@ -388,13 +421,13 @@ function techName(name, lang) {
 }
 const tr_words = (lang) => trKey('kataWords', lang)
 
-export default function Home({ onEnter, notice, onDismissNotice }) {
+export default function Home({ onEnter, notice, onDismissNotice, resetToken }) {
   const { lang, setLang, t } = useLang()
   const [gl3d, setGl3d] = useState(hasWebGL)   // false: sin WebGL (o el 3D falló): fondo fijo, sin fundidos ni cambio de escena
   const [loaded, setLoaded] = useState(false)   // la primera escena ya está lista
   const [idx, setIdx] = useState(0)
   const [fade, setFade] = useState(true)   // empieza tapado y se descubre cuando la primera escena está lista
-  const [view, setView] = useState('menu')   // menu | login | register
+  const [view, setView] = useState(resetToken ? 'reset' : 'menu')   // menu | login | register | forgot | reset (enlace del correo)
   const [build, setBuild] = useState({ n: 0, total: 1 })   // avance del plano que se ejecuta en «Tus mundos»
   const [act, setAct] = useState(0)        // acto de «Tu avatar» que se está enseñando
   const [chorIdx, setChorIdx] = useState(0)   // coreografía en curso de «Tus coreografías» (CHOREOS)
@@ -503,7 +536,7 @@ export default function Home({ onEnter, notice, onDismissNotice }) {
         {view !== 'menu' ? (
           <>
             <h1 className="home-title" key={lang}>{lines.map((l, i) => <span key={i}>{l}</span>)}</h1>
-            <AuthForm key={view} mode={view} t={t} onBack={() => setView('menu')} onDone={onEnter} />
+            <AuthForm key={view} mode={view} t={t} lang={lang} google={info?.google} resetToken={resetToken} onMode={setView} onBack={() => setView('menu')} onDone={onEnter} />
           </>
         ) : tp ? (
           <section className="home-topic" key={topic + lang}>
@@ -550,6 +583,7 @@ export default function Home({ onEnter, notice, onDismissNotice }) {
             <button key={s.id} className={i === idx ? 'on' : ''} onClick={() => { if (i !== idx) { setTopic(null); go(i) } }} aria-label={s.name[lang]} />
           ))}
         </span>
+        <span className="home-legal"><a href="/condiciones.html" target="_blank" rel="noopener">{t('terms')}</a> · <a href="/privacidad.html" target="_blank" rel="noopener">{t('privacy')}</a></span>
         <span className="home-ver">{t('version')}</span>
       </footer>
     </div>

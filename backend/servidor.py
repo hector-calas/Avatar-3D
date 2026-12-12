@@ -22,6 +22,7 @@ import json
 import os
 import re
 import secrets
+import sys
 import time
 from pathlib import Path
 
@@ -30,10 +31,12 @@ import psycopg.types.json
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Response
 
 try:
-    from . import bd, correo as mail
+    from . import bd, correo as mail, micuenta, mundos
 except ImportError:                                  # en el contenedor se arranca como `servidor:app`, sin paquete
     import bd
     import correo as mail
+    import micuenta
+    import mundos
 
 DATOS = Path(os.environ.get("AVATAR3D_DATOS") or Path(__file__).parent / "datos").resolve()
 MAX_ITEMS = 500                 # objetos por inventario
@@ -144,6 +147,8 @@ async def _credenciales(request: Request, registro: bool = False):
             raise HTTPException(422, "correo")
         if len(clave) < MIN_CLAVE or clave.lower() in COMUNES or clave.lower() == usuario.lower():
             raise HTTPException(422, "clave")
+        if d.get("acepto") is not True:
+            raise HTTPException(422, "condiciones")          # hay que aceptar las condiciones y la política de privacidad (C5)
         return usuario, clave, correo
     if not isinstance(usuario, str) or not (NOMBRE.match(usuario) or _correo_valido(usuario)):
         raise HTTPException(422, "nombre")
@@ -233,7 +238,7 @@ async def registro(request: Request, response: Response, tareas: BackgroundTasks
             try:
                 with c.transaction():
                     ahora = int(time.time())
-                    cuenta = c.execute("INSERT INTO cuentas (codigo, nombre, correo, correo_desde, creada) VALUES (%s, %s, %s, %s, %s) RETURNING id", (codigo, nombre, correo, ahora, ahora)).fetchone()[0]
+                    cuenta = c.execute("INSERT INTO cuentas (codigo, nombre, correo, correo_desde, creada, condiciones_version, condiciones_en) VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id", (codigo, nombre, correo, ahora, ahora, micuenta.CONDICIONES, ahora)).fetchone()[0]
                     c.execute("INSERT INTO credenciales (cuenta, sal, clave) VALUES (%s, %s, %s)", (cuenta, sal, h))
                 break
             except psycopg.errors.UniqueViolation as e:
@@ -280,7 +285,10 @@ def salir(request: Request, response: Response):
 
 @app.get("/api/cuentas/yo")
 def yo(request: Request):
-    return _publica(_exigir(request))
+    s = _exigir(request)
+    with bd.conexion() as c:      # `clave`: si la cuenta tiene contraseña (las de Google puro no); la interfaz decide qué pedir al cambiarla o borrarla
+        tiene = c.execute("SELECT 1 FROM credenciales WHERE cuenta = %s", (s["id"],)).fetchone() is not None
+    return {**_publica(s), "clave": tiene}
 
 
 @app.post("/api/cuentas/verificar")
@@ -387,7 +395,7 @@ VERSION = _leer_version()
 @app.get("/api/salud")
 def salud():
     # admin: el modo administrador (taller sin cuenta) solo está abierto si el servidor arranca con AVATAR3D_ADMIN=1
-    return {"ok": True, "admin": os.environ.get("AVATAR3D_ADMIN") == "1", "version": VERSION}
+    return {"ok": True, "admin": os.environ.get("AVATAR3D_ADMIN") == "1", "version": VERSION, "google": micuenta.CLIENT_ID or None}
 
 
 def jugador_de(request: Request) -> str:
@@ -447,3 +455,8 @@ async def guardar_inventario(request: Request):
                       "ON CONFLICT (uid) DO UPDATE SET datos = EXCLUDED.datos, orden = EXCLUDED.orden WHERE objetos.propietario = EXCLUDED.propietario",
                       (o["uid"], o["kind"], o["creator"], o["owner"], psycopg.types.json.Jsonb(carga), n, ahora))
     return {"items": limpio}
+
+
+# rutas de las demás fases de cuentas (recuperar contraseña, Google, gestión de la cuenta) y de mundos y archivos: comparten estos ayudantes
+micuenta.registrar(app, sys.modules[__name__])
+mundos.registrar(app, sys.modules[__name__])

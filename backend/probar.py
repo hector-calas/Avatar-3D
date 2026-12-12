@@ -44,18 +44,18 @@ a, b = pre + "_a", pre + "_b"
 ma, mb = f"{a}@ejemplo.com", f"{b}@ejemplo.com"
 with TestClient(servidor.app, base_url="https://testserver") as ca, TestClient(servidor.app, base_url="https://testserver") as cb:
     print("cuentas")
-    r = ca.post("/api/cuentas/registro", json={"nombre": a, "correo": ma, "clave": "clave-larga-1"})
+    r = ca.post("/api/cuentas/registro", json={"nombre": a, "correo": ma, "clave": "clave-larga-1", "acepto": True})
     ok(r.status_code == 201 and r.json()["codigo"].startswith("J-"), "registro devuelve código J-…")
     cod_a = r.json()["codigo"]
     ok("avatar3d_sesion" in r.cookies and "secure" in r.headers["set-cookie"].lower() and "httponly" in r.headers["set-cookie"].lower(), "cookie HttpOnly y Secure")
-    ok(ca.post("/api/cuentas/registro", json={"nombre": a.upper(), "correo": "otro_" + ma, "clave": "otra-clave-22"}).status_code == 409, "nombre repetido (sin distinguir mayúsculas) → 409")
+    ok(ca.post("/api/cuentas/registro", json={"nombre": a.upper(), "correo": "otro_" + ma, "clave": "otra-clave-22", "acepto": True}).status_code == 409, "nombre repetido (sin distinguir mayúsculas) → 409")
     ok(ca.get("/api/cuentas/yo").json()["nombre"] == a, "yo devuelve la cuenta de la sesión")
-    ok(cb.post("/api/cuentas/registro", json={"nombre": b, "correo": mb, "clave": "clave-larga-2"}).status_code == 201, "segunda cuenta")
+    ok(cb.post("/api/cuentas/registro", json={"nombre": b, "correo": mb, "clave": "clave-larga-2", "acepto": True}).status_code == 201, "segunda cuenta")
     ok(cb.post("/api/cuentas/registro", data="x").status_code == 415, "sin JSON → 415")
 
     print("correo y verificación")
     def reg(**kw):
-        d = {"nombre": pre + "_x", "correo": f"{pre}x@ejemplo.com", "clave": "clave-larga-3"}; d.update(kw)
+        d = {"nombre": pre + "_x", "correo": f"{pre}x@ejemplo.com", "clave": "clave-larga-3", "acepto": True}; d.update(kw)
         return TestClient(servidor.app, base_url="https://testserver").post("/api/cuentas/registro", json=d)
     r = reg(correo="no-es-un-correo"); ok(r.status_code == 422 and r.json()["detail"] == "correo", "correo mal escrito → 422 «correo»")
     r = reg(correo=None); ok(r.status_code == 422 and r.json()["detail"] == "correo", "sin correo no se puede registrar")
@@ -104,7 +104,7 @@ with TestClient(servidor.app, base_url="https://testserver") as ca, TestClient(s
     limpiar_ritmo()                                            # el límite de altas por IP (5 por hora) ya se ha probado: aquí interesa la lógica del correo
     ca2 = TestClient(servidor.app, base_url="https://testserver")
     mt = f"{pre}robado@ejemplo.com"
-    ok(ca2.post("/api/cuentas/registro", json={"nombre": pre + "_okup", "correo": mt, "clave": "clave-larga-4"}).status_code == 201, "alguien reserva un correo (sin confirmarlo)")
+    ok(ca2.post("/api/cuentas/registro", json={"nombre": pre + "_okup", "correo": mt, "clave": "clave-larga-4", "acepto": True}).status_code == 201, "alguien reserva un correo (sin confirmarlo)")
     tok_v = correo.ENVIADOS[-1]["texto"].split("/?verificar=")[1].split()[0]
     limpiar_ritmo()
     ok(reg(nombre=pre + "_due", correo=mt).status_code == 409, "dentro de la primera hora el correo sigue reservado → 409")

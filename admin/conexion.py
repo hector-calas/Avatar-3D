@@ -78,6 +78,26 @@ def cerrar() -> None:
     _tunel = None
 
 
+def ssh_texto(remoto: str, entrada: str | None = None, timeout: int = 120) -> tuple[int, str]:
+    """Ejecuta una orden en el VPS por SSH y devuelve (código de salida, salida estándar). `entrada` va por stdin (así los guiones
+    con comillas no pasan por la línea de comandos de Windows). Sin clave SSH, la contraseña se pide en la ventana de la aplicación."""
+    try:
+        r = subprocess.run(["ssh", "-p", PUERTO_SSH, f"{USUARIO}@{IP}", remoto], input=entrada, stdout=subprocess.PIPE, text=True,
+                           encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return 124, f"Sin respuesta en {timeout} s (¿estaba esperando la contraseña SSH en la ventana de la aplicación?)"
+    return r.returncode, r.stdout
+
+
+def ssh_a_archivo(remoto: str, ruta, timeout: int = 600) -> int:
+    """Como ssh_texto, pero la salida (binaria) va directa a un archivo. Devuelve el código de salida."""
+    try:
+        with open(ruta, "wb") as f:
+            return subprocess.run(["ssh", "-p", PUERTO_SSH, f"{USUARIO}@{IP}", remoto], stdout=f, timeout=timeout).returncode
+    except subprocess.TimeoutExpired:
+        return 124
+
+
 @contextmanager
 def bd():
     """Conexión nueva a la base (una por petición: son pocas). Confirma al salir sin error y deshace si lo hay."""
