@@ -26,3 +26,6 @@ smtp.env
 __pycache__/
 *.pyc
 deploy/Caddyfile.generado
+
+# administracion local: registro de acciones
+admin/auditoria.log
