@@ -1,6 +1,7 @@
 import Section from '../ui/Section.jsx'
 import { AvatarSliders } from '../ui/Slider.jsx'
-
+
+import { t } from '../i18n.js'
 // [etiqueta, clave del estado, mín, máx, paso]
 const TORSO = [
   ['Hombros ancho', 'shoulderW', 0.45, 1.10, 0.01],
@@ -52,26 +53,26 @@ const SHIN = [
 export default function BodyTab({ a, S }) {
   const group = (title, items) => (
     <>
-      <div className="fine-title">{title}</div>
+      <div className="fine-title">{t(title)}</div>
       <AvatarSliders a={a} S={S} items={items} />
     </>
   )
   return (
     <>
-      <Section title="Torso">
+      <Section title={t('Torso')}>
         <AvatarSliders a={a} S={S} items={TORSO} />
       </Section>
-      <Section title="Volumen" defaultOpen={false}>
+      <Section title={t('Volumen')} defaultOpen={false}>
         {group('Busto (fem.)', BUST)}
         {group('Pectoral (masc.)', PECT)}
         {group('Glúteos', GLUTES)}
         {group('Abdomen', BELLY)}
       </Section>
-      <Section title="Brazos" defaultOpen={false}>
+      <Section title={t('Brazos')} defaultOpen={false}>
         {group('Brazo superior', UPPER_ARM)}
         {group('Antebrazo', FOREARM)}
       </Section>
-      <Section title="Piernas" defaultOpen={false}>
+      <Section title={t('Piernas')} defaultOpen={false}>
         {group('Muslo', THIGH)}
         {group('Tibia', SHIN)}
       </Section>

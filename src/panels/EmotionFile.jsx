@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { serializeEmotion, parseEmotion } from '../state/emotionFile.js'
 import { downloadJson, readJsonFile } from '../state/storage.js'
 
+import { t } from '../i18n.js'
 /** Guardar y cargar la expresión facial actual como archivo .json. */
 export default function EmotionFile({ emo }) {
   const [name, setName] = useState('')
@@ -18,22 +19,22 @@ export default function EmotionFile({ emo }) {
     if (!r) throw new Error('formato')
     emo.loadPose(r.pose)
     if (r.name) setName(r.name)
-    setMessage('Emoción cargada')
-  }, () => setMessage('Archivo de emoción no válido'))
+    setMessage(t('Emoción cargada'))
+  }, () => setMessage(t('Archivo de emoción no válido')))
 
   return (
     <>
-      <input type="text" value={name} placeholder="nombre de la emoción"
+      <input type="text" value={name} placeholder={t('nombre de la emoción')}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') save() }} />
       <div className="save">
-        <button className="chip on" onClick={save}>↓ Guardar</button>
+        <button className="chip on" onClick={save}>{t('↓ Guardar')}</button>
         <label className="chip" style={{ cursor: 'pointer' }}>
-          ↑ Cargar
+          {t('↑ Cargar')}
           <input type="file" accept=".json" style={{ display: 'none' }} onChange={load} />
         </label>
       </div>
-      {message && <span className="err">{message}</span>}
+      {message && <span className="err">{t(message)}</span>}
     </>
   )
 }

@@ -3,6 +3,7 @@ import App from './App.jsx'
 import Home from './home/Home.jsx'
 import ConfirmGate from './home/ConfirmGate.jsx'
 import { whoami, logout, verifyEmail } from './state/account.js'
+import { useLang } from './i18n.js'
 
 // Punto de entrada: sin sesión se ve la página de inicio; con sesión, la aplicación. La sesión de un jugador la guarda el
 // servidor en una cookie HttpOnly (backend/servidor.py, fase A0): al abrir se pregunta quién es (`whoami`). El modo
@@ -29,6 +30,7 @@ function remembered() {
 }
 
 export default function Root() {
+  useLang()   // al cambiar de idioma se vuelve a dibujar toda la aplicación (t() lee el idioma actual)
   const [session, setSession] = useState(remembered)
   const [checking, setChecking] = useState(() => !remembered() && location.protocol !== 'file:')
   const [notice, setNotice] = useState(null)   // { kind: 'verified' | 'badLink' } tras abrir el enlace del correo

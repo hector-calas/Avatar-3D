@@ -5,17 +5,18 @@ import OutfitFile from './OutfitFile.jsx'
 import SceneFile from './SceneFile.jsx'
 import SequenceFile from './SequenceFile.jsx'
 import Library from '../ui/Library.jsx'
-
+
+import { t, N_ } from '../i18n.js'
 /** Fila «↓ Guardar / ↑ Cargar» de un tipo de archivo. */
-function FileRow({ title, saveLabel = '↓ Guardar', loadLabel = '↑ Cargar', onSave, onLoad, canSave = true, library = null, children }) {
+function FileRow({ title, saveLabel = N_('↓ Guardar'), loadLabel = N_('↑ Cargar'), onSave, onLoad, canSave = true, library = null, children }) {
   return (
     <div className="file-group">
-      <div className="fine-title">{title}</div>
+      <div className="fine-title">{t(title)}</div>
       {children}
       <div className="save">
-        <button className="chip on" onClick={onSave} disabled={!canSave}>{saveLabel}</button>
+        <button className="chip on" onClick={onSave} disabled={!canSave}>{t(saveLabel)}</button>
         <label className="chip" style={{ cursor: 'pointer' }}>
-          {loadLabel}
+          {t(loadLabel)}
           <input type="file" accept=".json" style={{ display: 'none' }} onChange={onLoad} />
         </label>
       </div>
@@ -44,36 +45,36 @@ export default function FileMenu({ avatarName, setAvatarName, onSaveAvatar, onLo
 
   return (
     <div className="file-menu" ref={box}>
-      <button className="base-btn" onClick={() => setOpen((v) => !v)} aria-expanded={open}>☰ Archivo</button>
+      <button className="base-btn" onClick={() => setOpen((v) => !v)} aria-expanded={open}>{t('☰ Archivo')}</button>
       {open && (
         <div className="file-pop">
-          {noAvatar && <div className="fine-title">No hay ningún avatar en la escena: los archivos de avatar, postura, secuencia, ropa y emoción se activan al añadir uno (pestaña Avatares).</div>}
+          {noAvatar && <div className="fine-title">{t('No hay ningún avatar en la escena: los archivos de avatar, postura, secuencia, ropa y emoción se activan al añadir uno (pestaña Avatares).')}</div>}
           {!noAvatar && (<>
-          <FileRow title="Avatar" onSave={onSaveAvatar} onLoad={onLoadAvatar} library="avatar">
-            <input type="text" value={avatarName} placeholder="nombre del avatar"
+          <FileRow title={t('Avatar')} onSave={onSaveAvatar} onLoad={onLoadAvatar} library="avatar">
+            <input type="text" value={avatarName} placeholder={t('nombre del avatar')}
               onChange={(e) => setAvatarName(e.target.value)} />
             {loadError && <span className="err">{loadError}</span>}
           </FileRow>
           <div className="file-group">
-            <div className="fine-title">Postura y posición</div>
+            <div className="fine-title">{t('Postura y posición')}</div>
             <PostureFile a={a} patch={patch} stopSequences={stopSequences} />
           </div>
           <div className="file-group">
-            <div className="fine-title">Secuencia de posturas</div>
+            <div className="fine-title">{t('Secuencia de posturas')}</div>
             <SequenceFile sequence={sequence} stopPlayer={stopSeq} onLoadAll={onSequenceAll} />
           </div>
           </>)}
           <div className="file-group">
-            <div className="fine-title">Escena (piso, fondo, luz, objetos y avatares con sus secuencias)</div>
+            <div className="fine-title">{t('Escena (piso, fondo, luz, objetos y avatares con sus secuencias)')}</div>
             <SceneFile scene={scene} onLoad={loadScene} />
           </div>
           {!noAvatar && (<>
           <div className="file-group">
-            <div className="fine-title">Ropa</div>
+            <div className="fine-title">{t('Ropa')}</div>
             <OutfitFile a={a} patch={patch} />
           </div>
           <div className="file-group">
-            <div className="fine-title">Emoción (expresión actual)</div>
+            <div className="fine-title">{t('Emoción (expresión actual)')}</div>
             <EmotionFile emo={emo} />
           </div>
           </>)}

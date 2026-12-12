@@ -2,7 +2,8 @@ import { useState } from 'react'
 import Library from '../ui/Library.jsx'
 import { serializePosture, parsePosture } from '../state/postureFile.js'
 import { downloadJson, readJsonFile } from '../state/storage.js'
-
+
+import { t } from '../i18n.js'
 /** Guardar y cargar la postura (y, si se marca, la posición en el escenario) como archivo .json. */
 export default function PostureFile({ a, patch, stopSequences }) {
   const [name, setName] = useState('')
@@ -22,27 +23,27 @@ export default function PostureFile({ a, patch, stopSequences }) {
     patch(r.patch)
     if (r.name) setName(r.name)
     setWithPos(r.hasPos)
-    setMessage(r.hasPos ? 'Postura y posición cargadas' : 'Postura cargada')
-  }, () => setMessage('Archivo de postura no válido'))
+    setMessage(r.hasPos ? t('Postura y posición cargadas') : t('Postura cargada'))
+  }, () => setMessage(t('Archivo de postura no válido')))
 
   return (
     <>
-      <input type="text" value={name} placeholder="nombre de la postura"
+      <input type="text" value={name} placeholder={t('nombre de la postura')}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') save() }} />
       <label className="check" style={{ margin: '6px 0' }}>
         <input type="checkbox" checked={withPos} onChange={(e) => setWithPos(e.target.checked)} />
-        <span>Incluir posición en el escenario</span>
+        <span>{t('Incluir posición en el escenario')}</span>
       </label>
       <div className="save">
-        <button className="chip on" onClick={save}>↓ Guardar</button>
+        <button className="chip on" onClick={save}>{t('↓ Guardar')}</button>
         <label className="chip" style={{ cursor: 'pointer' }}>
-          ↑ Cargar
+          {t('↑ Cargar')}
           <input type="file" accept=".json" style={{ display: 'none' }} onChange={load} />
         </label>
       </div>
       <Library kind="posture" onPick={load} />
-      {message && <span className="err">{message}</span>}
+      {message && <span className="err">{t(message)}</span>}
     </>
   )
 }

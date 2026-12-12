@@ -106,7 +106,7 @@ def grabar(nombre, idx, fase0=0.0):
     print(f'[{idx}] {titulo}: {len(log["entries"])} pasos, construcción {seg:.1f} s, {n} fotogramas, cámara de {fase0:.0f}° a {fase_fin:.0f}°', flush=True)
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
-        pg = b.new_page(viewport={'width': a.ancho, 'height': a.alto}, device_scale_factor=1)
+        pg = b.new_page(locale='es-ES', viewport={'width': a.ancho, 'height': a.alto}, device_scale_factor=1)
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)

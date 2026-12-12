@@ -1,7 +1,24 @@
 # Idiomas: sistema multilingüe nativo
 
-> Estado: 📝 **especificación** (2026-12-12). Nada construido salvo el germen actual: `src/i18n.js` (solo la página de inicio, es/en/fr, textos dentro del propio código).
+> Estado: ✅ **L0 y L1 hechas** (2026-12-12): motor en `src/i18n.js`, `src/locales/{es,en,fr}.json` (~1270 textos, en/fr en borrador) y toda la interfaz de la aplicación pasada por `t()` (las pestañas, el menú Archivo, Ajustes, los catálogos al pintarse). Falta: la **página de inicio** (sigue con su tabla propia `TEXTS`), los textos que salen del servidor (L3), los textos dentro del lienzo 3D y la revisión humana de las traducciones.
 > Decisión de partida: **añadir un idioma = añadir un archivo JSON**. Ningún cambio de código, ni de lista, ni de compilación.
+
+## 0. Cambio de diseño respecto a lo escrito más abajo (2026-12-12)
+Se adoptó el modelo **gettext, con claves naturales**: **la clave es el propio texto en español** (`t('Cuenta')`) y el paquete de un idioma es `{ "Cuenta": "Account" }`. Motivos: migrar ~1300 textos sin inventar claves, migración mecánica y segura, el contenido del usuario (nombres de posturas, avatares…) pasa por `t()` sin cambios (si no está, se muestra tal cual), y los catálogos conservan sus etiquetas españolas como datos y se traducen **al pintarse** (`t(x.label)`), sin etiquetas congeladas al cargar el módulo. Lo que sigue en §2–§3 con claves con prefijo (`home.*`, `cat.*`…) queda **superado** por esto; el resto de principios sigue vigente.
+- `t('Tienes {n} objetos', { n })` — variables; `tn('un objeto', '{n} objetos', n)` — plurales (valor `{one, other…}` en el paquete, `Intl.PluralRules`); `N_('texto')` — marca un texto sin traducirlo (constantes de módulo que se muestran luego con `t(x)`); `fmt.number/date/list` — `Intl`.
+- Falta traducción → se ve el español. Idioma `xx`: **seudo-idioma** que rodea con `⟦ ⟧` todo lo traducido, para encontrar a simple vista lo que se escapó.
+- `src/locales/es.json` es un **registro generado** (clave = valor) por `node tools/idiomas/registro.mjs`; `en.json` y `fr.json` llevan además `_meta`.
+- Reglas al escribir interfaz nueva: todo texto visible va por `t()` (o `N_()` si es una constante); nunca concatenar frases; tras añadir textos, pasar `registro.mjs`, `ambito.mjs` y `auditar.py` (abajo) y traducir lo que falte.
+- Herramientas Playwright: abrir con `locale='es-ES'` (si no, el navegador por defecto, en inglés, cambia el idioma de la aplicación).
+
+### Herramientas hechas (`tools/idiomas/`)
+| Herramienta | Qué hace |
+|---|---|
+| `extraer.mjs` | migración inicial (una vez): envuelve en `t()` los textos de los `.jsx` con @babel/parser |
+| `registro.mjs` | regenera `src/locales/es.json` con los `t()`/`N_()`/`tn()`, las constantes de módulo y las etiquetas de los catálogos |
+| `ambito.mjs` | comprueba que cada `t(` apunta al de `i18n.js` y no a una variable local (el build no lo detecta) |
+| `auditar.py` | recorre cada pestaña en el seudo-idioma `xx` y lista el texto visible sin traducir |
+| `aplicar.py` | vuelca traducciones `N‖en‖fr` en los paquetes (rechaza marcadores `{x}` distintos) |
 
 ## 1. Principios
 1. **Un archivo por idioma**, todos con el mismo formato. El español es el **idioma base** (fuente de la verdad): define qué claves existen.
@@ -84,8 +101,8 @@ Documentación (`docs/`, español), nombres de marca (Avatar 3D, oriontales.com)
 ## 9. Fases
 | Fase | Qué | Cómo se prueba |
 |---|---|---|
-| **L0** | Motor (`t`, `useT`, `tc`, `fmt`, carga perezosa, descubrimiento, cadena de respaldo) y formato de los JSON; pasar la **página de inicio** actual (es/en/fr) al formato nuevo; `comprobar.py` | idioma nuevo de prueba (p. ej. `pt` con 3 claves) aparece solo en el selector; cambio en caliente |
-| **L1** | Interfaz de la aplicación: barras, botones del lienzo, Ajustes, menú Archivo, paneles (una pestaña por tanda) | capturas por idioma y por pestaña; `uso.py` sin textos sueltos |
+| **L0** ✅ | Motor (`t`, `useT`, `tc`, `fmt`, carga perezosa, descubrimiento, cadena de respaldo) y formato de los JSON; pasar la **página de inicio** actual (es/en/fr) al formato nuevo; `comprobar.py` | idioma nuevo de prueba (p. ej. `pt` con 3 claves) aparece solo en el selector; cambio en caliente |
+| **L1** ✅ | Interfaz de la aplicación: barras, botones del lienzo, Ajustes, menú Archivo, paneles (una pestaña por tanda) | capturas por idioma y por pestaña; `uso.py` sin textos sueltos |
 | **L2** | Catálogos: ids + `cat.*` (primero comprobar que ningún archivo guardado depende de la etiqueta) | abrir en otro idioma un `.json` guardado en español y viceversa |
 | **L3** | Servidor: errores como códigos, correos por idioma, columna `idioma` y selector en Ajustes | pruebas de `backend/` con cabeceras de idioma |
 | **L4** | Textos legales por idioma y revisión humana | revisión legal |

@@ -58,7 +58,7 @@ src/
 │                           escenario, piso, luz, fondo (cielo, sala, degradados) y sombra
 ├─ objects.js, objectTypes/ catálogo de objetos (muebles, estructuras, naturaleza, aparatos, animales, vehículos)
 ├─ SceneObjects.jsx, supports.js, useGroundDrag.js   dibujo de objetos, apoyo del avatar en ellos, mover (G) y elevar (Z)
-├─ Root.jsx, home/, i18n.js, state/account.js   página de inicio (escenas vivas, ES/EN/FR, entrar, crear cuenta, modo administrador); la aplicación solo se monta con sesión
+├─ Root.jsx, home/, i18n.js (motor multilingüe: `t()`, `src/locales/*.json`), state/account.js   página de inicio (escenas vivas, ES/EN/FR, entrar, crear cuenta, modo administrador); la aplicación solo se monta con sesión
 ├─ backend/servidor.py, micuenta.py, mundos.py, state/useInventory.js, state/worlds.js   servidor de cuentas e inventarios (FastAPI + PostgreSQL) y su cliente: el arsenal se guarda solo
 ├─ cameras.js               encuadres y recorrido de cámara
 ├─ script.js, scriptActions.js, scriptArgs.js   guion: eventos con tiempo que dirigen la aplicación

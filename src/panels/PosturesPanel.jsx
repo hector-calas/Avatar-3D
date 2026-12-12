@@ -2,7 +2,8 @@ import Section from '../ui/Section.jsx'
 import Slider, { AvatarSliders } from '../ui/Slider.jsx'
 import PostureFile from './PostureFile.jsx'
 import { GENERIC_POSES, STANCES } from '../stances.js'
-
+
+import { t } from '../i18n.js'
 const CLOCK = [['12:00', 0], ['2:00', -60], ['11:00', 30], ['9:00', 90], ['3:00', -90], ['6:00', 180]]
 
 // [etiqueta, clave, mín, máx, paso, unidad]
@@ -30,19 +31,19 @@ const KNEE = [['Derecha', 'poseKneeR', -150, 0, 1, '°'], ['Izquierda', 'poseKne
 export default function PosturesPanel({ a, S, patch, applyPose, stopSequences }) {
   const group = (title, items) => (
     <>
-      <div className="fine-title">{title}</div>
+      <div className="fine-title">{t(title)}</div>
       <AvatarSliders a={a} S={S} items={items} />
     </>
   )
 
   return (
     <>
-      <Section title="Guardar / cargar postura">
+      <Section title={t('Guardar / cargar postura')}>
         <PostureFile a={a} patch={patch} stopSequences={stopSequences} />
       </Section>
 
-      <Section title="Orientación">
-        <Slider label="Giro (yaw)" value={a.poseBodyYaw} onChange={S.poseBodyYaw} min={-180} max={180} step={1} unit="°" />
+      <Section title={t('Orientación')}>
+        <Slider label={t('Giro (yaw)')} value={a.poseBodyYaw} onChange={S.poseBodyYaw} min={-180} max={180} step={1} unit="°" />
         <div className="chips" style={{ marginTop: 4 }}>
           {CLOCK.map(([lbl, yaw]) => (
             <button key={lbl} className={'chip' + (a.poseBodyYaw === yaw ? ' on' : '')}
@@ -51,51 +52,51 @@ export default function PosturesPanel({ a, S, patch, applyPose, stopSequences })
         </div>
       </Section>
 
-      <Section title="Transición">
-        <Slider label="Velocidad al llegar a la postura" value={a.poseSpeed} onChange={S.poseSpeed} min={0.5} max={6} step={0.1} unit="×" />
-        <div className="fine-title">1 = suave (por defecto). Con 3–5 el cuerpo llega casi de golpe: sirve para la extensión y el retorno de una patada o un puñetazo. Se guarda en cada postura de la secuencia.</div>
+      <Section title={t('Transición')}>
+        <Slider label={t('Velocidad al llegar a la postura')} value={a.poseSpeed} onChange={S.poseSpeed} min={0.5} max={6} step={0.1} unit="×" />
+        <div className="fine-title">{t('1 = suave (por defecto). Con 3–5 el cuerpo llega casi de golpe: sirve para la extensión y el retorno de una patada o un puñetazo. Se guarda en cada postura de la secuencia.')}</div>
       </Section>
 
-      <Section title="Tronco">
+      <Section title={t('Tronco')}>
         <AvatarSliders a={a} S={S} items={TORSO} />
-        <div className="fine-title">Para que los brazos cuelguen rectos en una reverencia, pon «Adelantar» igual que la inclinación.</div>
+        <div className="fine-title">{t('Para que los brazos cuelguen rectos en una reverencia, pon «Adelantar» igual que la inclinación.')}</div>
       </Section>
 
-      <Section title="Cadera">
+      <Section title={t('Cadera')}>
         <AvatarSliders a={a} S={S} items={HIP} />
-        <div className="fine-title">Gira la pelvis y las piernas sobre el pie de apoyo (o entre los dos pies); los pies apoyados no se mueven y hombros y cabeza no giran.</div>
+        <div className="fine-title">{t('Gira la pelvis y las piernas sobre el pie de apoyo (o entre los dos pies); los pies apoyados no se mueven y hombros y cabeza no giran.')}</div>
       </Section>
 
-      <Section title="Cabeza">
+      <Section title={t('Cabeza')}>
         <AvatarSliders a={a} S={S} items={HEAD} />
-        <div className="fine-title">Gira sobre el cuello y se suma a los gestos de las emociones.</div>
+        <div className="fine-title">{t('Gira sobre el cuello y se suma a los gestos de las emociones.')}</div>
       </Section>
 
-      <Section title="Brazos">
+      <Section title={t('Brazos')}>
         {group('Levantar (lateral)', ARM_RAISE)}
         {group('Adelantar / Atrasar', ARM_FWD)}
         {group('Doblar codo', ELBOW)}
         {group('Girar brazo (eje hombro–codo, + hacia fuera)', ARM_TWIST)}
       </Section>
 
-      <Section title="Piernas">
+      <Section title={t('Piernas')}>
         {group('Adelantar / Atrasar', LEG_FWD)}
         {group('Apertura lateral', LEG_ABD)}
         {group('Doblar rodilla', KNEE)}
         {group('Giro de cadera (pierna sobre su eje, + hacia fuera)', LEG_TWIST)}
       </Section>
 
-      <Section title="Posturas hechas" defaultOpen={false}>
-        <div className="fine-title">Genéricas</div>
+      <Section title={t('Posturas hechas')} defaultOpen={false}>
+        <div className="fine-title">{t('Genéricas')}</div>
         <div className="chips">
           {GENERIC_POSES.map((s) => (
-            <button key={s.label} className="chip" onClick={() => applyPose(s.p)}>{s.label}</button>
+            <button key={s.label} className="chip" onClick={() => applyPose(s.p)}>{t(s.label)}</button>
           ))}
         </div>
-        <div className="fine-title" style={{ marginTop: 10 }}>Jyoshinmon Shorin-Ryu</div>
+        <div className="fine-title" style={{ marginTop: 10 }}>{t('Jyoshinmon Shorin-Ryu')}</div>
         <div className="chips">
           {STANCES.map((s) => (
-            <button key={s.label} className="chip" title={s.title} onClick={() => applyPose(s.p)}>{s.label}</button>
+            <button key={s.label} className="chip" title={t(s.title)} onClick={() => applyPose(s.p)}>{t(s.label)}</button>
           ))}
         </div>
       </Section>

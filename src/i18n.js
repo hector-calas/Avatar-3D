@@ -1,11 +1,19 @@
 import { useSyncExternalStore } from 'react'
 
-// Idiomas de la interfaz: español, inglés y francés. De momento solo traducida la página de inicio (`home/`);
-// el resto de la aplicación sigue en español. Cada texto es una clave de `TEXTS` con una entrada por idioma;
-// si falta en un idioma se usa el español. La preferencia de idioma es una comodidad del navegador (no es
-// un dato del jugador), por eso va en localStorage; sin él se usa el idioma del navegador.
+// Idiomas de la interfaz (docs/transversal/idiomas.md). Un idioma es un archivo `src/locales/<código>.json`: añadirlo no toca el código.
+//   · Modelo «gettext»: la clave es el propio texto en español → `t('Cuenta')`. Lo que no tenga traducción se ve en español; los nombres
+//     que pone el usuario pasan por `t()` sin cambiar. Con variables: `t('Pieza de {n} objetos', { n })`; con plural: `tn('{n} objeto', '{n} objetos', n)`.
+//   · `src/locales/es.json` es el registro de todos los textos (lo regenera `node tools/idiomas/registro.mjs`); `tools/idiomas/comprobar.py` mide cada idioma.
+//   · La página de inicio (`home/`) conserva de momento su tabla `TEXTS` de abajo (es/en/fr); se migrará a este formato.
+// La preferencia de idioma es una comodidad del navegador (no es un dato del jugador): va en localStorage; sin ella, el idioma del navegador.
+// `xx` es un idioma de pruebas (no sale en el selector): rodea cada texto con ⟦ ⟧ para ver a simple vista lo que falta por traducir.
 
-export const LANGS = [['es', 'ES', 'Español'], ['en', 'EN', 'English'], ['fr', 'FR', 'Français']]
+const metas = import.meta.glob('./locales/*.json', { eager: true, import: '_meta' })
+const cargadores = import.meta.glob('./locales/*.json')   // perezoso: solo se descarga el idioma activo
+const codigo = (ruta) => ruta.match(/\/([^/]+)\.json$/)[1]
+const META = Object.fromEntries(Object.entries(metas).map(([r, m]) => [m?.code ?? codigo(r), { short: m?.short ?? codigo(r).toUpperCase(), name: m?.name ?? codigo(r), dir: m?.dir ?? 'ltr', status: m?.status ?? 'ready' }]))
+/** [[código, siglas, nombre en su idioma, estado]]: el español primero, el resto por código. */
+export const LANGS = Object.entries(META).sort(([a], [b]) => (a === 'es' ? -1 : b === 'es' ? 1 : a.localeCompare(b))).map(([c, m]) => [c, m.short, m.name, m.status])
 const KEY = 'avatar3d.lang'
 
 const TEXTS = {
@@ -218,30 +226,83 @@ const TEXTS = {
   loading: { es: 'Preparando el escenario…', en: 'Setting the stage…', fr: 'Mise en place du décor…' },
 }
 
-const norm = (l) => (LANGS.some(([k]) => k === l) ? l : null)
+const norm = (l) => (l === 'xx' || LANGS.some(([k]) => k === l) ? l : null)
 function initial() {
   try { const s = norm(localStorage.getItem(KEY)); if (s) return s } catch { /* sin almacenamiento */ }
-  return norm((navigator.language || 'es').slice(0, 2).toLowerCase()) ?? 'es'
+  for (const l of navigator.languages?.length ? navigator.languages : [navigator.language || 'es']) {
+    const n = norm(l) ?? norm(String(l).slice(0, 2).toLowerCase())   // pt-BR → pt
+    if (n) return n
+  }
+  return 'es'
 }
 
 let current = initial()
+let rev = 0                                // sube al cambiar de idioma o al llegar un paquete: lo que lo escucha vuelve a dibujarse
 const listeners = new Set()
+const notify = () => { rev++; listeners.forEach((f) => f()) }
+const packs = {}                           // código → { texto español → traducción }
+const cargando = new Set()
+
+function aplicaIdioma() {
+  if (typeof document === 'undefined') return
+  document.documentElement.lang = current
+  document.documentElement.dir = META[current]?.dir ?? 'ltr'
+}
+function cargaPaquete(code) {
+  if (code === 'es' || code === 'xx' || packs[code] || cargando.has(code)) return
+  const f = cargadores[`./locales/${code}.json`]; if (!f) return
+  cargando.add(code)
+  f().then((m) => { packs[code] = m.default ?? m }).catch(() => {}).finally(() => { cargando.delete(code); notify() })
+}
+cargaPaquete(current); aplicaIdioma()
+
 export function setLang(l) {
   const n = norm(l); if (!n || n === current) return
   current = n
   try { localStorage.setItem(KEY, n) } catch { /* sin almacenamiento */ }
-  listeners.forEach((f) => f())
+  cargaPaquete(n); aplicaIdioma(); notify()
 }
 const subscribe = (f) => { listeners.add(f); return () => listeners.delete(f) }
 
-/** Texto `key` en el idioma `lang` (el español si falta). Las listas (p. ej. `tagline`) se devuelven tal cual. */
+const busca = (texto) => {   // idioma → idioma base (pt-BR → pt); el español es el propio texto
+  const base = current.split('-')[0]
+  return packs[current]?.[texto] ?? (base !== current ? packs[base]?.[texto] : undefined)
+}
+const pone = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m)) : s)
+const marca = (s) => (current === 'xx' ? `⟦${s}⟧` : s)
+
+/** Texto de la interfaz en el idioma actual. `texto` es el original en español (o un nombre del usuario: pasa sin cambiar). `vars` sustituye {nombre}. */
+export function t(texto, vars) {
+  if (typeof texto !== 'string') return texto
+  const v = busca(texto)
+  return marca(pone(typeof v === 'string' ? v : (v?.other ?? texto), vars))
+}
+/** Marca un texto como traducible sin traducirlo ahora (constantes de módulo y mensajes de error que se guardan y se muestran luego con `t(valor)`); es el `N_` de gettext. */
+export const N_ = (texto) => texto
+
+/** Plural: `tn('{n} objeto', '{n} objetos', n)`; la clave es la forma singular. El paquete trae { one, other, few, … } según las reglas del idioma. */
+export function tn(uno, otros, n, vars) {
+  const v = busca(uno)
+  let s
+  if (v && typeof v === 'object') s = v[new Intl.PluralRules(current === 'xx' ? 'es' : current).select(n)] ?? v.other ?? otros
+  else s = typeof v === 'string' ? v : (n === 1 ? uno : otros)
+  return marca(pone(s, { n, ...vars }))
+}
+/** Números y fechas según el idioma. */
+export const fmt = {
+  number: (n, o) => new Intl.NumberFormat(current === 'xx' ? 'es' : current, o).format(n),
+  date: (d, o) => new Intl.DateTimeFormat(current === 'xx' ? 'es' : current, o).format(d),
+  list: (a, o) => new Intl.ListFormat(current === 'xx' ? 'es' : current, o).format(a),
+}
+
+/** Texto `key` de la tabla de la página de inicio en el idioma `lang` (el español si falta). Las listas (p. ej. `tagline`) se devuelven tal cual. */
 export const tr = (key, lang = current) => TEXTS[key]?.[lang] ?? TEXTS[key]?.es ?? key
 
 /** Dirección de un texto legal (`condiciones` o `privacidad`) en el idioma `lang`; el servidor cae en español si ese idioma no la tiene (deploy/nginx.conf). */
 export const legalUrl = (page, lang = current) => `/legal/${lang}/${page}.html`
 
-/** Idioma actual y funciones: `{ lang, setLang, t }`; se vuelve a dibujar al cambiar de idioma. */
+/** Idioma actual y funciones: `{ lang, setLang, t }`; el componente se vuelve a dibujar al cambiar de idioma o al llegar su paquete. */
 export function useLang() {
-  const lang = useSyncExternalStore(subscribe, () => current)
-  return { lang, setLang, t: (key) => tr(key, lang) }
+  useSyncExternalStore(subscribe, () => rev)
+  return { lang: current, setLang, t: (key) => tr(key, current) }
 }

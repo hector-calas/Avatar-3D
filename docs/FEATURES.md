@@ -8,24 +8,24 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 
 | Pestaña | Secciones | Spec | Estado |
 |---|---|---|---|
-| **Avatares** (`avatars`) | Reparto · Cargar avatar nuevo · Posición y coordenadas | [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md) | A0–A6 hechos (2026-12-06); escena sin avatares permitida (2026-12-08) |
-| **Rostro** (`rostro`) | Sexo · Cabeza · Pelo · Peluquería · Ojos · Cejas · Boca · Nariz · Orejas · Barba / Bigote | [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md) | hecho (2026-12-06) |
-| **Cuerpo** (`body2`) | Torso · Volumen · Brazos · Piernas | [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md) | hecho (revisada el 2026-12-06) |
-| **Ropa** (`clothes`) | Guardar / cargar ropa · Conjuntos · Sastrería · Calzado · Cinturón | [izquierda/avatar/ropa.md](izquierda/avatar/ropa.md) | hecho (2026-12-06) |
-| **Emociones** (`emociones`) | Emociones · Reacciones · Control directo · JSON de la pose | [izquierda/avatar/emociones.md](izquierda/avatar/emociones.md) | hecho (2026-12-06) |
-| **Posturas** (`posturas`) | Guardar / cargar postura · Orientación · Transición · Tronco · Cadera · Cabeza · Brazos · Piernas · Posturas hechas | [izquierda/avatar/posturas.md](izquierda/avatar/posturas.md) | hecho (2026-12-06) |
-| **Ajustes** (`settings`) | Seguridad · Mis datos · Cuenta · Idioma · Acerca de | [izquierda/ajustes/ajustes.md](izquierda/ajustes/ajustes.md) | hecho (2026-12-12): Cuenta, Idioma, Seguridad, Mis datos y Acerca de |
+| **Avatares** (`avatars`) |  | [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md) | A0–A6 hechos (2026-12-06); escena sin avatares permitida (2026-12-08) |
+| **Rostro** (`rostro`) |  | [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md) | hecho (2026-12-06) |
+| **Cuerpo** (`body2`) |  | [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md) | hecho (revisada el 2026-12-06) |
+| **Ropa** (`clothes`) |  | [izquierda/avatar/ropa.md](izquierda/avatar/ropa.md) | hecho (2026-12-06) |
+| **Emociones** (`emociones`) |  | [izquierda/avatar/emociones.md](izquierda/avatar/emociones.md) | hecho (2026-12-06) |
+| **Posturas** (`posturas`) |  | [izquierda/avatar/posturas.md](izquierda/avatar/posturas.md) | hecho (2026-12-06) |
+| **Ajustes** (`settings`) |  | [izquierda/ajustes/ajustes.md](izquierda/ajustes/ajustes.md) | hecho (2026-12-12): Cuenta, Idioma, Seguridad, Mis datos y Acerca de |
 
 ## Barra derecha (todo lo demás)
 
 | Pestaña | Secciones | Spec | Estado |
 |---|---|---|---|
-| **Entorno** (`scene`) | Guardar / cargar escena · Piso · Islas del vacío · Luz · Fondo | [derecha/mundo/entorno.md](derecha/mundo/entorno.md) | implementado salvo E6 |
-| **Objetos** (`objects`) | Añadir · Arsenal · En la escena · Piezas · Ficha · Registro de construcción | [derecha/mundo/objetos.md](derecha/mundo/objetos.md) | hecho |
-| **Cámara** (`camera`) | Encuadres · Cámara · Recorrido · Escena completa | [derecha/mundo/camara.md](derecha/mundo/camara.md) | hecho (2026-12-05) |
-| **Acciones** (`acciones`) | Caminar, correr y saltar · Gestos · Posiciones · Girarse hacia · Ruta (ir a puntos) | [derecha/produccion/acciones.md](derecha/produccion/acciones.md) | caminar, fases 1–2 de 6 y teclado; correr y saltar hechos (secciones p |
-| **Secuencias** (`secuencias`) | Todos los avatares · Reproducir · Tiempo · Pasos · Archivo | [derecha/produccion/secuencias.md](derecha/produccion/secuencias.md) | hecho (2026-12-06) |
-| **Guion** (`script`) | Guion · Eventos · Archivo · Acciones | [derecha/produccion/guion.md](derecha/produccion/guion.md) | G1 (guion y reproductor) y G2 (editor por lista) hechos (2026-12-05);  |
+| **Entorno** (`scene`) |  | [derecha/mundo/entorno.md](derecha/mundo/entorno.md) | implementado salvo E6 |
+| **Objetos** (`objects`) |  | [derecha/mundo/objetos.md](derecha/mundo/objetos.md) | hecho |
+| **Cámara** (`camera`) |  | [derecha/mundo/camara.md](derecha/mundo/camara.md) | hecho (2026-12-05) |
+| **Acciones** (`acciones`) |  | [derecha/produccion/acciones.md](derecha/produccion/acciones.md) | caminar, fases 1–2 de 6 y teclado; correr y saltar hechos (secciones p |
+| **Secuencias** (`secuencias`) |  | [derecha/produccion/secuencias.md](derecha/produccion/secuencias.md) | hecho (2026-12-06) |
+| **Guion** (`script`) |  | [derecha/produccion/guion.md](derecha/produccion/guion.md) | G1 (guion y reproductor) y G2 (editor por lista) hechos (2026-12-05);  |
 
 ## Módulos de `src/` y dónde se documentan
 

@@ -36,7 +36,7 @@ if __name__ == '__main__':
     errs = []
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
-        ctx = b.new_context(viewport={'width': 1500, 'height': 700}); ctx.add_init_script("sessionStorage.setItem('avatar3d.session','admin')")
+        ctx = b.new_context(locale='es-ES', viewport={'width': 1500, 'height': 700}); ctx.add_init_script("sessionStorage.setItem('avatar3d.session','admin')")
         for clave in quer:
             nombre, _b, pasos = BAILES[clave]
             unicos = []

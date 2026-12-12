@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { loadLibrary, fetchAsEvent } from '../state/library.js'
 
+import { t } from '../i18n.js'
 /**
  * «☁ Biblioteca»: lista los archivos de ejemplo de un tipo (`kind`) que acompañan a la aplicación desplegada y, al elegir uno,
  * se lo entrega a `onPick` como si se hubiera cargado desde el disco (el mismo lector de siempre). No aparece si no hay índice.
@@ -17,7 +18,7 @@ export default function Library({ kind, onPick, title = 'Biblioteca' }) {
 
   const pick = async (e) => {
     setErr(''); setBusy(e.p)
-    try { onPick(await fetchAsEvent(e.p)) } catch { setErr('No se pudo bajar el archivo') } finally { setBusy('') }
+    try { onPick(await fetchAsEvent(e.p)) } catch { setErr(t('No se pudo bajar el archivo')) } finally { setBusy('') }
   }
   const text = q.trim().toLowerCase()
   const shown = text ? items.filter((e) => (e.n + ' ' + e.p).toLowerCase().includes(text)) : items
@@ -30,7 +31,7 @@ export default function Library({ kind, onPick, title = 'Biblioteca' }) {
 
   return (
     <div className="lib">
-      <button className={'chip' + (open ? ' on' : '')} onClick={() => setOpen((v) => !v)} aria-expanded={open}>☁ {title} ({items.length})</button>
+      <button className={'chip' + (open ? ' on' : '')} onClick={() => setOpen((v) => !v)} aria-expanded={open}>☁ {t(title)} ({items.length})</button>
       {open && (
         <div className="lib-box">
           {items.length > 8 && <input type="text" value={q} placeholder="buscar…" onChange={(e) => setQ(e.target.value)} />}
@@ -43,9 +44,9 @@ export default function Library({ kind, onPick, title = 'Biblioteca' }) {
                 </div>
               </div>
             ))}
-            {!shown.length && <div className="fine-title">Nada coincide.</div>}
+            {!shown.length && <div className="fine-title">{t('Nada coincide.')}</div>}
           </div>
-          {err && <span className="err">{err}</span>}
+          {err && <span className="err">{t(err)}</span>}
         </div>
       )}
     </div>

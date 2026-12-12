@@ -49,6 +49,7 @@ import { useInventory, newUid } from './state/useInventory.js'
 import EmailBanner from './ui/EmailBanner.jsx'
 import SettingsTab from './panels/SettingsTab.jsx'
 
+import { t } from './i18n.js'
 // Pestañas por grupos (docs/transversal/interfaz.md): la izquierda es para los personajes y la derecha para todo lo demás.
 // Los grupos son solo rótulos en la barra; la jerarquía sigue siendo pestaña → sección.
 const LEFT_TABS = [
@@ -351,10 +352,7 @@ export default function App({ session, onExit, notice, onDismissNotice }) {
     const fn = makeSupportFn(objects, grounded && floor.params.size ? { size: floor.params.size, shape: floor.params.shape } : null)
     const rel = releaseSet(objects, offSnap.current)
     const { lands, lost } = countFalls(objects, fn, rel)
-    if (lands + lost > 0 && !window.confirm(`Al encender la gravedad, ${lands} objeto(s) bajarán hasta su apoyo y ${lost} caerán al vacío.
-(Los marcados como «Fijo» se quedan.)
-
-¿Encenderla?`)) return
+    if (lands + lost > 0 && !window.confirm(t('Al encender la gravedad, {lands} objeto(s) bajarán hasta su apoyo y {lost} caerán al vacío.\n(Los marcados como «Fijo» se quedan.)\n\n¿Encenderla?', { lands, lost }))) return
     setObjGravity(true); setRelease(rel)
   }
   // la escena (piso, fondo…) como un objeto, para guardarla y cargarla de una vez
@@ -428,7 +426,7 @@ export default function App({ session, onExit, notice, onDismissNotice }) {
         <div className="panel">
         <PanelHead groups={LEFT_TABS} value={leftTab} />
         <div className="sidebar-body">
-          <Accordion key={leftTab} initial={leftTab === 'settings' ? 'Cuenta' : null}>
+          <Accordion key={leftTab} initial={leftTab === 'settings' ? t('Cuenta') : null}>
           {leftTab === 'avatars' ? (
             <AvatarsTab cast={cast} selId={selId} onSelect={selectAvatar} onAdd={addAvatar} onDuplicate={duplicateAvatar}
               onDelete={deleteAvatar} onRevive={() => reviveAvatar(selId)} onFreeze={freezeAvatar} canFreeze={objects.length < MAX_OBJECTS} onLoadNew={loadNewAvatar} runningIds={ensemble.items.filter((x) => x.running).map((x) => x.id)} name={avatarName} setName={setAvatarName}
@@ -462,30 +460,30 @@ export default function App({ session, onExit, notice, onDismissNotice }) {
           a={a} patch={patch} stopSequences={stopSequences}
           sequence={sequence} stopSeq={seqPlayer.stop} onSequenceAll={cast.length > 1 ? applyToAll : undefined} scene={scene} loadScene={loadScene} noAvatar={none} />
         {!none && <div className="badge">
-          {emo.emotionId ? emo.library[emo.emotionId]?.label : 'Pose manual'}
+          {emo.emotionId ? t(emo.library[emo.emotionId]?.label) : t('Pose manual')}
           {emoView.running && <span className="dot" />}
         </div>}
         <EmailBanner session={session} notice={notice} onDismiss={onDismissNotice} />
         {(build.recording || build.replaying) && (
           <button className="rec-badge" onClick={() => (build.recording ? build.stopRec('') : build.stopPlay())}
-            title={build.recording ? 'Parar la grabación' : 'Parar la reproducción'}>
+            title={build.recording ? t('Parar la grabación') : t('Parar la reproducción')}>
             {build.recording ? `● Grabando · ${build.recCount} pasos · parar` : `▶ Reproduciendo · ${build.progress.index}/${build.progress.total} · parar`}
           </button>
         )}
         <div className="stage-btns">
           {onExit && <button className="base-btn" onClick={onExit}
-            title={session?.mode === 'player' ? `Sesión de ${session.name} (${session.code}): salir y volver al inicio` : 'Modo administrador: volver al inicio'}>
-            ⏻ {session?.mode === 'player' ? session.name : 'Admin'} · Salir
+            title={session?.mode === 'player' ? `Sesión de ${session.name} (${session.code}): salir y volver al inicio` : t('Modo administrador: volver al inicio')}>
+            ⏻ {session?.mode === 'player' ? session.name : t('Admin')} · {t('Salir')}
           </button>}
-          <button className="base-btn" onClick={resetToBase} title="Restaurar avatar por defecto">↺ Base</button>
-          <button className="base-btn" title="Cambiar vista"
+          <button className="base-btn" onClick={resetToBase} title={t('Restaurar avatar por defecto')}>{t('↺ Base')}</button>
+          <button className="base-btn" title={t('Cambiar vista')}
             onClick={() => setViewMode((v) => VIEW_ORDER[(VIEW_ORDER.indexOf(v) + 1) % VIEW_ORDER.length])}>
-            {VIEW_LABEL[viewMode]}
+            {t(VIEW_LABEL[viewMode])}
           </button>
           {!none && <div className="random-group">
-            <button className="random-btn" onClick={() => randomize(1)} title="Distribución normal, sin elementos faltantes">Típico</button>
-            <button className="random-btn" onClick={() => randomize(2)} title="Distribución normal, pueden faltar elementos">Variado</button>
-            <button className="random-btn" onClick={() => randomize(3)} title="Completamente aleatorio">Libre</button>
+            <button className="random-btn" onClick={() => randomize(1)} title={t('Distribución normal, sin elementos faltantes')}>{t('Típico')}</button>
+            <button className="random-btn" onClick={() => randomize(2)} title={t('Distribución normal, pueden faltar elementos')}>{t('Variado')}</button>
+            <button className="random-btn" onClick={() => randomize(3)} title={t('Completamente aleatorio')}>{t('Libre')}</button>
           </div>}
         </div>
       </Stage>

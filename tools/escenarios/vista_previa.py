@@ -28,7 +28,7 @@ TW, TH = 460, 430
 filas = []
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
-    pg = b.new_page(viewport={'width': 1500, 'height': 900}); errs = []
+    pg = b.new_page(locale='es-ES', viewport={'width': 1500, 'height': 900}); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.add_init_script("sessionStorage.setItem('avatar3d.session', 'admin')")    # entra en modo administrador (si no, sale la página de inicio)

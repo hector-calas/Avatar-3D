@@ -13,7 +13,8 @@ import { islandMotion } from './objectTypes/floating.js'
 import { wildAt } from './wildIslands.js'
 import { stepGravity } from './gravity.js'
 import { fallStore, fallTime } from './fallStore.js'
-
+
+import { t } from './i18n.js'
 // Captura de islas (spec: docs/derecha/mundo/fisica_y_efectos.md §7): con el avatar seleccionado a menos de CAPTURE_REACH del borde de una
 // isla del vacío (y a una altura que alcance), mantener C durante CAPTURE_HOLD segundos la captura: pasa al arsenal. Si un avatar iba
 // encima, pasa al punto más cercano del piso (no cae al vacío).
@@ -349,7 +350,7 @@ export default function Stage({
       </Canvas>
       {interact && (
         <div style={{ position: 'absolute', left: 12, bottom: 12, fontSize: 11, pointerEvents: 'none', color: keyHeld ? '#7fb2ff' : '#9aa4b8', opacity: keyHeld ? 1 : 0.6 }}>
-          {keyHeld === 'lift' ? 'Modo altura: arrastra un objeto arriba o abajo' : keyHeld ? 'Modo mover: arrastra un objeto o avatar' : 'Mantén G y arrastra para mover · Z para subir o bajar'}
+          {keyHeld === 'lift' ? t('Modo altura: arrastra un objeto arriba o abajo') : keyHeld ? t('Modo mover: arrastra un objeto o avatar') : t('Mantén G y arrastra para mover · Z para subir o bajar')}
         </div>
       )}
       {hud && <div style={{ position: 'absolute', left: '50%', bottom: 64, transform: 'translateX(-50%)', fontSize: 12, padding: '4px 10px', borderRadius: 12, background: 'rgba(20,24,34,0.8)', color: '#e6ecff', pointerEvents: 'none' }}>{hud}</div>}

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import Library from '../ui/Library.jsx'
 import { serializeOutfit, parseOutfit } from '../state/outfitFile.js'
 import { downloadJson, readJsonFile } from '../state/storage.js'
-
+
+import { t } from '../i18n.js'
 /** Guardar y cargar la ropa puesta (prendas, ajustes de sastrería, calzado, cinturón y colores) como .json. */
 export default function OutfitFile({ a, patch }) {
   const [name, setName] = useState('')
@@ -19,23 +20,23 @@ export default function OutfitFile({ a, patch }) {
     if (!r) throw new Error('formato')
     patch(r.patch)
     if (r.name) setName(r.name)
-    setMessage('Ropa cargada')
-  }, () => setMessage('Archivo de ropa no válido'))
+    setMessage(t('Ropa cargada'))
+  }, () => setMessage(t('Archivo de ropa no válido')))
 
   return (
     <>
-      <input type="text" value={name} placeholder="nombre del conjunto"
+      <input type="text" value={name} placeholder={t('nombre del conjunto')}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') save() }} />
       <div className="save">
-        <button className="chip on" onClick={save}>↓ Guardar</button>
+        <button className="chip on" onClick={save}>{t('↓ Guardar')}</button>
         <label className="chip" style={{ cursor: 'pointer' }}>
-          ↑ Cargar
+          {t('↑ Cargar')}
           <input type="file" accept=".json" style={{ display: 'none' }} onChange={load} />
         </label>
       </div>
       <Library kind="outfit" onPick={load} />
-      {message && <span className="err">{message}</span>}
+      {message && <span className="err">{t(message)}</span>}
     </>
   )
 }

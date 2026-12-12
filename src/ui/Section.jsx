@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react'
 
+import { t } from '../i18n.js'
 const AccordionCtx = createContext(null)
 
 /** Agrupa los bloques de una pestaña: todos empiezan cerrados (salvo `initial`, el título de uno abierto) y solo uno está abierto a la vez. */
@@ -17,7 +18,7 @@ export default function Section({ title, children, defaultOpen = true }) {
   return (
     <div className="section">
       <button className="section-head" onClick={toggle}>
-        <span>{title}</span>
+        <span>{t(title)}</span>
         <span className="section-arrow">{open ? '▾' : '▸'}</span>
       </button>
       {open && <div className="section-body">{children}</div>}

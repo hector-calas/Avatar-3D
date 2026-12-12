@@ -9,7 +9,7 @@
 | Sección | Qué hay |
 |---|---|
 | **Cuenta** | Usuario, correo (con la marca «confirmado» o «sin confirmar»; «sin correo» en cuentas anteriores al correo obligatorio), código de jugador (`J-XXXXXXXX`) y el botón «Salir». En modo administrador no hay cuenta y solo lo dice. Abierta por defecto |
-| **Idioma** | Un chip por idioma (`LANGS` de `i18n.js`: Español, English, Français); se aplica al momento y se recuerda en el navegador (`avatar3d.lang`). Hoy solo cambia la página de inicio y los enlaces legales; el resto de pestañas sigue en español hasta L1 ([idiomas.md](../../transversal/idiomas.md)). Con L0 la lista saldrá sola de `src/locales/`; con L3 se guardará también en la cuenta |
+| **Idioma** | Un chip por idioma (`LANGS` de `i18n.js`: Español, English, Français); se aplica al momento y se recuerda en el navegador (`avatar3d.lang`). Cambia toda la aplicación (L0 y L1 de [idiomas.md](../../transversal/idiomas.md); en/fr son borradores) y los enlaces legales; la lista sale sola de `src/locales/`; con L3 se guardará también en la cuenta |
 | **Seguridad** | Solo jugadores con el correo confirmado: «Cambiar la contraseña» (pide la actual; cierra las demás sesiones) y «Cambiar el correo» (pide la contraseña; el nuevo queda sin confirmar). Las cuentas de Google no tienen contraseña y no ofrecen cambiarla |
 | **Mis datos** | «Descargar mis datos» (`/api/cuentas/exportar`, un `.json` sin contraseñas) y «Eliminar mi cuenta» (pide la contraseña, o escribir el nombre en cuentas de Google; borra todo para siempre) |
 | **Acerca de** | Descripción en dos líneas, versión (`package.json`), commit y fecha de la compilación de la interfaz, y versión del servidor |
@@ -28,4 +28,4 @@ No se puede cambiar el nombre de jugador. El commit solo identifica el código e
 
 ## 4. Pendiente
 
-Traducir el resto de la aplicación (L1–L3 de [idiomas.md](../../transversal/idiomas.md)), guardar el idioma en la cuenta y cambiar el nombre de jugador.
+Traducir la página de inicio y el servidor (L3 de [idiomas.md](../../transversal/idiomas.md)), guardar el idioma en la cuenta y cambiar el nombre de jugador.

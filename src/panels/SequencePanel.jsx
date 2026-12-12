@@ -4,7 +4,8 @@ import SequenceFile from './SequenceFile.jsx'
 import { HOLD_MIN, HOLD_MAX } from '../state/sequenceState.js'
 import { parsePostureEntry } from '../state/postureFile.js'
 import { readJsonFiles } from '../state/storage.js'
-
+
+import { t } from '../i18n.js'
 const ICON_BTN = { padding: '1px 6px', minWidth: 0 }
 
 /** Campo numérico en ms: se escribe con libertad y se valida al salir del campo o con Enter. */
@@ -76,69 +77,63 @@ export default function SequencePanel({ a, face, sequence, player, ensemble }) {
   return (
     <>
       {ensemble && ensemble.items.length > 1 && (
-        <Section title="Todos los avatares">
+        <Section title={t('Todos los avatares')}>
           {ensemble.items.map((x) => (
             <div key={x.id} style={{ fontSize: 12, marginBottom: 2 }}>
-              {x.running ? '▶ ' : '· '}{x.name}: {x.steps ? `${x.steps} paso(s)` : 'sin secuencia'}
+              {x.running ? '▶ ' : '· '}{x.name}: {x.steps ? `${x.steps} paso(s)` : t('sin secuencia')}
             </div>
           ))}
           <div className="chips" style={{ marginTop: 6 }}>
-            <button className="chip on" disabled={!ensemble.items.some((x) => x.steps)} onClick={ensemble.playAll}>▶ Reproducir todas</button>
-            <button className="chip" disabled={!ensemble.items.some((x) => x.running)} onClick={ensemble.stopAll}>⏹ Parar todas</button>
+            <button className="chip on" disabled={!ensemble.items.some((x) => x.steps)} onClick={ensemble.playAll}>{t('▶ Reproducir todas')}</button>
+            <button className="chip" disabled={!ensemble.items.some((x) => x.running)} onClick={ensemble.stopAll}>{t('⏹ Parar todas')}</button>
           </div>
           <div className="chips" style={{ marginTop: 4 }}>
             <button className="chip" disabled={!steps.length} onClick={ensemble.applyCurrent}
-              title="Copia la secuencia que se edita (pasos, tiempos, bucle y posiciones relativas) a los demás avatares">
-              ⎘ Dar esta secuencia a todos
+              title={t('Copia la secuencia que se edita (pasos, tiempos, bucle y posiciones relativas) a los demás avatares')}>
+              {t('⎘ Dar esta secuencia a todos')}
             </button>
           </div>
-          <div className="fine-title">Cada avatar reproduce su secuencia por su cuenta; empiezan a la vez, pero no quedan sincronizadas si duran distinto. La de abajo es la del avatar seleccionado.</div>
+          <div className="fine-title">{t('Cada avatar reproduce su secuencia por su cuenta; empiezan a la vez, pero no quedan sincronizadas si duran distinto. La de abajo es la del avatar seleccionado.')}</div>
         </Section>
       )}
 
-      <Section title="Reproducir">
+      <Section title={t('Reproducir')}>
         <div style={{ fontSize: 12, marginBottom: 6 }}>
-          {steps.length === 0
-            ? 'Sin pasos. Coloca el avatar y añade el primero.'
-            : <>Paso {Math.max(current, 0) + 1} / {steps.length} · {total} ms ({(total / 1000).toFixed(2)} s) en total</>}
+          {steps.length === 0 ? t('Sin pasos. Coloca el avatar y añade el primero.') : t('Paso {i} / {n} · {ms} ms ({s} s) en total', { i: Math.max(current, 0) + 1, n: steps.length, ms: total, s: (total / 1000).toFixed(2) })}
         </div>
         <div className="chips">
-          <button className="chip" disabled={!steps.length} onClick={() => select(0)} title="Ir al primer paso">⏮</button>
+          <button className="chip" disabled={!steps.length} onClick={() => select(0)} title={t('Ir al primer paso')}>⏮</button>
           <button className={'chip' + (running ? ' on' : '')} disabled={!steps.length}
             onClick={() => (running ? player.stop() : play())}>
-            {running ? '⏸ Pausa' : '▶ Play'}
+            {running ? t('⏸ Pausa') : t('▶ Play')}
           </button>
         </div>
         <label className="check" style={{ marginTop: 6 }}>
           <input type="checkbox" checked={sequence.loop} onChange={(e) => { player.stop(); sequence.setLoop(e.target.checked) }} />
-          Repetir en bucle
+          {t('Repetir en bucle')}
         </label>
-        <label className="check" style={{ marginTop: 4 }} title="El paso desde el que empiezas ocurre donde esté el avatar; el resto se desplaza igual">
+        <label className="check" style={{ marginTop: 4 }} title={t('El paso desde el que empiezas ocurre donde esté el avatar; el resto se desplaza igual')}>
           <input type="checkbox" checked={!!sequence.relative} onChange={(e) => { player.stop(); sequence.setRelative(e.target.checked) }} />
-          Posiciones relativas al avatar
+          {t('Posiciones relativas al avatar')}
         </label>
         <div className="fine-title">
-          {sequence.relative
-            ? (steps.some((s) => s.pos)
-              ? 'Al reproducir, el paso de partida ocurre donde esté el avatar y los demás se desplazan igual (y giran con él). Así varios avatares pueden hacer la misma coreografía sin superponerse.'
-              : 'Ningún paso incluye posición: marca «Incluir posición en el escenario» al añadir pasos para que haya algo que desplazar.')
-            : 'Sin marcar, cada paso lleva al avatar a la posición exacta en que se guardó.'}
+          {sequence.relative ? steps.some((s) => s.pos) ? t('Al reproducir, el paso de partida ocurre donde esté el avatar y los demás se desplazan igual (y giran con él). Así varios avatares pueden hacer la misma coreografía sin superponerse.') : t('Ningún paso incluye posición: marca «Incluir posición en el escenario» al añadir pasos para que haya algo que desplazar.') : t('Sin marcar, cada paso lleva al avatar a la posición exacta en que se guardó.')}
         </div>
       </Section>
 
-      <Section title="Tiempo">
-        <div className="fine-title">Mismo tiempo para todos los pasos</div>
+      <Section title={t('Tiempo')}>
+        <div className="fine-title">{t('Mismo tiempo para todos los pasos')}</div>
         <div className="save">
-          <MsInput value={sequence.defaultHold} width={80} title={`Milisegundos (${HOLD_MIN}–${HOLD_MAX})`}
+          <MsInput value={sequence.defaultHold} width={80} title={t('Milisegundos ({min}–{max})', { min: HOLD_MIN, max: HOLD_MAX })}
             onCommit={(v) => sequence.setDefaultHold(Math.min(HOLD_MAX, Math.max(HOLD_MIN, v)))} />
-          <span style={{ fontSize: 12, alignSelf: 'center' }}>ms</span>
-          <button className="chip on" disabled={!steps.length} title="Pone este tiempo en todos los pasos de la lista"
-            onClick={edit(() => sequence.setAllHold(sequence.defaultHold))}>Aplicar a todos</button>
+          <span style={{ fontSize: 12, alignSelf: 'center' }}>{t('ms')}</span>
+          <button className="chip on" disabled={!steps.length} title={t('Pone este tiempo en todos los pasos de la lista')}
+            onClick={edit(() => sequence.setAllHold(sequence.defaultHold))}>{t('Aplicar a todos')}</button>
         </div>
-        <div className="fine-title">También es el tiempo de los pasos que añadas a partir de ahora. Cada paso se puede cambiar por separado.</div>
+        <div className="fine-title">{t('También es el tiempo de los pasos que añadas a partir de ahora. Cada paso se puede cambiar por separado.')}</div>
       </Section>
 
-      <Section title="Pasos">
+      <Section title={t('Pasos')}>
         {steps.map((s, i) => (
           <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 3,
             padding: '2px 4px', borderRadius: 6,
@@ -147,41 +142,41 @@ export default function SequencePanel({ a, face, sequence, player, ensemble }) {
               title={(s.pos ? 'Postura + posición' : 'Solo postura') + (s.emotion ? ' + emoción' : '')} onClick={() => select(i)}>
               {i + 1}. {s.name}{s.pos ? ' ⌖' : ''}{s.emotion ? ' ☺' : ''}
             </button>
-            <MsInput value={s.hold} title={`Milisegundos que dura el paso (${HOLD_MIN}–${HOLD_MAX})`}
+            <MsInput value={s.hold} title={t('Milisegundos que dura el paso ({min}–{max})', { min: HOLD_MIN, max: HOLD_MAX })}
               onCommit={(v) => edit(sequence.setHold)(i, v)} />
-            <span style={{ fontSize: 10, opacity: 0.6 }}>ms</span>
-            <button className="chip" style={ICON_BTN} title="Subir" disabled={i === 0} onClick={() => edit(sequence.moveStep)(i, -1)}>↑</button>
-            <button className="chip" style={ICON_BTN} title="Bajar" disabled={i === steps.length - 1} onClick={() => edit(sequence.moveStep)(i, 1)}>↓</button>
-            <button className="chip" style={ICON_BTN} title="Quitar" onClick={() => edit(sequence.removeStep)(i)}>✕</button>
+            <span style={{ fontSize: 10, opacity: 0.6 }}>{t('ms')}</span>
+            <button className="chip" style={ICON_BTN} title={t('Subir')} disabled={i === 0} onClick={() => edit(sequence.moveStep)(i, -1)}>↑</button>
+            <button className="chip" style={ICON_BTN} title={t('Bajar')} disabled={i === steps.length - 1} onClick={() => edit(sequence.moveStep)(i, 1)}>↓</button>
+            <button className="chip" style={ICON_BTN} title={t('Quitar')} onClick={() => edit(sequence.removeStep)(i)}>✕</button>
           </div>
         ))}
         <label className="check" style={{ marginTop: 8 }}>
           <input type="checkbox" checked={withPos} onChange={(e) => setWithPos(e.target.checked)} />
-          <span>Incluir posición en el escenario</span>
+          <span>{t('Incluir posición en el escenario')}</span>
         </label>
         <label className="check">
           <input type="checkbox" checked={withEmo} onChange={(e) => setWithEmo(e.target.checked)} />
-          <span>Incluir emoción (la expresión actual de la cara)</span>
+          <span>{t('Incluir emoción (la expresión actual de la cara)')}</span>
         </label>
         <div className="chips">
-          <button className="chip on" onClick={edit(() => sequence.addStep(a, withPos, faceNow))}>+ Añadir paso</button>
+          <button className="chip on" onClick={edit(() => sequence.addStep(a, withPos, faceNow))}>{t('+ Añadir paso')}</button>
           <button className="chip" disabled={selected < 0} onClick={edit(() => sequence.replaceStep(selected, a, withPos, faceNow))}
-            title="Sustituye el paso seleccionado por la postura actual">⟳ Actualizar paso</button>
-          <button className="chip" disabled={!steps.length} onClick={edit(sequence.clear)}>Vaciar</button>
+            title={t('Sustituye el paso seleccionado por la postura actual')}>{t('⟳ Actualizar paso')}</button>
+          <button className="chip" disabled={!steps.length} onClick={edit(sequence.clear)}>{t('Vaciar')}</button>
         </div>
-        <div className="fine-title">Desde posturas guardadas</div>
+        <div className="fine-title">{t('Desde posturas guardadas')}</div>
         <label className="chip on" style={{ cursor: 'pointer', display: 'inline-block' }}
-          title="Elige uno o varios archivos de postura (.json); se añaden como pasos, en ese orden">
-          ↑ Añadir posturas de archivo…
+          title={t('Elige uno o varios archivos de postura (.json); se añaden como pasos, en ese orden')}>
+          {t('↑ Añadir posturas de archivo…')}
           <input type="file" accept=".json" multiple style={{ display: 'none' }} onChange={addFromFiles} />
         </label>
-        {message && <span className="err" style={{ display: 'block', marginTop: 4 }}>{message}</span>}
+        {message && <span className="err" style={{ display: 'block', marginTop: 4 }}>{t(message)}</span>}
         <div className="fine-title">
-          Cada paso guarda la postura actual del avatar (⌖ si incluye posición, ☺ si incluye emoción). Al reproducir, el avatar pasa de uno a otro con suavidad; si un paso no lleva emoción, la cara no cambia.
+          {t('Cada paso guarda la postura actual del avatar (⌖ si incluye posición, ☺ si incluye emoción). Al reproducir, el avatar pasa de uno a otro con suavidad; si un paso no lleva emoción, la cara no cambia.')}
         </div>
       </Section>
 
-      <Section title="Archivo" defaultOpen={false}>
+      <Section title={t('Archivo')} defaultOpen={false}>
         <SequenceFile sequence={sequence} stopPlayer={player.stop} onLoadAll={ensemble && ensemble.items.length > 1 ? ensemble.loadAll : undefined} />
       </Section>
     </>
