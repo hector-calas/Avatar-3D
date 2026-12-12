@@ -14,6 +14,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | **Ropa** (`clothes`) | Guardar / cargar ropa · Conjuntos · Sastrería · Calzado · Cinturón | [izquierda/avatar/ropa.md](izquierda/avatar/ropa.md) | hecho (2026-12-06) |
 | **Emociones** (`emociones`) | Emociones · Reacciones · Control directo · JSON de la pose | [izquierda/avatar/emociones.md](izquierda/avatar/emociones.md) | hecho (2026-12-06) |
 | **Posturas** (`posturas`) | Guardar / cargar postura · Orientación · Transición · Tronco · Cadera · Cabeza · Brazos · Piernas · Posturas hechas | [izquierda/avatar/posturas.md](izquierda/avatar/posturas.md) | hecho (2026-12-06) |
+| **Ajustes** (`settings`) | Cuenta · Acerca de | [izquierda/ajustes/ajustes.md](izquierda/ajustes/ajustes.md) | hecho (2026-12-12): Cuenta y Acerca de |
 
 ## Barra derecha (todo lo demás)
 
@@ -39,6 +40,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `Body.jsx` | [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md) |
 | `Body1.jsx` | [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md) |
 | `Body2.jsx` | [transversal/arquitectura.md](transversal/arquitectura.md), [transversal/coordenadas.md](transversal/coordenadas.md), [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md), [izquierda/avatar/posturas.md](izquierda/avatar/posturas.md) … |
+| `buildInfo.js` | [izquierda/ajustes/ajustes.md](izquierda/ajustes/ajustes.md) |
 | `buildLog.js` | [transversal/archivo.md](transversal/archivo.md), [transversal/creaciones_y_misiones.md](transversal/creaciones_y_misiones.md), [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
 | `cameras.js` | [derecha/mundo/camara.md](derecha/mundo/camara.md) |
 | `clothes.js` | [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md), [izquierda/avatar/ropa.md](izquierda/avatar/ropa.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
@@ -91,10 +93,11 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `panels/ScriptTab.jsx` | [derecha/produccion/guion.md](derecha/produccion/guion.md) |
 | `panels/SequenceFile.jsx` | [derecha/produccion/secuencias.md](derecha/produccion/secuencias.md) |
 | `panels/SequencePanel.jsx` | [derecha/produccion/secuencias.md](derecha/produccion/secuencias.md) |
+| `panels/SettingsTab.jsx` | [izquierda/ajustes/ajustes.md](izquierda/ajustes/ajustes.md) |
 | `ParametricBackground.jsx` | [derecha/mundo/entorno.md](derecha/mundo/entorno.md), [derecha/mundo/fondos_parametricos.md](derecha/mundo/fondos_parametricos.md) |
 | `parts.js` | [izquierda/avatar/rostro.md](izquierda/avatar/rostro.md), [derecha/mundo/fondos_parametricos.md](derecha/mundo/fondos_parametricos.md) |
 | `reactions.js` | [transversal/arquitectura.md](transversal/arquitectura.md), [transversal/b0_puente_ws.md](transversal/b0_puente_ws.md), [izquierda/avatar/emociones.md](izquierda/avatar/emociones.md), [derecha/produccion/combate.md](derecha/produccion/combate.md) |
-| `Root.jsx` | [ROADMAP.md](ROADMAP.md), [transversal/cuentas_y_datos.md](transversal/cuentas_y_datos.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md) |
+| `Root.jsx` | [ROADMAP.md](ROADMAP.md), [transversal/cuentas_y_datos.md](transversal/cuentas_y_datos.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md), [izquierda/ajustes/ajustes.md](izquierda/ajustes/ajustes.md) |
 | `salsa.js` | [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md), [izquierda/avatar/posturas.md](izquierda/avatar/posturas.md) |
 | `SceneBackground.jsx` | [ROADMAP.md](ROADMAP.md), [historico/escenarios_fondo.md](historico/escenarios_fondo.md), [derecha/mundo/entorno.md](derecha/mundo/entorno.md), [derecha/mundo/fondos_parametricos.md](derecha/mundo/fondos_parametricos.md) |
 | `sceneClock.js` | [ROADMAP.md](ROADMAP.md), [derecha/mundo/objetos.md](derecha/mundo/objetos.md) |
@@ -106,7 +109,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `shapeGeometry.js` | [ROADMAP.md](ROADMAP.md), [derecha/mundo/formas_curvas_y_montaje.md](derecha/mundo/formas_curvas_y_montaje.md) |
 | `Stage.jsx` | [ROADMAP.md](ROADMAP.md), [transversal/lienzo.md](transversal/lienzo.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md), [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md) … |
 | `stances.js` | [izquierda/avatar/posturas.md](izquierda/avatar/posturas.md) |
-| `state/account.js` | [ROADMAP.md](ROADMAP.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md) |
+| `state/account.js` | [ROADMAP.md](ROADMAP.md), [transversal/pagina_de_inicio.md](transversal/pagina_de_inicio.md), [izquierda/ajustes/ajustes.md](izquierda/ajustes/ajustes.md) |
 | `state/avatarState.js` | [transversal/archivo.md](transversal/archivo.md), [transversal/arquitectura.md](transversal/arquitectura.md), [transversal/multijugador.md](transversal/multijugador.md), [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md) … |
 | `state/castFile.js` | [transversal/archivo.md](transversal/archivo.md), [izquierda/elenco/avatares.md](izquierda/elenco/avatares.md) |
 | `state/emotionFile.js` | [transversal/archivo.md](transversal/archivo.md), [izquierda/avatar/emociones.md](izquierda/avatar/emociones.md) |
@@ -128,7 +131,7 @@ Si añades una pestaña, una sección o un módulo y no lo documentas, el compro
 | `state/useWalkKeys.js` | [transversal/lienzo.md](transversal/lienzo.md), [derecha/produccion/acciones.md](derecha/produccion/acciones.md) |
 | `supports.js` | [ROADMAP.md](ROADMAP.md), [izquierda/avatar/cuerpo.md](izquierda/avatar/cuerpo.md), [derecha/mundo/entorno.md](derecha/mundo/entorno.md), [derecha/mundo/fisica_y_efectos.md](derecha/mundo/fisica_y_efectos.md) … |
 | `ui/Chips.jsx` | [transversal/interfaz.md](transversal/interfaz.md) |
-| `ui/EmailBanner.jsx` | [ROADMAP.md](ROADMAP.md), [transversal/cuentas_y_datos.md](transversal/cuentas_y_datos.md) |
+| `ui/EmailBanner.jsx` | [ROADMAP.md](ROADMAP.md), [transversal/cuentas_y_datos.md](transversal/cuentas_y_datos.md), [izquierda/ajustes/ajustes.md](izquierda/ajustes/ajustes.md) |
 | `ui/IconRail.jsx` | [transversal/interfaz.md](transversal/interfaz.md) |
 | `ui/Icons.jsx` | [transversal/interfaz.md](transversal/interfaz.md) |
 | `ui/Library.jsx` | [transversal/despliegue.md](transversal/despliegue.md) |

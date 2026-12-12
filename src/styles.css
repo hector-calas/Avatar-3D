@@ -505,3 +505,9 @@ textarea {
 .mail-banner button { margin-left: 4px; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.12); color: inherit; font-size: 12px; cursor: pointer; }
 .mail-banner button.x, .mail-banner > button[aria-label] { position: absolute; top: 3px; right: 6px; margin: 0; padding: 0 4px; border: 0; background: none; font-size: 17px; line-height: 1; }
 .mail-banner .mail-err { color: #ffd0d0; }
+.acct { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 0 0 8px; font-size: 13px; }
+.acct dt { color: #9aa3b2; }
+.acct dd { margin: 0; word-break: break-all; }
+.acct-tag { display: inline-block; white-space: nowrap; margin-left: 4px; padding: 1px 7px; border-radius: 9px; font-size: 11px; background: rgba(255, 196, 110, 0.18); color: #ffd9a0; }
+.acct-tag.ok { background: rgba(110, 230, 160, 0.18); color: #aef0c8; }
+.acct-note { font-size: 12px; line-height: 1.45; color: #9aa3b2; margin: 0 0 8px; }

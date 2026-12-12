@@ -21,3 +21,8 @@ copias/
 
 # datos del correo del servidor (nunca al repositorio)
 smtp.env
+
+# Python compilado y archivos generados al desplegar
+__pycache__/
+*.pyc
+deploy/Caddyfile.generado

@@ -47,12 +47,14 @@ import { releaseSet, snapshotObjects, countFalls } from './gravity.js'
 import { downloadJson, readJsonFile } from './state/storage.js'
 import { useInventory, newUid } from './state/useInventory.js'
 import EmailBanner from './ui/EmailBanner.jsx'
+import SettingsTab from './panels/SettingsTab.jsx'
 
 // Pestañas por grupos (docs/transversal/interfaz.md): la izquierda es para los personajes y la derecha para todo lo demás.
 // Los grupos son solo rótulos en la barra; la jerarquía sigue siendo pestaña → sección.
 const LEFT_TABS = [
   ['Elenco', [['avatars', 'Avatares', 'avatars']]],
   ['Avatar', [['rostro', 'Rostro', 'face'], ['body2', 'Cuerpo', 'body'], ['clothes', 'Ropa', 'shirt'], ['emociones', 'Emociones', 'heart'], ['posturas', 'Posturas', 'pose']]],
+  ['Ajustes', [['settings', 'Ajustes', 'settings']]],
 ]
 const RIGHT_TABS = [
   ['Mundo', [['scene', 'Entorno', 'mountain'], ['objects', 'Objetos', 'cube'], ['camera', 'Cámara', 'camera']]],
@@ -426,12 +428,14 @@ export default function App({ session, onExit, notice, onDismissNotice }) {
         <div className="panel">
         <PanelHead groups={LEFT_TABS} value={leftTab} />
         <div className="sidebar-body">
-          <Accordion key={leftTab}>
+          <Accordion key={leftTab} initial={leftTab === 'settings' ? 'Cuenta' : null}>
           {leftTab === 'avatars' ? (
             <AvatarsTab cast={cast} selId={selId} onSelect={selectAvatar} onAdd={addAvatar} onDuplicate={duplicateAvatar}
               onDelete={deleteAvatar} onRevive={() => reviveAvatar(selId)} onFreeze={freezeAvatar} canFreeze={objects.length < MAX_OBJECTS} onLoadNew={loadNewAvatar} runningIds={ensemble.items.filter((x) => x.running).map((x) => x.id)} name={avatarName} setName={setAvatarName}
               showRing={showRing} setShowRing={setShowRing} error={castError}
               a={a} S={S} patch={patch} grounded={grounded} headZ={headZ} floorSize={floor.params.size} />
+          ) : leftTab === 'settings' ? (
+            <SettingsTab session={session} onExit={onExit} />
           ) : none ? (
             <NoAvatar onGoCast={() => setLeftTab('avatars')} />
           ) : leftTab === 'body2' ? (

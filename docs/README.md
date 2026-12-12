@@ -13,7 +13,8 @@ docs/
 ├─ ROADMAP.md           estado y orden de trabajo
 ├─ izquierda/           la barra izquierda: los personajes
 │  ├─ elenco/           Avatares
-│  └─ avatar/           Rostro · Cuerpo · Ropa · Emociones · Posturas (y los datos de karate en posturas/)
+│  ├─ avatar/           Rostro · Cuerpo · Ropa · Emociones · Posturas (y los datos de karate en posturas/)
+│  └─ ajustes/          Ajustes (la rueda: Cuenta)
 ├─ derecha/             la barra derecha: todo lo que no es un personaje
 │  ├─ mundo/            Entorno · Objetos · Cámara (y el catálogo de escenarios listos)
 │  └─ produccion/       Acciones · Secuencias · Guion (y combate y producción de vídeo, propuestas)
@@ -34,6 +35,7 @@ docs/
 | Avatar | Ropa | [izquierda/avatar/ropa.md](izquierda/avatar/ropa.md) | ✅ |
 | Avatar | Emociones | [izquierda/avatar/emociones.md](izquierda/avatar/emociones.md) | ✅ |
 | Avatar | Posturas | [izquierda/avatar/posturas.md](izquierda/avatar/posturas.md) (karate: [golpes_de_puno](izquierda/avatar/posturas/golpes_de_puno.md), [patadas](izquierda/avatar/posturas/patadas.md), [kata_ananku](izquierda/avatar/posturas/kata_ananku.md)) | ✅ |
+| Ajustes | Ajustes (Cuenta) | [izquierda/ajustes/ajustes.md](izquierda/ajustes/ajustes.md) | ✅ |
 | Avatar | Voz | *(llegará con la producción de vídeo)* | 📝 [produccion_de_video.md](derecha/produccion/produccion_de_video.md) |
 
 ## Barra derecha (todo lo demás)

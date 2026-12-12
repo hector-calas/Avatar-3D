@@ -2,9 +2,9 @@ import { createContext, useContext, useState } from 'react'
 
 const AccordionCtx = createContext(null)
 
-/** Agrupa los bloques de una pestaña: todos empiezan cerrados y solo uno está abierto a la vez. */
-export function Accordion({ children }) {
-  const [openTitle, setOpenTitle] = useState(null)
+/** Agrupa los bloques de una pestaña: todos empiezan cerrados (salvo `initial`, el título de uno abierto) y solo uno está abierto a la vez. */
+export function Accordion({ children, initial = null }) {
+  const [openTitle, setOpenTitle] = useState(initial)
   return <AccordionCtx.Provider value={{ openTitle, setOpenTitle }}>{children}</AccordionCtx.Provider>
 }
 

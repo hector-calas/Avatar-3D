@@ -21,6 +21,7 @@ TABS = {
     'clothes':   ('izquierda/avatar/ropa.md', ['ClothesTab.jsx']),
     'emociones': ('izquierda/avatar/emociones.md', ['EmotionsPanel.jsx']),
     'posturas':  ('izquierda/avatar/posturas.md', ['PosturesPanel.jsx']),
+    'settings':  ('izquierda/ajustes/ajustes.md', ['SettingsTab.jsx']),
     'scene':     ('derecha/mundo/entorno.md', ['SceneTab.jsx']),
     'objects':   ('derecha/mundo/objetos.md', ['ObjectsTab.jsx', 'BuildLogSection.jsx']),
     'camera':    ('derecha/mundo/camara.md', ['CameraTab.jsx']),
